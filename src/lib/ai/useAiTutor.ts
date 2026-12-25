@@ -35,6 +35,7 @@ import {
   type Provider,
 } from './keyManager';
 import { chat as providerChat, ChatError } from './providers';
+import { OFFERED_PROVIDERS } from './providers/meta';
 import type { ChatMessage } from './providers/types';
 import {
   getSystemPrompt,
@@ -422,7 +423,7 @@ function safeMessageFor(code: UseAiTutorErrorCode): string {
     case 'model_unavailable':
       return 'Ce modèle n’est pas disponible. Choisis-en un autre dans les réglages du tuteur.';
     case 'blocked':
-      return 'Le filtre de sécurité du fournisseur a bloqué cette question. Reformule-la, ou choisis un autre modèle dans les réglages du tuteur.';
+      return 'Le fournisseur a refusé cette question, souvent à cause de son filtre de sécurité. Reformule-la, ou choisis un autre modèle dans les réglages du tuteur.';
     case 'network':
       return 'Impossible de joindre le fournisseur. Vérifie ta connexion.';
     case 'server_error':
@@ -591,6 +592,13 @@ export function useAiTutor(opts: UseAiTutorOpts): UseAiTutorState {
       const checked = sanitizeUserInput(text);
       if (!checked.ok) {
         setError({ code: 'invalid_input', safeMessage: safeMessageFor('invalid_input') });
+        return false;
+      }
+
+      // A withdrawn provider (`OFFERED_PROVIDERS`) never gets a question, even if
+      // a caller still passes it: its key is not even read.
+      if (!OFFERED_PROVIDERS.includes(provider)) {
+        setError({ code: 'no_key', safeMessage: safeMessageFor('no_key') });
         return false;
       }
 

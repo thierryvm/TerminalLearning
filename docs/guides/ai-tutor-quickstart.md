@@ -94,9 +94,9 @@ Le tuteur strippe automatiquement les commandes destructives connues (`rm -rf /`
 
 Le tuteur a détecté que la réponse de l'IA contenait quelque chose qui ressemblait à une clé API et l'a **automatiquement masquée**. Par précaution, **révoque cette clé** chez ton provider (la même page où tu l'as créée propose un bouton "Revoke"), puis crée-en une nouvelle.
 
-### « Le fournisseur a bloqué cette question »
+### « Le fournisseur a refusé cette question »
 
-Un filtre de sécurité du fournisseur a arrêté la question, souvent sur un sujet de piratage. Ta clé n'est pas en cause : reformule, ou choisis un autre modèle dans `Paramètres IA`.
+C'est souvent son filtre de sécurité, sur un sujet de piratage. Ta clé n'est pas en cause : reformule, ou choisis un autre modèle dans `Paramètres IA`.
 
 ### Erreur "invalid_key"
 

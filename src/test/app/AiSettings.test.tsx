@@ -153,6 +153,7 @@ describe('AiSettings — a key of a provider that is no longer offered', () => {
     expect(within(row).getAllByRole('button')).toHaveLength(1);
     await user.click(within(row).getByRole('button', { name: /^Oublier$/ }));
     await waitFor(() => expect(screen.queryByText(label)).not.toBeInTheDocument());
+    expect(screen.getByRole('region', { name: /Clés API par fournisseur/ })).toHaveFocus();
   });
 });
 

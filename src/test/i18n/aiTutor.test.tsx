@@ -220,13 +220,11 @@ describe('AI tutor panel: the same in both languages', () => {
     expect((await screen.findByRole('alert')).textContent).toBe('The key is empty.');
   });
 
-  it('for each provider of the key form, OpenAI and its warning included', async () => {
+  it('for each provider of the key form', async () => {
     for (const provider of PROVIDERS) {
       await sameInBoth((locale) => inLocale(locale, <AiKeySetup provider={provider} onSaved={() => {}} />));
       cleanup();
     }
-    const { container } = inLocale('en', <AiKeySetup provider="openai" onSaved={() => {}} />);
-    expect(container.textContent).toContain('use OpenRouter instead — it offers the same GPT models (openai/gpt-4o-mini…) without this limitation.');
   });
 
   it('in conversation, before the first question and after a refused key', async () => {

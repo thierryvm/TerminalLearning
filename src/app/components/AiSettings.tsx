@@ -26,6 +26,7 @@ import { useNoIndex } from '@/app/hooks/useNoIndex';
 import {
   useCallback,
   useEffect,
+  useRef,
   useState,
 } from 'react';
 import { Link } from 'react-router';
@@ -112,6 +113,7 @@ export function AiSettings() {
   const t = AI_SETTINGS_COPY[locale];
   const [statuses, setStatuses] = useState<readonly ProviderStatus[]>([]);
   const [consent, setConsent] = useState<ConsentRecord | null>(null);
+  const keysSectionRef = useRef<HTMLElement>(null);
   const [editingProvider, setEditingProvider] = useState<Provider | null>(null);
   /** Provider whose last model choice could not be stored (storage blocked). */
   const [modelSaveError, setModelSaveError] = useState<Provider | null>(null);
@@ -151,6 +153,9 @@ export function AiSettings() {
       await kmForgetKey(p);
       if (editingProvider === p) setEditingProvider(null);
       await refresh();
+      // The whole row of a withdrawn provider goes away with its button: keep
+      // the keyboard focus in the section.
+      if (!isOffered(p)) keysSectionRef.current?.focus();
     },
     [editingProvider, refresh],
   );
@@ -225,7 +230,7 @@ export function AiSettings() {
           }
         />
 
-        <section aria-labelledby="ai-settings-keys" className="mb-10">
+        <section ref={keysSectionRef} tabIndex={-1} aria-labelledby="ai-settings-keys" className="mb-10 outline-none">
           <TileHeading id="ai-settings-keys" icon={KeyRound} accent="emerald" title={t.keysTitle} />
           <ul className="space-y-3">
             {shown.map((s) => (
@@ -254,19 +259,21 @@ export function AiSettings() {
                     </p>
                   </div>
                   <div className="flex shrink-0 flex-wrap gap-2">
-                    {isOffered(s.provider) && <Button
-                      type="button"
-                      variant="emerald-soft"
-                      size="sm"
-                      onClick={() =>
-                        setEditingProvider((cur) => (cur === s.provider ? null : s.provider))
-                      }
-                      aria-expanded={editingProvider === s.provider}
-                      aria-controls={`ai-settings-editor-${s.provider}`}
-                      className="min-h-11 text-xs sm:min-h-8"
-                    >
-                      {s.configured ? t.edit : t.configure}
-                    </Button>}
+                    {isOffered(s.provider) && (
+                      <Button
+                        type="button"
+                        variant="emerald-soft"
+                        size="sm"
+                        onClick={() =>
+                          setEditingProvider((cur) => (cur === s.provider ? null : s.provider))
+                        }
+                        aria-expanded={editingProvider === s.provider}
+                        aria-controls={`ai-settings-editor-${s.provider}`}
+                        className="min-h-11 text-xs sm:min-h-8"
+                      >
+                        {s.configured ? t.edit : t.configure}
+                      </Button>
+                    )}
                     {s.configured && (
                       <DestructiveActionButton
                         onClick={() => void onForget(s.provider)}

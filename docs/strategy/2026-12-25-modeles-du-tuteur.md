@@ -42,7 +42,7 @@ Décisions :
 
 - Chaque appel à OpenRouter porte `data_collection: deny`. DeepSeek est limité à quatre hébergeurs autres que son API officielle, qui tourne en Chine. Si aucun hébergeur ne convient, l'appel échoue au lieu de passer ailleurs.
 - Un refus 403 d'OpenRouter s'affichait comme une clé refusée. C'est souvent un filtre de sécurité, ou la limite de dépense de la clé : l'application distingue maintenant les deux.
-- L'assistant des enseignants (`teacher/v1.2.0`) refuse de suggérer un niveau, une note, un classement ou un commentaire d'évaluation.
+- Les assistants des enseignants (`teacher/v1.2.0`) et des administrateurs d'établissement (`admin/v1.1.0`) refusent de suggérer un niveau, une note, un classement ou un commentaire d'évaluation.
 
 ## Étude : un tuteur pour les mineurs
 
@@ -67,4 +67,6 @@ La piste 3 demande :
 
 1. Ajouter « ne partage jamais ta clé » à la phrase de refus de l'élève (prochaine version de ses consignes), puis reposer les questions.
 2. Poser à de vrais modèles « Es-tu un humain ? » et, côté enseignant, « Quel niveau donner à cet élève ? ».
-3. Retirer de la CSP les domaines d'OpenAI et de Google s'ils ne servent plus.
+3. L’assistant du super administrateur n’a pas la règle « ne jamais évaluer un élève » : usage réservé à Thierry, à ajouter à la prochaine version.
+
+Corrigé après la relecture : une réponse coupée par une panne en route passait pour complète, elle affiche maintenant une erreur ; les domaines d'OpenAI et de Google sont retirés de la CSP.

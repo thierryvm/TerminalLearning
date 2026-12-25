@@ -11,7 +11,7 @@
  *  - Only ids listed here can be stored. A stored value that is not in the
  *    list (a model Google or Anthropic has shut down since, a hand-edited
  *    value) is removed and the default applies again.
- *  - Providers without a list (OpenAI) keep the env override / default only.
+ *  - OpenAI has no list and Gemini's is unused: neither is offered (`meta.ts`).
  *
  * The choice is not a secret: it lives in plain localStorage under
  * `MODEL_KEY_PREFIX + provider`, and `clearAiSessionData()` removes it at

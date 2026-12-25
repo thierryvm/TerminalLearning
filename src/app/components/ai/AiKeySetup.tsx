@@ -77,7 +77,6 @@ export function AiKeySetup({ provider, onSaved, className }: AiKeySetupProps) {
 
   const expectedPrefix = PROVIDER_PREFIX_HINT[provider];
   const providerHint = t.providerHelp[provider];
-  const openaiNeedsProxy = provider === 'openai';
 
   // Reset transient encrypt-mode state when the user switches off the toggle so
   // a previously typed passphrase is not silently held in memory while the
@@ -168,17 +167,6 @@ export function AiKeySetup({ provider, onSaved, className }: AiKeySetupProps) {
           {expectedPrefix}
         </code>
       </p>
-
-      {openaiNeedsProxy && (
-        <div
-          role="alert"
-          className="rounded border border-yellow-500/30 bg-yellow-500/10 p-2 text-xs text-yellow-300"
-        >
-          <Rich text={t.openaiBefore} />
-          <code>openai/gpt-4o-mini</code>
-          {t.openaiAfter}
-        </div>
-      )}
 
       <label htmlFor={keyInputId} className="sr-only">
         {t.keyLabel(PROVIDER_LABELS[provider])}

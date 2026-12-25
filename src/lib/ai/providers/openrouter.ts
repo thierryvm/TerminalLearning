@@ -95,6 +95,8 @@ const APP_TITLE = 'Terminal Learning Tutor';
 const APP_REFERER = 'https://terminallearning.dev';
 
 interface DeltaFrame {
+  /** Set when the host fails after the answer has started (HTTP stays 200). */
+  error?: { code?: unknown };
   choices?: Array<{ delta?: { content?: string; role?: string } }>;
 }
 
@@ -114,7 +116,7 @@ function statusToCode(status: number): ChatErrorCode {
 /**
  * OpenRouter answers 403 both when a safety filter blocks the question and when
  * the key's own spending limit is reached (`metadata.limit_source`); a refused
- * key is a 401. Only that field is read: the body never reaches the UI.
+ * key is a 401. The message for `blocked` says "often", since the cause is not certain. Only that field is read: the body never reaches the UI.
  * https://openrouter.ai/docs/api/reference/errors-and-debugging
  */
 function forbiddenToCode(body: string): ChatErrorCode {
@@ -140,13 +142,22 @@ async function* parseOpenAiStream(
       await safeCancel(reader);
       return;
     }
+    let json: DeltaFrame | null;
     try {
-      const json = JSON.parse(frame.data) as DeltaFrame;
-      const content = json.choices?.[0]?.delta?.content;
-      if (typeof content === 'string' && content.length > 0) yield content;
+      json = JSON.parse(frame.data) as DeltaFrame | null;
     } catch {
       // Malformed JSON — skip this frame, continue the stream.
+      continue;
     }
+    if (json?.error) {
+      // Without this, a cut answer would look like a complete one.
+      await safeCancel(reader);
+      const status = typeof json.error.code === 'number' ? json.error.code : 502;
+      const code = status === 403 ? 'blocked' : statusToCode(status);
+      throw new ChatError(code, 'Provider returned an error.', status);
+    }
+    const content = json?.choices?.[0]?.delta?.content;
+    if (typeof content === 'string' && content.length > 0) yield content;
   }
 }
 
