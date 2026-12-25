@@ -1,65 +1,51 @@
-# Processus — Demande de données RGPD
+# Processus : demande de données RGPD
 
-> Audience : super admin
-> Base légale : RGPD Articles 15 (accès), 17 (effacement), 20 (portabilité)
-> Délai légal : 30 jours calendaires maximum
+> Audience : super admin. Relu le 26 décembre 2026 d'après les migrations 001 à 062.
+> Base légale : RGPD, articles 15 (accès), 16 (rectification), 17 (effacement), 20 (portabilité).
+> Délai : un mois. Deux mois de plus si la demande est complexe, à condition de prévenir la personne pendant le premier mois (article 12).
 
-## Article 15 — Droit d'accès (export des données)
+Il n'existe pas encore de bouton pour télécharger ses données ou supprimer son compte : tout passe par une demande.
 
-L'utilisateur peut demander l'export de toutes ses données via :
+## 1. Vérifier qui demande
 
-- Profil → Zone danger → Télécharger mes données (automatique)
-- Email à l'adresse de contact → traitement manuel sous 30 jours
+- La demande vient de l'adresse e-mail du compte : c'est suffisant.
+- Elle vient d'ailleurs, ou d'un parent : demander une confirmation depuis l'adresse du compte. Ne jamais demander une copie de carte d'identité par réflexe.
+- Élève suivi par une école : la prévenir si elle est responsable de cet usage.
 
-**Données à exporter :**
+## 2. Donner une copie (articles 15 et 20)
 
-```sql
-SELECT p.*, pr.*, b.*, qr.*
-FROM profiles p
-LEFT JOIN progress pr ON pr.user_id = p.id
-LEFT JOIN badges b ON b.user_id = p.id
-LEFT JOIN quiz_results qr ON qr.user_id = p.id
-WHERE p.id = '<user_uuid>';
--- Format : JSON ou CSV selon la demande
-```
+Exporter en JSON les lignes de la personne, dans l'éditeur SQL de Supabase, table par table :
 
-**NE PAS inclure :** audit_log (données internes), adresses IP
-**Clé API AI Tutor :** stockée uniquement côté client (localStorage ou IndexedDB chiffrée — voir ADR-002 / ADR-005). Aucune donnée serveur à exporter. L'utilisateur peut la révoquer via `/app/settings` → "Oublier ma clé".
+| Table | Colonne |
+|---|---|
+| `profiles` | `id` |
+| `progress`, `certificates`, `certificate_issues`, `career_exam_results`, `support_tickets`, `support_ticket_events` | `user_id` |
+| `class_enrollments`, `class_evaluations` | `student_id` |
+| `classes`, `class_evaluations` | `teacher_id` |
+| `lti_account_links`, `lti_course_grants`, `lti_course_enrolments` | `user_id` |
 
-## Article 17 — Droit à l'effacement
+Ajouter l'e-mail et les dates du compte (`auth.users`, jamais le mot de passe haché) et les captures du bucket `support_screenshots`, dossier `<uuid>/`.
 
-```sql
--- Dans cet ordre strict (respecter les FK) :
-DELETE FROM ai_consent WHERE user_id = '<uuid>';
-DELETE FROM quiz_results WHERE user_id = '<uuid>';
-DELETE FROM badges WHERE user_id = '<uuid>';
-DELETE FROM class_enrollments WHERE student_id = '<uuid>';
-DELETE FROM teacher_notes WHERE student_id = '<uuid>' OR teacher_id = '<uuid>';
-DELETE FROM progress WHERE user_id = '<uuid>';
--- Supprimer avatar Supabase Storage : bucket avatars / <uuid>
--- Puis :
-DELETE FROM profiles WHERE id = '<uuid>';
--- Le compte Supabase Auth est supprimé automatiquement en cascade
-```
+- Retirer ce qui concerne une autre personne, par exemple le nom d'un élève dans la classe d'un enseignant.
+- La clé du tuteur IA reste dans le navigateur (ADR-002, ADR-005) : rien à exporter.
+- Nouvelle table avec une personne dedans : l'ajouter ici et dans `/privacy`.
 
-> **Clé API AI Tutor** : pas de suppression serveur nécessaire — la clé est stockée côté client (ADR-002 / ADR-005). L'utilisateur la révoque via `/app/settings` ou en vidant le storage de son navigateur.
+## 3. Supprimer un compte (article 17)
 
-**Logger dans audit_log :**
+Proposer une copie avant. L'action est définitive.
 
-```sql
-INSERT INTO audit_log (actor_id, action, target_id, metadata)
-VALUES ('<admin_uuid>', 'gdpr_erasure', '<user_uuid>',
-        '{"requested_at": "<date>", "requester_email": "<email>"}');
-```
+1. Supabase, Storage, `support_screenshots` : supprimer le dossier `<uuid>/`. À faire en premier, car Supabase refuse de supprimer un compte qui possède encore des fichiers.
+2. Supabase, Authentication, Users : supprimer le compte. Les lignes liées partent en cascade. Une classe d'école est conservée pour l'école, sans son enseignant.
+3. Boîte e-mail de l'administrateur : supprimer les signalements reçus de cette personne.
+4. Vérifier que `profiles` ne contient plus l'identifiant, puis répondre à la personne.
 
-## Article 20 — Portabilité
+Le journal des rôles (`admin_audit_log`) reste, sans lien vers le compte de l'auteur de l'action. Resend garde ses e-mails 30 jours, Sentry ses rapports 30 jours.
 
-Mêmes données qu'Article 15, format JSON machine-readable.
+## 4. Violation de données (articles 33 et 34)
 
-## Notification CNIL (incident de sécurité)
-
-Si des données personnelles sont exposées :
-
-- Délai : 72 heures maximum après détection
-- Formulaire : notifications.cnil.fr
-- Contenu : nature de la violation, données concernées, mesures prises
+- Autorité compétente : l'**Autorité de protection des données** belge, pas la CNIL.
+- Délai : 72 heures après en avoir pris connaissance, sauf si le risque pour les personnes est improbable.
+- Formulaire : à chercher sur <https://www.autoriteprotectiondonnees.be>, rubrique professionnels.
+- Contenu : nature de la violation, données et personnes concernées, conséquences, mesures prises.
+- Risque élevé : prévenir aussi les personnes, sans attendre.
+- Noter chaque violation, même quand elle n'est pas notifiée.

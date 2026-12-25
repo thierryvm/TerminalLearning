@@ -10,6 +10,7 @@ import { getAgeBlockedUntil, isAgeVerified } from '../../../lib/auth/ageGate';
 import { AUTH_COPY } from '../../i18n/auth';
 import { useLocale } from '../../i18n/locale';
 import { consumeReturnLanguage, rememberReturnLanguage } from '../../i18n/returnLanguage';
+import { PRIVACY_PATH, TERMS_PATH } from '../../i18n/legalPages';
 import { localizePath } from '../../i18n/paths';
 import { consumeReturnTo } from '../../../lib/auth/returnToStorage';
 import { authMessage, emailSchema, passwordProblem } from '../../../lib/auth/authMessages';
@@ -417,6 +418,14 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
               >
                 {mode === 'login' ? t.createAccount : t.signIn}
               </Button>
+            </p>
+            {/* Shown when signing in too: a first GitHub or Google sign-in creates the account. */}
+            <p className="mt-2 text-center text-xs leading-relaxed text-[var(--github-text-secondary)]">
+              {t.terms.before}
+              <a href={localizePath(TERMS_PATH, locale)} target="_blank" rel="noopener" className={TEXT_LINK_CLASS}>{t.terms.link}</a>
+              {t.terms.between}
+              <a href={localizePath(PRIVACY_PATH, locale)} target="_blank" rel="noopener" className={TEXT_LINK_CLASS}>{t.terms.privacy}</a>
+              {t.terms.after}
             </p>
           </>
         )}

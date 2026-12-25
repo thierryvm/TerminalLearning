@@ -9,28 +9,10 @@
  */
 import type { ReactNode } from 'react';
 import type { Locale } from './locale';
+import { A, B, Mail, P } from './legalMarkup';
 
-/** Emphasis in the page's primary colour. */
-const B = ({ children }: { children: ReactNode }) => <strong className="text-[var(--github-text-primary)]">{children}</strong>;
 /** Inline code. */
 const C = ({ children }: { children: ReactNode }) => <code className="text-emerald-400 text-sm">{children}</code>;
-/** External link, opened in a new tab. */
-const A = ({ href, spaced, children }: { href: string; spaced?: boolean; children: ReactNode }) => (
-  <a
-    href={href}
-    target="_blank"
-    rel="noopener noreferrer"
-    className={spaced ? 'text-emerald-400 hover:text-emerald-300 ml-1 underline break-words [overflow-wrap:anywhere]' : 'text-emerald-400 hover:text-emerald-300 underline'}
-  >
-    {children}
-  </a>
-);
-/** The privacy contact address, as a mail link (same element in both languages). */
-const Mail = () => (
-  <a href="mailto:thierryvm@hotmail.com" className="text-emerald-400 hover:text-emerald-300 underline">
-    thierryvm@hotmail.com
-  </a>
-);
 const Covered = ({ children }: { children: ReactNode }) => <strong className="text-emerald-400">{children}</strong>;
 const NotCovered = ({ children }: { children: ReactNode }) => <strong className="text-[var(--github-red)]">{children}</strong>;
 
@@ -52,14 +34,17 @@ const LINKS = {
 const fr = {
   back: 'Retour',
   title: 'Politique de confidentialité',
-  updated: 'Dernière mise à jour : 25 décembre 2026',
+  updated: 'Dernière mise à jour : 26 décembre 2026',
   s1: {
     title: '1. Responsable du traitement',
     body: (
       <>
+        Le responsable du traitement est <B>Thierry Vanmeeteren</B>, personne physique, Belgique :
+        c'est la personne qui décide de ce que le site fait de tes données. Pour lui écrire : <Mail />.
         Terminal Learning est un projet open source personnel hébergé sur GitHub
         (<C>github.com/thierryvm/TerminalLearning</C>)
-        et déployé via Vercel. Il n'est pas géré par une entité commerciale.
+        et déployé via Vercel. Il n'est pas géré par une entité commerciale. Voir aussi
+        les <P to="/mentions-legales">mentions légales</P> et les <P to="/conditions">conditions d'utilisation</P>.
       </>
     ) as ReactNode,
   },
@@ -73,7 +58,7 @@ const fr = {
     ) as ReactNode,
     anonTitle: 'Sans compte (par défaut)',
     anon: [
-      <>Aucune donnée personnelle n'est collectée par Terminal Learning.</>,
+      <>Nous ne te demandons ni nom ni adresse e-mail, et nous n'enregistrons rien qui dise qui tu es. Comme pour tout site, l'hébergeur reçoit ton <B>adresse IP</B> dans ses journaux techniques. Nous mesurons aussi l'audience et les erreurs, sans cookie (voir §3).</>,
       <>Ta progression est stockée <B>localement</B> dans ton navigateur
         (<C>localStorage</C>) — elle ne quitte pas ton appareil.</>,
       <>Tes réglages restent eux aussi sur cet appareil, sans être envoyés : l'environnement choisi, l'accès libre, le look gardé pour ton terminal
@@ -98,7 +83,7 @@ const fr = {
       <>Les <B>attestations</B> que tu crées depuis ta page Profil : le nom que tu choisis d'y afficher, la date, la liste des leçons vérifiées par le serveur (avec l'environnement, sans l'heure) et les niveaux de parcours métier validés (avec l'environnement et le jour), figés à ce moment-là. Toute personne qui a le lien d'une attestation peut la consulter ; elle n'est pas référencée par les moteurs de recherche. Tu peux la supprimer à tout moment, et la suppression de ton compte les efface toutes.</>,
       <>Les <B>épreuves de parcours</B> que tu réussis : les commandes tapées pendant l'épreuve sont envoyées à notre serveur qui les rejoue, sans les enregistrer. Seuls l'épreuve réussie, la date de ta première réussite, l'environnement, le numéro de la tentative et le nombre de réussites sont gardés. Toi seul les vois, sauf si tu crées une attestation : l'épreuve, l'environnement et le jour y deviennent visibles pour qui a le lien. La suppression de ton compte les efface.</>,
       <>Si ton école te fait ouvrir Terminal Learning depuis son <B>Moodle</B> : l'identifiant que Moodle donne à ton compte d'élève, relié à ton compte Terminal Learning une fois que tu l'as confirmé, et l'adresse de la colonne du carnet de notes de l'activité. Après chaque leçon vérifiée par le serveur, ta note (leçons vérifiées sur le total des leçons) part avec cet identifiant vers le Moodle de ton école, et nulle part ailleurs. Nous ne gardons ni ton nom ni ton adresse e-mail Moodle. Si l'enseignant a relié son cours Moodle à une de ses classes, tu rejoins cette classe automatiquement, une seule fois (voir « Classes » ci-dessous). Nous gardons aussi les dates de la liaison et du dernier lancement, les identifiants du cours et de l'activité Moodle et, si un autre compte reprend ce lien Moodle, la trace de ce changement. Tu peux défaire ce lien depuis ta page Profil : le lien et les colonnes du carnet de notes sont effacés, et plus rien n'est envoyé. La suppression de ton compte fait de même.</>,
-      <>Si tu envoies un <B>signalement</B> depuis « Aide & feedback » : son type, ta description et, si tu en joins une, une capture d'écran (stockage privé chez Supabase). Seul l'administrateur du site les lit. Pour le prévenir, ta description lui est aussi envoyée par e-mail via <A href={LINKS.resend}>Resend</A> (Resend Inc., États-Unis, adhérent au cadre de protection des données UE–États-Unis). Évite d'y mettre des informations personnelles dont il n'a pas besoin. Sa réponse est gardée avec ton signalement et s'affiche dans « Mes signalements », sans e-mail ; il voit si tu as ouvert cette page depuis.</>,
+      <>Si tu envoies un <B>signalement</B> depuis « Aide & feedback » : son type, ta description et, si tu en joins une, une capture d'écran (stockage privé chez Supabase). Seul l'administrateur du site les lit. Pour le prévenir, ta description lui est aussi envoyée par e-mail via <A href={LINKS.resend}>Resend</A> (Plus Five Five, Inc., États-Unis, adhérent au cadre de protection des données UE–États-Unis), qui garde cet e-mail 30 jours. Évite d'y mettre des informations personnelles dont il n'a pas besoin. Sa réponse est gardée avec ton signalement et s'affiche dans « Mes signalements », sans e-mail ; il voit si tu as ouvert cette page depuis.</>,
     ] as ReactNode[],
     classesTitle: 'Classes',
     classes: (
@@ -111,10 +96,29 @@ const fr = {
         Si tu demandes l'accès enseignant, la <B>note que tu écris</B> (où et quoi tu enseignes, 300 caractères au plus) et ton nom d'affichage sont lus par la personne qui valide les demandes : l'équipe Terminal Learning, ou le responsable de ton établissement. La note est effacée dès que la demande est traitée (acceptée ou refusée) ou que tu la retires. Si tu donnes le <B>code de ton école</B>, ta demande part à la personne qui la gère : elle voit ton <B>adresse e-mail</B> tant que ta demande attend, pour te reconnaître, et plus ensuite. Une fois ton compte relié à l'école, elle voit ton profil (nom d'affichage, rôle, date de création), les classes que tu y donnes, leurs élèves et tes évaluations, et peut te retirer l'accès enseignant. Les classes que tu crées pour l'école lui restent si tu pars ou si tu supprimes ton compte, avec les évaluations que tu y as écrites. Si tu gères une école, l'équipe Terminal Learning voit ton adresse e-mail, la date de création de ton compte et ta façon de te connecter (Google, GitHub ou e-mail), pour vérifier que c'est bien toi. Nommer, accepter ou retirer quelqu'un laisse une trace dans un journal que seule cette équipe peut lire ; il garde l'identifiant technique du compte, sans nom ni adresse, même après sa suppression.
       </>
     ) as ReactNode,
+    purposesTitle: 'Pourquoi, sur quelle base et combien de temps',
+    purposes: [
+      <><B>Ton compte</B>, ta progression, tes classes, tes épreuves, tes attestations et tes signalements : pour rendre le service que tu demandes en créant un compte (exécution du contrat, c'est-à-dire des <P to="/conditions">conditions d'utilisation</P>). Gardés jusqu'à la suppression de ton compte, sauf ce que tu effaces avant et les exceptions du §6.</>,
+      <><B>L'e-mail qui nous prévient d'un signalement</B> : même base. L'administrateur l'efface de sa boîte quand le signalement est réglé, ou quand tu demandes la suppression de ton compte.</>,
+      <><B>La date de l'écran d'âge</B> : pour ne pas ouvrir de compte à un enfant de moins de 13 ans et pouvoir le prouver (intérêt légitime). Gardée avec ton compte.</>,
+      <><B>Les journaux techniques de l'hébergeur</B>, dont l'adresse IP : pour garder le site disponible et repousser les attaques (intérêt légitime). Leur durée est fixée par Vercel ; nous n'en faisons pas de copie.</>,
+      <><B>La mesure d'audience et de vitesse</B> : pour savoir quelles pages servent et lesquelles sont lentes (intérêt légitime). Tu peux en sortir d'un clic au §3.</>,
+      <><B>Les rapports d'erreur</B> : pour trouver et réparer les pannes (intérêt légitime). Gardés 30 jours.</>,
+      <><B>Le journal des rôles</B> : pour savoir qui a donné ou retiré un accès aux données d'élèves (intérêt légitime). Gardé tant que le site existe, sans nom ni adresse.</>,
+      <><B>Le tuteur IA</B> : sur ton consentement, valable 12 mois (voir §4).</>,
+      <><B>Les dons</B> : pour savoir ce que le projet reçoit et respecter la loi (intérêt légitime et obligations légales). Gardés le temps que la loi l'exige.</>,
+      <><B>Tes demandes sur tes droits</B> : parce que la loi nous oblige à y répondre. Gardées le temps de les traiter.</>,
+    ] as ReactNode[],
+    purposesEnd: (
+      <>
+        Rien n'est obligatoire : sans adresse e-mail, nous ne pouvons pas ouvrir de compte, mais toutes les leçons restent accessibles.
+        Tes données ne sont ni vendues ni utilisées pour de la publicité, et aucun programme ne prend seul une décision qui aurait des effets juridiques pour toi.
+      </>
+    ) as ReactNode,
     minorsTitle: 'Mineurs',
     minors: (
       <>
-        En Belgique, l'âge du consentement numérique est fixé à <B>13 ans</B>. En dessous de cet âge, <B>nous ne créons pas de compte</B> : un écran demande ta date de naissance avant toute inscription, et l'inscription est refusée sous 13 ans. Cette date est vérifiée dans ton navigateur et n'est jamais transmise à nos serveurs. Si l'inscription est acceptée, seule la date à laquelle cet écran a été validé est enregistrée avec ton compte. Si elle est refusée, ton navigateur garde uniquement, sur ton appareil, la date à partir de laquelle elle redeviendra possible, et l'efface dès ta première visite à partir de ce jour-là. L'usage anonyme reste accessible sans condition d'âge et donne accès à la totalité des leçons.
+        En Belgique, l'âge du consentement numérique est fixé à <B>13 ans</B>. En dessous de cet âge, <B>nous ne créons pas de compte</B> : un écran demande ta date de naissance avant toute inscription, et l'inscription est refusée sous 13 ans. Cette date est vérifiée dans ton navigateur et n'est jamais transmise à nos serveurs. Si l'inscription est acceptée, seule la date à laquelle cet écran a été validé est enregistrée avec ton compte. Si elle est refusée, ton navigateur garde uniquement, sur ton appareil, la date à partir de laquelle elle redeviendra possible, et l'efface dès ta première visite à partir de ce jour-là. L'usage anonyme reste accessible sans condition d'âge et donne accès à la totalité des leçons. Si tu as moins de 18 ans, lis cette page avec un parent si quelque chose n'est pas clair : cette personne peut nous écrire pour voir, corriger ou faire supprimer tes données.
       </>
     ) as ReactNode,
   },
@@ -128,7 +132,8 @@ const fr = {
         navigateur) à des fins de sécurité et de performance, conformément à sa{' '}
         <A href={LINKS.vercel}>politique de confidentialité</A>.
         Vercel adhère au cadre de protection des données UE–États-Unis (EU–U.S.
-        Data Privacy Framework) pour l'encadrement des transferts hors UE.
+        Data Privacy Framework) pour l'encadrement des transferts hors UE. Vercel traite aussi
+        ces données pour ses propres besoins, comme la sécurité de sa plateforme, et en est alors responsable.
       </>
     ) as ReactNode,
     supabaseTitle: 'Supabase (comptes & synchronisation) — uniquement si tu crées un compte',
@@ -139,8 +144,10 @@ const fr = {
         <A href={LINKS.supabase}>Supabase</A>{' '}
         (Supabase Pte. Ltd, Singapour), agissant comme sous-traitant. La base de
         données est hébergée dans l'Union européenne (région <C>eu-west-1</C>, Irlande).
-        Supabase recourt à des sous-traitants d'infrastructure (Amazon Web Services,
-        Google, Cloudflare, Fly.io, Upstash) ; les transferts de données hors UE
+        Cet engagement porte sur la base et ses sauvegardes : les captures d'écran, les journaux
+        techniques et l'assistance peuvent être traités ailleurs.
+        Supabase recourt à des sous-traitants d'hébergement (Amazon Web Services,
+        Google, Cloudflare, Vercel, Upstash) ; les transferts de données hors UE
         sont encadrés par les clauses contractuelles types de l'UE (2021/914),
         conformément à son{' '}
         <A href={LINKS.supabaseDpa}>accord de traitement des données</A>.
@@ -167,7 +174,10 @@ const fr = {
         de la vitesse des pages, sans cookie non plus) et Sentry (suivi des erreurs techniques
         et d'un échantillon des temps de chargement ; les rapports passent par notre propre
         domaine, sont reçus dans l'UE et sont purgés des informations personnelles comme
-        les adresses e-mail, les clés et les jetons).
+        les adresses e-mail, les clés et les jetons). Pour ne pas compter deux fois la même visite, Vercel
+        calcule une empreinte à partir de la requête et l'efface après 24 heures. Sentry (Functional
+        Software, Inc., États-Unis, adhérent au Data Privacy Framework) garde les rapports 30 jours
+        et peut aussi les traiter aux États-Unis.
       </>
     ) as ReactNode,
     optOut: {
@@ -284,11 +294,11 @@ const fr = {
         Ton navigateur garde ce qui fait fonctionner le site. Dans le <C>localStorage</C> :
         ta progression, tes réglages (dont le refus de la mesure d'audience et le look gardé pour ton terminal), ta session de connexion et le numéro de ton compte si tu es connecté, la date de fin
         d'un refus à l'écran d'âge, l'épreuve de parcours en cours (tes commandes et ton nom dans le terminal, gardés 30 jours
-        pour la reprendre) et, si tu utilises le tuteur IA, ton consentement et ta clé
+        pour la reprendre) et, si tu utilises le tuteur IA, ton consentement, le fournisseur et le modèle choisis, et ta clé
         en mode par défaut. Dans le <C>sessionStorage</C>, effacé à la fermeture de l'onglet :
         la validation de l'écran d'âge, le terminal des leçons commencées (tes commandes, ce qu'il affiche et ton nom dans le terminal, pour le retrouver en revenant d'une autre page) et, si tu arrives depuis Moodle, le ticket de connexion le temps de relier ton compte. Si tu as oublié ton mot de passe, ton adresse et le numéro de ton compte y restent aussi ; la langue et la page où tu allais sont gardées dans le <C>localStorage</C>, car le lien reçu ouvre un nouvel onglet. Dans <C>IndexedDB</C> : ta clé, si tu as choisi le mode chiffré.
         Si tu arrives depuis Moodle, de petits cookies techniques de 10 minutes au plus servent à vérifier que la connexion vient bien de ton navigateur, puis sont effacés ou expirent.
-        Rien de tout cela ne sert à te suivre. Ce qui quitte ton appareil est décrit aux §2 et §3.
+        Rien de tout cela ne sert à te suivre : c'est ce qu'il faut pour rendre le service que tu demandes, et c'est pourquoi le site n'affiche pas de bandeau de consentement. Ce qui est dans le <C>localStorage</C> y reste jusqu'à ce que tu l'effaces dans ton navigateur, sauf quand une durée est indiquée. Ce qui quitte ton appareil est décrit aux §2 et §3.
       </>
     ) as ReactNode,
   },
@@ -305,9 +315,9 @@ const fr = {
     rights: [
       <><B>Droit d'accès</B> : consulter les données te concernant.</>,
       <><B>Droit de rectification</B> : corriger des données inexactes.</>,
-      <><B>Droit à l'effacement</B> : supprimer tes données locales via les paramètres de ton navigateur.</>,
-      <><B>Droit à la portabilité</B> : exporter tes données de progression depuis ton navigateur.</>,
-      <><B>Droits d'opposition et de limitation</B> : demander que nous arrêtions ou limitions un traitement.</>,
+      <><B>Droit à l'effacement</B> : effacer tes données locales dans les paramètres de ton navigateur, et nous demander de supprimer ton compte.</>,
+      <><B>Droit à la portabilité</B> : nous demander une copie de tes données dans un fichier réutilisable.</>,
+      <><B>Droits d'opposition et de limitation</B> : demander que nous arrêtions ou limitions un traitement, en particulier ceux qui reposent sur notre intérêt légitime.</>,
       <><B>Retrait du consentement</B> : pour le tuteur IA, à tout moment depuis la page paramètres.</>,
     ] as ReactNode[],
     account: (
@@ -331,6 +341,8 @@ const fr = {
         <A href={LINKS.issues} spaced>
           github.com/thierryvm/TerminalLearning/issues
         </A>. Les issues sont publiques : n'y mets jamais de données personnelles.
+        C'est gratuit, et nous répondons <B>dans un délai d'un mois</B>. Si une demande est complexe, nous te prévenons
+        dans ce délai qu'il faut plus de temps, deux mois de plus au maximum. Nous pouvons te demander de confirmer que le compte est bien le tien.
       </>
     ) as ReactNode,
   },
@@ -343,8 +355,10 @@ const fr = {
         <A href={LINKS.apd} spaced>
           autoriteprotectiondonnees.be
         </A>.
+        Son adresse : rue de la Presse 35, 1000 Bruxelles.
         Tu peux introduire une plainte auprès de cette autorité si tu estimes que
-        tes droits ne sont pas respectés.
+        tes droits ne sont pas respectés ; son site indique si elle reçoit les plaintes en ce moment.
+        Tu peux aussi t'adresser à l'autorité du pays où tu vis ou travailles, ou saisir un juge.
       </>
     ) as ReactNode,
   },
@@ -373,14 +387,17 @@ const en: PrivacyCopy = {
   back: 'Back',
   title: 'Privacy policy',
   // The French page is the reference text: say so where a reader looks for the date.
-  updated: 'Last updated: 25 December 2026. Translated from the French version, which prevails.',
+  updated: 'Last updated: 26 December 2026. Translated from the French version, which prevails.',
   s1: {
     title: '1. Data controller',
     body: (
       <>
+        The data controller is <B>Thierry Vanmeeteren</B>, a private individual, Belgium:
+        the person who decides what the site does with your data. To write to them: <Mail />.
         Terminal Learning is a personal open source project hosted on GitHub
         (<C>github.com/thierryvm/TerminalLearning</C>)
-        and deployed through Vercel. It is not run by a commercial entity.
+        and deployed through Vercel. It is not run by a commercial entity. See also
+        the <P to="/en/mentions-legales">legal notice</P> and the <P to="/en/conditions">terms of use</P>.
       </>
     ),
   },
@@ -394,7 +411,7 @@ const en: PrivacyCopy = {
     ),
     anonTitle: 'Without an account (the default)',
     anon: [
-      <>No personal data is collected by Terminal Learning.</>,
+      <>We ask you for neither a name nor an email address, and we record nothing that says who you are. As with any site, the host receives your <B>IP address</B> in its technical logs. We also measure the audience and the errors, with no cookie (see §3).</>,
       <>Your progress is stored <B>locally</B> in your browser
         (<C>localStorage</C>) — it does not leave your device.</>,
       <>Your settings also stay on this device and are not sent anywhere: the environment you chose, open access, the look you kept for your terminal
@@ -419,7 +436,7 @@ const en: PrivacyCopy = {
       <>The <B>certificates</B> you create from your Profile page: the name you choose to show on them, the date, the list of lessons the server verified (with the environment, without the time) and the career path levels validated (with the environment and the day), frozen at that moment. Anyone who has the link to a certificate can view it; it is not listed by search engines. You can delete it at any time, and deleting your account erases them all.</>,
       <>The <B>path exams</B> you pass: the commands typed during the exam are sent to our server, which replays them without storing them. Only the exam passed, the date of your first pass, the environment, the attempt number and the number of passes are kept. Only you can see them, unless you create a certificate: the exam, the environment and the day then become visible to anyone who has its link. Deleting your account erases them.</>,
       <>If your school has you open Terminal Learning from its <B>Moodle</B>: the identifier Moodle gives your learner account, linked to your Terminal Learning account once you have confirmed it, and the address of the activity's gradebook column. After each lesson verified by the server, your grade (verified lessons out of all lessons) is sent with that identifier to your school's Moodle, and nowhere else. We keep neither your Moodle name nor your Moodle email address. If the teacher has linked their Moodle course to one of their classes, you join that class automatically, once (see “Classes” below). We also keep the dates of the link and of the last launch, the identifiers of the Moodle course and activity and, if another account takes over this Moodle link, a record of that change. You can undo this link from your Profile page: the link and the gradebook columns are erased, and nothing is sent any more. Deleting your account does the same.</>,
-      <>If you send a <B>report</B> from “Help & feedback”: its type, your description and, if you attach one, a screenshot (private storage at Supabase). Only the site administrator reads them. To alert them, your description is also sent to them by email through <A href={LINKS.resend}>Resend</A> (Resend Inc., United States, a participant in the EU–U.S. Data Privacy Framework). Avoid putting in personal information they do not need. Their reply is kept with your report and shown in “My reports”, without an email; they can see whether you have opened that page since.</>,
+      <>If you send a <B>report</B> from “Help & feedback”: its type, your description and, if you attach one, a screenshot (private storage at Supabase). Only the site administrator reads them. To alert them, your description is also sent to them by email through <A href={LINKS.resend}>Resend</A> (Plus Five Five, Inc., United States, a participant in the EU–U.S. Data Privacy Framework), which keeps that email for 30 days. Avoid putting in personal information they do not need. Their reply is kept with your report and shown in “My reports”, without an email; they can see whether you have opened that page since.</>,
     ],
     classesTitle: 'Classes',
     classes: (
@@ -432,10 +449,29 @@ const en: PrivacyCopy = {
         If you ask for teacher access, the <B>note you write</B> (where and what you teach, 300 characters at most) and your display name are read by whoever reviews requests: the Terminal Learning team, or the person in charge of your institution. The note is erased as soon as the request is handled (accepted or declined) or you withdraw it. If you give your <B>school code</B>, your request goes to the person who manages the school: they see your <B>email address</B> while your request is waiting, to recognise you, and no longer after that. Once your account is linked to the school, they see your profile (display name, role, creation date), the classes you teach there, their students and your assessments, and can remove your teacher access. The classes you create for the school stay with it if you leave or delete your account, with the assessments you wrote there. If you manage a school, the Terminal Learning team sees your email address, the date your account was created and how you sign in (Google, GitHub or email), to check that it is really you. Naming, accepting or removing someone leaves a trace in a log that only that team can read; it keeps the technical identifier of the account, without a name or an address, even after the account is deleted.
       </>
     ),
+    purposesTitle: 'Why, on what basis and for how long',
+    purposes: [
+      <><B>Your account</B>, your progress, your classes, your exams, your certificates and your reports: to provide the service you ask for when you create an account (performance of the contract, that is, the <P to="/en/conditions">terms of use</P>). Kept until your account is deleted, except what you erase before and the exceptions in §6.</>,
+      <><B>The email that tells us about a report</B>: same basis. The administrator erases it from their mailbox when the report is settled, or when you ask for your account to be deleted.</>,
+      <><B>The date of the age screen</B>: to avoid opening an account for a child under 13, and be able to prove it (legitimate interest). Kept with your account.</>,
+      <><B>The technical logs of the host</B>, including the IP address: to keep the site available and fend off attacks (legitimate interest). Vercel sets how long they last; we make no copy of them.</>,
+      <><B>The audience and speed measurement</B>: to know which pages are useful and which are slow (legitimate interest). You can leave it with one click in §3.</>,
+      <><B>The error reports</B>: to find and repair failures (legitimate interest). Kept for 30 days.</>,
+      <><B>The log of roles</B>: to know who gave or removed an access to students' data (legitimate interest). Kept for as long as the site exists, with no name or address.</>,
+      <><B>The AI tutor</B>: on your consent, valid for 12 months (see §4).</>,
+      <><B>Donations</B>: to know what the project receives and to comply with the law (legitimate interest and legal obligations). Kept for as long as the law requires.</>,
+      <><B>Your requests about your rights</B>: because the law requires us to answer them. Kept for the time it takes to handle them.</>,
+    ],
+    purposesEnd: (
+      <>
+        Nothing is mandatory: without an email address, we cannot open an account, but every lesson stays available.
+        Your data is neither sold nor used for advertising, and no program takes alone a decision that would have legal effects for you.
+      </>
+    ),
     minorsTitle: 'Minors',
     minors: (
       <>
-        In Belgium, the age of digital consent is set at <B>13 years</B>. Below that age, <B>we do not create an account</B>: a screen asks for your date of birth before any sign-up, and sign-up is refused under 13. That date is checked in your browser and is never sent to our servers. If the sign-up is accepted, only the date on which that screen was validated is recorded with your account. If it is refused, your browser keeps only, on your device, the date from which it will become possible again, and erases it on your first visit from that day on. Anonymous use remains available with no age condition and gives access to all the lessons.
+        In Belgium, the age of digital consent is set at <B>13 years</B>. Below that age, <B>we do not create an account</B>: a screen asks for your date of birth before any sign-up, and sign-up is refused under 13. That date is checked in your browser and is never sent to our servers. If the sign-up is accepted, only the date on which that screen was validated is recorded with your account. If it is refused, your browser keeps only, on your device, the date from which it will become possible again, and erases it on your first visit from that day on. Anonymous use remains available with no age condition and gives access to all the lessons. If you are under 18, read this page with a parent if anything is unclear: that person can write to us to see, correct or have your data deleted.
       </>
     ),
   },
@@ -449,7 +485,8 @@ const en: PrivacyCopy = {
         configuration) for security and performance purposes, in accordance with its{' '}
         <A href={LINKS.vercel}>privacy policy</A>.
         Vercel adheres to the EU–U.S.
-        Data Privacy Framework, which governs transfers outside the EU.
+        Data Privacy Framework, which governs transfers outside the EU. Vercel also processes
+        this data for its own needs, such as the security of its platform, and is then the controller.
       </>
     ),
     supabaseTitle: 'Supabase (accounts & sync) — only if you create an account',
@@ -460,8 +497,10 @@ const en: PrivacyCopy = {
         <A href={LINKS.supabase}>Supabase</A>{' '}
         (Supabase Pte. Ltd, Singapore), acting as a processor. The
         database is hosted in the European Union (region <C>eu-west-1</C>, Ireland).
-        Supabase uses infrastructure sub-processors (Amazon Web Services,
-        Google, Cloudflare, Fly.io, Upstash); data transfers outside the EU
+        That commitment covers the database and its backups: screenshots, technical
+        logs and support may be processed elsewhere.
+        Supabase uses hosting sub-processors (Amazon Web Services,
+        Google, Cloudflare, Vercel, Upstash); data transfers outside the EU
         are governed by the EU standard contractual clauses (2021/914),
         in accordance with its{' '}
         <A href={LINKS.supabaseDpa}>data processing addendum</A>.
@@ -488,7 +527,10 @@ const en: PrivacyCopy = {
         of page speed, with no cookie either) and Sentry (tracking of technical errors
         and of a sample of loading times; reports go through our own
         domain, are received in the EU and are stripped of personal information such as
-        email addresses, keys and tokens).
+        email addresses, keys and tokens). To avoid counting the same visit twice, Vercel
+        computes a fingerprint from the request and erases it after 24 hours. Sentry (Functional
+        Software, Inc., United States, which adheres to the Data Privacy Framework) keeps the reports for 30 days
+        and may also process them in the United States.
       </>
     ),
     optOut: {
@@ -605,11 +647,11 @@ const en: PrivacyCopy = {
         Your browser keeps what makes the site work. In <C>localStorage</C>:
         your progress, your settings (including opting out of the audience measurement and the look you kept for your terminal), your sign-in session and your account number if you are signed in, the end date
         of a refusal at the age screen, the path exam in progress (your commands and your name in the terminal, kept for 30 days
-        so you can resume it) and, if you use the AI tutor, your consent and your key
+        so you can resume it) and, if you use the AI tutor, your consent, the provider and model you chose, and your key
         in the default mode. In <C>sessionStorage</C>, erased when the tab is closed:
         the validation of the age screen, the terminal of the lessons you started (your commands, what it shows and your name in the terminal, so you find it again after visiting another page) and, if you arrive from Moodle, the sign-in ticket while you link your account. If you forgot your password, your address and your account number stay there too; the language and the page you were going to are kept in <C>localStorage</C>, because the link you receive opens a new tab. In <C>IndexedDB</C>: your key, if you chose the encrypted mode.
         If you arrive from Moodle, small technical cookies lasting 10 minutes at most check that the sign-in really comes from your browser, then are erased or expire.
-        None of this is used to track you. What leaves your device is described in §2 and §3.
+        None of this is used to track you: it is what it takes to provide the service you ask for, and that is why the site shows no consent banner. What is in <C>localStorage</C> stays there until you erase it in your browser, unless a duration is given. What leaves your device is described in §2 and §3.
       </>
     ),
   },
@@ -626,9 +668,9 @@ const en: PrivacyCopy = {
     rights: [
       <><B>Right of access</B>: consult the data concerning you.</>,
       <><B>Right to rectification</B>: correct inaccurate data.</>,
-      <><B>Right to erasure</B>: delete your local data through your browser settings.</>,
-      <><B>Right to data portability</B>: export your progress data from your browser.</>,
-      <><B>Rights to object and to restriction</B>: ask us to stop or restrict a processing.</>,
+      <><B>Right to erasure</B>: erase your local data in your browser settings, and ask us to delete your account.</>,
+      <><B>Right to data portability</B>: ask us for a copy of your data in a reusable file.</>,
+      <><B>Rights to object and to restriction</B>: ask us to stop or restrict a processing, in particular those based on our legitimate interest.</>,
       <><B>Withdrawal of consent</B>: for the AI tutor, at any time from the settings page.</>,
     ],
     account: (
@@ -652,6 +694,8 @@ const en: PrivacyCopy = {
         <A href={LINKS.issues} spaced>
           github.com/thierryvm/TerminalLearning/issues
         </A>. Issues are public: never put personal data in them.
+        It is free, and we answer <B>within one month</B>. If a request is complex, we tell you
+        within that time that we need longer, two more months at most. We may ask you to confirm that the account is really yours.
       </>
     ),
   },
@@ -664,8 +708,10 @@ const en: PrivacyCopy = {
         <A href={LINKS.apd} spaced>
           autoriteprotectiondonnees.be
         </A>.
+        Its address: rue de la Presse 35, 1000 Brussels.
         You can lodge a complaint with this authority if you believe that
-        your rights are not being respected.
+        your rights are not being respected; its site says whether it is receiving complaints at the moment.
+        You can also turn to the authority of the country where you live or work, or go to court.
       </>
     ),
   },

@@ -16,6 +16,8 @@ const ENGLISH_READY: readonly RegExp[] = [
   /^\/guide-enseignant$/,
   /^\/reels$/,
   /^\/privacy$/,
+  /^\/mentions-legales$/,
+  /^\/conditions$/,
   /^\/story$/,
   /^\/changelog$/,
   // The application: the dashboard, the lessons and the command reference.

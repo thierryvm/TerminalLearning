@@ -60,6 +60,13 @@ exports[`sign-in and help: every text has its English > leaves every French word
       "passwordPlaceholder": "Mot de passe (8 car. min.)",
       "redirecting": "Redirection…",
       "signIn": "Se connecter",
+      "terms": {
+        "after": ".",
+        "before": "Créer un compte, c'est accepter les ",
+        "between": ". Tes données : ",
+        "link": "conditions d'utilisation",
+        "privacy": "politique de confidentialité",
+      },
       "titleLogin": "Connexion",
       "titleSignup": "Créer un compte",
     },

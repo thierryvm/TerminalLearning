@@ -34,6 +34,12 @@ const EnglishHomePage = () => createElement(preloaded?.EnglishLanding ?? English
 const PrivacyPolicy = lazyWithRetry(() =>
   import('./components/PrivacyPolicy').then(({ PrivacyPolicy }) => ({ default: PrivacyPolicy }))
 );
+const LegalNotice = lazyWithRetry(() =>
+  import('./components/LegalPage').then(({ LegalNotice }) => ({ default: LegalNotice }))
+);
+const TermsOfUse = lazyWithRetry(() =>
+  import('./components/LegalPage').then(({ TermsOfUse }) => ({ default: TermsOfUse }))
+);
 const AuthCallback = lazyWithRetry(() =>
   import('./components/auth/AuthCallback').then(({ AuthCallback }) => ({ default: AuthCallback }))
 );
@@ -125,6 +131,8 @@ export const router = createBrowserRouter([
       // Public pages
       { path: '/', Component: HomePage },
       { path: '/privacy', Component: PrivacyPolicy },
+      { path: '/mentions-legales', Component: LegalNotice },
+      { path: '/conditions', Component: TermsOfUse },
       { path: '/changelog', Component: Changelog },
       { path: '/story', Component: Story },
       { path: '/parcours', Component: CareerPathIndex },
@@ -145,6 +153,8 @@ export const router = createBrowserRouter([
           { path: 'guide-enseignant', Component: ClassGuide },
           { path: 'reels', Component: ReelTips },
           { path: 'privacy', Component: PrivacyPolicy },
+          { path: 'mentions-legales', Component: LegalNotice },
+          { path: 'conditions', Component: TermsOfUse },
           { path: 'story', Component: Story },
           { path: 'changelog', Component: ChangelogEn },
           { path: 'attestation/:certificateId', Component: CertificatePage },
