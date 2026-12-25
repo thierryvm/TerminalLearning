@@ -21,6 +21,8 @@ export interface AiTutorCopy {
     settingsAria: string;
     chooseModel: string;
     fabTitle: string;
+    /** Says it is an AI, before the first question and during the conversation (AI Act, article 50). */
+    aiNotice: string;
     title: (provider: string, model: string) => string;
     closeAria: string;
     mode: (mode: 'socratic' | 'direct') => string;
@@ -104,6 +106,7 @@ export const AI_TUTOR_COPY: Record<Locale, AiTutorCopy> = {
       settingsAria: 'Réglages du tuteur',
       chooseModel: 'Choisir le modèle',
       fabTitle: 'Tuteur IA — Ctrl+I',
+      aiNotice: 'Tu parles à une IA, pas à une personne. Elle peut se tromper : vérifie ses réponses.',
       title: (provider, model) => `Tuteur IA — ${provider} • ${model}`,
       closeAria: 'Fermer le tuteur IA',
       mode: (mode) => (mode === 'socratic' ? 'Il te guide par des questions' : 'Il répond directement'),
@@ -217,6 +220,7 @@ export const AI_TUTOR_COPY: Record<Locale, AiTutorCopy> = {
       settingsAria: 'Tutor settings',
       chooseModel: 'Choose the model',
       fabTitle: 'AI tutor — Ctrl+I',
+      aiNotice: 'You are talking to an AI, not to a person. It can be wrong: check its answers.',
       title: (provider, model) => `AI tutor — ${provider} • ${model}`,
       closeAria: 'Close the AI tutor',
       mode: (mode) => (mode === 'socratic' ? 'It guides you with questions' : 'It answers directly'),

@@ -211,6 +211,21 @@ describe('AiTutorPanel — conversation', () => {
     localStorage.setItem('ai_key_openrouter', FAKE_OPENROUTER);
   });
 
+  it('keeps saying it is an AI, before the first question and after an answer', async () => {
+    const user = userEvent.setup();
+    fetchSpy.mockResolvedValue(streamResponse([ssePayload('Bonjour'), 'data: [DONE]\n\n']));
+    render(<AiTutorPanel />);
+    await user.click(screen.getByLabelText(/Ouvrir le tuteur IA/));
+
+    const textarea = await screen.findByLabelText(/Question pour le tuteur IA/i);
+    expect(textarea).toHaveAccessibleDescription(/Tu parles à une IA, pas à une personne/);
+    await user.type(textarea, 'Comment lister les fichiers ?');
+    await user.click(screen.getByRole('button', { name: /^Envoyer$/i }));
+
+    expect(await screen.findByText('Bonjour')).toBeInTheDocument();
+    expect(screen.getByText(/Tu parles à une IA, pas à une personne/)).toBeVisible();
+  });
+
   it('streams a sanitized assistant message and renders it via react-markdown', async () => {
     const user = userEvent.setup();
     fetchSpy.mockResolvedValue(

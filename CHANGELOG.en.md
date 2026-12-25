@@ -5,6 +5,16 @@
 
 ---
 
+## 🇪🇺 25 December 2026 — “You are talking to an AI”
+
+*AI tutor · European regulation on AI · French and English*
+
+**The challenge:** since 2 August 2026, the European regulation on artificial intelligence asks that a person clearly knows they are talking to an AI. The tutor was already called “AI tutor”, but no simple sentence said so, although learners aged 13 can open it.
+
+**The decision:** one short sentence, before the agreement and then under the question box throughout the conversation: “You are talking to an AI, not to a person. It can be wrong: check its answers.”
+
+**The impact:** screen readers read the sentence too, and two tests guard it. The privacy page states that exercises, exams and certificates are checked by a program with fixed rules, without AI.
+
 ## 🖼️ 25 December 2026 — An image that makes you want to open the link
 
 *Sharing · home page · French and English*

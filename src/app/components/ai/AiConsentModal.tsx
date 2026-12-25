@@ -55,6 +55,7 @@ export function AiConsentModal({ onAccept, className, onDismiss, showKeySteps = 
   const ready = checked && adult;
   const locale = useLocale();
   const t = AI_TUTOR_COPY[locale].consent;
+  const { aiNotice } = AI_TUTOR_COPY[locale].panel;
 
   const handleCheckboxChange = (e: ChangeEvent<HTMLInputElement>) => {
     setChecked(e.target.checked);
@@ -81,6 +82,7 @@ export function AiConsentModal({ onAccept, className, onDismiss, showKeySteps = 
       <h3 id="ai-consent-title" className="sr-only">
         {t.title}
       </h3>
+      <p className="font-medium">{aiNotice}</p>
       <AiTutorOptionalNote onDismiss={onDismiss} />
       {showKeySteps && <AiKeySteps />}
       <p>{t.intro}</p>
