@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router';
 import type { Session } from '@supabase/supabase-js';
 import { useNoIndex } from '@/app/hooks/useNoIndex';
 import { forgetAgeAnswer } from '@/lib/auth/ageGate';
-import { endRecovery, isFailedLink, recoveryLanguage, recoveryTimeLeft, takeRecoveryDestination } from '@/lib/auth/passwordRecovery';
+import { endRecovery, failedLink, type LinkFailure, recoveryLanguage, recoveryTimeLeft, takeRecoveryDestination, takeSignUp } from '@/lib/auth/passwordRecovery';
 import { useAuth } from '../../context/AuthContext';
 import { AUTH_COPY } from '../../i18n/auth';
 import { LocaleProvider } from '../../i18n/locale';
@@ -17,16 +17,23 @@ interface Arrival {
   outcome: 'waiting' | 'signed-in' | 'signed-in-by-link' | 'recovery' | 'failed-link';
   /** The account signed in at that moment. Another one never takes its place on the page. */
   as: string | null;
+  /** Said by the `failed-link` screen. */
+  why?: LinkFailure;
 }
 
 function readArrival(session: Session | null): Arrival {
   const as = session?.user.id ?? null;
   if (as && recoveryTimeLeft(as) !== null) return { outcome: 'recovery', as };
-  return { outcome: isFailedLink(window.location) ? 'failed-link' : 'signed-in', as };
+  const why = failedLink(window.location);
+  if (why) return { outcome: 'failed-link', as, why };
+  if (!as || !takeSignUp()) return { outcome: 'signed-in', as };
+  takeRecoveryDestination();
+  return { outcome: 'signed-in-by-link', as };
 }
 
 /**
- * /auth/callback: where GitHub, Google and the password email send people back.
+ * /auth/callback: where GitHub, Google and our emails (new account, new
+ * password) send people back.
  * It has no language of its own; each screen below takes the one of the page
  * the visitor left.
  */
@@ -34,7 +41,7 @@ export function AuthCallback() {
   useNoIndex();
   const navigate = useNavigate();
   const { session, initialized, signOut } = useAuth();
-  const [{ outcome, as }, setArrival] = useState<Arrival>({ outcome: 'waiting', as: null });
+  const [{ outcome, as, why = 'over' }, setArrival] = useState<Arrival>({ outcome: 'waiting', as: null });
   const [language] = useState(recoveryLanguage);
   const [returnLanguage] = useState(peekReturnLanguage);
   const userId = session?.user.id ?? null;
@@ -61,9 +68,9 @@ export function AuthCallback() {
 
   // Signed out, or replaced by someone else from another tab: the password being
   // chosen here belonged to the first account, and the link has served.
-  if (outcome === 'recovery' && userId !== as) setArrival({ outcome: 'failed-link', as: null });
+  if (outcome === 'recovery' && userId !== as) setArrival({ outcome: 'failed-link', as: null, why: 'over' });
   // The account that was signed in has left: whoever comes next counts, even the same person.
-  if (outcome === 'failed-link' && !userId && as) setArrival({ outcome: 'failed-link', as: null });
+  if (outcome === 'failed-link' && !userId && as) setArrival({ outcome: 'failed-link', as: null, why });
   // Signed in after all, from this page or another tab.
   if (outcome === 'failed-link' && userId && userId !== as) setArrival({ outcome: 'signed-in-by-link', as: userId });
 
@@ -73,7 +80,7 @@ export function AuthCallback() {
     case 'failed-link':
       return (
         <LocaleProvider locale={language}>
-          <FailedLink />
+          <FailedLink why={why} />
         </LocaleProvider>
       );
     case 'recovery':

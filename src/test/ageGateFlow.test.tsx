@@ -98,8 +98,13 @@ describe('signup path', () => {
 
     await waitFor(() => expect(mockSignUp).toHaveBeenCalledOnce());
     expect(mockSignUp).toHaveBeenCalledWith(
-      expect.objectContaining({ options: { data: { age_confirmed: true } } }),
+      expect.objectContaining({
+        options: { data: { age_confirmed: true }, emailRedirectTo: `${window.location.origin}/auth/callback` },
+      }),
     );
+    // The link will open in another tab: AuthCallback finds what it needs here.
+    expect(localStorage.getItem('auth_signup_link')).toBe('1');
+    expect(localStorage.getItem('auth_recovery_lang')).toBe('fr');
   });
 
   it('refuses the account under 13 and never reaches the form', async () => {

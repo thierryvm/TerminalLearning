@@ -1,4 +1,5 @@
 import type { Locale } from './locale';
+import type { LinkFailure } from '../../lib/auth/passwordRecovery';
 
 /**
  * The words of signing in: the sign-in window, the date-of-birth step, the
@@ -51,10 +52,7 @@ export interface AuthCopy {
     continue: string;
     noPasswordTitle: string;
     noPassword: string;
-    failedTitle: string;
-    failedIntro: string;
-    failedExpired: string;
-    failedBrowser: string;
+    failed: Record<LinkFailure, { title: string; reason: string; next: string }>;
     askAgain: string;
   };
   errors: {
@@ -103,7 +101,7 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       titleLogin: 'Connexion',
       titleSignup: 'Créer un compte',
       close: 'Fermer',
-      checkInbox: 'Clique sur le lien reçu par e-mail pour confirmer ton adresse, puis connecte-toi.',
+      checkInbox: 'Clique sur le lien reçu par e-mail pour confirmer ton adresse. Dans ce navigateur, il ouvre directement ton compte. Ailleurs, connecte-toi ensuite.',
       haveAccount: 'Déjà un compte ? ',
       noAccount: 'Pas encore de compte ? ',
       signIn: 'Se connecter',
@@ -145,10 +143,23 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       noPasswordTitle: 'Te voilà de retour',
       noPassword:
         'Ce compte n’a pas de mot de passe : on y entre avec GitHub ou Google. La prochaine fois, utilise ce bouton.',
-      failedTitle: 'Ce lien ne marche pas ici',
-      failedIntro: 'Il y a deux raisons possibles :',
-      failedExpired: 'il a expiré, ou il a déjà servi ;',
-      failedBrowser: 'il a été demandé depuis un autre appareil ou un autre navigateur.',
+      failed: {
+        spent: {
+          title: 'Ce lien n’est plus valable',
+          reason: 'Il a déjà servi, ou il a expiré. Par sécurité, un lien ne s’ouvre qu’une seule fois.',
+          next: 'Demande un nouveau lien pour choisir ton mot de passe. Si tu as déjà confirmé ton adresse, connecte-toi simplement.',
+        },
+        elsewhere: {
+          title: 'Ce lien a été demandé ailleurs',
+          reason: 'Il vient d’un autre appareil ou d’un autre navigateur, et il fallait l’ouvrir au même endroit.',
+          next: 'Demande un nouveau lien ici, puis ouvre-le dans ce navigateur. Si tu viens de créer ton compte, ton adresse est confirmée : connecte-toi.',
+        },
+        over: {
+          title: 'Cette page n’est plus valable',
+          reason: 'Elle est restée ouverte trop longtemps, ou la connexion a été fermée dans un autre onglet.',
+          next: 'Demande un nouveau lien pour choisir ton mot de passe.',
+        },
+      },
       askAgain: 'Recevoir un nouveau lien',
     },
     errors: {
@@ -197,7 +208,7 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       titleLogin: 'Sign in',
       titleSignup: 'Create an account',
       close: 'Close',
-      checkInbox: 'Click the link received by email to confirm your address, then sign in.',
+      checkInbox: 'Click the link received by email to confirm your address. In this browser, it opens your account straight away. Anywhere else, sign in afterwards.',
       haveAccount: 'Already have an account? ',
       noAccount: 'No account yet? ',
       signIn: 'Sign in',
@@ -239,10 +250,23 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       noPasswordTitle: 'Welcome back',
       noPassword:
         'This account has no password: you sign in to it with GitHub or Google. Next time, use that button.',
-      failedTitle: 'This link does not work here',
-      failedIntro: 'There are two possible reasons:',
-      failedExpired: 'it has expired, or it has already been used;',
-      failedBrowser: 'it was requested from another device or another browser.',
+      failed: {
+        spent: {
+          title: 'This link is no longer valid',
+          reason: 'It has already been used, or it has expired. To keep you safe, a link opens only once.',
+          next: 'Ask for a new link to choose your password. If you have already confirmed your address, just sign in.',
+        },
+        elsewhere: {
+          title: 'This link was requested elsewhere',
+          reason: 'It comes from another device or another browser, and it had to be opened in the same place.',
+          next: 'Ask for a new link here, then open it in this browser. If you have just created your account, your address is confirmed: sign in.',
+        },
+        over: {
+          title: 'This page is no longer valid',
+          reason: 'It was left open too long, or the account was signed out in another tab.',
+          next: 'Ask for a new link to choose your password.',
+        },
+      },
       askAgain: 'Get a new link',
     },
     errors: {

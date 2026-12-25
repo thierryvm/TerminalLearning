@@ -170,7 +170,7 @@ describe('the link received by email', () => {
     } else {
       fireEvent.click(screen.getByRole('button', { name: T.reset.save }));
     }
-    expect(await screen.findByRole('heading', { name: T.reset.failedTitle })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: T.reset.failed.over.title })).toBeInTheDocument();
     await waitFor(() => expect(localStorage.getItem('sb-localhost-auth-token')).toBeNull());
     expect(sent('/logout').map((call) => call.url.searchParams.get('scope'))).toEqual(['local']);
     expect(sent('/user').some((call) => call.method === 'PUT')).toBe(false);
@@ -255,7 +255,7 @@ describe('two people on one computer', () => {
     const where = await open('/auth/callback?code=abc');
     await screen.findByRole('heading', { name: T.reset.chooseTitle });
     await otherTab('SIGNED_OUT');
-    expect(screen.getByRole('heading', { name: T.reset.failedTitle })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: T.reset.failed.over.title })).toBeInTheDocument();
     await otherTab('SIGNED_IN', 'user-2');
     expect(screen.queryByLabelText(T.reset.newPassword)).toBeNull();
     await waitFor(() => expect(where()).toBe('/app'));
@@ -332,17 +332,18 @@ describe('signing out', () => {
 describe('a link that does not open the account', () => {
   it('takes the unused code off the screen', async () => {
     await open('/auth/callback?code=abc');
-    await screen.findByRole('heading', { name: T.reset.failedTitle });
+    await screen.findByRole('heading', { name: T.reset.failed.elsewhere.title });
     expect(window.location.href).not.toContain('abc');
   });
 
   it.each([
-    ['opened in another browser', '/auth/callback?code=abc'],
-    ['expired', '/auth/callback?error=access_denied&error_code=otp_expired&error_description=x'],
-    ['expired, said after the #', '/auth/callback#error=access_denied&error_code=otp_expired&error_description=x'],
-  ])('says why and offers a new one: %s', async (_case, address) => {
+    ['elsewhere', 'opened in another browser', '/auth/callback?code=abc'],
+    ['spent', 'used or expired', '/auth/callback?error=access_denied&error_code=otp_expired&error_description=x'],
+    ['spent', 'the same, said after the #', '/auth/callback#error=access_denied&error_code=otp_expired&error_description=x'],
+  ] as const)('says why (%s) and offers a new one: %s', async (why, _case, address) => {
     const where = await open(address);
-    expect(await screen.findByRole('heading', { name: T.reset.failedTitle })).toHaveFocus();
+    expect(await screen.findByRole('heading', { name: T.reset.failed[why].title })).toHaveFocus();
+    expect(screen.getByText(T.reset.failed[why].reason)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: T.reset.askAgain }));
     expect(await screen.findByRole('dialog', { name: T.reset.title })).toBeInTheDocument();
     expect(where()).toBe('/auth/callback');
@@ -356,6 +357,29 @@ describe('a link that does not open the account', () => {
     fireEvent.change(screen.getByPlaceholderText(T.login.passwordPlaceholder), { target: { value: GOOD } });
     fireEvent.click(dialog.getByRole('button', { name: T.login.signIn }));
     await waitFor(() => expect(where()).toBe('/app'));
+  });
+});
+
+describe('the link that confirms a new account', () => {
+  const asked = () => {
+    localStorage.setItem('auth_signup_link', '1');
+    localStorage.setItem('auth_recovery_to', '/app/join?code=0a1b2c3d4e5f');
+  };
+
+  it('opens the account on the page the visitor wanted, once', async () => {
+    asked();
+    keepVerifier('');
+    const where = await open('/auth/callback?code=abc');
+    await waitFor(() => expect(where()).toBe('/app/join'));
+    expect(localStorage.getItem('auth_signup_link')).toBeNull();
+    expect(localStorage.getItem('auth_recovery_to')).toBeNull();
+  });
+
+  it('keeps that page when the link was opened elsewhere', async () => {
+    asked();
+    await open('/auth/callback?code=abc');
+    expect(await screen.findByText(T.reset.failed.elsewhere.next)).toBeInTheDocument();
+    expect(localStorage.getItem('auth_signup_link')).toBe('1');
   });
 });
 

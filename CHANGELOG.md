@@ -5,6 +5,16 @@
 
 ---
 
+## ✉️ 25 décembre 2026 — Des e-mails à notre nom
+
+*Comptes · français et anglais*
+
+**Le défi :** les e-mails du compte arrivaient en anglais, signés « Supabase Auth », par un service d'essai limité à deux envois par heure. Une classe qui s'inscrit en même temps serait restée à la porte. Et un lien qui avait déjà servi répondait seulement « ne marche pas ici ».
+
+**La décision :** les e-mails partent maintenant au nom de Terminal Learning, en français puis en anglais, par un vrai service d'envoi. Quand un lien refuse de s'ouvrir, la page dit pourquoi : il a déjà servi ou expiré, il a été demandé ailleurs, ou la page est restée ouverte trop longtemps.
+
+**L'impact :** l'élève qui crée son compte depuis l'invitation de son professeur retrouve cette invitation après avoir confirmé son adresse, dans le même navigateur. S'il confirme sur son téléphone, la page lui dit que c'est bon et qu'il peut se connecter.
+
 ## 🔑 25 décembre 2026 — Mot de passe oublié
 
 *Comptes · sécurité · français et anglais*

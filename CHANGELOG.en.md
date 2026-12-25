@@ -5,6 +5,16 @@
 
 ---
 
+## ✉️ 25 December 2026 — Emails in our own name
+
+*Accounts · French and English*
+
+**The challenge:** account emails arrived in English, signed “Supabase Auth”, through a trial service limited to two messages an hour. A class signing up together would have been left at the door. And a link that had already been used only answered “does not work here”.
+
+**The decision:** emails now leave in the name of Terminal Learning, in French then in English, through a real sending service. When a link refuses to open, the page says why: it has been used or has expired, it was requested elsewhere, or the page was left open too long.
+
+**The impact:** a student who creates an account from their teacher's invitation finds that invitation again after confirming their address, in the same browser. If they confirm on their phone, the page tells them all is well and that they can sign in.
+
 ## 🔑 25 December 2026 — Forgotten password
 
 *Accounts · security · French and English*

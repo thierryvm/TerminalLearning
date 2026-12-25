@@ -970,6 +970,8 @@ Thierry répétait qu'un professeur devait s'en sortir sans lui écrire. On avai
 
 La page était simple. Le reste l'était moins : un lien qui rouvre un compte intéresse aussi celui qui n'en est pas le propriétaire. Il ne s'ouvre donc que là où on l'a demandé, et il l'explique quand il refuse.
 
+Thierry a essayé le soir même, avec un vrai e-mail. Il marchait. Mais il était en anglais, signé par un inconnu, et le lien cliqué une seconde fois disait seulement « ne marche pas ici ». En cherchant d'où partait ce message, on a trouvé mieux qu'une faute de style : le service d'envoi était celui des essais, deux e-mails par heure. Aucun test ne pouvait le voir. Il fallait ouvrir sa boîte mail.
+
 ---
 
 ## Épilogue ouvert

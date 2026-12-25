@@ -970,6 +970,8 @@ Thierry kept saying that a teacher should manage without writing to us. We had t
 
 The page was simple. The rest was less so: a link that reopens an account also interests someone who is not its owner. So it only opens where it was asked for, and it explains why when it refuses.
 
+Thierry tried it the same evening, with a real email. It worked. But it was in English, signed by a stranger, and the link clicked a second time only said “does not work here”. While looking for where that message came from, we found more than a matter of style: the sending service was the trial one, two emails an hour. No test could see it. Someone had to open their mailbox.
+
 ---
 
 ## Open epilogue

@@ -13,6 +13,7 @@ import { consumeReturnLanguage, rememberReturnLanguage } from '../../i18n/return
 import { localizePath } from '../../i18n/paths';
 import { consumeReturnTo } from '../../../lib/auth/returnToStorage';
 import { authMessage, emailSchema, passwordProblem } from '../../../lib/auth/authMessages';
+import { forgetSignUp, rememberSignUp } from '../../../lib/auth/passwordRecovery';
 
 interface LoginModalProps {
   open: boolean;
@@ -129,6 +130,7 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
 
     setLoading(true);
     setError(null);
+    if (mode === 'signup') rememberSignUp(locale);
 
     const { error: authError } =
       mode === 'login'
@@ -142,7 +144,11 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
             // a server-chosen timestamp at profile creation (migration 035).
             // The form only renders once the gate has passed, so reaching here
             // means the screen was answered.
-            options: { data: { age_confirmed: true } },
+            options: {
+              data: { age_confirmed: true },
+              // Not the home page: a link that fails is explained there.
+              emailRedirectTo: `${window.location.origin}/auth/callback`,
+            },
           });
 
     setLoading(false);
@@ -170,6 +176,7 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
     // The provider sends the visitor back to /auth/callback, which has no
     // language: remember the one of this page for the return.
     rememberReturnLanguage(locale);
+    forgetSignUp();
     const { error: oauthError } = await supabase.auth.signInWithOAuth({
       provider,
       options: {

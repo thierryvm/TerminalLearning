@@ -145,6 +145,9 @@ const fr = {
         conformément à son{' '}
         <A href={LINKS.supabaseDpa}>accord de traitement des données</A>.
         Aucune donnée n'est transmise à Supabase tant que tu n'as pas créé de compte.
+        Les e-mails de ton compte (confirmer ton adresse, choisir un nouveau mot de passe)
+        partent via <A href={LINKS.resend}>Resend</A> (Resend Inc., États-Unis, adhérent au cadre de
+        protection des données UE–États-Unis), qui reçoit pour cela ton adresse e-mail et le message.
       </>
     ) as ReactNode,
     supportTitle: 'Ko-fi et GitHub Sponsors (soutien) — uniquement si tu cliques',
@@ -466,6 +469,9 @@ const en: PrivacyCopy = {
         in accordance with its{' '}
         <A href={LINKS.supabaseDpa}>data processing addendum</A>.
         No data is sent to Supabase until you have created an account.
+        Your account emails (confirming your address, choosing a new password)
+        are sent through <A href={LINKS.resend}>Resend</A> (Resend Inc., United States, a participant in the
+        EU–U.S. Data Privacy Framework), which receives your email address and the message for that purpose.
       </>
     ),
     supportTitle: 'Ko-fi and GitHub Sponsors (support) — only if you click',

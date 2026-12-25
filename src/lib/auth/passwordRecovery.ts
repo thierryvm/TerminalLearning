@@ -13,6 +13,7 @@ import { peekReturnTo, setReturnTo } from './returnToStorage';
 const USER_KEY = 'auth_recovery_user';
 const LANGUAGE_KEY = 'auth_recovery_lang';
 const DESTINATION_KEY = 'auth_recovery_to';
+const SIGN_UP_KEY = 'auth_signup_link';
 const CALLBACK_PATH = '/auth/callback';
 /** Past this, a page left open signs out and asks for a new link. */
 const RECOVERY_MS = 15 * 60 * 1000;
@@ -75,15 +76,23 @@ export function endRecovery(): void {
 }
 
 /**
- * True when a link brought the visitor here without letting them in: expired or
- * already used (`otp_expired`), or opened in another browser than the one that
- * asked for it (the SDK leaves `code` in the address when it cannot use it).
- * Giving up on the GitHub or Google page is not a failed link.
+ * - `spent`: already used, or expired.
+ * - `elsewhere`: opened in another browser than the one that asked for it.
+ * - `over`: it did work, but the page was left too long, or the account signed out.
  */
-export function isFailedLink(location: Pick<Location, 'search' | 'hash'>): boolean {
+export type LinkFailure = 'spent' | 'elsewhere' | 'over';
+
+/**
+ * Why a link brought the visitor here without letting them in, or null when none
+ * did: giving up on the GitHub or Google page is not a failed link. The service
+ * says `otp_expired` for a spent link; the SDK leaves `code` in the address when
+ * this browser cannot use it.
+ */
+export function failedLink(location: Pick<Location, 'search' | 'hash'>): LinkFailure | null {
   const query = new URLSearchParams(location.search);
   const fragment = new URLSearchParams(location.hash.replace(/^#/, ''));
-  return query.has('code') || [query, fragment].some((p) => p.get('error_code') === 'otp_expired');
+  if ([query, fragment].some((p) => p.get('error_code') === 'otp_expired')) return 'spent';
+  return query.has('code') ? 'elsewhere' : null;
 }
 
 /**
@@ -94,6 +103,27 @@ export function isFailedLink(location: Pick<Location, 'search' | 'hash'>): boole
 export function rememberRecovery(locale: Locale): void {
   write(device, LANGUAGE_KEY, locale);
   write(device, DESTINATION_KEY, peekReturnTo());
+}
+
+/**
+ * The link that confirms a new account comes back to the same page. Nothing in
+ * the answer tells it from GitHub or Google, so the request leaves a note, which
+ * a departure to GitHub or Google takes away.
+ */
+export function rememberSignUp(locale: Locale): void {
+  rememberRecovery(locale);
+  write(device, SIGN_UP_KEY, '1');
+}
+
+export function forgetSignUp(): void {
+  write(device, SIGN_UP_KEY, null);
+}
+
+/** True, once, when this browser is waiting for the link of a new account. */
+export function takeSignUp(): boolean {
+  const waiting = read(device, SIGN_UP_KEY) !== null;
+  forgetSignUp();
+  return waiting;
 }
 
 /** Gives that page to this tab, once. It is validated when read (returnToStorage). */

@@ -45,7 +45,7 @@ exports[`sign-in and help: every text has its English > leaves every French word
     },
     "login": {
       "back": "Retour",
-      "checkInbox": "Clique sur le lien reçu par e-mail pour confirmer ton adresse, puis connecte-toi.",
+      "checkInbox": "Clique sur le lien reçu par e-mail pour confirmer ton adresse. Dans ce navigateur, il ouvre directement ton compte. Ailleurs, connecte-toi ensuite.",
       "close": "Fermer",
       "continueWith": [Function],
       "createAccount": "Créer un compte",
@@ -69,10 +69,23 @@ exports[`sign-in and help: every text has its English > leaves every French word
       "chooseTitle": "Choisis un nouveau mot de passe",
       "continue": "Continuer",
       "emailLabel": "Ton adresse e-mail",
-      "failedBrowser": "il a été demandé depuis un autre appareil ou un autre navigateur.",
-      "failedExpired": "il a expiré, ou il a déjà servi ;",
-      "failedIntro": "Il y a deux raisons possibles :",
-      "failedTitle": "Ce lien ne marche pas ici",
+      "failed": {
+        "elsewhere": {
+          "next": "Demande un nouveau lien ici, puis ouvre-le dans ce navigateur. Si tu viens de créer ton compte, ton adresse est confirmée : connecte-toi.",
+          "reason": "Il vient d’un autre appareil ou d’un autre navigateur, et il fallait l’ouvrir au même endroit.",
+          "title": "Ce lien a été demandé ailleurs",
+        },
+        "over": {
+          "next": "Demande un nouveau lien pour choisir ton mot de passe.",
+          "reason": "Elle est restée ouverte trop longtemps, ou la connexion a été fermée dans un autre onglet.",
+          "title": "Cette page n’est plus valable",
+        },
+        "spent": {
+          "next": "Demande un nouveau lien pour choisir ton mot de passe. Si tu as déjà confirmé ton adresse, connecte-toi simplement.",
+          "reason": "Il a déjà servi, ou il a expiré. Par sécurité, un lien ne s’ouvre qu’une seule fois.",
+          "title": "Ce lien n’est plus valable",
+        },
+      },
       "hide": "Masquer",
       "intro": "Écris l’adresse de ton compte. Tu recevras un lien pour choisir un nouveau mot de passe.",
       "newPassword": "Nouveau mot de passe",
