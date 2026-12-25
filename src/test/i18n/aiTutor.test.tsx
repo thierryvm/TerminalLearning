@@ -81,7 +81,7 @@ const openPanel = (locale: Locale): void => {
 };
 async function acceptConsent(locale: Locale) {
   openPanel(locale);
-  fireEvent.click(screen.getByRole('checkbox'));
+  for (const box of screen.getAllByRole('checkbox')) fireEvent.click(box);
   fireEvent.click(screen.getByRole('button', { name: t(locale).consent.accept }));
   await screen.findByLabelText(t(locale).keySetup.keyLabel('OpenRouter'));
 }

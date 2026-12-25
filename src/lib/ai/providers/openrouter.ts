@@ -44,7 +44,7 @@ export const OPENROUTER_DEFAULT_MODEL = 'anthropic/claude-sonnet-5.6';
 export const OPENROUTER_MAX_TOKENS = 1024;
 
 /**
- * Claude models that think before answering (see `anthropic.ts`). Thinking
+ * Models that think before answering (see `anthropic.ts`). Thinking
  * counts toward `max_tokens`
  * (https://openrouter.ai/docs/guides/best-practices/reasoning-tokens), so they
  * get the same ceiling as the direct Anthropic route. `reasoning.effort: low`
@@ -55,6 +55,9 @@ const THINKING_MODELS: ReadonlySet<string> = new Set([
   'anthropic/claude-sonnet-5.6',
   'anthropic/claude-haiku-5.5',
   'anthropic/claude-opus-5.6',
+  'openai/gpt-6.2-sol',
+  'mistralai/mistral-5-flash',
+  'deepseek/deepseek-v4.1-flash-1214',
 ]);
 
 export function openRouterOutputOptions(model: string): {
@@ -70,6 +73,24 @@ export function openRouterOutputOptions(model: string): {
   return { max_tokens: OPENROUTER_MAX_TOKENS };
 }
 
+/**
+ * DeepSeek's own API runs in China: its models are asked only from these
+ * US-based hosts. OpenRouter fails rather than fall back to another one.
+ */
+const DEEPSEEK_HOSTS: readonly string[] = ['deepinfra', 'fireworks', 'together', 'baseten'];
+
+/**
+ * Which hosts may answer (https://openrouter.ai/docs/guides/routing/provider-selection).
+ * `data_collection: 'deny'` leaves out those that may store or train on prompts.
+ */
+export function openRouterHostRules(model: string): {
+  data_collection: 'deny';
+  only?: readonly string[];
+} {
+  if (model.startsWith('deepseek/')) return { data_collection: 'deny', only: DEEPSEEK_HOSTS };
+  return { data_collection: 'deny' };
+}
+
 const APP_TITLE = 'Terminal Learning Tutor';
 const APP_REFERER = 'https://terminallearning.dev';
 
@@ -82,12 +103,28 @@ function isAbortError(err: unknown): boolean {
 }
 
 function statusToCode(status: number): ChatErrorCode {
-  if (status === 401 || status === 403) return 'invalid_key';
+  if (status === 401) return 'invalid_key';
   if (status === 429) return 'rate_limited';
   if (status === 402) return 'quota_exceeded';
   if (status === 404) return 'model_unavailable';
   if (status >= 500) return 'server_error';
   return 'unknown';
+}
+
+/**
+ * OpenRouter answers 403 both when a safety filter blocks the question and when
+ * the key's own spending limit is reached (`metadata.limit_source`); a refused
+ * key is a 401. Only that field is read: the body never reaches the UI.
+ * https://openrouter.ai/docs/api/reference/errors-and-debugging
+ */
+function forbiddenToCode(body: string): ChatErrorCode {
+  try {
+    const json = JSON.parse(body) as { error?: { metadata?: { limit_source?: unknown } } } | null;
+    if (typeof json?.error?.metadata?.limit_source === 'string') return 'quota_exceeded';
+  } catch {
+    // Not JSON: treated as a blocked question.
+  }
+  return 'blocked';
 }
 
 /**
@@ -118,6 +155,7 @@ export async function chat(params: ChatParams): Promise<ChatStream> {
     model: params.model,
     stream: true,
     ...openRouterOutputOptions(params.model),
+    provider: openRouterHostRules(params.model),
     messages: [
       { role: 'system', content: params.systemPrompt },
       ...params.messages,
@@ -147,15 +185,17 @@ export async function chat(params: ChatParams): Promise<ChatStream> {
   }
 
   if (!res.ok) {
-    // Drain & discard the body to avoid keeping the socket open. Body is
-    // intentionally not surfaced to the UI — provider error messages can
-    // contain account / key context.
+    // Drain the body to avoid keeping the socket open. It is intentionally not
+    // surfaced to the UI — provider error messages can contain account / key
+    // context.
+    let errorBody = '';
     try {
-      await res.text();
+      errorBody = await res.text();
     } catch {
       /* ignore */
     }
-    throw new ChatError(statusToCode(res.status), 'Provider returned an error.', res.status);
+    const code = res.status === 403 ? forbiddenToCode(errorBody) : statusToCode(res.status);
+    throw new ChatError(code, 'Provider returned an error.', res.status);
   }
 
   if (!res.body) {

@@ -22,7 +22,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 
 import { AiTutorPanel } from '@/app/components/ai/AiTutorPanel';
-import { saveKey as kmSaveKey } from '@/lib/ai/keyManager';
+import { PROVIDER_KEY, saveKey as kmSaveKey } from '@/lib/ai/keyManager';
 import { seedConsent } from './consentRecord';
 
 /**
@@ -95,10 +95,11 @@ describe('AiTutorPanel — onboarding flow', () => {
     vi.stubEnv('VITE_AI_TUTOR_ENABLED', 'true');
   });
 
-  /** Helper: click trigger, tick consent checkbox, click Accept button. */
+  /** Helper: click trigger, tick both consent boxes, click Accept button. */
   async function passConsent(user: ReturnType<typeof userEvent.setup>) {
     await user.click(screen.getByLabelText(/Ouvrir le tuteur IA/));
     await user.click(await screen.findByText(/J'ai lu et compris/i));
+    await user.click(screen.getByText(/J'ai 18 ans ou plus/i));
     await user.click(screen.getByRole('button', { name: /Accepter et utiliser/i }));
   }
 
@@ -153,13 +154,15 @@ describe('AiTutorPanel — onboarding flow', () => {
     expect(screen.getByText(/J'ai lu et compris/i)).toBeInTheDocument();
   });
 
-  it('keeps the Accept button disabled until the consent checkbox is ticked', async () => {
+  it('keeps the Accept button disabled until both consent boxes are ticked', async () => {
     const user = userEvent.setup();
     render(<AiTutorPanel />);
     await user.click(screen.getByLabelText(/Ouvrir le tuteur IA/));
     const acceptBtn = await screen.findByRole('button', { name: /Accepter et utiliser/i });
     expect(acceptBtn).toBeDisabled();
     await user.click(screen.getByText(/J'ai lu et compris/i));
+    expect(acceptBtn).toBeDisabled();
+    await user.click(screen.getByText(/J'ai 18 ans ou plus/i));
     expect(acceptBtn).toBeEnabled();
   });
 
@@ -363,6 +366,16 @@ describe('AiTutorPanel — asking', () => {
     await waitFor(() => expect(textarea).toHaveValue('Que fait ls ?'));
   });
 
+  it('offers only OpenRouter and Anthropic, and forgets an earlier Gemini choice', async () => {
+    localStorage.setItem(PROVIDER_KEY, 'gemini');
+    const user = userEvent.setup();
+    render(<AiTutorPanel />);
+    await user.click(screen.getByLabelText(/Ouvrir le tuteur IA/));
+    await user.click(await screen.findByRole('button', { name: 'Réglages du tuteur' }));
+    expect(screen.getAllByRole('radio').map((r) => r.textContent)).toEqual(['OpenRouter', 'Anthropic']);
+    expect(screen.getByRole('radio', { name: 'OpenRouter' })).toBeChecked();
+  });
+
   it('ends the answer in progress when the provider changes', async () => {
     const user = userEvent.setup();
     fetchSpy.mockImplementation(() => new Promise(() => undefined));
@@ -371,7 +384,7 @@ describe('AiTutorPanel — asking', () => {
     await user.type(await screen.findByLabelText(/Question pour le tuteur IA/i), 'Que fait ls ?{Enter}');
     await waitFor(() => expect(fetchSpy).toHaveBeenCalled());
     await user.click(screen.getByRole('button', { name: 'Réglages du tuteur' }));
-    await user.click(screen.getByRole('radio', { name: 'Gemini' }));
+    await user.click(screen.getByRole('radio', { name: 'Anthropic' }));
     expect((fetchSpy.mock.calls[0]?.[1] as RequestInit).signal?.aborted).toBe(true);
   });
 });

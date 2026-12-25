@@ -15,7 +15,7 @@ exports[`AI settings: every text has its English > leaves every French word as i
     "(1 jours restants).",
     "(364 jours restants).",
   ],
-  "edit": "Modifier",
+  "edit": "Changer la clé",
   "encrypted": "chiffrée (AES-GCM)",
   "expiresOn": "expire le",
   "forget": "Oublier",
@@ -24,7 +24,6 @@ exports[`AI settings: every text has its English > leaves every French word as i
   "keysTitle": "Clés API par fournisseur",
   "modelNotSaved": "Ton choix n’a pas pu être enregistré : ce navigateur bloque le stockage local. Le modèle coché reste celui qui est utilisé.",
   "modelUsed": "Modèle utilisé",
-  "modelUsedLabel": "Modèle utilisé :",
   "modelUsedWith": "avec Gemini",
   "noConsent": "Aucun consentement actif. Le tuteur IA te le redemandera à la prochaine ouverture du panel.",
   "notConfigured": "Non configurée",
@@ -34,5 +33,9 @@ exports[`AI settings: every text has its English > leaves every French word as i
   "revoke": "Révoquer le consentement",
   "status": "Statut :",
   "title": "Paramètres IA",
+  "withdrawn": {
+    "gemini": "Gemini n’est plus proposé : Google interdit son service sur un site que des mineurs peuvent fréquenter. Ta clé n’est plus utilisée ici, tu peux l’oublier.",
+    "openai": "OpenAI refuse les appels faits depuis un navigateur : cette clé ne peut pas servir ici, tu peux l’oublier. Les modèles GPT passent par OpenRouter.",
+  },
 }
 `;

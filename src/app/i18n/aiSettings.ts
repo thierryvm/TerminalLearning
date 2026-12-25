@@ -18,8 +18,6 @@ export interface AiSettingsCopy {
   privacyLink: string;
   introAfter: string;
   keysTitle: string;
-  /** Label before the model name, with its colon. */
-  modelUsedLabel: string;
   modelUsed: string;
   modelUsedWith: (provider: string) => string;
   /** Label before the key status, with its colon. */
@@ -33,6 +31,8 @@ export interface AiSettingsCopy {
   forget: string;
   modelNotSaved: string;
   payNote: string;
+  /** For a key saved before its provider was withdrawn from the tutor. */
+  withdrawn: Readonly<Record<'openai' | 'gemini', string>>;
   consentTitle: string;
   consentActive: string;
   consentVersion: (version: string | number) => string;
@@ -53,7 +53,6 @@ export const AI_SETTINGS_COPY: Record<Locale, AiSettingsCopy> = {
     privacyLink: 'section IA de la politique de confidentialité',
     introAfter: '.',
     keysTitle: 'Clés API par fournisseur',
-    modelUsedLabel: 'Modèle utilisé :',
     modelUsed: 'Modèle utilisé',
     modelUsedWith: (provider) => `avec ${provider}`,
     status: 'Statut :',
@@ -61,12 +60,18 @@ export const AI_SETTINGS_COPY: Record<Locale, AiSettingsCopy> = {
     encrypted: 'chiffrée (AES-GCM)',
     plain: 'en clair',
     notConfigured: 'Non configurée',
-    edit: 'Modifier',
+    edit: 'Changer la clé',
     configure: 'Configurer',
     forget: 'Oublier',
     modelNotSaved:
       'Ton choix n’a pas pu être enregistré : ce navigateur bloque le stockage local. Le modèle coché reste celui qui est utilisé.',
     payNote: 'Tu paies les questions avec ta propre clé, au tarif du fournisseur.',
+    withdrawn: {
+      openai:
+        'OpenAI refuse les appels faits depuis un navigateur : cette clé ne peut pas servir ici, tu peux l’oublier. Les modèles GPT passent par OpenRouter.',
+      gemini:
+        'Gemini n’est plus proposé : Google interdit son service sur un site que des mineurs peuvent fréquenter. Ta clé n’est plus utilisée ici, tu peux l’oublier.',
+    },
     consentTitle: 'Consentement',
     consentActive: 'Consentement actif',
     consentVersion: (version) => `(version ${version})`,
@@ -86,7 +91,6 @@ export const AI_SETTINGS_COPY: Record<Locale, AiSettingsCopy> = {
     privacyLink: 'AI section of the privacy policy',
     introAfter: '.',
     keysTitle: 'API keys by provider',
-    modelUsedLabel: 'Model in use:',
     modelUsed: 'Model in use',
     modelUsedWith: (provider) => `with ${provider}`,
     status: 'Status:',
@@ -94,12 +98,18 @@ export const AI_SETTINGS_COPY: Record<Locale, AiSettingsCopy> = {
     encrypted: 'encrypted (AES-GCM)',
     plain: 'unencrypted',
     notConfigured: 'Not configured',
-    edit: 'Edit',
+    edit: 'Change the key',
     configure: 'Set up',
     forget: 'Forget',
     modelNotSaved:
       'Your choice could not be saved: this browser blocks local storage. The selected model is still the one in use.',
     payNote: 'You pay for the questions with your own key, at the provider’s rate.',
+    withdrawn: {
+      openai:
+        'OpenAI refuses calls made from a browser: this key cannot be used here, you can forget it. GPT models go through OpenRouter.',
+      gemini:
+        'Gemini is no longer offered: Google forbids its service on a site that minors may visit. Your key is no longer used here, you can forget it.',
+    },
     consentTitle: 'Consent',
     consentActive: 'Consent active',
     consentVersion: (version) => `(version ${version})`,
@@ -118,6 +128,11 @@ export const MODEL_HINTS_EN: Readonly<Record<string, string>> = {
     'Most economical · about 20 times cheaper, enough for simple questions',
   'Réponses plus poussées · bien plus cher : tarif doublé, et il réfléchit davantage':
     'More thorough answers · far more expensive: double the rate, and it thinks longer',
+  'OpenAI · réponses claires et courtes': 'OpenAI · clear, short answers',
+  'Mistral AI, entreprise française · très bon marché, réponses plus sèches':
+    'Mistral AI, a French company · very cheap, drier answers',
+  'Entreprise chinoise, hébergeurs américains · très bon marché, indices parfois proches de la solution':
+    'Chinese company, US hosts · very cheap, hints sometimes close to the solution',
   'Le moins cher · choix par défaut': 'Cheapest · default choice',
   'Meilleures réponses · plusieurs fois plus cher': 'Better answers · several times more expensive',
 };

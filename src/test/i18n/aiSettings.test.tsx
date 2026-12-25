@@ -66,8 +66,8 @@ function settings(locale: Locale) {
   );
 }
 
-/** Wait until the four provider rows are drawn (the key store is asynchronous). */
-const drawn = () => waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(4));
+/** Wait until the two provider rows are drawn (the key store is asynchronous). */
+const drawn = () => waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(2));
 
 /** The page drawn in French then in English, after the same gestures: same structure, no French left. */
 async function sameInBoth(act: (locale: Locale) => void | Promise<void> = () => {}) {
@@ -163,11 +163,10 @@ describe('AI settings: the same page in both languages', () => {
       'AI settings',
       'API keys by provider',
       'Status: Not configured',
-      'Model in use: ',
       'No active consent. The AI tutor will ask you again the next time you open the panel.',
       'You pay for the questions with your own key, at the provider’s rate.',
       'Fast and accurate · default choice',
-      'Cheapest · default choice',
+      'OpenAI · clear, short answers',
     ]) {
       expect(text, word).toContain(word);
     }
@@ -197,7 +196,7 @@ describe('AI settings: the same page in both languages', () => {
     await saveKey('openrouter', FAKE_KEY);
     consentNow();
     const { en, frWords } = await sameInBoth();
-    for (const word of ['Configurée', 'en clair', 'Modifier', 'Oublier', 'Consentement actif', 'Accepté le', '19 décembre 2026', 'Révoquer le consentement']) {
+    for (const word of ['Configurée', 'en clair', 'Changer la clé', 'Oublier', 'Consentement actif', 'Accepté le', '19 décembre 2026', 'Révoquer le consentement']) {
       expect(frWords, word).toContain(word);
     }
     const text = en.container.textContent ?? '';
@@ -205,7 +204,7 @@ describe('AI settings: the same page in both languages', () => {
       expect(text, word).toContain(word);
     }
     expect(text).toMatch(/\(\d+ days? left\)\./);
-    expect(screen.getByRole('button', { name: 'Edit' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Change the key' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Forget' })).toBeTruthy();
     // The key itself is never drawn, in any language.
     expect(text).not.toContain(FAKE_KEY);

@@ -3,7 +3,7 @@
  *
  * Standalone consent block, extracted from the previously inline
  * `ConsentBlock` inside `AiTutorPanel`. Same UX (in-panel disclosure with
- * a checkbox + accept button), now reusable so the upcoming `AiSettings`
+ * two checkboxes + accept button), now reusable so the upcoming `AiSettings`
  * page (Phase B) can surface the same disclosure when the learner reviews
  * or revokes consent.
  *
@@ -49,7 +49,10 @@ export interface AiConsentModalProps {
 
 export function AiConsentModal({ onAccept, className, onDismiss, showKeySteps = false }: AiConsentModalProps) {
   const [checked, setChecked] = useState(false);
+  const [adult, setAdult] = useState(false);
   const checkboxId = useId();
+  const adultId = useId();
+  const ready = checked && adult;
   const locale = useLocale();
   const t = AI_TUTOR_COPY[locale].consent;
   const { aiNotice } = AI_TUTOR_COPY[locale].panel;
@@ -61,9 +64,9 @@ export function AiConsentModal({ onAccept, className, onDismiss, showKeySteps = 
   // Defence-in-depth: do not rely on the button's `disabled` attribute alone.
   // If the attribute is stripped (devtools, automation, theme override), the
   // handler must still refuse to fire unless the in-component state confirms
-  // the learner has ticked the checkbox. Sourcery review on PR #228.
+  // the learner has ticked both boxes. Sourcery review on PR #228.
   const handleAccept = () => {
-    if (!checked) return;
+    if (!ready) return;
     onAccept();
   };
 
@@ -124,10 +127,29 @@ export function AiConsentModal({ onAccept, className, onDismiss, showKeySteps = 
           <Rich text={t.read} />
         </span>
       </label>
+      <label
+        htmlFor={adultId}
+        className="flex cursor-pointer items-start gap-2 rounded-md border border-[var(--github-border-primary)] bg-[var(--github-bg-secondary)] p-3 text-sm"
+      >
+        <input
+          id={adultId}
+          type="checkbox"
+          checked={adult}
+          onChange={(e: ChangeEvent<HTMLInputElement>) => setAdult(e.target.checked)}
+          className="mt-0.5 h-4 w-4 cursor-pointer accent-emerald-500"
+          aria-describedby="ai-consent-minor"
+        />
+        <span className="text-[var(--github-text-primary)]">
+          <Rich text={t.adult} />
+        </span>
+      </label>
+      <p id="ai-consent-minor" className="text-xs text-[var(--github-text-secondary)]">
+        {t.minor}
+      </p>
       <Button
         type="button"
         onClick={handleAccept}
-        disabled={!checked}
+        disabled={!ready}
         variant="emerald-nav"
         className="mt-1 min-h-11 self-start md:min-h-9"
       >

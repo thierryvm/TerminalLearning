@@ -35,7 +35,7 @@ import {
   type Provider,
 } from '@/lib/ai/keyManager';
 import { getModelLabel } from '@/lib/ai/providers';
-import { PROVIDER_LABELS } from '@/lib/ai/providers/meta';
+import { OFFERED_PROVIDERS, PROVIDER_LABELS } from '@/lib/ai/providers/meta';
 import type { TutorLang } from '@/lib/ai/systemPrompt';
 import { useAiTutor, type LessonContext } from '@/lib/ai/useAiTutor';
 import { useResolvedModel } from '@/lib/hooks/useResolvedModel';
@@ -88,10 +88,10 @@ export function isAiTutorEnabled(): boolean {
 function readStoredProvider(): Provider {
   try {
     const v = localStorage.getItem(PROVIDER_KEY);
-    // 'openai' is no longer offered: OpenAI refuses browser calls (CORS), so
-    // a learner who picked it earlier lands on the default instead of a
-    // provider that can only fail.
-    if (v === 'openrouter' || v === 'anthropic' || v === 'gemini') return v;
+    // A learner who picked a provider that is no longer offered (OpenAI,
+    // Gemini) lands on the default.
+    const offered = OFFERED_PROVIDERS.find((p) => p === v);
+    if (offered) return offered;
   } catch {
     /* ignore */
   }

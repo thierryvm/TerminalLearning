@@ -43,6 +43,9 @@ export interface AiTutorCopy {
     detailsAfter: string;
     guideLink: string;
     read: string;
+    /** Second box to tick: the tutor is for adults only. */
+    adult: string;
+    minor: string;
     accept: string;
     validityBefore: string;
     validityAfter: string;
@@ -120,7 +123,7 @@ export const AI_TUTOR_COPY: Record<Locale, AiTutorCopy> = {
       intro: "Avant d'utiliser le tuteur IA, j'ai besoin que tu confirmes trois points importants :",
       points: [
         'Ta clé API reste stockée sur **ce navigateur uniquement**. Aucun serveur Terminal Learning ne la voit.',
-        'Tes questions sont envoyées **directement au fournisseur choisi** (OpenRouter, Anthropic ou Gemini), avec le texte de la leçon ouverte et les derniers messages de la conversation. Si tu es enseignant ou administrateur, ce rôle est indiqué aussi. Ce que tu tapes dans le terminal, ton profil et ta progression ne sont pas envoyés.',
+        'Tes questions sont envoyées **directement au fournisseur choisi** (OpenRouter ou Anthropic), avec le texte de la leçon ouverte et les derniers messages de la conversation. Si tu es enseignant ou administrateur, ce rôle est indiqué aussi. Ce que tu tapes dans le terminal, ton profil et ta progression ne sont pas envoyés.',
         'Tu peux supprimer ta clé à tout moment via le bouton « Oublier ma clé ».',
       ],
       detailsBefore: 'Détails complets dans la ',
@@ -128,6 +131,9 @@ export const AI_TUTOR_COPY: Record<Locale, AiTutorCopy> = {
       detailsAfter: '. Pas sûr·e du fournisseur à choisir ? ',
       guideLink: 'Lire le guide démarrage (5 min) →',
       read: "**J'ai lu et compris** les trois points ci-dessus.",
+      adult: "**J'ai 18 ans ou plus.**",
+      minor:
+        'OpenRouter, le fournisseur conseillé, demande 18 ans. Si tu es plus jeune, les leçons, les exercices et le terminal te sont ouverts en entier, sans le tuteur.',
       accept: 'Accepter et utiliser le tuteur IA',
       validityBefore: 'Ton consentement est valable **12 mois** et peut être **révoqué à tout moment** depuis la page ',
       validityAfter:
@@ -141,7 +147,7 @@ export const AI_TUTOR_COPY: Record<Locale, AiTutorCopy> = {
       openaiAfter: '…) sans cette limitation. Le proxy OpenAI direct arrivera en V2.',
       keyLabel: (provider) => `Clé API ${provider}`,
       encrypt: 'Chiffrer cette clé avec une passphrase',
-      encryptHint: '(recommandé pour les clés payantes — Anthropic / OpenAI / Gemini)',
+      encryptHint: '(recommandé pour les clés payantes)',
       passphraseLabel: (min) => `Passphrase (≥ ${min} caractères)`,
       confirmLabel: 'Confirme la passphrase',
       lostWarning:
@@ -231,7 +237,7 @@ export const AI_TUTOR_COPY: Record<Locale, AiTutorCopy> = {
       intro: 'Before you use the AI tutor, I need you to confirm three important points:',
       points: [
         'Your API key stays stored in **this browser only**. No Terminal Learning server sees it.',
-        'Your questions are sent **directly to the provider you chose** (OpenRouter, Anthropic or Gemini), with the text of the open lesson and the latest messages of the conversation. If you are a teacher or an administrator, that role is mentioned too. What you type in the terminal, your profile and your progress are not sent.',
+        'Your questions are sent **directly to the provider you chose** (OpenRouter or Anthropic), with the text of the open lesson and the latest messages of the conversation. If you are a teacher or an administrator, that role is mentioned too. What you type in the terminal, your profile and your progress are not sent.',
         'You can delete your key at any time with the “Forget my key” button.',
       ],
       detailsBefore: 'Full details in the ',
@@ -239,6 +245,9 @@ export const AI_TUTOR_COPY: Record<Locale, AiTutorCopy> = {
       detailsAfter: '. Not sure which provider to choose? ',
       guideLink: 'Read the getting-started guide (5 min) →',
       read: '**I have read and understood** the three points above.',
+      adult: '**I am 18 or older.**',
+      minor:
+        'OpenRouter, the provider we suggest, requires you to be 18. If you are younger, the lessons, the exercises and the terminal are fully open to you, without the tutor.',
       accept: 'Accept and use the AI tutor',
       validityBefore: 'Your consent is valid for **12 months** and can be **withdrawn at any time** from the ',
       validityAfter:
@@ -252,7 +261,7 @@ export const AI_TUTOR_COPY: Record<Locale, AiTutorCopy> = {
       openaiAfter: '…) without this limitation. The direct OpenAI proxy will come in V2.',
       keyLabel: (provider) => `${provider} API key`,
       encrypt: 'Encrypt this key with a passphrase',
-      encryptHint: '(recommended for paid keys — Anthropic / OpenAI / Gemini)',
+      encryptHint: '(recommended for paid keys)',
       passphraseLabel: (min) => `Passphrase (≥ ${min} characters)`,
       confirmLabel: 'Confirm the passphrase',
       lostWarning:
@@ -341,6 +350,8 @@ export const AI_TUTOR_ERRORS_EN: Readonly<Record<UseAiTutorErrorCode, string>> =
   quota_exceeded:
     'Credit or quota used up on this key. Top up your account with the provider (for OpenRouter: openrouter.ai/credits), or try another provider.',
   model_unavailable: 'This model is not available. Choose another one in the tutor settings.',
+  blocked:
+    'The safety filter of the provider blocked this question. Rephrase it, or choose another model in the tutor settings.',
   network: 'The provider cannot be reached. Check your connection.',
   server_error: 'The provider has a problem on its side. Try again later.',
   no_answer: 'The tutor did not answer. Rephrase your question or try another model.',

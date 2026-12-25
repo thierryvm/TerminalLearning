@@ -8,14 +8,9 @@ import { AI_TUTOR_COPY } from '@/app/i18n/aiTutor';
 import { useLocale } from '@/app/i18n/locale';
 import { localizePath } from '@/app/i18n/paths';
 import type { Provider } from '@/lib/ai/keyManager';
-import { PROVIDER_LABELS } from '@/lib/ai/providers/meta';
+import { OFFERED_PROVIDERS, PROVIDER_LABELS } from '@/lib/ai/providers/meta';
 
 import { Button } from '../../ui/button';
-
-// OpenAI is left out on purpose: its API refuses calls made from a browser
-// (CORS), so the pill led to a dead end. GPT models stay reachable through
-// OpenRouter. A key saved earlier can still be deleted from the settings page.
-const OFFERED: readonly Provider[] = ['openrouter', 'anthropic', 'gemini'];
 
 interface Props {
   provider: Provider;
@@ -38,7 +33,7 @@ export function TutorSettings({ provider, onProvider, onForgetKey }: Props) {
         // Scrolls sideways on a very narrow screen rather than wrap or clip a pill.
         className="flex gap-1.5 overflow-x-auto p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        {OFFERED.map((p) => (
+        {OFFERED_PROVIDERS.map((p) => (
           <Button
             key={p}
             type="button"

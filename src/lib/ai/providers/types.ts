@@ -52,6 +52,8 @@ export type ChatErrorCode =
   | 'rate_limited'
   | 'quota_exceeded'
   | 'model_unavailable'
+  /** The provider's safety filter refused this question. */
+  | 'blocked'
   | 'network'
   | 'server_error'
   | 'aborted'
