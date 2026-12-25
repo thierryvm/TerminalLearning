@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router';
-import { Terminal, ArrowLeft, Shield, ArrowUp } from 'lucide-react';
+import { ArrowLeft, Shield } from 'lucide-react';
+import { BrandLogo } from './BrandLogo';
+import { ScrollToTop } from './ScrollToTop';
 import { Button } from './ui/button';
 import { AnalyticsOptOut } from './AnalyticsOptOut';
 import { usePageSEO } from '../hooks/useLessonSEO';
@@ -20,18 +22,11 @@ export function PrivacyPolicy() {
   const navigate = useNavigate();
   const locale = useLocale();
   const t = PRIVACY_COPY[locale];
-  const [showScrollTop, setShowScrollTop] = useState(false);
   usePageSEO({
     ...t.seo,
     path: localizePath('/privacy', locale),
   });
   useAlternates('/privacy');
-
-  useEffect(() => {
-    const onScroll = () => setShowScrollTop(window.scrollY > 600);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   // The page is loaded on demand, after the browser looked for the anchor (/privacy#analytics).
   useEffect(() => {
@@ -46,7 +41,7 @@ export function PrivacyPolicy() {
       {/* Nav */}
       <nav className="border-b border-[var(--github-border-primary)]/50 px-6 pb-4 pt-[max(1rem,var(--inset-top))] flex items-center justify-between max-w-4xl mx-auto">
         <div className="flex items-center gap-2.5">
-          <Terminal size={18} className="text-emerald-400" />
+          <BrandLogo />
           <span className="font-mono text-sm text-[var(--github-text-primary)]">Terminal Learning</span>
         </div>
         <div className="flex items-center gap-3">
@@ -197,25 +192,12 @@ export function PrivacyPolicy() {
         </div>
       </main>
 
-      <footer className="border-t border-[var(--github-border-primary)]/50 px-6 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center text-[var(--github-text-secondary)] text-sm">
+      <footer className="border-t border-[var(--github-border-primary)]/50 px-6 pt-6 pb-24 md:pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center text-[var(--github-text-secondary)] text-sm">
         <span className="font-mono">Terminal Learning</span>{t.footer}
       </footer>
 
       {/* ── SCROLL TO TOP ───────────────────────────────────────── */}
-      {showScrollTop && (
-        <Button
-          variant="floating"
-          size="icon-round"
-          onClick={() => {
-            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
-          }}
-          aria-label={t.scrollTop}
-          className="fixed right-6 bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-50 w-11 h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
-        >
-          <ArrowUp size={18} aria-hidden="true" />
-        </Button>
-      )}
+      <ScrollToTop label={t.scrollTop} />
     </div>
   );
 }

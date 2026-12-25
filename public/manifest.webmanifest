@@ -13,7 +13,13 @@
       "src": "/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
     },
     {
       "src": "/logo.svg",
@@ -24,7 +30,7 @@
   "categories": ["education", "productivity"],
   "screenshots": [
     {
-      "src": "/og-image-v2.png",
+      "src": "/og-image-v3.png",
       "sizes": "1200x630",
       "type": "image/png",
       "label": "Terminal Learning — image de présentation"

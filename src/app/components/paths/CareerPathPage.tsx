@@ -1,8 +1,9 @@
 import type { CSSProperties } from 'react';
 import { Link, useParams } from 'react-router';
 import {
-  ArrowLeft, ArrowRight, BookOpen, Check, Compass, ExternalLink, Hourglass, Scale, Terminal, Target,
+  ArrowLeft, ArrowRight, BookOpen, Check, Compass, ExternalLink, Hourglass, Scale, Target,
 } from 'lucide-react';
+import { BrandLogo } from '../BrandLogo';
 import { curriculum } from '../../data/curriculum';
 import { findCareerPath, type CareerPath } from '../../data/careerPaths';
 import { examFor } from '../../data/exams/examIndex';
@@ -53,7 +54,7 @@ export function PathsShell({ back, backLabel, navAria, children }: { back: strin
         className="border-b border-[var(--github-border-primary)]/50 px-6 pb-4 pt-[max(1rem,var(--inset-top))] flex items-center justify-between gap-4 max-w-5xl mx-auto"
       >
         <Link to={localizePath('/', locale)} className={`flex items-center gap-2.5 min-h-11 ${linkFocus}`}>
-          <Terminal size={18} className="text-emerald-400" aria-hidden="true" />
+          <BrandLogo />
           <span className="font-mono text-sm text-[var(--github-text-primary)]">Terminal Learning</span>
         </Link>
         <div className="flex items-center gap-3">

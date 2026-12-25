@@ -3,7 +3,9 @@ import { flushSync } from 'react-dom';
 import { useNavigate, Link } from 'react-router';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { Terminal, ArrowLeft, ArrowUp } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
+import { BrandLogo } from './BrandLogo';
+import { ScrollToTop } from './ScrollToTop';
 import type { Components } from 'react-markdown';
 import { Button } from './ui/button';
 import { usePageSEO } from '../hooks/useLessonSEO';
@@ -198,7 +200,6 @@ export function MarkdownPage({ content, title, subtitle, seo, recentSections }: 
   const locale = useLocale();
   const t = MARKDOWN_PAGE_COPY[locale];
   const home = localizePath('/', locale);
-  const [showScrollTop, setShowScrollTop] = useState(false);
   const { recent, archive, archiveCount } = useMemo(() => splitMarkdown(content, recentSections), [content, recentSections]);
   // Ids of the archived sections, to open the archives when an address names one.
   const archiveIds = useMemo(
@@ -235,12 +236,6 @@ export function MarkdownPage({ content, title, subtitle, seo, recentSections }: 
     return () => window.removeEventListener('hashchange', onHash);
   }, [archiveIds]);
 
-  useEffect(() => {
-    const onScroll = () => setShowScrollTop(window.scrollY > 400);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
   // The head tags already exist in index.html: update them in place. A second
   // canonical (as Helmet added) left Google with two candidates, the home page
   // first, and /story and /changelog were treated as copies of the home page.
@@ -251,7 +246,7 @@ export function MarkdownPage({ content, title, subtitle, seo, recentSections }: 
       {/* Nav */}
       <nav className="border-b border-[var(--github-border-primary)]/50 px-6 pb-4 pt-[max(1rem,var(--inset-top))] flex items-center justify-between max-w-4xl mx-auto">
         <div className="flex items-center gap-2.5">
-          <Terminal size={18} className="text-emerald-400" />
+          <BrandLogo />
           <span className="font-mono text-sm text-[var(--github-text-primary)]">Terminal Learning</span>
         </div>
         <div className="flex items-center gap-3">
@@ -303,27 +298,13 @@ export function MarkdownPage({ content, title, subtitle, seo, recentSections }: 
       </main>
 
       {/* Scroll to top */}
-      {showScrollTop && (
-        <Button
-          type="button"
-          variant="floating"
-          size="icon-round"
-          onClick={() => {
-            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
-          }}
-          aria-label={t.scrollTop}
-          className="fixed right-6 bottom-[max(1.5rem,env(safe-area-inset-bottom))] w-11 h-11 focus-visible:ring-emerald-500/60"
-        >
-          <ArrowUp size={18} aria-hidden="true" />
-        </Button>
-      )}
+      <ScrollToTop label={t.scrollTop} after={400} />
 
-      {/* Footer */}
-      <footer className="border-t border-[var(--github-border-primary)]/50 px-6 py-6 mt-12">
+      {/* Footer: the extra bottom padding keeps its link clear of the floating button */}
+      <footer className="border-t border-[var(--github-border-primary)]/50 px-6 pt-6 pb-24 xl:pb-6 mt-12">
         <div className="max-w-4xl mx-auto flex items-center justify-between text-[var(--github-text-secondary)] text-xs">
           <span className="font-mono flex items-center gap-1.5">
-            <Terminal size={12} className="text-emerald-400" />
+            <BrandLogo size={16} />
             Terminal Learning · MIT License
           </span>
           <Button

@@ -3,7 +3,8 @@
  * terminal of one's own computer. Roadmap Phase 5d, Lot 9 (first part).
  */
 import { Link } from 'react-router';
-import { ArrowLeft, ArrowRight, ExternalLink, Footprints, Terminal } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ExternalLink, Footprints } from 'lucide-react';
+import { BrandLogo } from './BrandLogo';
 import { usePageSEO } from '../hooks/useLessonSEO';
 import { useLocale } from '../i18n/locale';
 import { localizePath } from '../i18n/paths';
@@ -49,7 +50,7 @@ export function NextStepsContent() {
         className="border-b border-[var(--github-border-primary)]/50 px-6 pb-4 pt-[max(1rem,var(--inset-top))] flex items-center justify-between gap-4 max-w-4xl mx-auto"
       >
         <Link to={localizePath('/', locale)} className={`flex items-center gap-2.5 min-h-11 ${linkFocus}`}>
-          <Terminal size={18} className="text-emerald-400" aria-hidden="true" />
+          <BrandLogo />
           <span className="font-mono text-sm text-[var(--github-text-primary)]">Terminal Learning</span>
         </Link>
         <div className="flex items-center gap-3">
