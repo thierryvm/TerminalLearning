@@ -5,6 +5,16 @@
 
 ---
 
+## 🗺️ 25 December 2026 — Knowing what to do, and in which order
+
+*Full audit · students and teachers · French and English*
+
+**The challenge:** students only saw their assignment on their profile. A few lessons asked for a command before teaching it, and some career paths had you run a script without the lesson that allows it.
+
+**The decision:** the assignment now sits at the top of the dashboard. `sudo` comes before `chown`, the Processes module waits for file reading, and the paths gained the lessons they were missing. A path page says when a terminal stays closed, and how to open it.
+
+**The impact:** the “Join a class” page now talks to learners like the rest of the site, and no longer promises “shared lessons” that did not exist.
+
 ## 💳 25 December 2026 — How much is left on my key?
 
 *AI tutor · settings · French and English*

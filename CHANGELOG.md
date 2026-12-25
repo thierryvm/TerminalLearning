@@ -5,6 +5,16 @@
 
 ---
 
+## 🗺️ 25 décembre 2026 — Savoir quoi faire, et dans quel ordre
+
+*Audit complet · élèves et enseignants · français et anglais*
+
+**Le défi :** un élève ne voyait son devoir que dans son profil. Quelques leçons demandaient une commande avant de l'avoir apprise, et des parcours métier faisaient lancer un script sans la leçon qui le permet.
+
+**La décision :** le devoir s'affiche en tête du tableau de bord. `sudo` passe avant `chown`, le module Processus attend la lecture de fichiers, et les parcours reçoivent les leçons qui leur manquaient. La page d'un parcours dit quand un terminal reste fermé, et comment l'ouvrir.
+
+**L'impact :** la page « Rejoindre une classe » tutoie comme le reste du site, et ne promet plus des « leçons partagées » qui n'existaient pas.
+
 ## 💳 25 décembre 2026 — Combien reste-t-il sur ma clé ?
 
 *Tuteur IA · paramètres · français et anglais*

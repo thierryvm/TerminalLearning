@@ -930,6 +930,10 @@ Thierry ne voulait pas d'une liste avec une seule famille de modèles. Il avait 
 
 Gemini avait bien répondu. On l'a retiré quand même : son fournisseur interdit les sites que des mineurs peuvent fréquenter, et le nôtre accueille des élèves dès 13 ans. Entre un bon modèle et une porte ouverte aux plus jeunes, le choix a été vite fait.
 
+### Le devoir caché (25 décembre 2026)
+
+Thierry voulait que chacun sache quoi faire, quand et pourquoi. On a donc traversé le site en élève puis en enseignant. Le guide de l'enseignant était clair. Le devoir de l'élève, lui, attendait sagement dans son profil, là où personne ne va le matin. Il est maintenant en haut du tableau de bord.
+
 ---
 
 ## Épilogue ouvert

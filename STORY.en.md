@@ -930,6 +930,10 @@ Thierry did not want a list with a single family of models. He also had a questi
 
 Gemini had answered well. We removed it anyway: its provider forbids sites that minors may visit, and ours welcomes learners from 13. Between a good model and a door open to the youngest, the choice was quickly made.
 
+### The hidden assignment (25 December 2026)
+
+Thierry wanted everyone to know what to do, when and why. So we walked through the site as a student, then as a teacher. The teacher's guide was clear. The student's assignment sat quietly on the profile page, where nobody goes in the morning. It is now at the top of the dashboard.
+
 ---
 
 ## Open epilogue
