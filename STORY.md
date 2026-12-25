@@ -952,6 +952,12 @@ En construisant ces écrans, on a joué le petit malin. Un professeur quitte une
 
 Il fallait aussi vérifier les écoles. On avait prévu un appel. Thierry a dit non : il ne se sentait pas encore légitime pour téléphoner à une direction. On a trouvé mieux, un code envoyé à l'adresse officielle de l'école. C'est plus discret, et plus sûr.
 
+### La machine qu'on a le droit de casser (25 décembre 2026)
+
+Thierry voulait une vraie machine pour pratiquer. Avant de construire, on a demandé à un relecteur difficile s'il fallait le faire. Sa réponse : commencez par expliquer aux élèves comment avoir la leur.
+
+On a fait les deux, dans cet ordre. Le guide est en ligne. L'essai, lui, reste dans son coin : un vrai Debian a démarré dans une page web, avec un site en panne à cause d'un point-virgule oublié. On l'a réparé depuis le navigateur. C'était un essai, pas encore une promesse.
+
 ---
 
 ## Épilogue ouvert

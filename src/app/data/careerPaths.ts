@@ -55,6 +55,12 @@ const UPSKILL: ExternalResource = {
   note: 'Un mois pour administrer un vrai serveur Linux, gratuit et open source.',
 };
 
+const SADSERVERS: ExternalResource = {
+  label: 'SadServers',
+  url: 'https://sadservers.com/',
+  note: 'De vrais serveurs Linux en panne, à réparer dans ton navigateur (en anglais). Compte et partie gratuite, limitée par jour.',
+};
+
 const POWERSHELL_101: ExternalResource = {
   label: 'Microsoft Learn : PowerShell',
   url: 'https://learn.microsoft.com/training/modules/introduction-to-powershell',
@@ -141,7 +147,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       title: 'Le serveur sature',
       pitch: 'Trouver ce qui remplit le disque et quel service s’est arrêté cette nuit.',
     },
-    next: [UPSKILL, BANDIT],
+    next: [UPSKILL, SADSERVERS, BANDIT],
   },
   {
     slug: 'data',

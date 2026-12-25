@@ -5,6 +5,16 @@
 
 ---
 
+## 🧰 25 décembre 2026 — Ton propre Linux, à casser sans risque
+
+*Et après · administration système · français et anglais*
+
+**Le défi :** le simulateur apprend les commandes, mais un métier s'apprend aussi sur une vraie machine, avec de vraies pannes.
+
+**La décision :** la page « Et après » explique comment créer une machine virtuelle gratuite, avec les mêmes commandes sous Windows, macOS et Linux, puis provoquer une première panne et la réparer. SadServers, qui propose de vrais serveurs à dépanner, rejoint les ressources conseillées.
+
+**L'impact :** un élève peut tout casser sans toucher à son ordinateur. À côté, hors du site, un essai a fait démarrer un vrai Debian dans une page web. Rien n'est en ligne : la suite se décide sur les mesures.
+
 ## 🏫 25 décembre 2026 — Une école gère elle-même ses enseignants
 
 *Écoles · enseignants · sécurité · français et anglais*

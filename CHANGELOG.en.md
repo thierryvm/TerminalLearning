@@ -5,6 +5,16 @@
 
 ---
 
+## 🧰 25 December 2026 — Your own Linux, safe to break
+
+*What next · system administration · French and English*
+
+**The challenge:** the simulator teaches the commands, but a job is also learned on a real machine, with real outages.
+
+**The decision:** the "What next" page explains how to create a free virtual machine, with the same commands on Windows, macOS and Linux, then cause a first outage and repair it. SadServers, which offers real servers to troubleshoot, joins the recommended resources.
+
+**The impact:** a student can break everything without touching their computer. On the side, away from the site, a trial booted a real Debian inside a web page. Nothing is online: the measurements will decide what comes next.
+
 ## 🏫 25 December 2026 — A school manages its own teachers
 
 *Schools · teachers · security · French and English*

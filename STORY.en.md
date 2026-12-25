@@ -952,6 +952,12 @@ While building these screens, we played the clever cheat. A teacher leaves one s
 
 Schools also had to be checked. We had planned a phone call. Thierry said no, not feeling legitimate enough yet to phone a head teacher. We found something better, a code sent to the official address of the school. It is more discreet, and safer.
 
+### The machine you are allowed to break (25 December 2026)
+
+Thierry wanted a real machine to practise on. Before building, we asked a tough reviewer whether we should. The answer: start by showing students how to get their own.
+
+We did both, in that order. The guide is online. The trial stays in its corner: a real Debian booted inside a web page, with a site down because of a missing semicolon. We repaired it from the browser. It was a trial, not yet a promise.
+
 ---
 
 ## Open epilogue

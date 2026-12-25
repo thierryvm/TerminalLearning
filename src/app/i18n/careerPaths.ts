@@ -367,6 +367,7 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
 /** External resources, by URL: their note in English, and their label when it is a French phrase. */
 export const RESOURCES_EN: Record<string, { label?: string; note: string }> = {
   'https://overthewire.org/wargames/bandit/': { label: 'OverTheWire: Bandit', note: 'A level-based game for beginners, on a real server over SSH.' },
+  'https://sadservers.com/': { note: 'Real broken Linux servers to repair in your browser. An account and a free tier, with a daily limit.' },
   'https://linuxupskillchallenge.org/': { note: 'One month to administer a real Linux server, free and open source.' },
   'https://learn.microsoft.com/training/modules/introduction-to-powershell': {
     label: 'Microsoft Learn: PowerShell',
