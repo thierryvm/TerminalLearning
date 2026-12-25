@@ -20,7 +20,7 @@ import { LocaleProvider, type Locale } from '../src/app/i18n/locale';
 import { careerPathSeo, pathsIndexSeo } from '../src/app/i18n/careerPaths';
 import { PRIVACY_COPY } from '../src/app/i18n/privacy';
 import { CHANGELOG_COPY, STORY_COPY } from '../src/app/i18n/story';
-import { hasEnglish } from '../src/app/i18n/paths';
+import { hasEnglish, localizePath } from '../src/app/i18n/paths';
 import { moduleTitle } from '../src/app/i18n/curriculum';
 import { localizeLesson } from '../src/app/i18n/lessons';
 import { localizeFlatCommand } from '../src/app/i18n/reference';
@@ -40,6 +40,10 @@ import { EXAM_COPY } from '../src/app/i18n/exams';
 import { JOIN_COPY } from '../src/app/i18n/joinClass';
 import { COMPETENCY_LEVELS } from '../src/app/data/competencies';
 import { EXAMS } from '../src/app/data/exams/registry';
+import { LegalNotice, TermsOfUse } from '../src/app/components/LegalPage';
+import { LEGAL_NOTICE_COPY } from '../src/app/i18n/legalNotice';
+import { LEGAL_NOTICE_PATH, TERMS_PATH } from '../src/app/i18n/legalPages';
+import { TERMS_COPY } from '../src/app/i18n/terms';
 import * as cards from './og-cards';
 import { LANDING_COPY } from '../src/app/i18n/landing';
 
@@ -140,6 +144,21 @@ export function renderPages(): RenderedPage[] {
     card: cards.privacyCard('en'),
     alternates: '/privacy',
   });
+  // The legal notice and the terms of use, in both languages.
+  for (const locale of ['fr', 'en'] as Locale[]) {
+    for (const { path: frPath, copy, Component, card } of [
+      { path: LEGAL_NOTICE_PATH, copy: LEGAL_NOTICE_COPY, Component: LegalNotice, card: cards.legalNoticeCard(locale) },
+      { path: TERMS_PATH, copy: TERMS_COPY, Component: TermsOfUse, card: cards.termsCard(locale) },
+    ]) {
+      const path = localizePath(frPath, locale);
+      pages.push({
+        seo: { ...copy[locale].seo, path, ...(locale === 'en' ? { lang: 'en' as const } : {}) },
+        body: render(path, <LocaleProvider locale={locale}><Component /></LocaleProvider>),
+        card,
+        alternates: frPath,
+      });
+    }
+  }
   // The story in English: STORY.en.md through the same component.
   pages.push({
     seo: STORY_COPY.en.seo,

@@ -5,6 +5,16 @@
 
 ---
 
+## ⚖️ 26 décembre 2026 — Les règles du site, en mots simples
+
+*Pages légales · élèves, parents et écoles · français et anglais*
+
+**Le défi :** la politique de confidentialité ne disait ni qui est responsable, ni pourquoi chaque donnée est gardée. Le site n'avait ni mentions légales ni conditions d'utilisation.
+
+**La décision :** deux nouvelles pages, `/mentions-legales` et `/conditions`, écrites pour être comprises dès 13 ans. La politique de confidentialité nomme son responsable et donne, pour chaque usage, la raison et la durée. Elle a été contrôlée avec Publiable, un autre outil de l'auteur du projet.
+
+**L'impact :** une phrase fausse a disparu. Sans compte, nous disions ne rien collecter, alors que l'hébergeur reçoit l'adresse IP, comme pour tout site. L'accueil n'affiche plus « Conforme RGPD », une promesse que seul un juriste pourrait confirmer. Une école sait qu'il faut un accord écrit avant de commencer.
+
 ## 🔑 25 décembre 2026 — Mot de passe oublié
 
 *Comptes · sécurité · français et anglais*

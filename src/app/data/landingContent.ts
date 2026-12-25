@@ -185,7 +185,7 @@ export const TRUST_BADGES = [
   { icon: ShieldCheck, label: 'Sécurité notée A+', href: SECURITY_HEADERS_PROOF_URL },
   { icon: Github, label: '100 % open source', href: 'https://github.com/thierryvm/TerminalLearning' },
   { icon: Infinity, label: 'Gratuit pour toujours', href: undefined },
-  { icon: Lock, label: 'Conforme RGPD', href: undefined },
+  { icon: Lock, label: 'Données protégées (RGPD)', href: undefined },
   { icon: CheckCircle2, label: '4\u00a0000+ tests · CI verte', href: 'https://github.com/thierryvm/TerminalLearning/actions' },
 ] as const;
 

@@ -23,6 +23,8 @@
 ```
 /                        → Landing.tsx          (public, SEO)
 /privacy                 → PrivacyPolicy.tsx     (GDPR)
+/mentions-legales        → LegalPage.tsx         (legal notice)
+/conditions              → LegalPage.tsx         (terms of use)
 /changelog               → Changelog.tsx         (public release notes)
 /story                   → Story.tsx             (public project story)
 /parcours[/:pathSlug]    → paths/CareerPathPage.tsx (career paths)

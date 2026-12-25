@@ -5,6 +5,16 @@
 
 ---
 
+## ⚖️ 26 December 2026 — The rules of the site, in plain words
+
+*Legal pages · students, parents and schools · French and English*
+
+**The challenge:** the privacy policy said neither who is responsible nor why each piece of data is kept. The site had no legal notice and no terms of use.
+
+**The decision:** two new pages, `/mentions-legales` and `/conditions`, written to be understood from the age of 13. The privacy policy names its controller and gives, for each use, the reason and the duration. It was checked with Publiable, another tool by the author of the project.
+
+**The impact:** a false sentence is gone. Without an account, we said we collected nothing, whereas the host receives the IP address, as with any site. The home page no longer shows “GDPR Compliant”, a promise that only a lawyer could confirm. A school knows that it needs a written agreement before it starts.
+
 ## 🔑 25 December 2026 — Forgotten password
 
 *Accounts · security · French and English*

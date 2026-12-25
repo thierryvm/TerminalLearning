@@ -235,5 +235,6 @@ Beginners who want to learn the terminal for the first time: developers switchin
 - [Tips from the reels](https://terminallearning.dev/en/reels): the terminal tips shown on our Instagram account, each with the lesson that explains it
 - [Changelog](https://terminallearning.dev/changelog): public release notes and metrics — what shipped and when
 - [Story](https://terminallearning.dev/story): narrative timeline of the project's decisions, debates, and human↔AI collaboration milestones
-- [Privacy policy](https://terminallearning.dev/privacy): GDPR-compliant data usage details
+- [Privacy policy](https://terminallearning.dev/privacy): what the site does with personal data (GDPR)
+- [Legal notice](https://terminallearning.dev/mentions-legales) and [terms of use](https://terminallearning.dev/conditions)
 - [GitHub source](https://github.com/thierryvm/TerminalLearning): full source code, issues, pull requests

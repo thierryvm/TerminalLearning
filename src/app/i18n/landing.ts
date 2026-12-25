@@ -488,7 +488,7 @@ export const LANDING_CONTENT_EN = {
     { title: 'A teacher space, on request', description: "Ask for it from your profile. Once approved, you create a class, share an invitation code, set a career path as an assignment and follow each student's progress." },
     { title: 'A school space', description: 'A school, university or training centre invites, approves and removes its own teachers, and only sees its own classes. It opens on request.' },
   ],
-  trustBadges: ['A+ Security Rating', '100% Open Source', 'Free Forever', 'GDPR Compliant', '4,000+ tests · CI green'],
+  trustBadges: ['A+ Security Rating', '100% Open Source', 'Free Forever', 'Data protected (GDPR)', '4,000+ tests · CI green'],
   stats: ['Modules', 'Lessons', 'Commands', 'Environments'],
   modules: {
     navigation: { title: 'Navigation', description: 'Find your way around the file system' },

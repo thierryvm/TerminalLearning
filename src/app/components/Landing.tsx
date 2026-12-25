@@ -40,6 +40,7 @@ import { TOTAL_LESSONS, TOTAL_COMMANDS, SUPPORTERS } from '../data/landingConten
 import { MODULE_ICONS } from '../data/moduleIcons';
 import { LocaleProvider, type Locale } from '../i18n/locale';
 import { CLASS_GUIDE_LINK, CLASS_GUIDE_PATH } from '../i18n/classGuideLink';
+import { LEGAL_LINKS, LEGAL_NOTICE_PATH, TERMS_PATH } from '../i18n/legalPages';
 import { localizePath } from '../i18n/paths';
 import { localizeCareerPath } from '../i18n/careerPaths';
 import { useCareerPath } from '../lib/careerPathChoice';
@@ -770,6 +771,8 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
             <Button variant="nav-link" size="footer-link" onClick={() => navigate(localizePath('/changelog', locale))}>Changelog</Button>
             <Button variant="nav-link" size="footer-link" onClick={() => navigate(localizePath('/story', locale))}>{t.footer.story}</Button>
             <Button variant="nav-link" size="footer-link" onClick={() => navigate(localizePath('/privacy', locale))}>{t.footer.privacy}</Button>
+            <Button asChild variant="nav-link" size="footer-link"><Link to={localizePath(LEGAL_NOTICE_PATH, locale)}>{LEGAL_LINKS[locale].notice}</Link></Button>
+            <Button asChild variant="nav-link" size="footer-link"><Link to={localizePath(TERMS_PATH, locale)}>{LEGAL_LINKS[locale].terms}</Link></Button>
             <Button asChild variant="nav-link" size="footer-link">
               <Link to={t.footer.switchTo.to} hrefLang={t.footer.switchTo.lang} lang={t.footer.switchTo.lang}>{t.footer.switchTo.label}</Link>
             </Button>

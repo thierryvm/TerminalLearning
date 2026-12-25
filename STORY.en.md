@@ -970,6 +970,12 @@ Thierry kept saying that a teacher should manage without writing to us. We had t
 
 The page was simple. The rest was less so: a link that reopens an account also interests someone who is not its owner. So it only opens where it was asked for, and it explains why when it refuses.
 
+### The sentence that was too good (26 December 2026)
+
+“No personal data is collected.” We liked that sentence. Thierry asked for solid texts, and suggested checking them with Publiable, a tool of Thierry's own making. The tool answered that a site always receives the IP address of its visitors.
+
+It was right and we were wrong. We corrected the sentence, and took the “GDPR Compliant” badge off the home page: we can say what we do, not give ourselves the grade.
+
 ---
 
 ## Open epilogue
@@ -985,4 +991,4 @@ This journal will keep being written as long as the project keeps being built. T
 ---
 
 *Terminal Learning is an open source project, built by volunteers in Belgium.*
-*Last updated: 25 December 2026.*
+*Last updated: 26 December 2026.*

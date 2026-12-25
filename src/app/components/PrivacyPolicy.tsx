@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import { ArrowLeft, Shield } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
+import { LegalFooterNote } from './LegalFooterNote';
 import { ScrollToTop } from './ScrollToTop';
 import { Button } from './ui/button';
 import { AnalyticsOptOut } from './AnalyticsOptOut';
@@ -88,6 +89,11 @@ export function PrivacyPolicy() {
               <h3 className="text-[var(--github-text-primary)] font-medium mb-2">{t.s2.classesTitle}</h3>
               <p className="text-sm">{t.s2.classes}</p>
               <p className="text-sm mt-2">{t.s2.teacherRequest}</p>
+            </div>
+            <div className="mt-4 p-4 rounded-lg border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)]">
+              <h3 className="text-[var(--github-text-primary)] font-medium mb-2">{t.s2.purposesTitle}</h3>
+              <ul className="list-disc list-inside space-y-2 text-sm ml-2">{items(t.s2.purposes)}</ul>
+              <p className="text-sm mt-3">{t.s2.purposesEnd}</p>
             </div>
             <div className="mt-4 p-4 rounded-lg border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)]">
               <h3 className="text-[var(--github-text-primary)] font-medium mb-2">{t.s2.minorsTitle}</h3>
@@ -193,6 +199,7 @@ export function PrivacyPolicy() {
       </main>
 
       <footer className="border-t border-[var(--github-border-primary)]/50 px-6 pt-6 pb-24 md:pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center text-[var(--github-text-secondary)] text-sm">
+        <LegalFooterNote />
         <span className="font-mono">Terminal Learning</span>{t.footer}
       </footer>
 
