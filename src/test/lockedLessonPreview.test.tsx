@@ -72,6 +72,15 @@ describe('locked lesson preview', () => {
     expect(screen.queryByLabelText('Commande terminal')).toBeNull();
   });
 
+  it('opens the terminal of a tip seen in a reel, without unlocking anything else', () => {
+    const tip = open('/app/learn/lecture/grep?from=reels');
+    expect(screen.getAllByLabelText('Commande terminal').length).toBeGreaterThan(0);
+    expect(localStorage.getItem(FREE_ACCESS_KEY)).toBeNull();
+    tip.unmount();
+    open('/app/learn/lecture/cat?from=reels');
+    expect(screen.getByText('Tu lis cette leçon en aperçu.')).toBeInTheDocument();
+  });
+
   it('resumes the guided path at the first lesson not done in an open module', () => {
     open('/app/learn/lecture/cat');
     fireEvent.click(screen.getByRole('button', { name: 'Reprendre le parcours guidé' }));

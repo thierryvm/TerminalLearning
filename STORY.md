@@ -952,6 +952,12 @@ En construisant ces écrans, on a joué le petit malin. Un professeur quitte une
 
 Il fallait aussi vérifier les écoles. On avait prévu un appel. Thierry a dit non : il ne se sentait pas encore légitime pour téléphoner à une direction. On a trouvé mieux, un code envoyé à l'adresse officielle de l'école. C'est plus discret, et plus sûr.
 
+### Le dernier mètre (25 décembre 2026)
+
+Nos vidéos tournaient bien, mais presque personne n'arrivait jusqu'au site. Thierry a demandé un avis à une autre IA, puis m'a laissé trancher. J'ai gardé une idée, écarté d'autres, et vérifié les chiffres.
+
+Le plus gênant était de notre côté. On montrait une commande précise, et le lien ouvrait la porte d'entrée d'une grande maison. Maintenant, chaque astuce a sa propre porte : on touche, et on est devant le terminal.
+
 ### L'élève numéro un (25 décembre 2026)
 
 Thierry a fait une leçon, comme n'importe quel élève. Il a voulu regarder ce que contenait un dossier. Le terminal lui a répondu qu'il se trompait. Puis il lui a annoncé une réponse débloquée, qu'il n'a jamais trouvée. « Il faut qu'un élève qui n'y connaît rien du tout ne soit pas trop perdu trop longtemps. Sinon, il va se décourager. »

@@ -15,6 +15,16 @@
 
 **The impact:** every lesson was read again on the three systems. Texts for Linux still showed on Windows or macOS: they have their own version, and a test keeps them from coming back. A command from another system, such as `free` on a Mac, is explained instead of being just “not found”. The lesson on memory goes back over bytes and gigabytes from the start.
 
+## 📱 25 December 2026 — The tip from the reel leads to its lesson
+
+*Instagram · beginners · French and English*
+
+**The challenge:** our reels show a command, then the link of the account opened the home page. Someone who came for that command had to look for it themselves among all the modules.
+
+**The decision:** a separate page, `/reels`. At the top, a button to type your first command, without signing up. Below, the tips of the account, sorted by need, and each one opens the lesson that explains it, terminal included, even if its module is still locked. In the terminal, `Ctrl+A` and `Ctrl+E` go to the start and the end of the line, as in bash.
+
+**The impact:** from the phone to the right lesson, a single tap. A test checks that every lesson announced exists and does talk about the command of the reel.
+
 ## 🏫 25 December 2026 — A school manages its own teachers
 
 *Schools · teachers · security · French and English*

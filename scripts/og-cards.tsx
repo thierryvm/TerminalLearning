@@ -6,7 +6,7 @@
  * says. The short labels that exist only here are in LABELS.
  */
 import { renderToStaticMarkup } from 'react-dom/server';
-import { BookOpen, ClipboardCheck, Compass, History, Lock, Milestone, School, ShieldCheck, Terminal, Users, type LucideIcon } from 'lucide-react';
+import { BookOpen, ClipboardCheck, Compass, History, Lock, Milestone, School, ShieldCheck, SquareTerminal, Terminal, Users, type LucideIcon } from 'lucide-react';
 import { allCommands, type FlatCommand } from '../src/app/components/reference/CommandDetails';
 import { CAREER_PATHS, type CareerPath } from '../src/app/data/careerPaths';
 import { COMPETENCY_LEVELS } from '../src/app/data/competencies';
@@ -27,6 +27,7 @@ import type { Locale } from '../src/app/i18n/locale';
 import { NEXT_STEPS_COPY } from '../src/app/i18n/nextSteps';
 import { PRIVACY_COPY } from '../src/app/i18n/privacy';
 import { localizeFlatCommand } from '../src/app/i18n/reference';
+import { REELS_COPY } from '../src/app/i18n/reels';
 import { CHANGELOG_COPY, STORY_COPY } from '../src/app/i18n/story';
 
 export interface OgCard {
@@ -90,6 +91,8 @@ const LABELS = {
     privacyText: 'Ce que le site collecte, ce qu’il ne collecte pas, et tes droits.',
     nextText: 'Ouvrir le vrai terminal de ton ordinateur, et tes cinq premières minutes sans risque.',
     guideText: 'Quoi faire, à quel moment et pourquoi, du premier cours à l’évaluation.',
+    reels: 'Astuces de terminal',
+    reelsText: 'Chaque astuce mène à sa leçon, avec un terminal pour l’essayer.',
     exam: 'Un terminal, une mission, à réussir sans qu’on te donne les commandes.',
     join: 'Classe',
     certificate: 'Attestation vérifiable',
@@ -117,6 +120,8 @@ const LABELS = {
     privacyText: 'What the site collects, what it does not collect, and your rights.',
     nextText: 'Open the real terminal of your computer, and your first five risk-free minutes.',
     guideText: 'What to do, when and why, from the first lesson to the assessment.',
+    reels: 'Terminal tips',
+    reelsText: 'Each tip leads to its lesson, with a terminal to try it.',
     exam: 'A terminal, a mission, to complete without being given the commands.',
     join: 'Class',
     certificate: 'Verifiable certificate',
@@ -232,6 +237,9 @@ export const nextStepsCard = (locale: Locale) =>
 
 export const classGuideCard = (locale: Locale) =>
   card(locale, School, EMERALD, { eyebrow: CLASS_GUIDE_COPY[locale].eyebrow, title: CLASS_GUIDE_COPY[locale].title, subtitle: LABELS[locale].guideText });
+
+export const reelsCard = (locale: Locale) =>
+  card(locale, SquareTerminal, EMERALD, { eyebrow: LABELS[locale].reels, title: REELS_COPY[locale].title, subtitle: LABELS[locale].reelsText });
 
 export const examCard = (exam: Exam, locale: Locale) =>
   card(locale, ClipboardCheck, AMBER, {

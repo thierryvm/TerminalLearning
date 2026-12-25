@@ -232,6 +232,7 @@ Beginners who want to learn the terminal for the first time: developers switchin
 - [Career paths](https://terminallearning.dev/parcours): which modules to follow, in order, for each job (developer, sysadmin and DevOps, data, defensive cybersecurity, ethical hacking, IT support, creatives, starting computing studies), with direct links to the key lessons and free external resources
 - [What next?](https://terminallearning.dev/et-apres): leaving the simulator for the real terminal of your own computer (opening it on Windows, macOS and Linux, a safe first session, what changes for real, free resources to carry on)
 - [Guide for teachers](https://terminallearning.dev/en/guide-enseignant): how to use Terminal Learning with a class, step by step (what to do, when and why)
+- [Tips from the reels](https://terminallearning.dev/en/reels): the terminal tips shown on our Instagram account, each with the lesson that explains it
 - [Changelog](https://terminallearning.dev/changelog): public release notes and metrics — what shipped and when
 - [Story](https://terminallearning.dev/story): narrative timeline of the project's decisions, debates, and human↔AI collaboration milestones
 - [Privacy policy](https://terminallearning.dev/privacy): GDPR-compliant data usage details
