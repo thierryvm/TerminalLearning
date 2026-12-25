@@ -5,6 +5,7 @@
  */
 const DEVICE_ACCOUNT_KEY = 'tl-device-account';
 let inThisTab: string | null = null;
+let newcomer: string | null = null;
 
 /** Records `id`, and says whether someone else was signed in just before. */
 export function isAnotherAccount(id: string): boolean {
@@ -17,12 +18,18 @@ export function isAnotherAccount(id: string): boolean {
   }
   const before = [inThisTab, onDevice];
   inThisTab = id;
-  return before.some((other) => other !== null && other !== id);
+  const another = before.some((other) => other !== null && other !== id);
+  if (another) newcomer = id;
+  return another;
 }
+
+/** True for an account that took someone else's place: what is left on the device is not theirs. */
+export const tookOver = (id: string): boolean => newcomer === id;
 
 /** After a sign-out, which clears everything by itself. */
 export function forgetAccount(): void {
   inThisTab = null;
+  newcomer = null;
   try {
     window.localStorage.removeItem(DEVICE_ACCOUNT_KEY);
   } catch {

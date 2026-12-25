@@ -5,6 +5,7 @@ import { clearUserRoleCache } from '@/lib/hooks/useUserRole';
 import { forgetLooks } from '../lib/terminalLook';
 import { setCareerPath } from '../lib/careerPathChoice';
 import { isAnotherAccount, forgetAccount } from '@/lib/auth/deviceAccount';
+import { leaveDevice } from '@/lib/auth/leaveDevice';
 
 // Dynamic import — defers the 194 kB Supabase SDK chunk from the FCP critical
 // path. The module starts loading immediately in parallel with initial render,
@@ -42,7 +43,8 @@ async function teardownClientState({ accountSwitch = false } = {}): Promise<void
     // The followed career path is copied to the account while signed in:
     // clear the device copy so the next learner neither sees nor inherits it.
     // Not when an account replaces another: the sync would read the empty choice
-    // as "stop following" and write it into the new account.
+    // as "stop following" and write it into the new account. It drops the choice
+    // itself (`tookOver`, careerPathAccountSync.tsx).
     ['clearCareerPath', () => { if (!accountSwitch) setCareerPath(null); }],
   ];
   for (const [name, fn] of steps) {
@@ -62,7 +64,8 @@ interface AuthContextValue {
    *  Use this instead of `!loading` for redirect guards — `loading` can
    *  theoretically flap during token rotation, `initialized` never reverts. */
   initialized: boolean;
-  signOut: () => Promise<void>;
+  /** Everywhere by default; `here` leaves the other devices signed in. */
+  signOut: (options?: { here?: boolean }) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -122,7 +125,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const signOut = useCallback(async () => {
+  const signOut = useCallback(async ({ here = false } = {}) => {
     // Local logout FIRST so it ALWAYS completes and the UI reacts instantly,
     // independent of the SDK chunk or teardown internals. The previous order
     // awaited `supabaseLoader` before `setSession(null)`, so a rejected loader
@@ -138,28 +141,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Await the revocation so the persisted session token is cleared BEFORE the
     // caller navigates — a fire-and-forget revoke let autoRefreshToken restore
     // the session on the next page (incident detail in the commit message +
-    // ticket). Bounded by a timeout so a hung network never leaves signOut
-    // pending. scope:'global' is required for OAuth, but the SDK then keeps the
-    // session on the device when the request fails: the next page would sign the
-    // learner back in, on a computer they believe they have left. `local`
-    // removes it before any request.
+    // ticket). Bounded by timeouts so a hung network never leaves signOut
+    // pending. The global scope is required for OAuth.
     try {
       const { supabase } = await supabaseLoader;
-      if (!supabase) return;
-      const revoke = async (scope: 'global' | 'local'): Promise<boolean> => {
-        try {
-          const { error } = await supabase.auth.signOut({ scope });
-          if (error) console.error(`[auth] signOut (${scope}) failed:`, error.message);
-          return !error;
-        } catch (err) {
-          console.error(`[auth] signOut (${scope}) threw (non-fatal):`, err);
-          return false;
-        }
-      };
-      const tooLong = () => new Promise<false>((resolve) => setTimeout(() => resolve(false), 4000));
-      if (!(await Promise.race([revoke('global'), tooLong()]))) {
-        await Promise.race([revoke('local'), tooLong()]);
-      }
+      if (supabase) await leaveDevice(supabase, here);
     } catch (err) {
       console.error('[auth] signOut revocation threw (non-fatal):', err);
     }

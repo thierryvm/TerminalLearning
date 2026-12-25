@@ -1,6 +1,7 @@
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import type { Database } from '../../app/types/database';
 import type { Locale } from '../../app/i18n/locale';
+import { peekReturnTo, setReturnTo } from './returnToStorage';
 
 /**
  * Getting back in with a link received by email.
@@ -11,8 +12,9 @@ import type { Locale } from '../../app/i18n/locale';
  */
 const USER_KEY = 'auth_recovery_user';
 const LANGUAGE_KEY = 'auth_recovery_lang';
+const DESTINATION_KEY = 'auth_recovery_to';
 const CALLBACK_PATH = '/auth/callback';
-/** Past this, a page left open asks for a new link instead of a new password. */
+/** Past this, a page left open signs out and asks for a new link. */
 const RECOVERY_MS = 15 * 60 * 1000;
 
 function write(storage: () => Storage, key: string, value: string | null): void {
@@ -59,10 +61,13 @@ export function watchPasswordRecovery(client: SupabaseClient<Database>): void {
   });
 }
 
-/** True while this account still has to choose the password it asked for. */
-export function isRecovering(userId: string): boolean {
+/**
+ * Milliseconds left to this account to choose the password it asked for, zero or
+ * less once the time is over. Null when it did not come here for that.
+ */
+export function recoveryTimeLeft(userId: string): number | null {
   const [id, until] = (recovering ?? read(tab, USER_KEY) ?? '').split(' ');
-  return id === userId && Date.now() < Number(until);
+  return id === userId ? Number(until) - Date.now() : null;
 }
 
 export function endRecovery(): void {
@@ -81,9 +86,21 @@ export function isFailedLink(location: Pick<Location, 'search' | 'hash'>): boole
   return query.has('code') || [query, fragment].some((p) => p.get('error_code') === 'otp_expired');
 }
 
-/** The link opens in a new tab: its language is kept for the device, not the tab. */
-export function rememberRecoveryLanguage(locale: Locale): void {
+/**
+ * The link opens in a new tab: the language, and the page the visitor was trying
+ * to reach (a class invitation), are kept for the device, not the tab. Each
+ * request replaces what the previous one left.
+ */
+export function rememberRecovery(locale: Locale): void {
   write(device, LANGUAGE_KEY, locale);
+  write(device, DESTINATION_KEY, peekReturnTo());
+}
+
+/** Gives that page to this tab, once. It is validated when read (returnToStorage). */
+export function takeRecoveryDestination(): void {
+  const destination = read(device, DESTINATION_KEY);
+  write(device, DESTINATION_KEY, null);
+  if (destination) setReturnTo(destination);
 }
 
 /** Language of the page asked from; on another device, the browser's own. */

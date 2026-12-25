@@ -13,7 +13,7 @@
 
 **The decision:** a link arrives by email and opens a page to choose a new password. It only works in the browser that asked for it. A link that has expired, or is opened elsewhere, says why and offers another one. The answer is the same whether the account exists or not, so that nobody can use it to find out who is registered.
 
-**The impact:** once the password is changed, the other devices are signed out. An account opened with GitHub or Google is sent back to its button. Sign-in errors are shown in the language of the page.
+**The impact:** once the password is changed, the other devices are signed out. An account opened with GitHub or Google is sent back to its button. Sign-in errors are shown in the language of the page. The review had shared computers in mind: a page left open closes after 15 minutes and never touches the account of the next person, and signing out works even without a network.
 
 ## 🏫 25 December 2026 — A school manages its own teachers
 

@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import type { Session } from '@supabase/supabase-js';
 import { useNoIndex } from '@/app/hooks/useNoIndex';
-import { endRecovery, isFailedLink, isRecovering, recoveryLanguage } from '@/lib/auth/passwordRecovery';
+import { forgetAgeAnswer } from '@/lib/auth/ageGate';
+import { endRecovery, isFailedLink, recoveryLanguage, recoveryTimeLeft, takeRecoveryDestination } from '@/lib/auth/passwordRecovery';
 import { useAuth } from '../../context/AuthContext';
 import { AUTH_COPY } from '../../i18n/auth';
 import { LocaleProvider } from '../../i18n/locale';
@@ -20,7 +21,7 @@ interface Arrival {
 
 function readArrival(session: Session | null): Arrival {
   const as = session?.user.id ?? null;
-  if (as && isRecovering(as)) return { outcome: 'recovery', as };
+  if (as && recoveryTimeLeft(as) !== null) return { outcome: 'recovery', as };
   return { outcome: isFailedLink(window.location) ? 'failed-link' : 'signed-in', as };
 }
 
@@ -43,7 +44,9 @@ export function AuthCallback() {
     // The SDK opens the session first and says that it comes from a password
     // email in a timer of its own, set just before: ours fires after it.
     const timer = setTimeout(() => {
-      setArrival(readArrival(session));
+      const arrival = readArrival(session);
+      if (arrival.outcome === 'recovery') forgetAgeAnswer();
+      setArrival(arrival);
       // A code that could not be used here still works in the browser that asked
       // for it: it must not stay on screen.
       window.history.replaceState(window.history.state, '', window.location.pathname);
@@ -51,9 +54,16 @@ export function AuthCallback() {
     return () => clearTimeout(timer);
   }, [initialized, outcome, session]);
 
+  const expire = useCallback(() => {
+    endRecovery();
+    void signOut({ here: true });
+  }, [signOut]);
+
   // Signed out, or replaced by someone else from another tab: the password being
   // chosen here belonged to the first account, and the link has served.
   if (outcome === 'recovery' && userId !== as) setArrival({ outcome: 'failed-link', as: null });
+  // The account that was signed in has left: whoever comes next counts, even the same person.
+  if (outcome === 'failed-link' && !userId && as) setArrival({ outcome: 'failed-link', as: null });
   // Signed in after all, from this page or another tab.
   if (outcome === 'failed-link' && userId && userId !== as) setArrival({ outcome: 'signed-in-by-link', as: userId });
 
@@ -72,7 +82,11 @@ export function AuthCallback() {
         <LocaleProvider locale={language}>
           <NewPassword
             user={session.user}
-            onDone={() => setArrival({ outcome: 'signed-in-by-link', as })}
+            onDone={() => {
+              takeRecoveryDestination();
+              setArrival({ outcome: 'signed-in-by-link', as });
+            }}
+            onExpired={expire}
             onSignOut={() => {
               endRecovery();
               navigate(localizePath('/', language), { replace: true });

@@ -23,9 +23,9 @@ describe('opting out of the audience measurement (/privacy)', () => {
     expect(isAnalyticsOff()).toBe(false);
   });
 
-  it.each(['?code=abc', '#error_code=otp_expired', ''])('never sends the sign-in code of a return (%s)', (rest) => {
-    const url = 'https://terminallearning.dev/auth/callback';
-    expect(measured({ type: 'pageview', url: url + rest })).toEqual({ type: 'pageview', url });
+  it.each(['/auth/callback', '/', '/app/join'])('never sends the code of a sign-in or of a class (%s)', (path) => {
+    const url = `https://terminallearning.dev${path}?a=1&code=`;
+    expect(measured({ type: 'pageview', url: `${url}abc-1#x` })).toEqual({ type: 'pageview', url: `${url}[code]#x` });
   });
 
   it('sends nothing once opted out, and never a certificate id', () => {

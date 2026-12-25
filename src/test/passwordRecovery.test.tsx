@@ -4,7 +4,7 @@
  * on how it recognises the link (PASSWORD_RECOVERY, PKCE verifier, `code` left
  * in the address when it cannot be used).
  */
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AUTH_COPY } from '@/app/i18n/auth';
@@ -157,12 +157,41 @@ describe('the link received by email', () => {
     await waitFor(() => expect(where()).toBe('/app'));
   });
 
-  it('stops offering a new password on a page left open too long', async () => {
-    const { isRecovering } = await import('@/lib/auth/passwordRecovery');
-    sessionStorage.setItem('auth_recovery_user', `user-1 ${Date.now() + 1000}`);
-    expect(isRecovering('user-1')).toBe(true);
-    sessionStorage.setItem('auth_recovery_user', `user-1 ${Date.now() - 1000}`);
-    expect(isRecovering('user-1')).toBe(false);
+  it.each(['open', 'reloaded'])('signs out when the page was left too long (%s)', async (how) => {
+    keepVerifier('/recovery');
+    await open('/auth/callback?code=abc');
+    fireEvent.change(await screen.findByLabelText(T.reset.newPassword), { target: { value: GOOD } });
+    const later = Date.now() + 16 * 60_000;
+    vi.spyOn(Date, 'now').mockImplementation(() => later);
+    if (how === 'reloaded') {
+      cleanup();
+      vi.resetModules();
+      await open('/auth/callback');
+    } else {
+      fireEvent.click(screen.getByRole('button', { name: T.reset.save }));
+    }
+    expect(await screen.findByRole('heading', { name: T.reset.failedTitle })).toBeInTheDocument();
+    await waitFor(() => expect(localStorage.getItem('sb-localhost-auth-token')).toBeNull());
+    expect(sent('/logout').map((call) => call.url.searchParams.get('scope'))).toEqual(['local']);
+    expect(sent('/user').some((call) => call.method === 'PUT')).toBe(false);
+  });
+
+  it('goes on to the class invitation that asked for the sign-in', async () => {
+    localStorage.setItem('auth_recovery_to', '/app/join?code=0a1b2c3d4e5f');
+    keepVerifier('/recovery');
+    const where = await open('/auth/callback?code=abc');
+    await choose(GOOD);
+    fireEvent.click(await screen.findByRole('button', { name: T.reset.continue }));
+    await waitFor(() => expect(where()).toBe('/app/join'));
+    expect(localStorage.getItem('auth_recovery_to')).toBeNull();
+  });
+
+  it('does not use an age answer given in the tab by someone else', async () => {
+    sessionStorage.setItem('tl.age.verified', 'yes');
+    keepVerifier('/recovery');
+    await open('/auth/callback?code=abc');
+    await screen.findByRole('heading', { name: T.reset.chooseTitle });
+    expect(sessionStorage.getItem('tl.age.verified')).toBeNull();
   });
 
   it('refuses a password that is too short or too long before sending it', async () => {
@@ -272,6 +301,19 @@ describe('two people on one computer', () => {
 });
 
 describe('signing out', () => {
+  it('does not wait for the SDK to renew an expired session without network', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    keepVerifier('/recovery');
+    const where = await open('/auth/callback?code=abc');
+    const button = await screen.findByRole('button', { name: T.reset.signOut });
+    const past = Math.floor(Date.now() / 1000) - 60;
+    localStorage.setItem('sb-localhost-auth-token', JSON.stringify({ ...session(), expires_at: past }));
+    vi.mocked(fetch).mockRejectedValue(new TypeError('Failed to fetch'));
+    fireEvent.click(button);
+    await waitFor(() => expect(localStorage.getItem('sb-localhost-auth-token')).toBeNull(), { timeout: 7000 });
+    expect(where()).toBe('/');
+  }, 10_000);
+
   it.each([
     ['the service is down', () => json({ message: 'down' }, 500)],
     ['the network is gone', () => { throw new TypeError('Failed to fetch'); }],
@@ -306,11 +348,11 @@ describe('a link that does not open the account', () => {
 
   it('goes on once the visitor signs in from that page', async () => {
     const where = await open('/auth/callback?code=abc');
-    fireEvent.click(await screen.findByRole('button', { name: T.reset.askAgain }));
-    fireEvent.click(await screen.findByRole('button', { name: T.login.back }));
+    fireEvent.click(await screen.findByRole('button', { name: T.guard.signIn }));
+    const dialog = within(await screen.findByRole('dialog', { name: T.login.titleLogin }));
     fireEvent.change(screen.getByPlaceholderText(T.login.emailPlaceholder), { target: { value: 'camille@example.test' } });
     fireEvent.change(screen.getByPlaceholderText(T.login.passwordPlaceholder), { target: { value: GOOD } });
-    fireEvent.click(screen.getByRole('button', { name: T.login.signIn }));
+    fireEvent.click(dialog.getByRole('button', { name: T.login.signIn }));
     await waitFor(() => expect(where()).toBe('/app'));
   });
 });
@@ -344,6 +386,19 @@ describe('asking for the link', () => {
     fireEvent.click(screen.getByRole('button', { name: T.reset.send }));
   }
 
+  it('keeps the page the visitor was going to for the tab of the link', async () => {
+    localStorage.setItem('auth_recovery_to', '/app/left-by-someone-else');
+    sessionStorage.setItem('auth_return_to', '/app/join?code=0a1b2c3d4e5f');
+    await ask();
+    await screen.findByText(T.reset.sentIfAccount);
+    expect(localStorage.getItem('auth_recovery_to')).toBe('/app/join?code=0a1b2c3d4e5f');
+    cleanup();
+    sessionStorage.clear();
+    await ask();
+    await screen.findByText(T.reset.sentIfAccount);
+    expect(localStorage.getItem('auth_recovery_to')).toBeNull();
+  });
+
   it('sends the visitor back to this site, with a link tied to this browser', async () => {
     await ask();
     expect(await screen.findByText(T.reset.sentIfAccount)).toBeInTheDocument();
@@ -355,8 +410,10 @@ describe('asking for the link', () => {
   it('does not break the link already sent by asking twice in a row', async () => {
     await ask();
     await screen.findByText(T.reset.sentIfAccount);
+    // The page is reloaded, the address typed another way.
     cleanup();
-    await ask();
+    vi.resetModules();
+    await ask('Camille@Example.test');
     expect(await screen.findByText(T.reset.sentIfAccount)).toBeInTheDocument();
     expect(sent('/recover')).toHaveLength(1);
   });
@@ -400,13 +457,13 @@ describe('the other tabs', () => {
     recovery.watchPasswordRecovery(client as unknown as Parameters<typeof recovery.watchPasswordRecovery>[0]);
     window.history.replaceState(null, '', '/app');
     listeners[0]('PASSWORD_RECOVERY', { user: { id: 'user-1' } });
-    expect(recovery.isRecovering('user-1')).toBe(false);
+    expect(recovery.recoveryTimeLeft('user-1')).toBeNull();
 
     window.history.replaceState(null, '', '/auth/callback');
     listeners[0]('PASSWORD_RECOVERY', { user: { id: 'user-1' } });
-    expect(recovery.isRecovering('user-1')).toBe(true);
-    expect(recovery.isRecovering('user-2')).toBe(false);
+    expect(recovery.recoveryTimeLeft('user-1')).toBeGreaterThan(0);
+    expect(recovery.recoveryTimeLeft('user-2')).toBeNull();
     listeners[0]('SIGNED_OUT', null);
-    expect(recovery.isRecovering('user-1')).toBe(false);
+    expect(recovery.recoveryTimeLeft('user-1')).toBeNull();
   });
 });

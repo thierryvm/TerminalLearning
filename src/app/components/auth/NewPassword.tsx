@@ -1,8 +1,8 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '../../../lib/supabase';
 import { authMessage, passwordProblem } from '../../../lib/auth/authMessages';
-import { endRecovery, hasPassword } from '../../../lib/auth/passwordRecovery';
+import { endRecovery, hasPassword, recoveryTimeLeft } from '../../../lib/auth/passwordRecovery';
 import { AUTH_COPY } from '../../i18n/auth';
 import { useLocale } from '../../i18n/locale';
 import { Button } from '../ui/button';
@@ -15,10 +15,12 @@ interface NewPasswordProps {
   /** The visitor is signed in and goes on to the application. */
   onDone: () => void;
   onSignOut: () => void;
+  /** Left open too long, perhaps on a computer someone else now uses. */
+  onExpired: () => void;
 }
 
 /** Step 2 of a forgotten password: the visitor arrives from the email, signed in. */
-export function NewPassword({ user, onDone, onSignOut }: NewPasswordProps) {
+export function NewPassword({ user, onDone, onSignOut, onExpired }: NewPasswordProps) {
   const { reset: t, errors } = AUTH_COPY[useLocale()];
   const [password, setPassword] = useState('');
   const [visible, setVisible] = useState(false);
@@ -26,6 +28,13 @@ export function NewPassword({ user, onDone, onSignOut }: NewPasswordProps) {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<'no' | 'here' | 'everywhere'>('no');
   const field = useRef<HTMLInputElement>(null);
+  const waiting = saved === 'no' && !saving;
+
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setTimeout(onExpired, Math.max(0, recoveryTimeLeft(user.id) ?? 0));
+    return () => clearTimeout(timer);
+  }, [waiting, user.id, onExpired]);
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,6 +47,11 @@ export function NewPassword({ user, onDone, onSignOut }: NewPasswordProps) {
     };
     if (problem) {
       refuse(problem);
+      return;
+    }
+    // Timers stop while a computer sleeps.
+    if ((recoveryTimeLeft(user.id) ?? 0) <= 0) {
+      onExpired();
       return;
     }
     setError(null);
