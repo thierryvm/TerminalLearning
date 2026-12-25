@@ -41,8 +41,9 @@ const buttonVariants = cva(
           "border border-[var(--github-border-primary)] hover:border-[#8b949e]/40 text-[var(--github-text-secondary)] hover:text-[var(--github-text-primary)] font-medium",
         "nav-link":
           "text-[var(--github-text-secondary)] hover:text-[var(--github-text-primary)] transition-colors focus-visible:border-transparent focus-visible:ring-emerald-500/60 focus-visible:ring-2 focus-visible:ring-offset-0",
+        // Terminal Learning — back-to-top button, ringed with the three colors of the logo
         floating:
-          "border-2 border-transparent text-white shadow-lg shadow-black/50 [background:linear-gradient(var(--github-bg),var(--github-bg))_padding-box,linear-gradient(90deg,#fbbf24,#c084fc,#38bdf8)_border-box] hover:[background:linear-gradient(var(--github-border-primary),var(--github-border-primary))_padding-box,linear-gradient(90deg,#fbbf24,#c084fc,#38bdf8)_border-box]",
+          "border-2 border-transparent focus-visible:border-transparent focus-visible:ring-emerald-500/60 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)] text-white shadow-lg shadow-black/50 [background:linear-gradient(var(--github-bg),var(--github-bg))_padding-box,linear-gradient(90deg,#fbbf24,#c084fc,#38bdf8)_border-box] hover:[background:linear-gradient(var(--github-border-primary),var(--github-border-primary))_padding-box,linear-gradient(90deg,#fbbf24,#c084fc,#38bdf8)_border-box]",
         // Terminal Learning — translucent emerald CTA (LessonPage nav, THI-99)
         "emerald-soft":
           "bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/20 transition-colors focus-visible:border-emerald-500/20 focus-visible:ring-emerald-500/60 focus-visible:ring-2 focus-visible:ring-offset-0",

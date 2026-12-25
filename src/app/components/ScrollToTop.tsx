@@ -24,9 +24,9 @@ export function ScrollToTop({ label, after = 600 }: { label: string; after?: num
         window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
       }}
       aria-label={label}
-      className="fixed right-6 bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-50 size-11 p-0 focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+      className="fixed right-[max(1.5rem,env(safe-area-inset-right))] bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-40 size-11 p-0"
     >
-      <ArrowUp size={20} strokeWidth={2.5} className="size-5" aria-hidden="true" />
+      <ArrowUp strokeWidth={2.5} className="size-5" aria-hidden="true" />
     </Button>
   );
 }

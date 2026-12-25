@@ -5,6 +5,16 @@
 
 ---
 
+## ⬆️ 25 décembre 2026 — Remonter en haut, sans chercher le bouton
+
+*Accueil et pages longues · français et anglais*
+
+**Le défi :** sur les pages longues, un bouton rond ramène en haut. Gris sur fond sombre, il était presque invisible.
+
+**La décision :** l'entourer des trois couleurs du logo, avec une flèche blanche plus épaisse. Il était écrit trois fois dans le code : c'est maintenant un seul composant.
+
+**L'impact :** on le voit d'un coup d'œil, sur ordinateur comme sur téléphone. Au bas de cette page et de « Notre histoire », il ne cache plus le lien vers l'accueil.
+
 ## 🎨 25 décembre 2026 — Un logo aux couleurs des trois systèmes
 
 *Identité · logo, onglet, icône sur téléphone*

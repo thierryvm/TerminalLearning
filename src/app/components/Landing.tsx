@@ -820,7 +820,7 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
       <ScrollToTop label={t.scrollTop} />
 
       {/* ── FOOTER ──────────────────────────────────────────────── */}
-      <footer className="border-t border-[var(--github-border-secondary)] px-6 py-8 pb-[max(2rem,env(safe-area-inset-bottom))]">
+      <footer className="border-t border-[var(--github-border-secondary)] px-6 py-8 pb-[max(2rem,env(safe-area-inset-bottom))] md:pb-24 min-[1300px]:pb-8">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2 text-[var(--github-text-secondary)] text-sm font-mono">
             <BrandLogo size={18} />

@@ -933,4 +933,4 @@ This journal will keep being written as long as the project keeps being built. T
 ---
 
 *Terminal Learning is an open source project, built by volunteers in Belgium.*
-*Last updated: 24 December 2026.*
+*Last updated: 25 December 2026.*

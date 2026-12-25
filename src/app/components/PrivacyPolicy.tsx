@@ -192,7 +192,7 @@ export function PrivacyPolicy() {
         </div>
       </main>
 
-      <footer className="border-t border-[var(--github-border-primary)]/50 px-6 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center text-[var(--github-text-secondary)] text-sm">
+      <footer className="border-t border-[var(--github-border-primary)]/50 px-6 pt-6 pb-24 md:pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center text-[var(--github-text-secondary)] text-sm">
         <span className="font-mono">Terminal Learning</span>{t.footer}
       </footer>
 

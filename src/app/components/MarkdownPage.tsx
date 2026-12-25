@@ -300,8 +300,8 @@ export function MarkdownPage({ content, title, subtitle, seo, recentSections }: 
       {/* Scroll to top */}
       <ScrollToTop label={t.scrollTop} after={400} />
 
-      {/* Footer */}
-      <footer className="border-t border-[var(--github-border-primary)]/50 px-6 py-6 mt-12">
+      {/* Footer: the extra bottom padding keeps its link clear of the floating button */}
+      <footer className="border-t border-[var(--github-border-primary)]/50 px-6 pt-6 pb-24 xl:pb-6 mt-12">
         <div className="max-w-4xl mx-auto flex items-center justify-between text-[var(--github-text-secondary)] text-xs">
           <span className="font-mono flex items-center gap-1.5">
             <BrandLogo size={16} />
