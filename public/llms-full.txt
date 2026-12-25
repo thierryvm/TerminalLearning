@@ -85,8 +85,8 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 |--------|----------|-----|
 | Comprendre les permissions | `ls -l` (permission bits) | /app/learn/permissions/comprendre-permissions |
 | chmod — Modifier les permissions | `chmod`, `chmod +x`, octal notation | /app/learn/permissions/chmod |
-| chown — Propriété des fichiers | `chown`, `chgrp` | /app/learn/permissions/chown |
 | sudo — Élévation de privilèges | `sudo`, `sudo -i`, `sudo -l`, `/etc/sudoers` | /app/learn/permissions/sudo |
+| chown — Propriété des fichiers | `chown`, `chgrp` | /app/learn/permissions/chown |
 | SUID, SGID et sticky bit — Les droits spéciaux | `chmod u-s`, `chmod 4755`, `find -perm -4000`, `ls -l` | /app/learn/permissions/suid-sgid-sticky |
 | Sécurité — Bonnes pratiques | principle of least privilege, umask | /app/learn/permissions/security-permissions |
 | Mission — Remettre des serrures | no command given | /app/learn/permissions/mission-permissions |

@@ -1058,7 +1058,7 @@ function ownNamesOnly(state: TerminalState): TerminalState {
 
 /** Commands of the real git that this terminal does not play: saying so beats « not a git command ». */
 const REAL_COMMANDS = new Set(['am', 'apply', 'archive', 'bisect', 'blame', 'bundle', 'clean', 'describe', 'filter-branch', 'filter-repo',
-  'format-patch', 'fsck', 'gc', 'grep', 'ls-files', 'ls-tree', 'mergetool', 'difftool', 'mv', 'notes', 'reflog', 'rev-list', 'shortlog', 'sparse-checkout', 'submodule', 'update-index', 'worktree']);
+  'format-patch', 'fsck', 'gc', 'grep', 'ls-files', 'ls-tree', 'mergetool', 'difftool', 'mv', 'notes', 'reflog', 'rev-list', 'rev-parse', 'shortlog', 'sparse-checkout', 'submodule', 'update-index', 'worktree']);
 
 /** Folders `git -C a -C b …` follows on one line. */
 const MAX_FOLDERS = 10;
@@ -3282,6 +3282,7 @@ export function handleGit(
     }
 
     // ── git --version / --help ────────────────────────────────────────────────
+    case '-v':
     case '--version':
       return { lines: [{ text: 'git version 2.45.0 (simulated)', type: 'output' }], newState };
 

@@ -53,8 +53,8 @@ Terminal Learning is a beginner-friendly educational web app built with React an
 Unix permission model, `chmod`, `chown`, `sudo` and `sudo -l`, SUID/SGID/sticky bits and `find -perm` audits, security best practices
 - https://terminallearning.dev/app/learn/permissions/comprendre-permissions
 - https://terminallearning.dev/app/learn/permissions/chmod
-- https://terminallearning.dev/app/learn/permissions/chown
 - https://terminallearning.dev/app/learn/permissions/sudo
+- https://terminallearning.dev/app/learn/permissions/chown
 - https://terminallearning.dev/app/learn/permissions/suid-sgid-sticky
 - https://terminallearning.dev/app/learn/permissions/security-permissions
 - https://terminallearning.dev/app/learn/permissions/mission-permissions

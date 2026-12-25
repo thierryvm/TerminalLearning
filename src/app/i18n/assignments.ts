@@ -11,7 +11,7 @@ const fr = {
   give: 'Donner un parcours',
   formAria: 'Donner un parcours à la classe',
   formIntro:
-    'Tes élèves verront le parcours sur leur profil, avec ses leçons clés et leur avancement. Toi, tu vois ici qui les a réussies.',
+    'Tes élèves verront le parcours sur leur tableau de bord, avec ses leçons clés et leur avancement. Toi, tu vois ici qui les a réussies.',
   closeForm: 'Fermer le formulaire',
   pathLabel: 'Parcours',
   pathPlaceholder: 'Choisis un parcours',
@@ -76,7 +76,7 @@ const en: AssignmentsCopy = {
   give: 'Assign a path',
   formAria: 'Assign a path to the class',
   formIntro:
-    'Your students will see the path on their profile, with its key lessons and their progress. You see here who has passed them.',
+    'Your students will see the path on their dashboard, with its key lessons and their progress. You see here who has passed them.',
   closeForm: 'Close the form',
   pathLabel: 'Path',
   pathPlaceholder: 'Choose a path',

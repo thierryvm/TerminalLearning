@@ -1681,6 +1681,88 @@ export const curriculum: Module[] = [
         },
       },
       {
+        id: 'sudo',
+        title: 'sudo — Élévation de privilèges',
+        description: 'Exécutez des commandes avec les droits administrateur',
+        blocks: [
+          {
+            type: 'text',
+            content:
+              '`sudo` (Super User Do) permet d\'exécuter une commande avec les droits root (administrateur système). C\'est le mécanisme de principe du moindre privilège : vous travaillez normalement en utilisateur, et n\'élevez vos droits que quand c\'est nécessaire. Pour savoir quel compte exécute vos commandes, demandez-le à `whoami` (« qui suis-je ? »).',
+            contentByEnv: {
+              windows:
+                'Sur Windows, l\'équivalent est "Exécuter en tant qu\'administrateur". En PowerShell, on utilise `Start-Process` avec `-Verb RunAs`, ou on ouvre directement un terminal administrateur. Pour savoir quel compte exécute vos commandes, demandez-le à `whoami` (« qui suis-je ? »).',
+            },
+          },
+          {
+            type: 'code',
+            content: '$ sudo apt update\n[sudo] password for user: ****\nHit:1 http://archive.ubuntu.com/ubuntu noble InRelease\n...\n\n$ sudo -i          # ouvrir un shell root\n$ sudo -l          # lister les commandes autorisées\n$ sudo !!          # relancer la dernière commande en sudo',
+            label: 'sudo — exemples courants (Linux)',
+            contentByEnv: {
+              macos: '$ sudo launchctl kickstart -k system/com.openssh.sshd\n[sudo] password for user: ****\n\n$ sudo -i          # ouvrir un shell root\n$ sudo dscacheutil -flushcache  # vider le cache DNS\n$ sudo -l          # lister les commandes autorisées',
+              windows: 'PS> Start-Process powershell -Verb RunAs\n# Ouvre une nouvelle fenêtre PowerShell administrateur\n\nPS> Start-Process notepad -ArgumentList "C:\\Windows\\System32\\hosts" -Verb RunAs\n# Ouvrir un fichier système avec droits admin',
+            },
+          },
+          {
+            type: 'warning',
+            content:
+              'Ne faites jamais `sudo rm -rf /` ou toute commande `sudo` venant d\'internet sans comprendre exactement ce qu\'elle fait. Avec les droits root, une erreur peut détruire votre système.',
+            contentByEnv: {
+              windows:
+                'En mode administrateur Windows, soyez prudent avec les commandes modifiant le registre ou les fichiers système. Créez un point de restauration avant toute opération risquée.',
+            },
+          },
+          {
+            type: 'info',
+            content:
+              'La configuration de sudo se trouve dans `/etc/sudoers` (éditable avec `visudo`). Elle définit qui peut exécuter quoi avec sudo. Sur Ubuntu, les membres du groupe `sudo` ont accès complet.',
+          },
+          {
+            type: 'code',
+            content: '$ sudo -l\n[sudo] password for user: ****\nMatching Defaults entries for user on terminal-lab:\n    env_reset, mail_badpass,\n    secure_path=/usr/local/sbin\\:/usr/local/bin\\:/usr/sbin\\:/usr/bin\\:/sbin\\:/bin\\:/snap/bin,\n    use_pty\n\nUser user may run the following commands on terminal-lab:\n    (ALL : ALL) ALL',
+            label: 'sudo -l — ce que votre compte a le droit de faire',
+            contentByEnv: {
+              macos: '$ sudo -l\n[sudo] password for user: ****\n# Les « Defaults » affichés diffèrent sur un Mac ; la fin se lit pareil :\nUser user may run the following commands on terminal-lab:\n    (ALL : ALL) ALL',
+              windows: '# Windows n\'a pas de sudo -l. Pour voir ce que votre compte peut faire :\n#   whoami /groups   montre si vous êtes membre de Administrators\n#   whoami /priv     liste les privilèges de votre session',
+            },
+            labelByEnv: {
+              windows: 'Les droits de votre compte (Windows)',
+            },
+          },
+          {
+            type: 'text',
+            content:
+              'Lisez la dernière ligne de `sudo -l` de gauche à droite : `(ALL : ALL)` signifie « en tant que n\'importe quel utilisateur et n\'importe quel groupe », et le dernier `ALL` « n\'importe quelle commande ». Votre compte est donc administrateur complet. Sur un serveur bien réglé, un compte de service n\'a qu\'une ou deux commandes précises, par exemple `(root) /usr/bin/systemctl restart nginx`.',
+            contentByEnv: {
+              windows:
+                'Sous Windows, un compte membre du groupe `Administrators` peut tout faire après la confirmation de l\'UAC. Un compte de service bien réglé n\'a que les privilèges dont il a besoin.',
+            },
+          },
+          {
+            type: 'warning',
+            content:
+              '**Le regard de l\'attaquant.** `sudo -l` est l\'une des premières commandes d\'un testeur d\'intrusion qui vient d\'obtenir un compte. Une ligne comme `(root) NOPASSWD: /usr/bin/find` est une faille : `find` sait lancer d\'autres commandes, donc ce compte peut lancer n\'importe quoi en root, sans mot de passe. Côté défense, on n\'autorise en `sudo` que des commandes qui ne savent ni ouvrir un shell, ni lancer un autre programme, ni écrire un fichier choisi par l\'utilisateur.',
+            contentByEnv: {
+              windows:
+                '**Le regard de l\'attaquant.** Sur un compte qu\'il vient d\'obtenir, un testeur d\'intrusion regarde d\'abord `whoami /priv` : certains privilèges, comme `SeImpersonatePrivilege`, suffisent souvent à devenir `SYSTEM`. Côté défense, on ne donne à un compte de service que les privilèges dont il a besoin.',
+            },
+          },
+          {
+            type: 'tip',
+            content:
+              'Principe de sécurité fondamental : **Moindre privilège**. N\'accordez que les droits strictement nécessaires. Un processus compromis avec les droits root peut tout détruire, un processus utilisateur est limité à vos fichiers.',
+          },
+        ],
+        exercise: {
+          instruction: 'Quel compte exécute vos commandes ? Affichez-le, puis recommencez avec les droits d\'administrateur. La réponse change : c\'est la deuxième commande qui valide l\'exercice.',
+          instructionByEnv: { windows: 'Quel compte exécute vos commandes dans cette fenêtre ? Affichez son nom.' },
+          hint: 'La commande qui répond à « qui suis-je ? ». La deuxième fois, mettez devant elle celle de la leçon.',
+          hintByEnv: { windows: 'Trois mots anglais collés, sans espace : « qui suis-je ? ».' },
+          validate: validateSudo,
+          successMessage: 'Bien ! Vous comprenez maintenant le principe d\'élévation de privilèges.',
+        },
+      },
+      {
         id: 'chown',
         title: 'chown — Propriété des fichiers',
         description: 'Modifiez le propriétaire et le groupe d\'un fichier',
@@ -1781,88 +1863,6 @@ export const curriculum: Module[] = [
           ],
           setup: rootOwnedReport,
           successMessage: 'Parfait ! Vous savez maintenant lire le propriétaire d\'un fichier, et vous savez que le changer est réservé à l\'administrateur.',
-        },
-      },
-      {
-        id: 'sudo',
-        title: 'sudo — Élévation de privilèges',
-        description: 'Exécutez des commandes avec les droits administrateur',
-        blocks: [
-          {
-            type: 'text',
-            content:
-              '`sudo` (Super User Do) permet d\'exécuter une commande avec les droits root (administrateur système). C\'est le mécanisme de principe du moindre privilège : vous travaillez normalement en utilisateur, et n\'élevez vos droits que quand c\'est nécessaire. Pour savoir quel compte exécute vos commandes, demandez-le à `whoami` (« qui suis-je ? »).',
-            contentByEnv: {
-              windows:
-                'Sur Windows, l\'équivalent est "Exécuter en tant qu\'administrateur". En PowerShell, on utilise `Start-Process` avec `-Verb RunAs`, ou on ouvre directement un terminal administrateur. Pour savoir quel compte exécute vos commandes, demandez-le à `whoami` (« qui suis-je ? »).',
-            },
-          },
-          {
-            type: 'code',
-            content: '$ sudo apt update\n[sudo] password for user: ****\nHit:1 http://archive.ubuntu.com/ubuntu noble InRelease\n...\n\n$ sudo -i          # ouvrir un shell root\n$ sudo -l          # lister les commandes autorisées\n$ sudo !!          # relancer la dernière commande en sudo',
-            label: 'sudo — exemples courants (Linux)',
-            contentByEnv: {
-              macos: '$ sudo launchctl kickstart -k system/com.openssh.sshd\n[sudo] password for user: ****\n\n$ sudo -i          # ouvrir un shell root\n$ sudo dscacheutil -flushcache  # vider le cache DNS\n$ sudo -l          # lister les commandes autorisées',
-              windows: 'PS> Start-Process powershell -Verb RunAs\n# Ouvre une nouvelle fenêtre PowerShell administrateur\n\nPS> Start-Process notepad -ArgumentList "C:\\Windows\\System32\\hosts" -Verb RunAs\n# Ouvrir un fichier système avec droits admin',
-            },
-          },
-          {
-            type: 'warning',
-            content:
-              'Ne faites jamais `sudo rm -rf /` ou toute commande `sudo` venant d\'internet sans comprendre exactement ce qu\'elle fait. Avec les droits root, une erreur peut détruire votre système.',
-            contentByEnv: {
-              windows:
-                'En mode administrateur Windows, soyez prudent avec les commandes modifiant le registre ou les fichiers système. Créez un point de restauration avant toute opération risquée.',
-            },
-          },
-          {
-            type: 'info',
-            content:
-              'La configuration de sudo se trouve dans `/etc/sudoers` (éditable avec `visudo`). Elle définit qui peut exécuter quoi avec sudo. Sur Ubuntu, les membres du groupe `sudo` ont accès complet.',
-          },
-          {
-            type: 'code',
-            content: '$ sudo -l\n[sudo] password for user: ****\nMatching Defaults entries for user on terminal-lab:\n    env_reset, mail_badpass,\n    secure_path=/usr/local/sbin\\:/usr/local/bin\\:/usr/sbin\\:/usr/bin\\:/sbin\\:/bin\\:/snap/bin,\n    use_pty\n\nUser user may run the following commands on terminal-lab:\n    (ALL : ALL) ALL',
-            label: 'sudo -l — ce que votre compte a le droit de faire',
-            contentByEnv: {
-              macos: '$ sudo -l\n[sudo] password for user: ****\n# Les « Defaults » affichés diffèrent sur un Mac ; la fin se lit pareil :\nUser user may run the following commands on terminal-lab:\n    (ALL : ALL) ALL',
-              windows: '# Windows n\'a pas de sudo -l. Pour voir ce que votre compte peut faire :\n#   whoami /groups   montre si vous êtes membre de Administrators\n#   whoami /priv     liste les privilèges de votre session',
-            },
-            labelByEnv: {
-              windows: 'Les droits de votre compte (Windows)',
-            },
-          },
-          {
-            type: 'text',
-            content:
-              'Lisez la dernière ligne de `sudo -l` de gauche à droite : `(ALL : ALL)` signifie « en tant que n\'importe quel utilisateur et n\'importe quel groupe », et le dernier `ALL` « n\'importe quelle commande ». Votre compte est donc administrateur complet. Sur un serveur bien réglé, un compte de service n\'a qu\'une ou deux commandes précises, par exemple `(root) /usr/bin/systemctl restart nginx`.',
-            contentByEnv: {
-              windows:
-                'Sous Windows, un compte membre du groupe `Administrators` peut tout faire après la confirmation de l\'UAC. Un compte de service bien réglé n\'a que les privilèges dont il a besoin.',
-            },
-          },
-          {
-            type: 'warning',
-            content:
-              '**Le regard de l\'attaquant.** `sudo -l` est l\'une des premières commandes d\'un testeur d\'intrusion qui vient d\'obtenir un compte. Une ligne comme `(root) NOPASSWD: /usr/bin/find` est une faille : `find` sait lancer d\'autres commandes, donc ce compte peut lancer n\'importe quoi en root, sans mot de passe. Côté défense, on n\'autorise en `sudo` que des commandes qui ne savent ni ouvrir un shell, ni lancer un autre programme, ni écrire un fichier choisi par l\'utilisateur.',
-            contentByEnv: {
-              windows:
-                '**Le regard de l\'attaquant.** Sur un compte qu\'il vient d\'obtenir, un testeur d\'intrusion regarde d\'abord `whoami /priv` : certains privilèges, comme `SeImpersonatePrivilege`, suffisent souvent à devenir `SYSTEM`. Côté défense, on ne donne à un compte de service que les privilèges dont il a besoin.',
-            },
-          },
-          {
-            type: 'tip',
-            content:
-              'Principe de sécurité fondamental : **Moindre privilège**. N\'accordez que les droits strictement nécessaires. Un processus compromis avec les droits root peut tout détruire, un processus utilisateur est limité à vos fichiers.',
-          },
-        ],
-        exercise: {
-          instruction: 'Quel compte exécute vos commandes ? Affichez-le, puis recommencez avec les droits d\'administrateur. La réponse change : c\'est la deuxième commande qui valide l\'exercice.',
-          instructionByEnv: { windows: 'Quel compte exécute vos commandes dans cette fenêtre ? Affichez son nom.' },
-          hint: 'La commande qui répond à « qui suis-je ? ». La deuxième fois, mettez devant elle celle de la leçon.',
-          hintByEnv: { windows: 'Trois mots anglais collés, sans espace : « qui suis-je ? ».' },
-          validate: validateSudo,
-          successMessage: 'Bien ! Vous comprenez maintenant le principe d\'élévation de privilèges.',
         },
       },
       {
@@ -2114,7 +2114,7 @@ export const curriculum: Module[] = [
     iconName: 'Cpu',
     color: '#ef4444',
     level: 2,
-    prerequisites: ['navigation', 'fichiers'],
+    prerequisites: ['navigation', 'fichiers', 'lecture'],
     unlocks: ['ssh_vps', 'docker', 'sysadmin'],
     lessons: [
       {
@@ -3161,12 +3161,14 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ ping google.com\nPING google.com (142.250.74.46): 56 data bytes\n64 bytes from google.com: icmp_seq=0 ttl=54 time=12.3 ms\n64 bytes from google.com: icmp_seq=1 ttl=54 time=11.8 ms\n\n--- google.com ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss',
-            label: 'Exemple (Linux/macOS)',
+            content: '$ ping -c 2 google.com\nPING google.com (142.250.74.46) 56(84) bytes of data.\n64 bytes from google.com (142.250.74.46): icmp_seq=1 ttl=54 time=12.3 ms\n64 bytes from google.com (142.250.74.46): icmp_seq=2 ttl=54 time=11.8 ms\n\n--- google.com ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, time 1001ms\nrtt min/avg/max/mdev = 11.800/12.050/12.300/0.250 ms',
+            label: 'Exemple (Linux)',
             labelByEnv: {
+              macos: 'Exemple (macOS)',
               windows: 'Exemple (Windows)',
             },
             contentByEnv: {
+              macos: '$ ping google.com\nPING google.com (142.250.74.46): 56 data bytes\n64 bytes from google.com: icmp_seq=0 ttl=54 time=12.3 ms\n64 bytes from google.com: icmp_seq=1 ttl=54 time=11.8 ms\n\n--- google.com ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss',
               windows: 'PS> ping google.com\nPinging google.com [142.250.74.46] with 32 bytes of data:\nReply from 142.250.74.46: bytes=32 time=12ms TTL=117\nReply from 142.250.74.46: bytes=32 time=11ms TTL=117\n\nPing statistics for 142.250.74.46:\n    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)',
             },
           },
@@ -4744,7 +4746,7 @@ export const curriculum: Module[] = [
         description: "Comprendre ce que l'IA change réellement pour un développeur",
         blocks: [
           { type: 'text', content: "En 2026, l'IA fait partie du quotidien du développeur. Elle génère du code, explique des erreurs, rédige de la documentation. Mais elle n'est pas infaillible — et surtout, elle n'est pas un remplacement. C'est un amplificateur : elle décuple ce que vous savez déjà faire." },
-          { type: 'text', content: "Ce module vous apprend à utiliser l'IA avec discernement. Pas à copier-coller aveuglément, mais à collaborer intelligemment. La différence entre un développeur junior et un senior qui utilisent l'IA, c'est la maîtrise des fondamentaux — exactement ce que vous venez d'acquérir dans les 10 modules précédents." },
+          { type: 'text', content: "Ce module vous apprend à utiliser l'IA avec discernement. Pas à copier-coller aveuglément, mais à collaborer intelligemment. La différence entre un développeur junior et un senior qui utilisent l'IA, c'est la maîtrise des fondamentaux — exactement ce que vous venez d'acquérir dans les modules précédents." },
           { type: 'info', content: "Terminal Learning a lui-même été construit avec l'IA (Claude Sonnet/Opus). Pas en demandant à l'IA de tout faire — en collaborant : l'humain pose les questions, comprend les réponses, prend les décisions. C'est la posture que vous allez apprendre ici." },
           { type: 'tip', content: "La commande `ai-help` vous accompagne tout au long de ce module. Tapez `ai-help` pour voir la liste des guides. Pour en ouvrir un, ajoutez son nom après un espace, par exemple `ai-help prompts`." },
         ],
@@ -4875,7 +4877,7 @@ export const curriculum: Module[] = [
         blocks: [
           { type: 'text', content: "Il y a une illusion dangereuse : avec l'IA, on n'aurait plus besoin d'apprendre les fondamentaux. C'est faux. Un développeur junior qui utilise l'IA produit du code plus rapidement — du code qu'il ne comprend pas. La dette technique s'accumule jusqu'à l'incident." },
           { type: 'code', content: '# La différence n\'est pas dans l\'outil\n# Junior avec IA :\n"Génère-moi un système d\'auth"\n→ Colle sans lire → fonctionne en dev → CVE en prod\n\n# Senior avec IA :\n"Génère l\'auth avec PKCE, JWT rotation 15min,\nblacklist Redis, rate limiting 5 tentatives/min.\nExplique chaque choix de sécurité."\n→ Relit chaque ligne → comprend les trade-offs\n→ Adapte au contexte → revue de pair avant merge', label: 'Junior vs Senior avec IA' },
-          { type: 'code', content: '# Ce que l\'IA n\'apprend pas à votre place\n✗ Lire et comprendre un codebase inconnu de 50k lignes\n✗ Anticiper les problèmes de scalabilité à 1M d\'utilisateurs\n✗ Arbitrer les trade-offs techniques sous contrainte\n✗ Communiquer une décision technique à un client non-tech\n✗ Faire des revues de code qui forment les juniors\n✗ Prendre la responsabilité d\'une architecture sur 5 ans\n# Ces compétences viennent de la pratique et des erreurs\n# — et des 10 modules que vous venez de terminer.', label: "Compétences non-délégables à l'IA" },
+          { type: 'code', content: '# Ce que l\'IA n\'apprend pas à votre place\n✗ Lire et comprendre un codebase inconnu de 50k lignes\n✗ Anticiper les problèmes de scalabilité à 1M d\'utilisateurs\n✗ Arbitrer les trade-offs techniques sous contrainte\n✗ Communiquer une décision technique à un client non-tech\n✗ Faire des revues de code qui forment les juniors\n✗ Prendre la responsabilité d\'une architecture sur 5 ans\n# Ces compétences viennent de la pratique et des erreurs\n# — et des modules que vous venez de terminer.', label: "Compétences non-délégables à l'IA" },
           { type: 'info', content: "Terminal Learning a été construit par un autodidacte avec l'IA — pas par l'IA toute seule. Chaque décision d'architecture, chaque choix de sécurité : humain. L'IA a implémenté, suggéré, accéléré. L'humain a décidé, validé, corrigé. C'est la posture." },
           { type: 'code', content: '# Ce que la branche ia/menu change par rapport à main\ngit diff main ia/menu\n\n# -d refuse d\'effacer un travail jamais fusionné, -D insiste\ngit branch -D ia/menu', label: 'Relire une branche, puis la refuser' },
         ],
