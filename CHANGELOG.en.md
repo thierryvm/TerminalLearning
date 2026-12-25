@@ -5,6 +5,16 @@
 
 ---
 
+## 🪜 25 December 2026 — Lower steps, and an /etc that exists
+
+*Lessons and terminal · following the full audit*
+
+**The challenge:** three exercises jumped straight from the theory to the hardest command. And `ls /etc` answered that the folder did not exist.
+
+**The decision:** conditions, calculations and special rights now open with a simpler first step. The Linux terminal shows a few real system files and keeps `/root` closed. The Mac only has its `hosts` file.
+
+**The impact:** you can look around before searching for the right command, as on a real machine.
+
 ## 🔐 25 December 2026 — A terminal that says no like a real one
 
 *Terminal · Linux, macOS and Windows*

@@ -944,6 +944,10 @@ Thierry voulait que chacun sache quoi faire, quand et pourquoi. On a donc traver
 
 L'audit a posé les mêmes questions au simulateur et à un vrai shell. Après `chmod 000`, le vrai refusait tout, le nôtre continuait d'écrire. C'était un raccourci assumé, noté dans le code. Il ne tient plus dès qu'une leçon apprend à retirer un droit. La relecture a ensuite montré le piège suivant : en disant non partout, on cassait l'extraction des archives. Les réponses sont venues de `tar` et `unzip` eux-mêmes.
 
+### La marche et le dossier manquant (25 décembre 2026)
+
+Le même soir, on a repris les restes. Trois exercices demandaient de sauter trop haut : ils ont reçu une première marche. Et le simulateur, qui parlait de `/etc/os-release` dans ses leçons, répondait ailleurs que `/etc` n'existait pas. Il existe maintenant, en petit, avec un `/root` qui ne s'ouvre pas.
+
 ---
 
 ## Épilogue ouvert
