@@ -1,0 +1,210 @@
+/** Reminders of the shell itself: rights, processes, redirections, variables, scripts. */
+import { word, type ReminderNote } from './types';
+
+/** A file name after a chevron, `$PROFILE` or `~/…` included. */
+const WRITE = /(?:^|[^>\d-])>\s*[\w~$./\\]/;
+const APPEND = />>\s*[\w~$./\\]/;
+
+export const SHELL: ReminderNote[] = [
+  {
+    id: 'sudo',
+    lesson: 'permissions/sudo',
+    uses: { unix: word('sudo') },
+    example: { unix: 'sudo apt update' },
+    fr: 'Devant une commande, `sudo` la lance avec les droits d\'administrateur. Il en faut pour toucher au système ou aux fichiers d\'un autre compte.',
+    en: 'In front of a command, `sudo` runs it with administrator rights. You need them to touch the system or the files of another account.',
+  },
+  {
+    id: 'chmod',
+    lesson: 'permissions/chmod',
+    uses: { unix: word('chmod') },
+    example: { unix: 'chmod 644 affiche.txt' },
+    fr: 'Change les droits. Trois chiffres : vous, votre groupe, les autres. On additionne 4 (lire), 2 (écrire) et 1 (exécuter).',
+    en: 'Changes the rights. Three digits: you, your group, the others. Add up 4 (read), 2 (write) and 1 (execute).',
+  },
+  {
+    id: 'chown',
+    lesson: 'permissions/chown',
+    uses: { unix: word('chown'), windows: word('takeown') },
+    example: { unix: 'sudo chown lea photo.jpg', windows: 'takeown /f photo.jpg' },
+    fr: { unix: 'Donne un fichier à un autre compte : le nouveau propriétaire d\'abord, le fichier ensuite.', windows: 'Prend possession d\'un fichier.' },
+    en: { unix: 'Gives a file to another account: the new owner first, the file next.', windows: 'Takes ownership of a file.' },
+  },
+  {
+    id: 'execution-policy',
+    lesson: 'permissions/chmod',
+    uses: { windows: word('Set-ExecutionPolicy') },
+    example: { windows: 'Set-ExecutionPolicy -Scope Process RemoteSigned' },
+    fr: 'Autorise vos scripts PowerShell. `-Scope` choisit pour qui : `Process` pour cette fenêtre, `CurrentUser` pour votre compte.',
+    en: 'Allows your PowerShell scripts. `-Scope` chooses for whom: `Process` for this window, `CurrentUser` for your account.',
+  },
+  {
+    id: 'whoami',
+    lesson: 'permissions/sudo',
+    uses: word('whoami'),
+    example: 'whoami',
+    fr: 'Affiche le nom du compte qui tape les commandes.',
+    en: 'Shows the name of the account that types the commands.',
+  },
+  {
+    id: 'ps',
+    lesson: 'processus/ps',
+    uses: { unix: word('ps'), windows: word('Get-Process') },
+    example: { unix: 'ps aux | head -5', windows: 'Get-Process node' },
+    fr: {
+      linux: 'Liste les programmes en cours, avec leur numéro (PID). `--sort=-%cpu` ou `--sort=-%mem` met les plus gourmands en premier.',
+      macos: 'Liste les programmes en cours, avec leur numéro (PID). Pour classer, envoyez la liste à `sort` : la colonne 3 est le processeur, la 4 la mémoire.',
+      windows: 'Liste les programmes en cours, avec leur numéro (Id). Pour classer, envoyez la liste à `Sort-Object`, sur `CPU` ou `WorkingSet` (la mémoire).',
+    },
+    en: {
+      linux: 'Lists the running programs, with their number (PID). `--sort=-%cpu` or `--sort=-%mem` puts the greediest first.',
+      macos: 'Lists the running programs, with their number (PID). To rank them, send the list to `sort`: column 3 is the processor, column 4 the memory.',
+      windows: 'Lists the running programs, with their number (Id). To rank them, send the list to `Sort-Object`, on `CPU` or `WorkingSet` (the memory).',
+    },
+  },
+  {
+    id: 'kill',
+    lesson: 'processus/kill',
+    uses: { unix: word('kill', 'killall', 'pkill'), windows: word('Stop-Process') },
+    example: { unix: 'kill 1234', windows: 'Stop-Process -Id 1234' },
+    fr: {
+      unix: 'Arrête un programme par son numéro, lu dans la liste des programmes. `killall` prend un nom à la place.',
+      windows: 'Arrête un programme par son numéro, lu dans la liste des programmes. `-Name` prend un nom à la place.',
+    },
+    en: {
+      unix: 'Stops a program by its number, read in the list of programs. `killall` takes a name instead.',
+      windows: 'Stops a program by its number, read in the list of programs. `-Name` takes a name instead.',
+    },
+  },
+  {
+    id: 'write',
+    lesson: 'redirection/redirection-sortie',
+    uses: WRITE,
+    example: 'echo "bonjour" > mot.txt',
+    fr: '`echo` affiche un texte. Le chevron `>` l\'écrit dans un fichier au lieu de l\'écran. Il marche derrière n\'importe quelle commande, et remplace tout ce que le fichier contenait.',
+    en: '`echo` shows a text. The chevron `>` writes it into a file instead of the screen. It works after any command, and replaces everything the file contained.',
+  },
+  {
+    id: 'append',
+    lesson: 'redirection/redirection-sortie',
+    uses: APPEND,
+    example: 'echo "à demain" >> mot.txt',
+    fr: 'Deux chevrons ajoutent à la fin du fichier, sans effacer le reste.',
+    en: 'Two chevrons add at the end of the file, without erasing the rest.',
+  },
+  {
+    id: 'pipe',
+    lesson: 'redirection/pipes',
+    uses: /(?<!\|)\|(?!\|)/,
+    example: { unix: 'ls | head -3', windows: 'Get-ChildItem | Select-Object -First 3' },
+    fr: 'Le tube `|` donne le résultat d\'une commande à la suivante, au lieu de l\'afficher.',
+    en: 'The pipe `|` hands the result of one command to the next, instead of showing it.',
+  },
+  {
+    id: 'errors',
+    lesson: 'redirection/stderr',
+    uses: /2>/,
+    example: { unix: 'ls absent.pdf 2> soucis.txt', windows: 'Get-Item absent.pdf 2> soucis.txt' },
+    fr: '`2>` envoie les messages d\'erreur, et eux seuls, dans un fichier. Il se combine avec `>`.',
+    en: '`2>` sends the error messages, and only them, into a file. It combines with `>`.',
+  },
+  {
+    id: 'tee',
+    lesson: 'redirection/tee',
+    uses: { unix: word('tee'), windows: word('Tee-Object') },
+    example: { unix: 'ls | tee contenu.txt', windows: 'Get-ChildItem | Tee-Object contenu.txt' },
+    fr: 'Affiche le résultat et l\'enregistre dans un fichier, en même temps.',
+    en: 'Shows the result and saves it into a file, at the same time.',
+  },
+  {
+    id: 'env-var',
+    lesson: 'variables/env-vars',
+    uses: { unix: word('export'), windows: /\$env:\w+\s*=/i },
+    example: { unix: 'export VILLE=Namur', windows: '$env:VILLE = "Namur"' },
+    fr: 'Crée une variable d\'environnement : un nom, un signe égal, une valeur. Les programmes lancés ensuite peuvent la lire.',
+    en: 'Creates an environment variable: a name, an equals sign, a value. The programs started afterwards can read it.',
+  },
+  {
+    id: 'startup-file',
+    lesson: 'variables/shell-config',
+    uses: { unix: /~\/\.(?:bashrc|zshrc)/, windows: /\$PROFILE/i },
+    example: { linux: 'cat ~/.bashrc', macos: 'cat ~/.zshrc', windows: 'Get-Content $PROFILE' },
+    fr: 'Le terminal lit ce fichier à chaque ouverture. Ce que vous y ajoutez vaut donc pour toutes les fois suivantes.',
+    en: 'The terminal reads this file each time it opens. So what you add there holds for all the next times.',
+  },
+  {
+    id: 'write-script',
+    lesson: 'variables/scripts',
+    uses: { windows: word('Set-Content') },
+    example: { windows: "Set-Content mot.txt 'bonjour'" },
+    fr: 'Écrit un texte dans un fichier : le fichier d\'abord, le texte ensuite. Tout l\'ancien contenu est remplacé.',
+    en: 'Writes a text into a file: the file first, the text next. All the old content is replaced.',
+  },
+  {
+    id: 'run-script',
+    lesson: 'variables/scripts',
+    uses: { unix: word('bash'), windows: /\.\\[\w-]+\.ps1/ },
+    example: { unix: 'bash menage.sh', windows: '.\\menage.ps1' },
+    fr: {
+      unix: 'Lance un script : `bash`, puis le nom du fichier. Ce qui suit le nom est donné au script.',
+      windows: 'Lance un script : un point, une barre inverse, puis le nom du fichier. Ce qui suit le nom est donné au script.',
+    },
+    en: {
+      unix: 'Runs a script: `bash`, then the name of the file. What follows the name is given to the script.',
+      windows: 'Runs a script: a dot, a backslash, then the name of the file. What follows the name is given to the script.',
+    },
+  },
+  {
+    id: 'loop',
+    lesson: 'scripts/boucles',
+    uses: { unix: /\bfor \w+ in\b/, windows: /\bforeach \(/i },
+    inQuotes: true,
+    example: { unix: 'for f in *.txt; do echo "$f"; done', windows: 'foreach ($f in Get-ChildItem *.txt) { $f.Name }' },
+    fr: 'Refait la même chose pour chaque fichier de la liste. Affichez d\'abord les noms, agissez ensuite.',
+    en: 'Does the same thing again for each file of the list. Show the names first, act next.',
+  },
+  {
+    id: 'if',
+    lesson: 'scripts/conditions',
+    uses: { unix: /\bif \[/, windows: /\bif \(/i },
+    inQuotes: true,
+    example: { unix: 'if [ -f photo.jpg ]; then echo "là"; else echo "absent"; fi', windows: 'if (Test-Path photo.jpg) { "là" } else { "absent" }' },
+    fr: {
+      unix: 'Pose une question avant d\'agir. `-f` demande si le fichier existe, `!` inverse la réponse.',
+      windows: 'Pose une question avant d\'agir. `Test-Path` demande si le fichier existe, `-not` inverse la réponse.',
+    },
+    en: {
+      unix: 'Asks a question before acting. `-f` asks whether the file exists, `!` reverses the answer.',
+      windows: 'Asks a question before acting. `Test-Path` asks whether the file exists, `-not` reverses the answer.',
+    },
+  },
+  {
+    id: 'argument',
+    lesson: 'scripts/arguments',
+    uses: { unix: /\$1\b/, windows: /\$args\[/i },
+    inQuotes: true,
+    example: { unix: "echo 'echo \"Bonjour $1\"' > salut.sh", windows: "Set-Content salut.ps1 '\"Bonjour $($args[0])\"'" },
+    fr: {
+      unix: '`$1` est le premier mot donné au script. Les apostrophes le gardent intact quand on écrit le fichier.',
+      windows: '`$args[0]` est le premier mot donné au script. Les apostrophes le gardent intact quand on écrit le fichier.',
+    },
+    en: {
+      unix: '`$1` is the first word given to the script. The single quotes keep it intact when you write the file.',
+      windows: '`$args[0]` is the first word given to the script. The single quotes keep it intact when you write the file.',
+    },
+  },
+  {
+    id: 'exit-code',
+    lesson: 'scripts/arguments',
+    uses: { unix: /\$\?/, windows: /\$LASTEXITCODE/i },
+    example: { unix: 'bash salut.sh Lina; echo $?', windows: '.\\salut.ps1 Lina; $LASTEXITCODE' },
+    fr: {
+      unix: 'Le code de retour de la dernière commande : 0 veut dire que tout va bien. Le point-virgule enchaîne deux commandes sur une ligne.',
+      windows: 'Le code rendu par le dernier `exit` : 0 veut dire que tout va bien. Le point-virgule enchaîne deux commandes sur une ligne.',
+    },
+    en: {
+      unix: 'The return code of the last command: 0 means that all is well. The semicolon chains two commands on one line.',
+      windows: 'The code given by the last `exit`: 0 means that all is well. The semicolon chains two commands on one line.',
+    },
+  },
+];

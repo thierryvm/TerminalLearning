@@ -3,7 +3,7 @@ import { useState, useCallback, useLayoutEffect, useMemo, useRef, type CSSProper
 import { Navigate, useParams, useNavigate } from 'react-router';
 import {
   ChevronLeft, ChevronRight, CheckCircle2, Terminal,
-  RotateCcw, BookOpen, Lock,
+  BookOpen, Lock,
 } from 'lucide-react';
 import {
   curriculum, getModuleById, getLessonById, getNextLesson, getPrevLesson,
@@ -23,10 +23,14 @@ import { renderInlineMarkdown, stripInlineMarkdown } from '../../lib/renderInlin
 import { TerminalState, OutputLine, createInitialState } from '../data/terminalEngine';
 import { exerciseSteps, progressExercise, stepHint, stepInstruction, successMessage } from '../data/exerciseSteps';
 import { currentLessonKey } from '../data/movedLessons';
-import { HELP_AFTER, isTry, unlockedBy } from '../data/exerciseHelp';
+import { attemptKind, effort, HELP_AFTER, unlockedBy } from '../data/exerciseHelp';
 import { recoveryFor } from '../data/exerciseRecovery';
 import { stepAnswer } from '../data/lessonSolutions';
-import { ExerciseHelp } from './lesson/ExerciseHelp';
+import { ExerciseHelp, type HelpContent } from './lesson/ExerciseHelp';
+import { Reminders } from './lesson/Reminders';
+import { TerminalHead } from './lesson/TerminalHead';
+import { useLessonTerminal } from '../hooks/useLessonTerminal';
+import { forgetLessonWork, writeLessonWork, type StepHelp, type TerminalScreen } from '../lib/lessonWork';
 import { TerminalEmulator, type CommandDetail } from './TerminalEmulator';
 import { Button } from './ui/button';
 import { AiTutorPanel, isAiTutorEnabled } from './ai/AiTutorPanel';
@@ -50,6 +54,8 @@ import { useLayoutChrome } from './layoutChrome';
 // so navigation is reachable from BOTH mobile panes (Contenu + Terminal). One
 // definition keeps the two in sync.
 type LessonTarget = { moduleId: string; lessonId: string } | null;
+
+const NO_HELP: StepHelp = { tries: 0, looks: 0, recovery: null };
 
 // « Suivant » filled in once the exercise is done. Laid over `emerald-soft`, so
 // the border (same width) and the focus ring stay.
@@ -189,7 +195,7 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
 }) {
   const navigate = useNavigate();
   const { completeLesson, isLessonCompleted } = useProgress();
-  const { user, session: authSession } = useAuth();
+  const { user, session: authSession, initialized } = useAuth();
   const { selectedEnv } = useEnvironment();
   const locale = useLocale();
   const t = APP_COPY[locale].lesson;
@@ -203,7 +209,7 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
   const alreadyCompleted = isLessonCompleted(moduleId, lessonId);
   // « Réinitialiser » shows the exercise as never done. The lesson keeps its
   // place in the progress: the button also serves to get out of a dead end.
-  const [startedOver, setStartedOver] = useState(false);
+  const [restarted, setStartedOver] = useState<boolean | null>(null);
   // A phone opens on the theory: read first, then the exercise in the terminal.
   const [showTerminal, setShowTerminal] = useState(false);
   const terminalPane = useRef<HTMLDivElement>(null);
@@ -213,32 +219,29 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
     setShowTerminal(true);
     requestAnimationFrame(() => terminalPane.current?.focus());
   };
-  // One number per terminal mount: « Réinitialiser », every environment change
-  // and another account name before the first command open a new session. Never reused, so going Linux → Windows → Linux
-  // cannot bring back the steps done in the first, discarded terminal.
-  const [terminal, setTerminal] = useState({ env: selectedEnv, account: accountName, session: 0 });
-  // The last session a command was typed in. A new name (nickname saved in another
-  // tab, late sign-in) waits for the next session rather than erase work in progress.
-  const [typedIn, setTypedIn] = useState(-1);
-  if (terminal.env !== selectedEnv || (terminal.account !== accountName && typedIn !== terminal.session)) {
-    setTerminal({ env: selectedEnv, account: accountName, session: terminal.session + 1 });
-  }
-  const { session, account } = terminal;
+  const lessonKey = `${moduleId}/${lessonId}`;
+  const owner = user?.id ?? null;
+  // The terminal, and what was left in it before a visit to another page.
+  const { session, account, saved, working, typed, startOver: startTerminalOver } =
+    useLessonTerminal(lessonKey, { env: selectedEnv, account: accountName, owner, known: initialized });
+  const startedOver = restarted ?? saved?.startedOver ?? false;
   const mine = (text: string) => showAccount(text, account);
   // The exercise starts over with each session: progress belongs to the one it was made in.
-  const [progress, setProgress] = useState({ session, step: 0 });
-  const step = progress.session === session ? progress.step : 0;
+  const [progress, setProgress] = useState({ session: -1, step: 0 });
+  const step = progress.session === session ? progress.step : (saved?.step ?? 0);
   // Failed tries at the current step: they unlock its hint, then its answer.
-  const [failed, setFailed] = useState({ session, step: 0, count: 0 });
-  const tries = failed.session === session && failed.step === step ? failed.count : 0;
+  const [reached, setReached] = useState({ session: -1, step: 0, help: NO_HELP });
+  const stepHelp = reached.session === session
+    ? (reached.step === step ? reached.help : NO_HELP)
+    : (saved?.step === step ? saved.help : NO_HELP);
   // Commands typed in this terminal session, as typed: the server replays them
   // to certify the pass (ADR-010). A new session starts a new transcript.
-  const transcript = useRef<{ session: number; commands: string[] }>({ session, commands: [] });
+  const transcript = useRef<{ session: number; commands: string[] }>({ session: -1, commands: [] });
   // The server's answer for this session's pass (signed-in learners only).
   const [verification, setVerification] = useState<{ session: number; status: VerifiedPassStatus } | null>(null);
   const verificationStatus = verification?.session === session ? verification.status : null;
 
-  const looks = useLessonLook(moduleId, selectedEnv, session);
+  const looks = useLessonLook(moduleId, selectedEnv, session, saved?.state);
   const { seeLook } = looks;
 
   const nextLesson = getNextLesson(moduleId, lessonId);
@@ -254,11 +257,11 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
   // Every command the terminal ran, `clear` included: the replay needs them all.
   const handleTyped = useCallback(
     (command: string) => {
-      if (transcript.current.session !== session) transcript.current = { session, commands: [] };
+      if (transcript.current.session !== session) transcript.current = { session, commands: [...(saved?.commands ?? [])] };
       transcript.current.commands.push(command);
-      setTypedIn(session);
+      typed();
     },
-    [session]
+    [session, saved, typed]
   );
 
   const handleCommand = useCallback(
@@ -271,18 +274,23 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
       if (result.index !== step) setProgress({ session, step: result.index });
       // Translated before the inline markdown goes: a warning is recognised with its `code` marks.
       const messages = result.messages.map((l) => ({ ...l, text: stripInlineMarkdown(showAccount(say(l.text), account)) }));
-      if (result.index === step && !result.completed && step < exerciseSteps(exercise).length && isTry(ran)) {
-        setFailed({ session, step, count: tries + 1 });
-        const unlocked = unlockedBy(tries + 1);
-        const answer = stepAnswer(`${moduleId}/${lessonId}`, selectedEnv, step);
+      if (result.index === step && !result.completed && step < exerciseSteps(exercise).length) {
+        const answer = stepAnswer(lessonKey, selectedEnv, step);
+        const kind = attemptKind({ command: ran, answer, env: selectedEnv, prevState, state, lines });
+        const tries = stepHelp.tries + (kind === 'try' ? 1 : 0);
+        const looks = stepHelp.looks + (kind === 'look' ? 1 : 0);
+        const now = effort(tries, looks);
+        const unlocked = unlockedBy(effort(stepHelp.tries, stepHelp.looks), now);
         // A warning already says what went wrong: the hint would only repeat it.
         if (unlocked === 'hint' && messages.length === 0) {
           messages.push({ type: 'info', text: t.hintLine(stripInlineMarkdown(showAccount(stepHint(exerciseSteps(exercise)[step], selectedEnv), account))) });
         }
         if (unlocked === 'answer' && answer) messages.push({ type: 'info', text: t.answerLine });
         // Lost in another directory, or a file gone: the answer itself would fail.
-        const recovery = answer && tries + 1 >= HELP_AFTER.hint ? recoveryFor(exercise, step, answer, selectedEnv, state) : null;
-        if (recovery) messages.push({ type: 'info', text: recovery === 'reset' ? t.startOver : t.goBack(recovery.cd) });
+        const recovery = answer && now >= HELP_AFTER.hint ? recoveryFor(exercise, step, answer, selectedEnv, state) : null;
+        setReached({ session, step, help: { tries, looks, recovery } });
+        // Said after a real try only: someone looking around knows they moved.
+        if (recovery && kind === 'try') messages.push({ type: 'info', text: recovery === 'reset' ? t.startOver : t.goBack(recovery.cd) });
       }
       if (!result.completed) return messages;
       setStartedOver(false);
@@ -292,17 +300,34 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
       else if (token) {
         const commands = [...transcript.current.commands];
         setVerification({ session, status: 'pending' });
-        void requestVerifiedPass(token, { lessonKey: `${moduleId}/${lessonId}`, env: selectedEnv, commands, account }).then(
+        void requestVerifiedPass(token, { lessonKey, env: selectedEnv, commands, account }).then(
           (status) => setVerification((v) => (v?.session === session ? { session, status } : v)),
         );
       }
       return [...messages, { type: 'info', text: nextLesson ? t.thenNext : t.thenDashboard }];
     },
-    [exercise, step, tries, session, selectedEnv, alreadyCompleted, completeLesson, moduleId, lessonId, nextLesson, authSession, account, say, seeLook, t]
+    [exercise, step, stepHelp, session, selectedEnv, alreadyCompleted, completeLesson, moduleId, lessonId, lessonKey, nextLesson, authSession, account, say, seeLook, t]
+  );
+
+  // Kept as it changes, so that any way out of the page finds it again. A terminal
+  // where nothing was typed is not worth coming back to.
+  const draftKept = useRef(false);
+  const keepScreen = useCallback(
+    (screen: TerminalScreen) => {
+      if (!working && !screen.draft) {
+        if (draftKept.current) forgetLessonWork(lessonKey, selectedEnv);
+        draftKept.current = false;
+        return;
+      }
+      draftKept.current = screen.draft !== '';
+      const commands = transcript.current.session === session ? transcript.current.commands : (saved?.commands ?? []);
+      writeLessonWork(lessonKey, selectedEnv, { ...screen, owner, step, help: stepHelp, startedOver, commands });
+    },
+    [working, session, saved, lessonKey, selectedEnv, owner, step, stepHelp, startedOver],
   );
 
   const startOver = () => {
-    setTerminal((t) => ({ ...t, account: accountName, session: t.session + 1 }));
+    startTerminalOver();
     setStartedOver(true);
   };
 
@@ -316,6 +341,15 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
   const effectiveInstruction = mine(exercise?.instructionByEnv?.[selectedEnv] ?? exercise?.instruction ?? '');
   const multiStep = steps.length > 1;
   const currentStep = finished ? undefined : steps[step];
+  const help: HelpContent | null = currentStep
+    ? {
+        stepKey: `${session}-${step}`,
+        hint: mine(stepHint(currentStep, selectedEnv)),
+        answer: mine(stepAnswer(lessonKey, selectedEnv, step) ?? '') || undefined,
+        unlocked: effort(stepHelp.tries, stepHelp.looks) >= HELP_AFTER.answer,
+        recovery: stepHelp.recovery,
+      }
+    : null;
   const setup = exercise?.setup;
   const setupNoteText = setup?.noteByEnv?.[selectedEnv] ?? setup?.note;
   const setupNote = setupNoteText ? [stripInlineMarkdown(mine(say(setupNoteText)))] : [];
@@ -337,9 +371,13 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
       ]
     : [`📚 ${lesson.title}`, ``, t.freeTerminal, ``];
   // Read once per terminal mount (lesson or environment change, « Réinitialiser »).
+  const leftScreen = useMemo(
+    () => saved && { draft: saved.draft, lines: [...saved.lines.filter((l) => l.text !== t.restored), { id: 0, type: 'info' as const, text: t.restored }] },
+    [saved, t],
+  );
   const buildInitialState = useCallback(
-    () => withAccount(setup ? setup.apply(createInitialState(selectedEnv), selectedEnv) : createInitialState(selectedEnv), account),
-    [setup, selectedEnv, account],
+    () => saved?.state ?? withAccount(setup ? setup.apply(createInitialState(selectedEnv), selectedEnv) : createInitialState(selectedEnv), account),
+    [saved, setup, selectedEnv, account],
   );
 
   return (
@@ -377,6 +415,8 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
                 <BlockRenderer key={i} block={block} env={selectedEnv} account={account} />
               ))}
             </div>
+
+            <Reminders moduleId={moduleId} lessonId={lessonId} env={selectedEnv} account={account} />
 
             {/* Exercise */}
             {lesson.exercise && (
@@ -460,21 +500,13 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
                   )}
                 </div>
 
-                {currentStep && (
-                  <ExerciseHelp
-                    // Each step starts with its help closed.
-                    key={`${session}-${step}`}
-                    hint={mine(stepHint(currentStep, selectedEnv))}
-                    answer={mine(stepAnswer(`${moduleId}/${lessonId}`, selectedEnv, step) ?? '') || undefined}
-                    unlocked={tries >= HELP_AFTER.answer}
-                  />
-                )}
+                {help && <ExerciseHelp help={help} />}
               </div>
             )}
 
             {exerciseCompleted && looks.current && <KeepLook look={looks.current} env={selectedEnv} />}
 
-            <LessonCommands moduleId={moduleId} lessonId={lessonId} />
+            <LessonCommands moduleId={moduleId} lessonId={lessonId} env={selectedEnv} />
           </div>
 
           {/* Navigation — desktop only. On mobile the content pane is hidden
@@ -493,34 +525,18 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
 
         {/* Terminal */}
         <div ref={terminalPane} tabIndex={-1} aria-label={t.interactiveTerminal} role="region" className={`${showTerminal ? 'flex' : 'hidden'} lg:flex flex-col flex-1 min-w-0 min-h-0 p-4 focus:outline-none`}>
-          <div className="tl-lesson-terminal-head flex items-center justify-between mb-3 shrink-0">
-            <div className="flex items-center gap-2">
-              <Terminal size={14} className="text-emerald-400" />
-              {/* Two buttons beside it leave no room for the title on a phone: the region keeps its name. */}
-              <span className={`text-sm text-[var(--github-text-secondary)] ${looks.offered ? 'max-sm:hidden' : ''}`}>{t.interactiveTerminal}</span>
-            </div>
-            <div className="flex items-center gap-1 -mr-2">
-              {looks.offered && <LookSwitch env={selectedEnv} worn={looks.worn !== null} />}
-              <Button
-                type="button"
-                variant="nav-link"
-                size="tl-nav-inline-xs"
-                onClick={startOver}
-                aria-label={t.resetAria}
-                className="gap-1.5"
-              >
-                <RotateCcw className="size-3" aria-hidden="true" />
-                <span>{t.reset}</span>
-              </Button>
-            </div>
-          </div>
+          <TerminalHead help={help} onReset={startOver}>
+            {looks.offered && <LookSwitch env={selectedEnv} worn={looks.worn !== null} />}
+          </TerminalHead>
           <TerminalEmulator
             // A new environment is a new session: its prepared state (a Git repository
             // with Linux or Windows file modes) is only read when the terminal mounts.
             key={`${session}-${selectedEnv}`}
             onCommand={handleCommand}
             onTyped={handleTyped}
+            onScreen={keepScreen}
             welcomeMessage={welcomeMessage}
+            leftScreen={leftScreen}
             className={`flex-1 min-h-0${finished ? ' tl-app-terminal-done' : ''}`}
             environment={selectedEnv}
             initialState={buildInitialState}
@@ -632,7 +648,7 @@ function LockedLessonPreview({ mod, lesson, moduleId, lessonId }: {
             <BlockRenderer key={i} block={block} env={selectedEnv} />
           ))}
         </div>
-        <LessonCommands moduleId={moduleId} lessonId={lessonId} />
+        <LessonCommands moduleId={moduleId} lessonId={lessonId} env={selectedEnv} />
       </div>
       </div>
       {/* The same Précédent / Suivant as an open lesson: a preview is never a dead end. */}

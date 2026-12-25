@@ -51,9 +51,14 @@ describe('« Garder ce look »', () => {
     other.unmount();
 
     // The module itself always starts from the original terminal.
-    const workshop = open('/app/learn/personnaliser/invite');
+    const workshop = open('/app/learn/personnaliser/raccourcis');
     expect(prompt()).toMatch(/^(?:user@terminal-lab|PS C:)/);
     workshop.unmount();
+    // The lesson where the look was made comes back as it was left, look included.
+    const back = open('/app/learn/personnaliser/invite');
+    expect(prompt()).toContain(' > ');
+    expect(button('Garder ce look')).toBeTruthy();
+    back.unmount();
     // Another system keeps its own terminal.
     env = system === 'linux' ? 'windows' : 'linux';
     open('/app/learn/navigation/pwd');

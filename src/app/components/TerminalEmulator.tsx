@@ -84,7 +84,8 @@ const ENV_MOTD: Record<SelectedEnvironment, string[]> = {
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-interface TerminalLine {
+export interface TerminalLine {
+  /** Its key on screen: given again when a saved screen comes back. */
   id: number;
   /** `removed`: standard output shown in red, as git shows deleted lines and unstaged changes. */
   type: 'prompt' | 'output' | 'error' | 'success' | 'info' | 'removed';
@@ -106,6 +107,10 @@ interface TerminalEmulatorProps {
   /** Called with every non-empty command before it runs, `clear` included (onCommand skips those). */
   onTyped?: (command: string) => void;
   welcomeMessage?: string[];
+  /** The screen the learner left, instead of the welcome message. Read once, on mount, like its state in `initialState`. */
+  leftScreen?: { lines: TerminalLine[]; draft: string } | null;
+  /** Called with what the terminal shows and holds, each time it changes. */
+  onScreen?: (screen: { state: TerminalState; lines: TerminalLine[]; draft: string }) => void;
   className?: string;
   /** Active environment — controls prompt style and display. Defaults to 'linux'. */
   environment?: SelectedEnvironment;
@@ -169,16 +174,22 @@ function useCoarsePointer(): boolean {
   return coarse;
 }
 
-export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className = '', environment = 'linux', initialState, localize, look, reserveKeyBarEnd = false }: TerminalEmulatorProps) {
+export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftScreen, onScreen, className = '', environment = 'linux', initialState, localize, look, reserveKeyBarEnd = false }: TerminalEmulatorProps) {
   const [termState, setTermState] = useState<TerminalState>(initialState ?? (() => createInitialState(environment)));
   const [lines, setLines] = useState<TerminalLine[]>(() => {
+    if (leftScreen) return leftScreen.lines.map((line) => ({ ...line, id: nextId() }));
     const welcome = welcomeMessage ?? ENV_MOTD[environment];
     return welcome.map((text) => ({ id: nextId(), type: 'info' as const, text }));
   });
-  const [input, setInput] = useState('');
+  const [input, setInput] = useState(leftScreen?.draft ?? '');
   const [historyIndex, setHistoryIndex] = useState(-1);
   // A command waiting on its questions (`ssh-keygen`, `sudo apt install`): the next lines typed are answers.
   const [dialog, setDialog] = useState<{ line: string; ask: Question } | null>(null);
+  // The answer to a question can be a password: it is never part of the screen.
+  const draft = dialog ? '' : input;
+  useEffect(() => {
+    onScreen?.({ state: termState, lines, draft });
+  }, [onScreen, termState, lines, draft]);
   const inputRef = useRef<HTMLInputElement>(null);
   const outputRef = useRef<HTMLDivElement>(null);
   const isCoarse = useCoarsePointer();
@@ -198,6 +209,20 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
     const el = outputRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [lines, keyboardHint]);
+
+  // On a phone the terminal waits behind the theory, where nothing can scroll:
+  // it opens on its last line, not on the first one of a long session.
+  useEffect(() => {
+    const el = outputRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    let hidden = el.clientHeight === 0;
+    const seen = new ResizeObserver(() => {
+      if (hidden && el.clientHeight > 0) el.scrollTop = el.scrollHeight;
+      hidden = el.clientHeight === 0;
+    });
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, []);
 
   const focusInput = () => inputRef.current?.focus();
 
