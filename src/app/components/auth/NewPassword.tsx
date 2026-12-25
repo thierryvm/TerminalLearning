@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '../../../lib/supabase';
 import { authMessage, passwordProblem } from '../../../lib/auth/authMessages';
-import { endRecovery, hasPassword, recoveryTimeLeft } from '../../../lib/auth/passwordRecovery';
+import { dropEmailLink, type EmailLink } from '../../../lib/auth/emailLink';
+import { hasPassword } from '../../../lib/auth/emailReturn';
 import { AUTH_COPY } from '../../i18n/auth';
 import { useLocale } from '../../i18n/locale';
 import { Button } from '../ui/button';
@@ -11,114 +12,130 @@ import { AuthPage } from './AuthPage';
 import { FIELD_CLASS, SUBMIT_CLASS, TEXT_LINK_CLASS } from './fieldStyles';
 
 interface NewPasswordProps {
-  user: User;
-  /** An account just created, whose first password may not be the visitor's. */
-  isNew?: boolean;
+  link: EmailLink;
+  /** Address of the account already open in this browser, whoever it belongs to. */
+  signedInAs?: string;
   /** The visitor is signed in and goes on to the application. */
   onDone: () => void;
-  onSignOut: () => void;
-  /** Left open too long, perhaps on a computer someone else now uses. */
-  onExpired: () => void;
+  /** The link has already served, or the account it opened is no longer signed in here. */
+  onRefused: () => void;
 }
 
-/** A password to choose after a link received by email: the visitor is signed in. */
-export function NewPassword({ user, isNew = false, onDone, onSignOut, onExpired }: NewPasswordProps) {
-  const { reset, newAccount, errors } = AUTH_COPY[useLocale()];
-  const t = isNew ? { ...reset, ...newAccount } : reset;
+/**
+ * The page our emails open. The password comes first, and the link is used only
+ * once it is typed: someone may have created this account with an address that
+ * is not theirs, and their password must never work, even for a visitor who
+ * stops halfway. For the same reason nobody is excused from typing it, not even
+ * in the browser where the account was created: computers are shared.
+ */
+export function NewPassword({ link, signedInAs, onDone, onRefused }: NewPasswordProps) {
+  const { password: t, errors } = AUTH_COPY[useLocale()];
+  const words = t[link.kind];
   const [password, setPassword] = useState('');
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState<'no' | 'here' | 'everywhere'>('no');
+  /** The account, once the link has opened it. */
+  const [user, setUser] = useState<User | null>(null);
+  const [saved, setSaved] = useState<'no' | 'here' | 'everywhere' | 'none'>('no');
   const field = useRef<HTMLInputElement>(null);
-  const waiting = saved === 'no' && !saving;
 
-  useEffect(() => {
-    if (!waiting) return;
-    const timer = setTimeout(onExpired, Math.max(0, recoveryTimeLeft(user.id) ?? 0));
-    return () => clearTimeout(timer);
-  }, [waiting, user.id, onExpired]);
+  const refuse = (message: string) => {
+    setError(message);
+    setSaving(false);
+    field.current?.focus();
+  };
+
+  /** Uses the link, the first time only: a refused password does not need it again. */
+  const openAccount = async (client: NonNullable<typeof supabase>): Promise<User | null> => {
+    if (user) return user;
+    const { data, error: failure } = await client.auth.verifyOtp({
+      type: link.kind === 'signup' ? 'email' : 'recovery',
+      token_hash: link.token,
+    });
+    if (data.user && data.session) {
+      dropEmailLink();
+      setUser(data.user);
+      return data.user;
+    }
+    if (failure?.code === 'otp_expired') {
+      dropEmailLink();
+      onRefused();
+    } else {
+      // No network, or too many requests: the link still works.
+      refuse(failure ? authMessage(failure, errors) : errors.generic);
+    }
+    return null;
+  };
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!supabase || saving) return;
     const problem = passwordProblem(password, errors, true);
-    const refuse = (message: string) => {
-      setError(message);
-      setSaving(false);
-      field.current?.focus();
-    };
     if (problem) {
       refuse(problem);
       return;
     }
-    // Timers stop while a computer sleeps.
-    if ((recoveryTimeLeft(user.id) ?? 0) <= 0) {
-      onExpired();
-      return;
-    }
     setError(null);
     setSaving(true);
+    const account = await openAccount(supabase);
+    if (!account) return;
     // The service changes the account signed in at this instant, which another
     // tab may have replaced without this page having heard of it yet.
     const { data } = await supabase.auth.getSession();
-    if (data.session?.user.id !== user.id || !hasPassword(data.session.user)) {
-      refuse(errors.sessionOver);
+    if (data.session?.user.id !== account.id) {
+      onRefused();
+      return;
+    }
+    if (!hasPassword(account)) {
+      setPassword('');
+      setSaved('none');
       return;
     }
     const { error: failure } = await supabase.auth.updateUser({ password });
-    // Typing the password of a new account proves that the visitor is the one who created it.
-    if (failure && !(isNew && failure.code === 'same_password')) {
-      refuse(authMessage(failure, errors));
+    // Typing the password it already has is fine too: the visitor knows it.
+    if (failure && failure.code !== 'same_password') {
+      const message = authMessage(failure, errors);
+      if (message === errors.sessionOver) onRefused();
+      else refuse(message);
       return;
     }
-    endRecovery();
     setPassword('');
     // Whoever knew the old password may still be signed in somewhere.
     const { error: stillOpen } = await supabase.auth.signOut({ scope: 'others' });
     setSaved(stillOpen ? 'here' : 'everywhere');
   };
 
-  const goOn = (
-    <Button type="button" variant="emerald" size="tl-install-cta" className={SUBMIT_CLASS} onClick={onDone}>
-      {t.continue}
-    </Button>
-  );
-
-  if (saved !== 'no') {
+  if (user && saved !== 'no') {
     return (
-      <AuthPage title={t.savedTitle}>
+      <AuthPage title={saved === 'none' ? t.noneTitle : words.savedTitle}>
         <div className="mb-5 space-y-2 text-sm text-[var(--github-text-secondary)]">
-          <p>{t.saved}</p>
-          {saved === 'everywhere' && !isNew && <p>{t.savedElsewhere}</p>}
+          <p>
+            {t.account} <strong className="text-[var(--github-text-primary)] break-all">{user.email}</strong>
+          </p>
+          <p>{saved === 'none' ? t.none : words.saved}</p>
+          {saved === 'everywhere' && link.kind === 'recovery' && <p>{t.savedElsewhere}</p>}
         </div>
-        {goOn}
-      </AuthPage>
-    );
-  }
-
-  if (!hasPassword(user)) {
-    return (
-      <AuthPage title={t.noPasswordTitle}>
-        <p className="mb-5 text-sm text-[var(--github-text-secondary)]">{t.noPassword}</p>
-        {goOn}
+        <Button type="button" variant="emerald" size="tl-install-cta" className={SUBMIT_CLASS} onClick={onDone}>
+          {t.continue}
+        </Button>
       </AuthPage>
     );
   }
 
   return (
-    <AuthPage title={t.chooseTitle}>
-      <form onSubmit={save} noValidate className="space-y-4">
-        <p className="text-sm text-[var(--github-text-secondary)]">
-          {t.chooseFor} <strong className="text-[var(--github-text-primary)] break-all">{user.email}</strong>
-        </p>
-        {isNew && <p className="text-sm text-[var(--github-text-primary)]">{newAccount.why}</p>}
-        {/* Lets a password manager file the new password under the right account. */}
-        <input type="email" name="username" autoComplete="username" value={user.email ?? ''} readOnly hidden />
+    <AuthPage title={words.title}>
+      <form onSubmit={(e) => void save(e)} noValidate className="space-y-4">
+        <p className="text-sm text-[var(--github-text-primary)]">{words.intro}</p>
+        {signedInAs && !user && (
+          <p className="text-sm text-[var(--github-text-secondary)] break-words">{t.replaces(signedInAs)}</p>
+        )}
+        {/* Lets a password manager file the password under the right account, known once the link has served. */}
+        <input type="email" name="username" autoComplete="username" value={user?.email ?? ''} readOnly hidden />
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
             <label htmlFor="new-password" className="text-sm text-[var(--github-text-primary)]">
-              {t.newPassword}
+              {words.label}
             </label>
             <Button
               type="button"
@@ -136,7 +153,7 @@ export function NewPassword({ user, isNew = false, onDone, onSignOut, onExpired 
             id="new-password"
             type={visible ? 'text' : 'password'}
             name="password"
-            autoComplete="new-password"
+            autoComplete={link.kind === 'signup' ? 'current-password' : 'new-password'}
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}
@@ -157,17 +174,9 @@ export function NewPassword({ user, isNew = false, onDone, onSignOut, onExpired 
           </p>
         )}
         <Button type="submit" variant="emerald" size="tl-install-cta" disabled={saving} className={SUBMIT_CLASS}>
-          {saving ? '...' : t.save}
+          {saving ? '...' : words.button}
         </Button>
-        <Button
-          type="button"
-          variant="link"
-          size="link-inline"
-          onClick={onSignOut}
-          className={`min-h-11 w-full text-xs font-mono ${TEXT_LINK_CLASS}`}
-        >
-          {t.signOut}
-        </Button>
+        {!user && <p className="text-sm text-[var(--github-text-secondary)]">{words.notYou}</p>}
       </form>
     </AuthPage>
   );

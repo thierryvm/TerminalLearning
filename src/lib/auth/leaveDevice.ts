@@ -38,8 +38,8 @@ async function signOutWithin(client: SupabaseClient<Database>, scope: 'global' |
  * tries to renew it for about 30 seconds. The stored session is removed by hand
  * in that case, and the SDK drops a renewal whose session has gone.
  */
-export async function leaveDevice(client: SupabaseClient<Database>, here: boolean): Promise<void> {
-  if (!here && (await signOutWithin(client, 'global', 4000))) return;
+export async function leaveDevice(client: SupabaseClient<Database>): Promise<void> {
+  if (await signOutWithin(client, 'global', 4000)) return;
   if (await signOutWithin(client, 'local', 1000)) return;
   dropStoredSession();
 }

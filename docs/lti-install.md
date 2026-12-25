@@ -78,13 +78,13 @@ Un cours Moodle ne se relie qu'à une classe de la même école. Les enseignants
 Deux codes au hasard, envoyés par e-mail, qui reviennent ensemble par « Aide & feedback » **depuis le compte à nommer** :
 
 1. le premier à l'adresse officielle de l'école, avec le nom et l'adresse du compte à nommer : l'école est d'accord ;
-2. le second à l'adresse du compte : la personne lit bien cette boîte. Lui demander, dans ce message, de se déconnecter puis de se reconnecter avant de répondre. Le panneau montre la date de la dernière connexion : elle doit être plus récente que l'envoi du code.
+2. le second à l'adresse du compte : la personne lit bien cette boîte. Lui demander, dans ce message, de passer par « Mot de passe oublié ? » avant de répondre : le mot de passe change, et toute autre personne connectée à ce compte est mise dehors. Le panneau montre la date de la dernière connexion : elle doit être plus récente que l'envoi du code.
 
-Une adresse confirmée ne suffit pas : un élève a pu créer un compte avec l'adresse d'un enseignant, qui aurait confirmé sans comprendre. L'élève connaît alors le mot de passe mais ne lit pas la boîte ; l'enseignant lit la boîte mais ne connaît pas le mot de passe. Depuis le 25 décembre 2026, confirmer un compte ailleurs que là où il a été créé demande d'en choisir le mot de passe, ce qui met l'élève dehors (`src/app/components/auth/AuthCallback.tsx`) ; la reconnexion demandée couvre les comptes confirmés avant cette date.
+Une adresse confirmée ne suffit pas : un élève a pu créer un compte avec l'adresse d'un enseignant, qui aurait confirmé sans comprendre. L'élève connaît alors le mot de passe mais ne lit pas la boîte ; l'enseignant lit la boîte mais ne connaît pas le mot de passe. Nos e-mails demandent le mot de passe avant de confirmer (`src/app/components/auth/NewPassword.tsx`), mais des comptes plus anciens ont été confirmés sans cela : le mot de passe refait couvre tous les cas.
 
 Une exception, refusée par le panneau et par la base : un compte qui s'ouvre de plusieurs façons (mot de passe, Google, GitHub). Chacun pourrait y entrer de son côté. Demander un compte neuf avec une autre adresse, ou l'effacement de celui-ci.
 
-Au moindre doute, ne pas nommer. Risque restant : une boîte e-mail de l'école piratée passe tous ces contrôles. La date de connexion ne dit pas non plus qui s'est connecté : elle ne protège pas une personne qui saute la reconnexion sur un ordinateur déjà ouvert par quelqu'un d'autre.
+Au moindre doute, ne pas nommer. Risque restant : une boîte e-mail de l'école piratée passe tous ces contrôles. La date de connexion ne dit pas non plus qui s'est connecté : elle ne protège pas une personne qui répond sans avoir refait son mot de passe.
 
 Terminal Learning ne demande jamais de mot de passe, de compte administrateur ni de clé privée.
 

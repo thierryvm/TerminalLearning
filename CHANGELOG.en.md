@@ -11,9 +11,9 @@
 
 **The challenge:** account emails arrived in English, signed “Supabase Auth”, through a trial service limited to two messages an hour. A class signing up together would have been left at the door. And a link that had already been used only answered “does not work here”.
 
-**The decision:** emails now leave in the name of Terminal Learning, in French then in English, through a real sending service. The link now opens on any device, and waits for a press on a button: the school's antivirus can no longer use it up before the student. When it refuses, the page says why.
+**The decision:** emails now leave in the name of Terminal Learning, in French then in English, through a real sending service. The link now opens on any device, and is only used once the password is typed: the school's antivirus can no longer use it up before the student. When it refuses, the page says why.
 
-**The impact:** a student who creates an account from their teacher's invitation finds that invitation again after confirming their address, in the same browser. If they confirm on their phone, they type their password there and get in. And if someone else had created an account with your address, you choose the password when you confirm: the other person stays out.
+**The impact:** a student who creates an account from their teacher's invitation finds that invitation again after confirming their address, in the same browser. They can also confirm on their phone. And if someone else had created an account with your address, the password you type when you confirm is the one that counts: theirs does not work.
 
 ## 🔑 25 December 2026 — Forgotten password
 

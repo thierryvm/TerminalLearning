@@ -13,7 +13,7 @@ import { consumeReturnLanguage, rememberReturnLanguage } from '../../i18n/return
 import { localizePath } from '../../i18n/paths';
 import { consumeReturnTo } from '../../../lib/auth/returnToStorage';
 import { authMessage, emailSchema, passwordProblem } from '../../../lib/auth/authMessages';
-import { rememberSignUp } from '../../../lib/auth/passwordRecovery';
+import { rememberEmailReturn } from '../../../lib/auth/emailReturn';
 
 interface LoginModalProps {
   open: boolean;
@@ -132,7 +132,8 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
     setLoading(true);
     setError(null);
 
-    const { data, error: authError } =
+    if (mode === 'signup') rememberEmailReturn(locale);
+    const { error: authError } =
       mode === 'login'
         ? await supabase.auth.signInWithPassword({ email, password })
         : await supabase.auth.signUp({
@@ -153,7 +154,6 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
       setError(authMessage(authError, errors));
       passwordRef.current?.focus();
     } else if (mode === 'signup') {
-      if (data.user) rememberSignUp(data.user.id, locale);
       setSuccess(true);
     } else {
       // Same return as the OAuth path (AuthCallback): a page that asked for

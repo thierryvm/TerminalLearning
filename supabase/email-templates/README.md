@@ -15,12 +15,16 @@ French first, then English, in one message: Supabase keeps one template per emai
 
 - with PKCE, that one stops working five minutes after the request, and outside the browser that asked;
 - school mailboxes open links to check them, which would use it up. Ours waits for a press on a button;
-- whoever opens a new account elsewhere than where it was created chooses its password. Someone who signed up with another person's address is then shut out.
+- ours asks for the password first, and confirms the account with it (`NewPassword.tsx`). With Supabase's link, someone who signed up with another person's address could get in as soon as that person confirmed.
 
 ## Change a text
 
 1. Edit the file here. `src/test/emailTemplates.test.ts` checks it.
-2. After the merge, paste it into Supabase → Authentication → Emails → Templates, and check the preview.
+2. Wait until production serves the merged version: an older site does not know a new link.
+3. Paste the file into Supabase → Authentication → Emails → Templates, and check the preview.
+4. Create a real account and ask for a new password, with a real mailbox.
+
+The other templates (magic link, email change, invitation, reauthentication) are not used by the site, but anyone can trigger a magic link. Keep them short, in both languages, without a link.
 
 Never use `{{ .Data }}`: it holds what the person typed when signing up, so anyone could write their own message into an email sent in our name.
 
@@ -40,5 +44,7 @@ Supabase → Authentication → Emails → SMTP Settings. Its built-in sender is
 - The site's reports use another key (`RESEND_API_KEY` in Vercel), so either one can be revoked alone.
 - Every key of the Resend account must be **Sending access**, and the account itself protected by two-factor sign-in: whoever can read the emails sent can open any account.
 - Hourly limit, in Authentication → Rate Limits: 50, for a class of 25 that signs up within minutes. The free Resend plan stops at 100 emails a day, reports included: a robot could use them up. If it happens, turn on CAPTCHA in Supabase (needs `captchaToken` in the forms, the CSP and `/privacy`).
+- Authentication → Multi-Factor: enrolment off while the site does not offer it. Someone who got into an account could otherwise lock its owner out with a second factor.
+- Authentication → Rate Limits, verifications: a school shares one IP address, so at least 50 per 5 minutes.
 - Authentication → URL Configuration: exact addresses only, never a wildcard. A sign-in code sent to an address we do not own gives the account away.
 - In Resend, leave click and open tracking off: tracking rewrites the link and records who opened it.

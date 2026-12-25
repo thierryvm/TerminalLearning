@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../../../lib/supabase';
 import { authMessage, emailSchema, isOffline } from '../../../lib/auth/authMessages';
-import { rememberRecovery } from '../../../lib/auth/passwordRecovery';
+import { rememberEmailReturn } from '../../../lib/auth/emailReturn';
 import { AUTH_COPY } from '../../i18n/auth';
 import { useLocale } from '../../i18n/locale';
 import { Button } from '../ui/button';
@@ -69,7 +69,7 @@ export function PasswordResetRequest({ initialEmail }: { initialEmail: string })
     }
     setSending(true);
     setError(null);
-    rememberRecovery(locale);
+    rememberEmailReturn(locale);
     const { error: failure } = await supabase.auth.resetPasswordForEmail(email, {
       // Unused by our email, which holds the address of the page itself.
       redirectTo: `${window.location.origin}/auth/callback`,
