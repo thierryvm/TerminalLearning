@@ -12,6 +12,8 @@ import { FIELD_CLASS, SUBMIT_CLASS, TEXT_LINK_CLASS } from './fieldStyles';
 
 interface NewPasswordProps {
   user: User;
+  /** An account just created, whose first password may not be the visitor's. */
+  isNew?: boolean;
   /** The visitor is signed in and goes on to the application. */
   onDone: () => void;
   onSignOut: () => void;
@@ -19,9 +21,10 @@ interface NewPasswordProps {
   onExpired: () => void;
 }
 
-/** Step 2 of a forgotten password: the visitor arrives from the email, signed in. */
-export function NewPassword({ user, onDone, onSignOut, onExpired }: NewPasswordProps) {
-  const { reset: t, errors } = AUTH_COPY[useLocale()];
+/** A password to choose after a link received by email: the visitor is signed in. */
+export function NewPassword({ user, isNew = false, onDone, onSignOut, onExpired }: NewPasswordProps) {
+  const { reset, newAccount, errors } = AUTH_COPY[useLocale()];
+  const t = isNew ? { ...reset, ...newAccount } : reset;
   const [password, setPassword] = useState('');
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -64,7 +67,8 @@ export function NewPassword({ user, onDone, onSignOut, onExpired }: NewPasswordP
       return;
     }
     const { error: failure } = await supabase.auth.updateUser({ password });
-    if (failure) {
+    // Typing the password of a new account proves that the visitor is the one who created it.
+    if (failure && !(isNew && failure.code === 'same_password')) {
       refuse(authMessage(failure, errors));
       return;
     }
@@ -86,7 +90,7 @@ export function NewPassword({ user, onDone, onSignOut, onExpired }: NewPasswordP
       <AuthPage title={t.savedTitle}>
         <div className="mb-5 space-y-2 text-sm text-[var(--github-text-secondary)]">
           <p>{t.saved}</p>
-          {saved === 'everywhere' && <p>{t.savedElsewhere}</p>}
+          {saved === 'everywhere' && !isNew && <p>{t.savedElsewhere}</p>}
         </div>
         {goOn}
       </AuthPage>
@@ -108,6 +112,7 @@ export function NewPassword({ user, onDone, onSignOut, onExpired }: NewPasswordP
         <p className="text-sm text-[var(--github-text-secondary)]">
           {t.chooseFor} <strong className="text-[var(--github-text-primary)] break-all">{user.email}</strong>
         </p>
+        {isNew && <p className="text-sm text-[var(--github-text-primary)]">{newAccount.why}</p>}
         {/* Lets a password manager file the new password under the right account. */}
         <input type="email" name="username" autoComplete="username" value={user.email ?? ''} readOnly hidden />
         <div className="space-y-2">

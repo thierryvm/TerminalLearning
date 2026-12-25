@@ -1,34 +1,45 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import type { Session } from '@supabase/supabase-js';
+import type { Session, User } from '@supabase/supabase-js';
 import { useNoIndex } from '@/app/hooks/useNoIndex';
 import { forgetAgeAnswer } from '@/lib/auth/ageGate';
-import { endRecovery, failedLink, type LinkFailure, recoveryLanguage, recoveryTimeLeft, takeRecoveryDestination, takeSignUp } from '@/lib/auth/passwordRecovery';
+import { pendingEmailLink } from '@/lib/auth/emailLink';
+import {
+  endRecovery,
+  isFailedLink,
+  type LinkFailure,
+  ownsSignUpPassword,
+  recoveryLanguage,
+  recoveryTimeLeft,
+  startRecovery,
+  takeRecoveryDestination,
+} from '@/lib/auth/passwordRecovery';
 import { useAuth } from '../../context/AuthContext';
 import { AUTH_COPY } from '../../i18n/auth';
 import { LocaleProvider } from '../../i18n/locale';
 import { localizePath } from '../../i18n/paths';
 import { peekReturnLanguage } from '../../i18n/returnLanguage';
+import { EmailLinkPage } from './EmailLinkPage';
 import { FailedLink } from './FailedLink';
 import { NewPassword } from './NewPassword';
 import { SignInReturn, SigningIn } from './SignInReturn';
 
 interface Arrival {
-  outcome: 'waiting' | 'signed-in' | 'signed-in-by-link' | 'recovery' | 'failed-link';
+  outcome: 'waiting' | 'email-link' | 'signed-in' | 'signed-in-by-link' | 'recovery' | 'failed-link';
   /** The account signed in at that moment. Another one never takes its place on the page. */
   as: string | null;
   /** Said by the `failed-link` screen. */
   why?: LinkFailure;
+  /** `recovery` of an account just created. */
+  isNew?: boolean;
 }
 
 function readArrival(session: Session | null): Arrival {
   const as = session?.user.id ?? null;
+  if (pendingEmailLink()) return { outcome: 'email-link', as };
   if (as && recoveryTimeLeft(as) !== null) return { outcome: 'recovery', as };
-  const why = failedLink(window.location);
-  if (why) return { outcome: 'failed-link', as, why };
-  if (!as || !takeSignUp()) return { outcome: 'signed-in', as };
-  takeRecoveryDestination();
-  return { outcome: 'signed-in-by-link', as };
+  if (isFailedLink(window.location)) return { outcome: 'failed-link', as, why: 'spent' };
+  return { outcome: 'signed-in', as };
 }
 
 /**
@@ -41,10 +52,11 @@ export function AuthCallback() {
   useNoIndex();
   const navigate = useNavigate();
   const { session, initialized, signOut } = useAuth();
-  const [{ outcome, as, why = 'over' }, setArrival] = useState<Arrival>({ outcome: 'waiting', as: null });
+  const [{ outcome, as, why = 'over', isNew }, setArrival] = useState<Arrival>({ outcome: 'waiting', as: null });
   const [language] = useState(recoveryLanguage);
   const [returnLanguage] = useState(peekReturnLanguage);
   const userId = session?.user.id ?? null;
+  const link = pendingEmailLink();
 
   useEffect(() => {
     if (!initialized || outcome !== 'waiting') return;
@@ -60,6 +72,19 @@ export function AuthCallback() {
     }, 0);
     return () => clearTimeout(timer);
   }, [initialized, outcome, session]);
+
+  /** The account whose link has just been used is signed in. */
+  const opened = (user: User, signUp: boolean) => {
+    if (signUp && ownsSignUpPassword(user)) {
+      takeRecoveryDestination();
+      setArrival({ outcome: 'signed-in-by-link', as: user.id });
+      return;
+    }
+    // Whoever reads the mailbox chooses the password, and the other sessions close.
+    startRecovery(user.id);
+    forgetAgeAnswer();
+    setArrival({ outcome: 'recovery', as: user.id, isNew: signUp });
+  };
 
   const expire = useCallback(() => {
     endRecovery();
@@ -77,10 +102,24 @@ export function AuthCallback() {
   switch (outcome) {
     case 'waiting':
       return <SigningIn text={AUTH_COPY[returnLanguage].callback.signingIn} />;
+    case 'email-link':
+      return link && (
+        <LocaleProvider locale={language}>
+          <EmailLinkPage
+            link={link}
+            onOpened={(user) => opened(user, link.kind === 'signup')}
+            onRefused={() => setArrival({ outcome: 'failed-link', as: userId, why: 'spent' })}
+          />
+        </LocaleProvider>
+      );
     case 'failed-link':
       return (
         <LocaleProvider locale={language}>
-          <FailedLink why={why} />
+          <FailedLink
+            why={why}
+            signedInAs={session?.user.email}
+            onContinue={() => setArrival({ outcome: 'signed-in-by-link', as: userId })}
+          />
         </LocaleProvider>
       );
     case 'recovery':
@@ -89,6 +128,7 @@ export function AuthCallback() {
         <LocaleProvider locale={language}>
           <NewPassword
             user={session.user}
+            isNew={isNew}
             onDone={() => {
               takeRecoveryDestination();
               setArrival({ outcome: 'signed-in-by-link', as });

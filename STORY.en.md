@@ -972,6 +972,8 @@ The page was simple. The rest was less so: a link that reopens an account also i
 
 Thierry tried it the same evening, with a real email. It worked. But it was in English, signed by a stranger, and the link clicked a second time only said “does not work here”. While looking for where that message came from, we found more than a matter of style: the sending service was the trial one, two emails an hour. No test could see it. Someone had to open their mailbox.
 
+So we set up the real sign-in server in a corner, to read our own emails. The link died five minutes after the request. By the time a student had found their mailbox password, it was over. We rebuilt the link, and dropped the rule we were so pleased with: it now opens anywhere.
+
 ---
 
 ## Open epilogue

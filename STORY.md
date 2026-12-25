@@ -972,6 +972,8 @@ La page était simple. Le reste l'était moins : un lien qui rouvre un compte in
 
 Thierry a essayé le soir même, avec un vrai e-mail. Il marchait. Mais il était en anglais, signé par un inconnu, et le lien cliqué une seconde fois disait seulement « ne marche pas ici ». En cherchant d'où partait ce message, on a trouvé mieux qu'une faute de style : le service d'envoi était celui des essais, deux e-mails par heure. Aucun test ne pouvait le voir. Il fallait ouvrir sa boîte mail.
 
+Alors on a installé le vrai serveur de connexion dans un coin, pour lire nos propres e-mails. Le lien mourait cinq minutes après la demande. Le temps qu'un élève retrouve son mot de passe de messagerie, c'était fini. On a refait le lien, et laissé tomber la règle dont on était si contents : il s'ouvre maintenant partout.
+
 ---
 
 ## Épilogue ouvert

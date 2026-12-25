@@ -21,7 +21,7 @@
 
 - Vérifier que l'URL de redirection est dans la liste Supabase Auth → URL Configuration
 - URLs autorisées : `https://terminallearning.dev/auth/callback` + `http://localhost:5173/auth/callback`
-- En cas de nouvelle URL Vercel (preview deployments) : ajouter le domaine Vercel preview
+- Uniquement des adresses exactes, jamais de `*` : un lien envoyé vers un domaine qui n'est pas à nous donnerait le compte. Pour essayer une preview, ajouter son adresse complète, puis la retirer
 
 ## Reset de mot de passe ne fonctionne pas
 
@@ -29,12 +29,12 @@ Parcours : « Mot de passe oublié ? » dans la fenêtre de connexion → e-mail
 
 | Symptôme | Cause | Solution |
 |----------|-------|----------|
-| « Ce lien n'est plus valable » (`error_code=otp_expired`) | Lien expiré, déjà utilisé, ou déjà ouvert par l'antivirus de la messagerie | Redemander un lien ; pour un nouveau compte, essayer d'abord de se connecter |
-| « Ce lien a été demandé ailleurs » (`code` resté dans l'adresse) | Lien ouvert dans un autre navigateur ou sur un autre appareil (PKCE) | Redemander le lien et l'ouvrir au même endroit ; un nouveau compte, lui, est confirmé : se connecter |
+| « Ce lien n'est plus valable » (`otp_expired`) | Lien expiré, déjà utilisé, ou remplacé par un plus récent | Redemander un lien ; pour un nouveau compte, essayer d'abord de se connecter |
+| Un lien refusé moins d'une heure après la demande, ou seulement sur un autre appareil | Les modèles d'e-mails de Supabase sont revenus à `{{ .ConfirmationURL }}` | Recoller ceux de `supabase/email-templates/` |
 | « Cette page n'est plus valable » | Page laissée ouverte plus de 15 minutes, ou déconnexion dans un autre onglet | Redemander un lien |
 | Rien ne s'affiche comme erreur, mais aucun e-mail | Compte inexistant, lien déjà envoyé il y a moins d'une minute, ou envoi en panne : l'écran répond toujours la même chose, exprès | Vérifier l'adresse et les courriers indésirables, puis Supabase → Authentication → Logs |
-| Le lien ouvre l'accueil au lieu de la page | `https://terminallearning.dev/auth/callback` absent des URL de redirection | Supabase → Auth → URL Configuration |
+| Le lien ouvre l'accueil au lieu de la page | Page rechargée avant d'appuyer sur le bouton : le jeton ne reste qu'en mémoire | Recliquer sur le lien de l'e-mail |
 | « Te voilà de retour », sans champ de mot de passe | Compte GitHub ou Google, sans mot de passe | Utiliser le bouton GitHub ou Google |
 | Aucun e-mail pour personne | Envoi en panne, ou limite atteinte (100 e-mails par jour chez Resend, limite horaire chez Supabase) | Supabase → Authentication → Logs, puis Resend → Emails, puis réglages SMTP |
 
-Textes des e-mails et réglages d'envoi : [`supabase/email-templates/README.md`](../../supabase/email-templates/README.md). Le lien qui confirme un nouveau compte revient sur la même page `/auth/callback`.
+Textes des e-mails et réglages d'envoi : [`supabase/email-templates/README.md`](../../supabase/email-templates/README.md). Le lien qui confirme un nouveau compte ouvre la même page `/auth/callback`.

@@ -71,28 +71,30 @@ export function recoveryTimeLeft(userId: string): number | null {
   return id === userId ? Number(until) - Date.now() : null;
 }
 
+/** The visitor is signed in and has a password to choose, within the time limit. */
+export function startRecovery(userId: string): void {
+  setRecoveringUser(userId);
+}
+
 export function endRecovery(): void {
   setRecoveringUser(null);
 }
 
 /**
- * - `spent`: already used, or expired.
- * - `elsewhere`: opened in another browser than the one that asked for it.
+ * - `spent`: already used, expired, or replaced by a more recent one.
  * - `over`: it did work, but the page was left too long, or the account signed out.
  */
-export type LinkFailure = 'spent' | 'elsewhere' | 'over';
+export type LinkFailure = 'spent' | 'over';
 
 /**
- * Why a link brought the visitor here without letting them in, or null when none
- * did: giving up on the GitHub or Google page is not a failed link. The service
- * says `otp_expired` for a spent link; the SDK leaves `code` in the address when
- * this browser cannot use it.
+ * True when a link brought the visitor here without letting them in: refused by
+ * the service (`otp_expired`), or `code` left in the address by the SDK, which
+ * could not use it. Giving up on the GitHub or Google page is not a failed link.
  */
-export function failedLink(location: Pick<Location, 'search' | 'hash'>): LinkFailure | null {
+export function isFailedLink(location: Pick<Location, 'search' | 'hash'>): boolean {
   const query = new URLSearchParams(location.search);
   const fragment = new URLSearchParams(location.hash.replace(/^#/, ''));
-  if ([query, fragment].some((p) => p.get('error_code') === 'otp_expired')) return 'spent';
-  return query.has('code') ? 'elsewhere' : null;
+  return query.has('code') || [query, fragment].some((p) => p.get('error_code') === 'otp_expired');
 }
 
 /**
@@ -105,25 +107,27 @@ export function rememberRecovery(locale: Locale): void {
   write(device, DESTINATION_KEY, peekReturnTo());
 }
 
-/**
- * The link that confirms a new account comes back to the same page. Nothing in
- * the answer tells it from GitHub or Google, so the request leaves a note, which
- * a departure to GitHub or Google takes away.
- */
-export function rememberSignUp(locale: Locale): void {
+/** This browser has just created this account, and knows its password. */
+export function rememberSignUp(userId: string, locale: Locale): void {
   rememberRecovery(locale);
-  write(device, SIGN_UP_KEY, '1');
+  write(device, SIGN_UP_KEY, userId);
 }
 
-export function forgetSignUp(): void {
+/** Two requests this far apart are not one person clicking twice. */
+const SAME_REQUEST_MS = 30_000;
+
+/**
+ * Whether the password given at sign-up is surely the one of the person who
+ * reads the mailbox. Not when the link is opened in another browser: someone
+ * else may have signed up with that address. Nor when the account was already
+ * waiting for its confirmation: the service then keeps the first password given,
+ * and drops the new one without a word.
+ */
+export function ownsSignUpPassword(user: Pick<User, 'id' | 'created_at' | 'confirmation_sent_at'>): boolean {
+  const here = read(device, SIGN_UP_KEY) === user.id;
   write(device, SIGN_UP_KEY, null);
-}
-
-/** True, once, when this browser is waiting for the link of a new account. */
-export function takeSignUp(): boolean {
-  const waiting = read(device, SIGN_UP_KEY) !== null;
-  forgetSignUp();
-  return waiting;
+  const waited = Date.parse(user.confirmation_sent_at ?? '') - Date.parse(user.created_at);
+  return here && waited < SAME_REQUEST_MS;
 }
 
 /** Gives that page to this tab, once. It is validated when read (returnToStorage). */

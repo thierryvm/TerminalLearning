@@ -11,9 +11,9 @@
 
 **Le défi :** les e-mails du compte arrivaient en anglais, signés « Supabase Auth », par un service d'essai limité à deux envois par heure. Une classe qui s'inscrit en même temps serait restée à la porte. Et un lien qui avait déjà servi répondait seulement « ne marche pas ici ».
 
-**La décision :** les e-mails partent maintenant au nom de Terminal Learning, en français puis en anglais, par un vrai service d'envoi. Quand un lien refuse de s'ouvrir, la page dit pourquoi : il a déjà servi ou expiré, il a été demandé ailleurs, ou la page est restée ouverte trop longtemps.
+**La décision :** les e-mails partent maintenant au nom de Terminal Learning, en français puis en anglais, par un vrai service d'envoi. Le lien s'ouvre maintenant sur n'importe quel appareil, et attend qu'on appuie sur un bouton : l'antivirus de l'école ne peut plus l'user avant l'élève. Quand il refuse, la page dit pourquoi.
 
-**L'impact :** l'élève qui crée son compte depuis l'invitation de son professeur retrouve cette invitation après avoir confirmé son adresse, dans le même navigateur. S'il confirme sur son téléphone, la page lui dit que c'est bon et qu'il peut se connecter.
+**L'impact :** l'élève qui crée son compte depuis l'invitation de son professeur retrouve cette invitation après avoir confirmé son adresse, dans le même navigateur. S'il confirme sur son téléphone, il y écrit son mot de passe et entre. Et si quelqu'un d'autre avait créé un compte avec ton adresse, c'est toi qui choisis le mot de passe en confirmant : l'autre reste dehors.
 
 ## 🔑 25 décembre 2026 — Mot de passe oublié
 

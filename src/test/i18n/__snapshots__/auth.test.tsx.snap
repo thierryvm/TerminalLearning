@@ -19,6 +19,20 @@ exports[`sign-in and help: every text has its English > leaves every French word
     "callback": {
       "signingIn": "Connexion en cours…",
     },
+    "emailLink": {
+      "recovery": {
+        "button": "Continuer",
+        "intro": "Continue pour ouvrir ton compte et choisir ton mot de passe.",
+        "notYou": "Tu n’as rien demandé ? Ferme cette page : ton mot de passe ne change pas.",
+        "title": "Choisis un nouveau mot de passe",
+      },
+      "signup": {
+        "button": "Confirmer mon adresse",
+        "intro": "Encore un clic, et ton compte Terminal Learning est ouvert.",
+        "notYou": "Tu n’as pas créé de compte ? Ferme cette page : rien ne sera confirmé.",
+        "title": "Confirme ton adresse",
+      },
+    },
     "errors": {
       "generic": "Ça n’a pas marché. Réessaie dans un moment.",
       "notConfirmed": "Ton adresse n’est pas encore confirmée : clique sur le lien reçu par e-mail.",
@@ -45,7 +59,7 @@ exports[`sign-in and help: every text has its English > leaves every French word
     },
     "login": {
       "back": "Retour",
-      "checkInbox": "Clique sur le lien reçu par e-mail pour confirmer ton adresse. Dans ce navigateur, il ouvre directement ton compte. Ailleurs, connecte-toi ensuite.",
+      "checkInbox": "Clique sur le lien reçu par e-mail pour confirmer ton adresse. Si tu l’ouvres sur un autre appareil, reviens ensuite te connecter ici.",
       "close": "Fermer",
       "continueWith": [Function],
       "createAccount": "Créer un compte",
@@ -63,26 +77,29 @@ exports[`sign-in and help: every text has its English > leaves every French word
       "titleLogin": "Connexion",
       "titleSignup": "Créer un compte",
     },
+    "newAccount": {
+      "chooseTitle": "Ton adresse est confirmée",
+      "newPassword": "Mot de passe",
+      "saved": "La prochaine fois, connecte-toi avec ce mot de passe.",
+      "savedTitle": "Ton compte est prêt",
+      "why": "Écris le mot de passe de ton compte. Tu ne le connais pas ? Choisis-en un autre : l’ancien ne marchera plus.",
+    },
     "reset": {
       "askAgain": "Recevoir un nouveau lien",
       "chooseFor": "Pour le compte",
       "chooseTitle": "Choisis un nouveau mot de passe",
       "continue": "Continuer",
+      "continueAs": [Function],
       "emailLabel": "Ton adresse e-mail",
       "failed": {
-        "elsewhere": {
-          "next": "Demande un nouveau lien ici, puis ouvre-le dans ce navigateur. Si tu viens de créer ton compte, ton adresse est confirmée : connecte-toi.",
-          "reason": "Il vient d’un autre appareil ou d’un autre navigateur, et il fallait l’ouvrir au même endroit.",
-          "title": "Ce lien a été demandé ailleurs",
-        },
         "over": {
           "next": "Demande un nouveau lien pour choisir ton mot de passe.",
-          "reason": "Elle est restée ouverte trop longtemps, ou la connexion a été fermée dans un autre onglet.",
+          "reason": "Elle est restée ouverte trop longtemps, ou la connexion a changé dans un autre onglet.",
           "title": "Cette page n’est plus valable",
         },
         "spent": {
-          "next": "Demande un nouveau lien pour choisir ton mot de passe. Si tu as déjà confirmé ton adresse, connecte-toi simplement.",
-          "reason": "Il a déjà servi, ou il a expiré. Par sécurité, un lien ne s’ouvre qu’une seule fois.",
+          "next": "Tu viens de créer ton compte ? Essaie d’abord de te connecter. Si ça ne marche pas, ou si tu as oublié ton mot de passe, demande un nouveau lien.",
+          "reason": "Il a déjà servi, il a expiré, ou un lien plus récent l’a remplacé.",
           "title": "Ce lien n’est plus valable",
         },
       },
@@ -99,7 +116,7 @@ exports[`sign-in and help: every text has its English > leaves every French word
       "send": "Recevoir le lien",
       "sentIfAccount": "Si un compte existe avec cette adresse, un lien vient de partir.",
       "sentNothing": "Rien après quelques minutes ? Regarde dans les courriers indésirables, ou réessaie plus tard. Et si ton compte vient de GitHub ou de Google, reviens en arrière et utilise ce bouton.",
-      "sentSameBrowser": "Ouvre-le ici, dans ce navigateur : ailleurs, il ne marchera pas.",
+      "sentOnce": "Ouvre-le sur l’appareil que tu veux. Il ne sert qu’une fois.",
       "sentTitle": "Regarde ta boîte mail",
       "show": "Afficher",
       "signOut": "Me déconnecter",

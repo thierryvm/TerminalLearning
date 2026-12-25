@@ -94,8 +94,8 @@ async function open(address: string) {
   return () => router.state.location.pathname;
 }
 
-async function choose(password: string) {
-  fireEvent.change(await screen.findByLabelText(T.reset.newPassword), { target: { value: password } });
+async function choose(password: string, label: string = T.reset.newPassword) {
+  fireEvent.change(await screen.findByLabelText(label), { target: { value: password } });
   fireEvent.click(screen.getByRole('button', { name: T.reset.save }));
 }
 
@@ -332,18 +332,18 @@ describe('signing out', () => {
 describe('a link that does not open the account', () => {
   it('takes the unused code off the screen', async () => {
     await open('/auth/callback?code=abc');
-    await screen.findByRole('heading', { name: T.reset.failed.elsewhere.title });
+    await screen.findByRole('heading', { name: T.reset.failed.spent.title });
     expect(window.location.href).not.toContain('abc');
   });
 
   it.each([
-    ['elsewhere', 'opened in another browser', '/auth/callback?code=abc'],
-    ['spent', 'used or expired', '/auth/callback?error=access_denied&error_code=otp_expired&error_description=x'],
-    ['spent', 'the same, said after the #', '/auth/callback#error=access_denied&error_code=otp_expired&error_description=x'],
-  ] as const)('says why (%s) and offers a new one: %s', async (why, _case, address) => {
+    ['a code this browser cannot use', '/auth/callback?code=abc'],
+    ['used or expired', '/auth/callback?error=access_denied&error_code=otp_expired&error_description=x'],
+    ['the same, said after the #', '/auth/callback#error=access_denied&error_code=otp_expired&error_description=x'],
+  ])('says why and offers a new one: %s', async (_case, address) => {
     const where = await open(address);
-    expect(await screen.findByRole('heading', { name: T.reset.failed[why].title })).toHaveFocus();
-    expect(screen.getByText(T.reset.failed[why].reason)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: T.reset.failed.spent.title })).toHaveFocus();
+    expect(screen.getByText(T.reset.failed.spent.reason)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: T.reset.askAgain }));
     expect(await screen.findByRole('dialog', { name: T.reset.title })).toBeInTheDocument();
     expect(where()).toBe('/auth/callback');
@@ -358,28 +358,107 @@ describe('a link that does not open the account', () => {
     fireEvent.click(dialog.getByRole('button', { name: T.login.signIn }));
     await waitFor(() => expect(where()).toBe('/app'));
   });
+
+  it('names the account already open here, and goes on with it', async () => {
+    localStorage.setItem('sb-localhost-auth-token', JSON.stringify(session()));
+    const where = await open('/auth/callback#error=access_denied&error_code=otp_expired');
+    fireEvent.click(await screen.findByRole('button', { name: T.reset.continueAs('camille@example.test') }));
+    await waitFor(() => expect(where()).toBe('/app'));
+  });
 });
 
-describe('the link that confirms a new account', () => {
-  const asked = () => {
-    localStorage.setItem('auth_signup_link', '1');
+describe('the link of our own emails', () => {
+  const TOKEN = 'pkce_0123456789abcdef0123456789abcdef';
+  const press = async (kind: 'signup' | 'recovery') =>
+    fireEvent.click(await screen.findByRole('button', { name: T.emailLink[kind].button }));
+  /** What the sign-up window leaves in the browser that created the account. */
+  const createdHere = (id = 'user-1') => {
+    localStorage.setItem('auth_signup_link', id);
     localStorage.setItem('auth_recovery_to', '/app/join?code=0a1b2c3d4e5f');
   };
+  /** The account as the service gives it back, with its two dates. */
+  const confirmed = (sentAfter: number) => {
+    const created = Date.now() - 86_400_000;
+    const dates = { created_at: new Date(created).toISOString(), confirmation_sent_at: new Date(created + sentAfter).toISOString() };
+    answers['/verify'] = () => json({ ...session(), user: { ...user(), ...dates } });
+  };
 
-  it('opens the account on the page the visitor wanted, once', async () => {
-    asked();
-    keepVerifier('');
-    const where = await open('/auth/callback?code=abc');
+  it.each([
+    ['signup', 'email'],
+    ['recovery', 'recovery'],
+  ] as const)('does nothing before the button, and hides the token at once (%s)', async (kind, type) => {
+    confirmed(100);
+    await open(`/auth/callback#${kind}=${TOKEN}`);
+    expect(window.location.href).not.toContain(TOKEN);
+    expect(await screen.findByRole('heading', { name: T.emailLink[kind].title })).toHaveFocus();
+    expect(sent('/verify')).toHaveLength(0);
+    await press(kind);
+    await waitFor(() => expect(sent('/verify')).toHaveLength(1));
+    expect(sent('/verify')[0].body).toMatchObject({ type, token_hash: TOKEN });
+  });
+
+  it('asks for a new password after a forgotten one, in any browser', async () => {
+    confirmed(100);
+    await open(`/auth/callback#recovery=${TOKEN}`);
+    await press('recovery');
+    await screen.findByRole('heading', { name: T.reset.chooseTitle });
+    await choose(GOOD);
+    expect(await screen.findByRole('heading', { name: T.reset.savedTitle })).toHaveFocus();
+    expect(sent('/logout').map((call) => call.url.searchParams.get('scope'))).toEqual(['others']);
+  });
+
+  it('opens a new account on the page the visitor wanted, where it was created', async () => {
+    createdHere();
+    confirmed(100);
+    const where = await open(`/auth/callback#signup=${TOKEN}`);
+    await press('signup');
     await waitFor(() => expect(where()).toBe('/app/join'));
     expect(localStorage.getItem('auth_signup_link')).toBeNull();
     expect(localStorage.getItem('auth_recovery_to')).toBeNull();
   });
 
-  it('keeps that page when the link was opened elsewhere', async () => {
-    asked();
-    await open('/auth/callback?code=abc');
-    expect(await screen.findByText(T.reset.failed.elsewhere.next)).toBeInTheDocument();
-    expect(localStorage.getItem('auth_signup_link')).toBe('1');
+  it.each([
+    ['opened in another browser', () => {}, 100],
+    ['another account was created here', () => createdHere('user-2'), 100],
+    ['someone had signed up with this address before', () => createdHere(), 3_600_000],
+  ])('asks whoever reads the mailbox for the password of a new account: %s', async (_case, prepare, sentAfter) => {
+    prepare();
+    confirmed(sentAfter);
+    await open(`/auth/callback#signup=${TOKEN}`);
+    await press('signup');
+    expect(await screen.findByRole('heading', { name: T.newAccount.chooseTitle })).toHaveFocus();
+    expect(screen.getByText(T.newAccount.why)).toBeInTheDocument();
+    await choose(GOOD, T.newAccount.newPassword);
+    expect(await screen.findByRole('heading', { name: T.newAccount.savedTitle })).toHaveFocus();
+    expect(sent('/user').find((call) => call.method === 'PUT')?.body).toMatchObject({ password: GOOD });
+    expect(sent('/logout').map((call) => call.url.searchParams.get('scope'))).toEqual(['others']);
+  });
+
+  it('accepts the password already given at sign-up, and still closes the other sessions', async () => {
+    confirmed(100);
+    await open(`/auth/callback#signup=${TOKEN}`);
+    await press('signup');
+    await screen.findByRole('heading', { name: T.newAccount.chooseTitle });
+    answers['/user'] = () => json({ code: 'same_password', message: 'x' }, 422);
+    await choose(GOOD, T.newAccount.newPassword);
+    expect(await screen.findByRole('heading', { name: T.newAccount.savedTitle })).toHaveFocus();
+    expect(sent('/logout').map((call) => call.url.searchParams.get('scope'))).toEqual(['others']);
+  });
+
+  it('says that a link has served, and keeps one that could not be tried', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    answers['/verify'] = () => { throw new TypeError('Failed to fetch'); };
+    await open(`/auth/callback#recovery=${TOKEN}`);
+    await press('recovery');
+    expect(await screen.findByRole('alert')).toHaveTextContent(T.errors.offline);
+    answers['/verify'] = () => json({ code: 'otp_expired', message: 'x' }, 403);
+    await press('recovery');
+    expect(await screen.findByRole('heading', { name: T.reset.failed.spent.title })).toHaveFocus();
+  });
+
+  it.each(['#signup=', '#signup=<script>', '#other=0123456789abcdef0123456789'])('ignores what is not a token (%s)', async (hash) => {
+    const where = await open(`/auth/callback${hash}`);
+    await waitFor(() => expect(where()).toBe('/'));
   });
 });
 

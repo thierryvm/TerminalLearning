@@ -1,4 +1,5 @@
 import type { Locale } from './locale';
+import type { EmailLink } from '../../lib/auth/emailLink';
 import type { LinkFailure } from '../../lib/auth/passwordRecovery';
 
 /**
@@ -36,7 +37,7 @@ export interface AuthCopy {
     send: string;
     sentTitle: string;
     sentIfAccount: string;
-    sentSameBrowser: string;
+    sentOnce: string;
     sentNothing: string;
     chooseTitle: string;
     chooseFor: string;
@@ -54,7 +55,12 @@ export interface AuthCopy {
     noPassword: string;
     failed: Record<LinkFailure, { title: string; reason: string; next: string }>;
     askAgain: string;
+    continueAs: (address: string) => string;
   };
+  /** What changes on the password page for an account just created. */
+  newAccount: { chooseTitle: string; why: string; newPassword: string; savedTitle: string; saved: string };
+  /** The page our emails open, before anything happens to the account. */
+  emailLink: Record<EmailLink['kind'], { title: string; intro: string; button: string; notYou: string }>;
   errors: {
     passwordTooShort: string;
     passwordTooLong: string;
@@ -101,7 +107,7 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       titleLogin: 'Connexion',
       titleSignup: 'Créer un compte',
       close: 'Fermer',
-      checkInbox: 'Clique sur le lien reçu par e-mail pour confirmer ton adresse. Dans ce navigateur, il ouvre directement ton compte. Ailleurs, connecte-toi ensuite.',
+      checkInbox: 'Clique sur le lien reçu par e-mail pour confirmer ton adresse. Si tu l’ouvres sur un autre appareil, reviens ensuite te connecter ici.',
       haveAccount: 'Déjà un compte ? ',
       noAccount: 'Pas encore de compte ? ',
       signIn: 'Se connecter',
@@ -125,7 +131,7 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       send: 'Recevoir le lien',
       sentTitle: 'Regarde ta boîte mail',
       sentIfAccount: 'Si un compte existe avec cette adresse, un lien vient de partir.',
-      sentSameBrowser: 'Ouvre-le ici, dans ce navigateur : ailleurs, il ne marchera pas.',
+      sentOnce: 'Ouvre-le sur l’appareil que tu veux. Il ne sert qu’une fois.',
       sentNothing:
         'Rien après quelques minutes ? Regarde dans les courriers indésirables, ou réessaie plus tard. Et si ton compte vient de GitHub ou de Google, reviens en arrière et utilise ce bouton.',
       chooseTitle: 'Choisis un nouveau mot de passe',
@@ -146,21 +152,38 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       failed: {
         spent: {
           title: 'Ce lien n’est plus valable',
-          reason: 'Il a déjà servi, ou il a expiré. Par sécurité, un lien ne s’ouvre qu’une seule fois.',
-          next: 'Demande un nouveau lien pour choisir ton mot de passe. Si tu as déjà confirmé ton adresse, connecte-toi simplement.',
-        },
-        elsewhere: {
-          title: 'Ce lien a été demandé ailleurs',
-          reason: 'Il vient d’un autre appareil ou d’un autre navigateur, et il fallait l’ouvrir au même endroit.',
-          next: 'Demande un nouveau lien ici, puis ouvre-le dans ce navigateur. Si tu viens de créer ton compte, ton adresse est confirmée : connecte-toi.',
+          reason: 'Il a déjà servi, il a expiré, ou un lien plus récent l’a remplacé.',
+          next: 'Tu viens de créer ton compte ? Essaie d’abord de te connecter. Si ça ne marche pas, ou si tu as oublié ton mot de passe, demande un nouveau lien.',
         },
         over: {
           title: 'Cette page n’est plus valable',
-          reason: 'Elle est restée ouverte trop longtemps, ou la connexion a été fermée dans un autre onglet.',
+          reason: 'Elle est restée ouverte trop longtemps, ou la connexion a changé dans un autre onglet.',
           next: 'Demande un nouveau lien pour choisir ton mot de passe.',
         },
       },
       askAgain: 'Recevoir un nouveau lien',
+      continueAs: (address) => `Continuer avec ${address}`,
+    },
+    newAccount: {
+      chooseTitle: 'Ton adresse est confirmée',
+      why: 'Écris le mot de passe de ton compte. Tu ne le connais pas ? Choisis-en un autre : l’ancien ne marchera plus.',
+      newPassword: 'Mot de passe',
+      savedTitle: 'Ton compte est prêt',
+      saved: 'La prochaine fois, connecte-toi avec ce mot de passe.',
+    },
+    emailLink: {
+      signup: {
+        title: 'Confirme ton adresse',
+        intro: 'Encore un clic, et ton compte Terminal Learning est ouvert.',
+        button: 'Confirmer mon adresse',
+        notYou: 'Tu n’as pas créé de compte ? Ferme cette page : rien ne sera confirmé.',
+      },
+      recovery: {
+        title: 'Choisis un nouveau mot de passe',
+        intro: 'Continue pour ouvrir ton compte et choisir ton mot de passe.',
+        button: 'Continuer',
+        notYou: 'Tu n’as rien demandé ? Ferme cette page : ton mot de passe ne change pas.',
+      },
     },
     errors: {
       passwordTooShort: 'Minimum 8 caractères',
@@ -208,7 +231,7 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       titleLogin: 'Sign in',
       titleSignup: 'Create an account',
       close: 'Close',
-      checkInbox: 'Click the link received by email to confirm your address. In this browser, it opens your account straight away. Anywhere else, sign in afterwards.',
+      checkInbox: 'Click the link received by email to confirm your address. If you open it on another device, come back and sign in here afterwards.',
       haveAccount: 'Already have an account? ',
       noAccount: 'No account yet? ',
       signIn: 'Sign in',
@@ -232,7 +255,7 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       send: 'Get the link',
       sentTitle: 'Check your inbox',
       sentIfAccount: 'If an account exists with this address, a link has just been sent.',
-      sentSameBrowser: 'Open it here, in this browser: it will not work anywhere else.',
+      sentOnce: 'Open it on any device. It works only once.',
       sentNothing:
         'Nothing after a few minutes? Look in your spam folder, or try again later. And if your account comes from GitHub or Google, go back and use that button.',
       chooseTitle: 'Choose a new password',
@@ -253,21 +276,38 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       failed: {
         spent: {
           title: 'This link is no longer valid',
-          reason: 'It has already been used, or it has expired. To keep you safe, a link opens only once.',
-          next: 'Ask for a new link to choose your password. If you have already confirmed your address, just sign in.',
-        },
-        elsewhere: {
-          title: 'This link was requested elsewhere',
-          reason: 'It comes from another device or another browser, and it had to be opened in the same place.',
-          next: 'Ask for a new link here, then open it in this browser. If you have just created your account, your address is confirmed: sign in.',
+          reason: 'It has already been used, it has expired, or a newer link has replaced it.',
+          next: 'Just created your account? Try signing in first. If that does not work, or if you forgot your password, ask for a new link.',
         },
         over: {
           title: 'This page is no longer valid',
-          reason: 'It was left open too long, or the account was signed out in another tab.',
+          reason: 'It was left open too long, or the account signed in has changed in another tab.',
           next: 'Ask for a new link to choose your password.',
         },
       },
       askAgain: 'Get a new link',
+      continueAs: (address) => `Continue with ${address}`,
+    },
+    newAccount: {
+      chooseTitle: 'Your address is confirmed',
+      why: 'Type the password of your account. You do not know it? Choose another one: the old one will stop working.',
+      newPassword: 'Password',
+      savedTitle: 'Your account is ready',
+      saved: 'Next time, sign in with this password.',
+    },
+    emailLink: {
+      signup: {
+        title: 'Confirm your address',
+        intro: 'One more click, and your Terminal Learning account is open.',
+        button: 'Confirm my address',
+        notYou: 'You did not create an account? Close this page: nothing will be confirmed.',
+      },
+      recovery: {
+        title: 'Choose a new password',
+        intro: 'Continue to open your account and choose your password.',
+        button: 'Continue',
+        notYou: 'You did not ask for anything? Close this page: your password does not change.',
+      },
     },
     errors: {
       passwordTooShort: 'Minimum 8 characters',

@@ -71,7 +71,7 @@ export function PasswordResetRequest({ initialEmail }: { initialEmail: string })
     setError(null);
     rememberRecovery(locale);
     const { error: failure } = await supabase.auth.resetPasswordForEmail(email, {
-      // The return address of GitHub and Google, already allowed by the service.
+      // Unused by our email, which holds the address of the page itself.
       redirectTo: `${window.location.origin}/auth/callback`,
     });
     setSending(false);
@@ -91,7 +91,7 @@ export function PasswordResetRequest({ initialEmail }: { initialEmail: string })
       <div ref={answer} tabIndex={-1} className="space-y-3 text-sm text-[var(--github-text-secondary)] focus:outline-none">
         <p className="text-emerald-400 font-mono">{t.sentTitle}</p>
         <p>{t.sentIfAccount}</p>
-        <p className="text-[var(--github-text-primary)]">{t.sentSameBrowser}</p>
+        <p className="text-[var(--github-text-primary)]">{t.sentOnce}</p>
         <p>{t.sentNothing}</p>
       </div>
     );

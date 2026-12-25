@@ -6,9 +6,8 @@ const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 
 /**
- * PKCE: a link received by email signs in only the browser that asked for it.
- * Without it, a person who confirms an account that someone else created with
- * their address would be signed in to that account, next to its author.
+ * PKCE: the code that GitHub and Google send back opens a session only in the
+ * browser that left for them. Our emails carry a token instead (emailLink.ts).
  *
  * `?code=` is also the class code of /app/join: that page is never a sign-in
  * return, whatever an unfinished sign-in left in storage.
