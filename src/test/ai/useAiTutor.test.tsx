@@ -18,6 +18,7 @@ import {
   type UseAiTutorOpts,
 } from '@/lib/ai/useAiTutor';
 import { OPENROUTER_DEFAULT_MODEL } from '@/lib/ai/providers';
+import { saveKey } from '@/lib/ai/keyManager';
 import { seedConsent } from './consentRecord';
 
 const FAKE_KEY = 'sk-or-v1-FAKE_TEST_KEY_DO_NOT_USE_0123';
