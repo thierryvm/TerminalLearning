@@ -167,7 +167,10 @@ const fr = {
         de la vitesse des pages, sans cookie non plus) et Sentry (suivi des erreurs techniques
         et d'un échantillon des temps de chargement ; les rapports passent par notre propre
         domaine, sont reçus dans l'UE et sont purgés des informations personnelles comme
-        les adresses e-mail, les clés et les jetons).
+        les adresses e-mail, les clés et les jetons). Quand Python ou la machine Linux tombe en
+        panne dans ton navigateur, notre base compte aussi la panne : le jour, la page, le
+        navigateur, le système et le type d'erreur, sans compte, ni adresse IP, ni ce que tu as
+        tapé. Ces compteurs sont gardés environ 90 jours.
       </>
     ) as ReactNode,
     optOut: {
@@ -488,7 +491,10 @@ const en: PrivacyCopy = {
         of page speed, with no cookie either) and Sentry (tracking of technical errors
         and of a sample of loading times; reports go through our own
         domain, are received in the EU and are stripped of personal information such as
-        email addresses, keys and tokens).
+        email addresses, keys and tokens). When Python or the Linux machine breaks down in
+        your browser, our database also counts the failure: the day, the page, the
+        browser, the system and the type of error, with no account, no IP address and nothing you
+        typed. These counters are kept for about 90 days.
       </>
     ),
     optOut: {

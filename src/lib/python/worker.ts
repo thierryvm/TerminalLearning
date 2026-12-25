@@ -10,6 +10,7 @@ import { loadPyodide } from 'pyodide';
 import { execute, prepare, type Interpreter } from './execute';
 import { lockDown, NETWORK, STORAGE } from './lockDown';
 import type { PythonRequest } from './types';
+import { errorName } from '../failures/errorName';
 
 const post = (message: unknown) => (self as unknown as { postMessage(m: unknown): void }).postMessage(message);
 
@@ -22,15 +23,15 @@ const ready = loadPyodide({ indexURL: new URL('.', self.location.href).href }).t
   post({ type: 'ready' });
   return interpreter;
 });
-ready.catch(() => post({ type: 'failed' }));
+ready.catch((error) => post({ type: 'failed', why: errorName(error) }));
 
 self.addEventListener('message', (event: MessageEvent<PythonRequest>) => {
   void ready.then((python) => {
     try {
       post({ type: 'done', run: execute(python, event.data) });
-    } catch {
+    } catch (error) {
       // The interpreter itself gave up (out of memory): the page starts a new one.
-      post({ type: 'failed' });
+      post({ type: 'failed', why: errorName(error) });
     }
   }, () => undefined);
 });

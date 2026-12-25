@@ -16,12 +16,13 @@ class FakeWorker {
 }
 
 let workers: FakeWorker[];
-const runner = () => createPythonRunner(() => {
+const told = vi.fn();
+const runner = () => createPythonRunner(told, () => {
   const made = new FakeWorker();
   workers.push(made);
   return made;
 });
-beforeEach(() => { workers = []; vi.useFakeTimers(); });
+beforeEach(() => { workers = []; told.mockClear(); vi.useFakeTimers(); });
 afterEach(() => { vi.useRealTimers(); });
 
 describe('createPythonRunner', () => {
@@ -62,7 +63,7 @@ describe('createPythonRunner', () => {
     const refused = runner().run(request);
     workers[1].onerror?.call(workers[1] as unknown as Worker, {} as ErrorEvent);
     expect(await refused).toEqual({ failed: 'load' });
-    expect(await createPythonRunner(() => { throw new Error('blocked'); }).run(request)).toEqual({ failed: 'load' });
+    expect(await createPythonRunner(told, () => { throw new Error('blocked'); }).run(request)).toEqual({ failed: 'load' });
   });
 
   it('stops on Ctrl+C, and does nothing when nothing runs', async () => {
@@ -82,6 +83,46 @@ describe('createPythonRunner', () => {
       workers[workers.length - 1].say({ type: 'done', run });
       expect(await asked).toEqual({ failed: 'load' });
     }
+  });
+});
+
+describe('what the journal of failures is told', () => {
+  it('names each failure once, and says nothing of a good run or of Ctrl+C', async () => {
+    const python = runner();
+    const good = python.run(request);
+    workers[0].say({ type: 'ready' });
+    workers[0].say({ type: 'done', run: answer });
+    await good;
+    const stopped = python.run(request);
+    python.stop();
+    await stopped;
+    expect(told).not.toHaveBeenCalled();
+
+    const late = python.run(request);
+    vi.advanceTimersByTime(PYTHON_LIMITS.loadMs);
+    await late;
+    const unloaded = python.run(request);
+    workers[2].say({ type: 'failed', why: 'TypeError' });
+    await unloaded;
+    const crash = python.run(request);
+    workers[3].say({ type: 'ready' });
+    workers[3].say({ type: 'failed', why: 'what the learner typed' });
+    await crash;
+    const wrong = python.run(request);
+    workers[4].say({ type: 'done', run: null });
+    await wrong;
+    const endless = python.run(request);
+    workers[5].say({ type: 'ready' });
+    vi.advanceTimersByTime(PYTHON_LIMITS.runMs);
+    await endless;
+    const broken = python.run(request);
+    workers[6].onerror?.call(workers[6] as unknown as Worker, {} as ErrorEvent);
+    await broken;
+    await createPythonRunner(told, () => { throw new DOMException('no', 'SecurityError'); }).run(request);
+    expect(told.mock.calls.map(([kind, detail]) => [kind, detail ?? ''])).toEqual([
+      ['load_timeout', ''], ['load_failed', 'TypeError'], ['crashed', ''], ['bad_answer', ''], ['too_slow', ''],
+      ['load_failed', 'WorkerError'], ['worker_refused', 'SecurityError'],
+    ]);
   });
 });
 
