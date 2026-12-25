@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite'
+import { defineConfig, type PreviewServer, type ViteDevServer } from 'vite'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'path'
 import tailwindcss from '@tailwindcss/vite'
@@ -11,6 +11,14 @@ const pyodide = JSON.parse(readFileSync(path.resolve(import.meta.dirname, 'node_
 const machine = JSON.parse(readFileSync(path.resolve(import.meta.dirname, 'src/lib/machine/image.json'), 'utf8')) as { version: string }
 const machineReady = existsSync(path.resolve(import.meta.dirname, 'public/vm', machine.version, 'state.bin.zst'))
 
+/** Same header as vercel.json: the frame of the machine has no origin, its script would be refused. */
+const machineHeaders = (server: ViteDevServer | PreviewServer) => {
+  server.middlewares.use((request, response, next) => {
+    if (request.url?.startsWith('/vm/')) response.setHeader('Access-Control-Allow-Origin', '*');
+    next();
+  });
+};
+
 export default defineConfig({
   define: { __PYODIDE_VERSION__: JSON.stringify(pyodide.version), __MACHINE_READY__: JSON.stringify(machineReady) },
   plugins: [
@@ -18,6 +26,7 @@ export default defineConfig({
     // Tailwind is not being actively used – do not remove them
     react(),
     tailwindcss(),
+    { name: 'machine-headers', configureServer: machineHeaders, configurePreviewServer: machineHeaders },
     // Upload source maps and create releases on Vercel builds only
     // Uses SENTRY_AUTH_TOKEN, SENTRY_ORG, SENTRY_PROJECT from env
     ...(process.env.SENTRY_AUTH_TOKEN ? [sentryVitePlugin({ telemetry: false })] : []),

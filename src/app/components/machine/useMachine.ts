@@ -7,6 +7,8 @@ const FOLDER = `/vm/${image.version}`;
 export const MACHINE_URL = `${FOLDER}/index.html`;
 /** The frame answers at once: past this, it could not be loaded. */
 const FRAME_MS = 30_000;
+/** From the end of the download to the first prompt: 10 s on a slow computer. */
+const START_MS = 90_000;
 /** A check reads a few files: past this, the machine is stuck or its link was cut. */
 const CHECK_MS = 60_000;
 
@@ -52,17 +54,21 @@ export function useMachine(outage: OutageId, onLeave: () => void) {
     const fail = () => { if (!download.signal.aborted) setStatus('failed'); };
     const state = readState(download.signal, setPercent);
     state.catch(fail);
-    const silent = setTimeout(fail, FRAME_MS);
+    let silent = setTimeout(fail, FRAME_MS);
     const listen = ({ source, data }: MessageEvent<unknown>) => {
       if (!source || source !== frame.current?.contentWindow || !isFromMachine(data)) return;
       if (data.type === 'loaded') {
         clearTimeout(silent);
         // A failed download is already told by `fail`.
         void state.then((bytes) => post({ type: 'start', script: OUTAGES[outage].setup, state: bytes }, [bytes]), () => undefined);
-      }
-      else if (data.type === 'leave') leave.current();
-      else if (data.type !== 'answer') setStatus(data.type);
-      else if (data.id === pending.current?.id) pending.current.done(data.text);
+      } else if (data.type === 'leave') leave.current();
+      else if (data.type === 'preparing') {
+        setStatus('preparing');
+        silent = setTimeout(fail, START_MS);
+      } else if (data.type !== 'answer') {
+        clearTimeout(silent);
+        setStatus(data.type);
+      } else if (data.id === pending.current?.id) pending.current.done(data.text);
     };
     window.addEventListener('message', listen);
     return () => {

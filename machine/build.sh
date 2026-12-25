@@ -26,6 +26,7 @@ python3 "$tools/tools/copy-to-sha256.py" --zstd "$out/disk.tar" "$out/image/flat
 wait
 cp "$tools"/bios/{seabios,vgabios}.bin "$out/image/"
 docker run --rm tl-machine dpkg-query -W -f '${source:Package} ${source:Version}\n' | sort -u > "$out/sources.txt"
+docker run --rm tl-machine cat /usr/share/common-licenses/LGPL-3 /usr/share/common-licenses/GPL-3 > "$out/image/SEABIOS-LICENSE.txt"
 cp machine/NOTICE.txt "$out/image/" && cat "$out/sources.txt" >> "$out/image/NOTICE.txt"
 
 node machine/state.mjs "$out/image"
@@ -36,9 +37,10 @@ sha256sum "$out/machine-$version.tar"
 
 # The source code of what is published, for the GPL and the LGPL: same release, never served by the site.
 if [ "${SOURCES:-no}" = yes ]; then
+  mkdir -p "$out/sources" # Before the container, which writes as root.
   docker run --rm -v "$PWD/$out:/out" debian:bookworm-slim bash -euc '
     sed -i "s/^Types: deb$/Types: deb-src/" /etc/apt/sources.list.d/debian.sources
-    apt-get update -q && mkdir -p /out/sources && cd /out/sources
+    apt-get update -q && cd /out/sources
     kernel=$(sed -n "s/^linux-signed-i386 \([0-9.]*\)+\(.*\)$/linux=\1-\2/p" /out/sources.txt)
     apt-get source --download-only -q $kernel $(sed "s/ /=/" /out/sources.txt)'
   curl -fsSL -o "$out/sources/seabios-1.16.2.tar.gz" https://github.com/coreboot/seabios/archive/refs/tags/rel-1.16.2.tar.gz

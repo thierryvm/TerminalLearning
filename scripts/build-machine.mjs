@@ -68,7 +68,8 @@ const restoreClosedFiles = {
   },
 };
 
-copyFileSync(path.join(v86, 'build/v86.wasm'), path.join(to, 'v86.wasm'));
+// The second one is asked for by v86 in older browsers.
+for (const file of ['v86.wasm', 'v86-fallback.wasm']) copyFileSync(path.join(v86, 'build', file), path.join(to, file));
 writeFileSync(
   path.join(to, 'LICENSES.txt'),
   [v86, path.join(root, 'node_modules/@xterm/xterm')].map((from) => readFileSync(path.join(from, 'LICENSE'), 'utf8')).join('\n---\n\n'),

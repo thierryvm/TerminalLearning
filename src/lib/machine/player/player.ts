@@ -73,7 +73,6 @@ async function start(script: string, state: ArrayBuffer) {
     waiting.delete(id);
   });
   v86.add_listener('serial1-output-byte', read);
-  v86.add_listener('download-error', () => tell({ type: 'failed' }));
   await new Promise<void>((resolve) => v86.add_listener('emulator-started', () => resolve()));
   await run(`${clock()}\n${size()}\n${script}`);
   shown = true;
@@ -101,10 +100,18 @@ term.attachCustomKeyEventHandler((event) => {
 
 window.addEventListener('message', ({ source, data }: MessageEvent<ToMachine>) => {
   if (source !== page || page === window) return;
-  if (data.type === 'start' && !machine) start(data.script, data.state).catch(() => tell({ type: 'failed' }));
+  if (data.type === 'start' && !machine) start(data.script, data.state).catch(fail);
   else if (data.type === 'run' && machine) void run(data.script).then((text) => tell({ type: 'answer', id: data.id, text }));
 });
 setUpTouch(term);
+const fail = () => tell({ type: 'failed' });
+window.addEventListener('unhandledrejection', fail);
+// v86 asks again after a 5xx, but only logs a 4xx, and the command that reads it hangs for good.
+const { send: request } = XMLHttpRequest.prototype;
+XMLHttpRequest.prototype.send = function (body) {
+  this.addEventListener('load', () => { if (this.status >= 400 && this.status < 500) fail(); });
+  request.call(this, body);
+};
 // The page gives the focus to the frame, the frame gives it to the terminal.
 window.addEventListener('focus', () => term.focus());
 tell({ type: 'loaded' });
