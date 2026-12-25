@@ -53,8 +53,21 @@ Aucune date n'est promise : le projet est maintenu bénévolement par une seule 
 
 Un courriel ne prouve rien à lui seul. Avant d'activer un Moodle, l'administrateur de Terminal Learning contrôle :
 
-1. **toujours**, par un appel au numéro public de l'école, trouvé sur son site et non dans la demande, que la personne qui écrit gère bien le Moodle ;
-2. que l'adresse du Moodle est sur le domaine officiel de l'école ou, pour un Moodle hébergé ailleurs, que l'école la confirme pendant cet appel.
+1. **toujours**, que l'école est au courant. Il envoie un code à usage unique à l'adresse e-mail officielle de l'école, trouvée sur son site et non dans la demande. Le message dit qui demande quoi, et de ne transmettre le code que si l'école est d'accord ;
+2. que le code revient par « Aide & feedback », depuis le compte qui a fait la demande. Seul quelqu'un à qui l'école l'a donné peut le connaître ;
+3. que l'adresse du Moodle est sur le domaine officiel de l'école. Pour un Moodle hébergé ailleurs, le message donne cette adresse en toutes lettres et l'école la confirme en répondant.
+
+Sans code en retour, le Moodle reste désactivé. Une adresse personnelle ou celle d'un seul enseignant ne convient pas : il faut celle du secrétariat ou de la direction. Personne n'est appelé au téléphone (décision de Thierry, 25 décembre 2026).
+
+Message type :
+
+> Bonjour,
+>
+> [nom], [fonction], demande à relier le Moodle de votre établissement ([adresse du Moodle]) à Terminal Learning, un site gratuit pour apprendre le terminal : https://terminallearning.dev
+>
+> Si vous êtes d'accord, donnez-lui ce code : [code]. Si vous ne connaissez pas cette demande, ne faites rien : sans ce code, rien n'est activé.
+>
+> Nous ne demandons jamais de mot de passe ni de paiement.
 
 Terminal Learning ne demande jamais de mot de passe, de compte administrateur ni de clé privée.
 
