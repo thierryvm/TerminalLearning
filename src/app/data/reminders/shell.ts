@@ -200,11 +200,11 @@ export const SHELL: ReminderNote[] = [
     example: { unix: 'bash salut.sh Lina; echo $?', windows: '.\\salut.ps1 Lina; $LASTEXITCODE' },
     fr: {
       unix: 'Le code de retour de la dernière commande : 0 veut dire que tout va bien. Le point-virgule enchaîne deux commandes sur une ligne.',
-      windows: 'Le code rendu par le dernier `exit` : 0 veut dire que tout va bien. Le point-virgule enchaîne deux commandes sur une ligne.',
+      windows: 'Le code rendu par le dernier `exit` d\'un script : 0 veut dire que tout va bien. Sans `exit`, il ne change pas. Le point-virgule enchaîne deux commandes sur une ligne.',
     },
     en: {
       unix: 'The return code of the last command: 0 means that all is well. The semicolon chains two commands on one line.',
-      windows: 'The code given by the last `exit`: 0 means that all is well. The semicolon chains two commands on one line.',
+      windows: 'The code given by the last `exit` of a script: 0 means that all is well. Without `exit`, it does not change. The semicolon chains two commands on one line.',
     },
   },
 ];

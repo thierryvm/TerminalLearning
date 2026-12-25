@@ -5810,7 +5810,10 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
       return env === 'linux' ? { ...(cmd === 'resolvectl' ? runResolvectl(newState, args) : runLsbRelease(args)), newState } : commandNotFound(parts[0], newState);
     case 'scutil':
       return env === 'macos' ? { ...runScutil(newState, args), newState } : commandNotFound(parts[0], newState);
+    case 'alias':
     case 'service': {
+      // PowerShell tries an unknown name again with `Get-` in front (about_Command_Precedence).
+      if (env === 'windows') return runSimpleLine(newState, `Get-${trimmed}`, env);
       // The old name of the tool, still there on Ubuntu: `service cups start` hands over to systemctl.
       if (env !== 'linux') return commandNotFound(parts[0], newState);
       const { state: after, ...result } = runSystemctl(newState, args.length > 1 ? [args[1], args[0]] : ['list-units'], runningAsRoot);
@@ -5831,6 +5834,7 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
           status: 1,
         };
       }
+      if (env === 'linux') return { lines: [{ text: 'sysctl existe sous Linux, mais ce terminal ne le simule pas.', type: 'info' }], newState, status: 1 };
       return env === 'macos' ? { ...runSysctl(newState, args), newState } : commandNotFound(parts[0], newState);
     }
 
@@ -6110,9 +6114,9 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
     }
 
     case 'man': {
-      if (!args.length) return { lines: [{ text: 'man: quelle commande voulez-vous ?', type: 'error' }], newState };
       // PowerShell's `man` is another name of its help.
       if (env === 'windows') return runSimpleLine(newState, trimmed.replace(/^man\b/i, 'Get-Help'), env);
+      if (!args.length) return { lines: [{ text: 'man: quelle commande voulez-vous ?', type: 'error' }], newState };
       const target = args[0].toLowerCase();
       const manLines = getCmdHelp(target, env, args[0]);
       if (manLines) return { lines: manLines, newState };

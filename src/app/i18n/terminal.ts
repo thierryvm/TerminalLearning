@@ -321,6 +321,8 @@ const ENGINE: Entry[] = [
   ["{0} n'existe que sous Linux.", '{0} only exists on Linux.'],
   ["{0} n'existe que sous macOS. L'équivalent sous {1} : {2}", '{0} only exists on macOS. The equivalent on {1}: {2}'],
   ["{0} n'existe que sous Windows. L'équivalent sous {1} : {2}", '{0} only exists on Windows. The equivalent on {1}: {2}'],
+  ["{0} s'utilise surtout sous macOS. L'équivalent sous {1} : {2}", '{0} is mostly used on macOS. The equivalent on {1}: {2}'],
+  ["sysctl existe sous Linux, mais ce terminal ne le simule pas.", 'sysctl exists on Linux, but this terminal does not simulate it.'],
   ["{0} n'existe que sous macOS.", '{0} only exists on macOS.'],
   ["Ce fichier n'existe que sous Linux. Votre terminal est réglé sur {0}.", 'This file only exists on Linux. Your terminal is set to {0}.'],
   ['{0} est un réglage de macOS.', '{0} is a setting of macOS.'],

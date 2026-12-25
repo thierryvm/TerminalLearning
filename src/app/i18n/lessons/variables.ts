@@ -96,7 +96,7 @@ export const VARIABLES_EN: ModuleBody = {
             'Your shell is bash. It reads two files, stored in your home folder (`~`):\n• `~/.bashrc`, each time a terminal opens: this is where your settings go.\n• `~/.profile`, when you log in.',
           contentByEnv: {
             macos:
-              'Your shell is zsh. It reads two files, stored in your home folder (`~`):\n• `~/.zshrc`, each time a terminal opens: this is where your settings go.\n• `~/.zprofile`, once, when you log in.\nYou will also come across `~/.bashrc` and `~/.profile`, the files of bash, the former shell of Macs.',
+              'Your shell is zsh. It reads two files, stored in your home folder (`~`):\n• `~/.zshrc`, each time a terminal opens: this is where your settings go.\n• `~/.zprofile`, just before, once for each window or tab opened.\nYou will also come across `~/.bashrc` and `~/.profile`, the files of bash, the former shell of Macs.',
             windows:
               'PowerShell reads one file each time it opens: your **profile**. Its path is long, so a variable keeps it for you: `$PROFILE`.',
           },
@@ -117,7 +117,7 @@ export const VARIABLES_EN: ModuleBody = {
           contentByEnv: {
             windows: '# The path of your profile\n$PROFILE\n\n# Its contents (on a new PC, an error: this file does not exist yet)\nGet-Content $PROFILE',
           },
-          labelByEnv: { windows: 'Display your profile' },
+          labelByEnv: { macos: 'Display one of these files: here, an old one of Bash', windows: 'Display your profile' },
           label: 'Display one of these files',
         },
         {

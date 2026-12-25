@@ -157,8 +157,8 @@ export const TOOLS: ReminderNote[] = [
     lesson: 'git/git-undo',
     uses: /\bgit restore\b/,
     example: 'git restore style.css',
-    fr: 'Remet un fichier comme au dernier commit. Vos changements non enregistrés sont perdus.',
-    en: 'Puts a file back as in the last commit. Your unrecorded changes are lost.',
+    fr: 'Remet un fichier comme à son dernier `git add`, ou comme au dernier commit s\'il n\'a pas été préparé. Les changements faits depuis sont perdus.',
+    en: 'Puts a file back as it was at its last `git add`, or as in the last commit if it was not staged. The changes made since are lost.',
   },
   {
     id: 'git-diff',
@@ -173,8 +173,8 @@ export const TOOLS: ReminderNote[] = [
     lesson: 'git/git-diff-gitignore',
     uses: /\.gitignore/,
     example: "echo 'brouillon.txt' >> .gitignore",
-    fr: 'Git ne regarde plus les fichiers écrits dans `.gitignore`, un par ligne. `*` remplace n\'importe quel début de nom.',
-    en: 'Git no longer looks at the files written in `.gitignore`, one per line. `*` stands for any beginning of a name.',
+    fr: 'Git laisse de côté les nouveaux fichiers dont le nom est écrit dans `.gitignore`, un par ligne. Un fichier déjà suivi le reste. `*` remplace n\'importe quel début de nom.',
+    en: 'Git leaves aside the new files whose name is written in `.gitignore`, one per line. A file already tracked stays tracked. `*` stands for any beginning of a name.',
   },
   {
     id: 'git-switch',

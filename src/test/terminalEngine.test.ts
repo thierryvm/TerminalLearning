@@ -4594,6 +4594,12 @@ describe('id and rm in a folder of another account', () => {
     expect(run('linux', ['id -x']).text).toBe("id: invalid option -- 'x'\nTry 'id --help' for more information.");
   });
 
+  it('PowerShell tries `alias` and `service` again as Get-Alias and Get-Service, and `man` alone is its help', () => {
+    expect(run('windows', ['service']).text).toBe(run('windows', ['Get-Service']).text);
+    expect(run('windows', ['alias']).text).toBe(run('windows', ['Get-Alias']).text);
+    expect(run('windows', ['man']).text).toBe(run('windows', ['Get-Help']).text);
+  });
+
   it('id does not exist under PowerShell', () => {
     // The « info » line says where the command lives (data/elsewhere.ts).
     expect(run('windows', ['id']).types).toEqual(['error', 'info']);

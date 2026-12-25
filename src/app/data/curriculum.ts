@@ -2285,14 +2285,14 @@ export const curriculum: Module[] = [
             contentByEnv: {
               macos: '`top` affiche une vue dynamique des processus actualisée en temps réel. Contrairement à `ps`, il se met à jour automatiquement et permet de voir qui consomme vos ressources. Pour une photo instantanée, triez la sortie de `ps` : `ps aux | sort -k4rn | head -3` garde les trois processus qui utilisent le plus de mémoire. `-k4` désigne la colonne 4 (la mémoire ; la 3 est le processeur), `r` met les plus gros en premier et `n` compare des nombres.',
               windows:
-                '`Get-Process | Sort-Object CPU -Descending` prend une photo des programmes : les processus qui utilisent le plus le processeur viennent en premier. La propriété `WorkingSet`, elle, donne la mémoire occupée. Pour une vue dynamique, utilisez le Gestionnaire des tâches (`taskmgr`).',
+                '`Get-Process | Sort-Object CPU -Descending` prend une photo des programmes : les processus qui ont pris le plus de temps de processeur depuis leur lancement viennent en premier. La propriété `WorkingSet`, elle, donne la mémoire occupée. Pour une vue dynamique, utilisez le Gestionnaire des tâches (`taskmgr`).',
             },
           },
           {
             type: 'code',
             content: '$ top\ntop - 17:00:00 up 2 days,  4:00,  1 user,  load average: 0.15, 0.10, 0.08\nTasks:  95 total,   1 running,  94 sleeping\n%Cpu(s):  2.3 us,  0.7 sy,  0.0 ni, 96.8 id\nMiB Mem :   7900.0 total,   3200.0 free,   2400.0 used\n\n  PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND\n 1234 user      20   0  450000  25000  10000 S   2.3   0.3   0:05.23 node\n    1 root      20   0   22000   1500   1000 S   0.0   0.0   0:01.00 systemd',
             label: 'Sortie de top (Linux)',
-            labelByEnv: { macos: 'Sortie de top', windows: 'Les dix processus les plus gourmands' },
+            labelByEnv: { macos: 'Sortie de top', windows: 'Les dix qui ont pris le plus de temps de processeur' },
             contentByEnv: {
               macos: '$ top\nProcesses: 250 total, 2 running\nLoad Avg: 1.45, 1.30, 1.20\nCPU usage: 8.33% user, 4.16% sys, 87.50% idle\nMemNet: 7.30G/8G used\n\n  PID COMMAND      %CPU TIME     #TH   #WQ  #POR MEM   PURG CMPR\n 1234 node         2.5  00:05.23 10    2    50   25M   0    0',
               windows: 'PS> Get-Process | Sort-Object CPU -Descending | Select-Object -First 10 Name,CPU,WorkingSet\nName          CPU WorkingSet\n----          --- ----------\nChrome     124.5  350000000\nVSCode      45.2   80000000\nnode        12.3   45000000\n...\n# Pour une vue dynamique : ouvrez le Gestionnaire des tâches\n# ou tapez "taskmgr" dans la barre de recherche',
@@ -2764,7 +2764,7 @@ export const curriculum: Module[] = [
               'Votre shell est bash. Il lit deux fichiers, rangés dans votre dossier personnel (`~`) :\n• `~/.bashrc`, à chaque terminal ouvert : c\'est là que vont vos réglages.\n• `~/.profile`, quand vous ouvrez votre session.',
             contentByEnv: {
               macos:
-                'Votre shell est zsh. Il lit deux fichiers, rangés dans votre dossier personnel (`~`) :\n• `~/.zshrc`, à chaque terminal ouvert : c\'est là que vont vos réglages.\n• `~/.zprofile`, une fois, à l\'ouverture de la session.\nVous croiserez aussi `~/.bashrc` et `~/.profile`, les fichiers de bash, l\'ancien shell des Mac.',
+                'Votre shell est zsh. Il lit deux fichiers, rangés dans votre dossier personnel (`~`) :\n• `~/.zshrc`, à chaque terminal ouvert : c\'est là que vont vos réglages.\n• `~/.zprofile`, juste avant, une fois par fenêtre ou onglet ouvert.\nVous croiserez aussi `~/.bashrc` et `~/.profile`, les fichiers de bash, l\'ancien shell des Mac.',
               windows:
                 'PowerShell lit un fichier à chaque ouverture : votre **profil**. Son chemin est long, alors une variable le garde pour vous : `$PROFILE`.',
             },
@@ -2785,7 +2785,7 @@ export const curriculum: Module[] = [
             contentByEnv: {
               windows: '# Le chemin de votre profil\n$PROFILE\n\n# Son contenu (sur un PC neuf, une erreur : ce fichier n\'existe pas encore)\nGet-Content $PROFILE',
             },
-            labelByEnv: { windows: 'Afficher votre profil' },
+            labelByEnv: { macos: 'Afficher un de ces fichiers : ici, un ancien de bash', windows: 'Afficher votre profil' },
             label: 'Afficher l\'un de ces fichiers',
           },
           {

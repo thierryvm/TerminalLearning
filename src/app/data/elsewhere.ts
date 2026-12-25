@@ -9,7 +9,8 @@
 import type { TerminalEnv } from './terminalEngine';
 
 type Home = 'Linux' | 'macOS' | 'Linux et macOS' | 'Windows';
-type Entry = { home: Home } & Partial<Record<TerminalEnv, string>>;
+/** `mostly`: Homebrew also runs on Linux, hardly anyone meets it there. */
+type Entry = { home: Home; mostly?: true } & Partial<Record<TerminalEnv, string>>;
 
 export const ELSEWHERE: ReadonlyMap<string, Entry> = new Map<string, Entry>([
   ['free', { home: 'Linux', macos: 'sysctl -n hw.memsize' }],
@@ -17,21 +18,21 @@ export const ELSEWHERE: ReadonlyMap<string, Entry> = new Map<string, Entry>([
   ['lsb_release', { home: 'Linux', macos: 'sw_vers', windows: 'Get-ComputerInfo OsName' }],
   ['nproc', { home: 'Linux', macos: 'sysctl -n hw.ncpu', windows: 'Get-ComputerInfo CsNumberOfLogicalProcessors' }],
   ['resolvectl', { home: 'Linux', macos: 'scutil --dns', windows: 'ipconfig /all' }],
-  ['service', { home: 'Linux', macos: 'sudo launchctl list', windows: 'Get-Service' }],
-  ['pidof', { home: 'Linux', macos: 'pgrep', windows: 'Get-Process' }],
+  ['service', { home: 'Linux', macos: 'sudo launchctl list' }],
+  ['pidof', { home: 'Linux', macos: 'pgrep node', windows: 'Get-Process node' }],
   ['getent', { home: 'Linux', windows: 'Get-LocalUser' }],
   ['useradd', { home: 'Linux', windows: 'New-LocalUser lea -NoPassword' }],
   ['userdel', { home: 'Linux', windows: 'Remove-LocalUser lea' }],
   ['groupadd', { home: 'Linux', windows: 'New-LocalGroup compta' }],
   ['addgroup', { home: 'Linux', windows: 'New-LocalGroup compta' }],
-  ['gpasswd', { home: 'Linux', windows: 'Remove-LocalGroupMember compta lea' }],
+  ['gpasswd', { home: 'Linux', windows: 'Add-LocalGroupMember compta lea' }],
   ['sha256sum', { home: 'Linux et macOS', windows: 'Get-FileHash Documents\\notes.txt' }],
   ['nginx', { home: 'Linux' }],
   ['sw_vers', { home: 'macOS', linux: 'hostnamectl', windows: 'Get-ComputerInfo OsName' }],
-  ['sysctl', { home: 'macOS', windows: 'Get-ComputerInfo CsTotalPhysicalMemory' }],
+  ['sysctl', { home: 'Linux et macOS', windows: 'Get-ComputerInfo CsTotalPhysicalMemory' }],
   ['scutil', { home: 'macOS', linux: 'resolvectl status', windows: 'ipconfig /all' }],
   ['launchctl', { home: 'macOS', windows: 'Get-Service' }],
-  ['brew', { home: 'macOS', linux: 'sudo apt install tree', windows: 'winget list' }],
+  ['brew', { home: 'macOS', mostly: true, linux: 'sudo apt install tree', windows: 'winget list' }],
   ['sysadminctl', { home: 'macOS', linux: 'sudo adduser lea', windows: 'New-LocalUser lea -NoPassword' }],
   ['dseditgroup', { home: 'macOS', linux: 'sudo usermod -aG compta lea', windows: 'Add-LocalGroupMember compta lea' }],
   ['dscl', { home: 'macOS', linux: 'getent passwd lea', windows: 'Get-LocalUser' }],
@@ -51,8 +52,7 @@ export const ELSEWHERE: ReadonlyMap<string, Entry> = new Map<string, Entry>([
   ['read', { home: 'Linux et macOS' }],
   ['unset', { home: 'Linux et macOS' }],
   ['bg', { home: 'Linux et macOS', windows: 'Get-Job' }],
-  ['fg', { home: 'Linux et macOS', windows: 'Receive-Job' }],
-  ['alias', { home: 'Linux et macOS', windows: 'Set-Alias' }],
+  ['fg', { home: 'Linux et macOS', windows: 'Get-Job' }],
   ['dscacheutil', { home: 'macOS' }],
   ['icacls', { home: 'Windows', linux: 'ls -l', macos: 'ls -l' }],
   ['takeown', { home: 'Windows', linux: 'sudo chown', macos: 'sudo chown' }],
@@ -77,5 +77,5 @@ export function elsewhereNote(lines: readonly { text: string }[], env: TerminalE
   const entry = name === undefined ? undefined : ELSEWHERE.get(name.toLowerCase());
   if (!entry || entry.home.includes(SYSTEM[env])) return null;
   const instead = entry[env];
-  return `${name} n'existe que sous ${entry.home}.${instead ? ` L'équivalent sous ${SYSTEM[env]} : ${instead}` : ''}`;
+  return `${name} ${entry.mostly ? "s'utilise surtout sous" : "n'existe que sous"} ${entry.home}.${instead ? ` L'équivalent sous ${SYSTEM[env]} : ${instead}` : ''}`;
 }
