@@ -24,6 +24,8 @@ insert into auth.users(id,email,raw_user_meta_data,raw_app_meta_data,email_confi
  ('00000000-0000-0000-0000-0000000000d4','octo@x.be','{"user_name":"octo","full_name":"Real Name"}','{"providers":["github","email"]}',now()),
  ('00000000-0000-0000-0000-0000000000d3','sans.nom@x.be','{}','{"providers":["email"]}',now()),
  ('00000000-0000-0000-0000-0000000000f1','boss@tl','{}','{"providers":["email"]}',now());
+insert into auth.identities(user_id, provider)
+  select u.id, p from auth.users u, jsonb_array_elements_text(u.raw_app_meta_data->'providers') p;
 select pg_temp.check((select count(*) from profiles where username = 'Marie Dupont') = 2, 'two people with one name');
 select pg_temp.check(pg_temp.name_of('00000000-0000-0000-0000-0000000000d3') is null, 'no name chosen yet');
 
@@ -62,6 +64,17 @@ select pg_temp.check(preview_institution_admin((select id from t_ctx), 'marie2@x
 select pg_temp.fails($q$select name_institution_admin((select id from t_ctx), 'marie2@x.be', null)$q$, 'NOT_FOUND', 'naming without having looked');
 select pg_temp.fails($q$select name_institution_admin((select id from t_ctx), 'marie2@x.be', '00000000-0000-0000-0000-0000000000d1')$q$, 'NOT_FOUND', 'another account than the one looked at');
 select pg_temp.fails($q$select name_institution_admin((select id from t_ctx), 'octo@x.be', '00000000-0000-0000-0000-0000000000d4')$q$, 'INVALID_STATE', 'a password next to GitHub');
+reset role;
+update auth.users set encrypted_password = 'hash' where id = '00000000-0000-0000-0000-0000000000d1';
+insert into auth.users(id,email,email_confirmed_at) values ('00000000-0000-0000-0000-0000000000d5','deux@x.be',now());
+insert into auth.identities(user_id, provider) values ('00000000-0000-0000-0000-0000000000d5','github'),('00000000-0000-0000-0000-0000000000d5','google');
+select pg_temp.check(has_single_sign_in('00000000-0000-0000-0000-0000000000d2') and has_single_sign_in('00000000-0000-0000-0000-0000000000d3'), 'Google alone, or a password alone');
+select pg_temp.check(not has_single_sign_in('00000000-0000-0000-0000-0000000000d1'), 'a password behind Google');
+select pg_temp.check(not has_single_sign_in('00000000-0000-0000-0000-0000000000d5'), 'Google and GitHub');
+set role authenticated;
+select pg_temp.check((preview_institution_admin((select id from t_ctx), 'marie1@x.be')->>'single_sign_in') = 'false', 'the panel is told');
+select pg_temp.check((preview_institution_admin((select id from t_ctx), 'marie1@x.be')->'providers') @> '["email","google"]', 'and names the password');
+select pg_temp.check((select e->>'code' ~ '^EC[0-9A-F]{12}$' from jsonb_array_elements(list_institutions()) e), 'the super_admin reads the staff code');
 select name_institution_admin((select id from t_ctx), 'marie2@x.be', '00000000-0000-0000-0000-0000000000d2');
 reset role;
 select pg_temp.check((select role from profiles where id = '00000000-0000-0000-0000-0000000000d2') = 'institution_admin', 'the account looked at gets the role');

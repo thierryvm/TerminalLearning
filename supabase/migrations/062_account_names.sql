@@ -12,8 +12,10 @@
 --     characters, which let one name imitate another, are removed.
 --   • name_institution_admin() resolved the address again after the preview: it
 --     now needs the id of the account that was looked at. It refuses an account
---     that opens with a password and with another service: the password may
---     belong to whoever created the account under someone else's address.
+--     that opens in more than one way: one of them may belong to whoever
+--     created the account under someone else's address.
+--   • list_institutions() gives the staff code to the super_admin: a school with
+--     a single teacher and a Moodle has no administrator to hand it out.
 --
 -- Rollback: drop the two triggers and functions created here and recreate
 -- name_institution_admin(uuid, text) of 060. The unique constraint on username
@@ -82,6 +84,12 @@ create trigger on_auth_user_renamed
   when (new.raw_user_meta_data->>'chosen_name' is distinct from old.raw_user_meta_data->>'chosen_name')
   execute function public.sync_account_name();
 
+-- Names saved with the new Profile page before this migration ran.
+update public.profiles p
+   set display_name = u.raw_user_meta_data->>'chosen_name'
+  from auth.users u
+ where u.id = p.id
+   and u.raw_user_meta_data->>'chosen_name' is not null;
 -- Until now the Profile page wrote `full_name`. Where email is the only way to
 -- sign in, that name can only come from the person.
 update public.profiles p
@@ -91,9 +99,26 @@ update public.profiles p
    and p.display_name is null
    and u.raw_app_meta_data->'providers' = '["email"]'::jsonb
    and u.raw_user_meta_data->>'full_name' is not null;
-update public.profiles set username = username where username is distinct from public.clean_person_name(username);
+update public.profiles set display_name = display_name
+ where username is distinct from public.clean_person_name(username)
+    or display_name is distinct from public.clean_person_name(display_name);
 
 -- ─── 4. The account named is the account looked at ──────────────────────────
+-- One way in, and only one: a password counts even when Google is the only
+-- identity. The panel shows it, name_institution_admin() enforces it.
+create or replace function public.has_single_sign_in(p_user_id uuid)
+returns boolean
+language sql stable
+security definer
+set search_path = public
+as $$
+  select (select count(*) from auth.identities i where i.user_id = u.id) = 1
+     and (coalesce(u.encrypted_password, '') = ''
+          or exists (select 1 from auth.identities i where i.user_id = u.id and i.provider = 'email'))
+    from auth.users u where u.id = p_user_id
+$$;
+revoke execute on function public.has_single_sign_in(uuid) from public, anon, authenticated;
+
 create or replace function public.preview_institution_admin(p_institution_id uuid, p_email text)
 returns jsonb
 language plpgsql
@@ -110,7 +135,12 @@ begin
       'email', u.email,
       'role', p.role,
       'account_created_at', u.created_at,
-      'providers', coalesce(u.raw_app_meta_data->'providers', '[]'::jsonb))
+      'single_sign_in', public.has_single_sign_in(u.id),
+      'providers', coalesce(
+        (select jsonb_agg(way) from (
+           select i.provider as way from auth.identities i where i.user_id = u.id
+           union
+           select 'email' where coalesce(u.encrypted_password, '') <> '') ways), '[]'::jsonb))
       from auth.users u join public.profiles p on p.id = u.id
      where u.id = target);
 end;
@@ -130,11 +160,8 @@ begin
   if p_account_id is distinct from target then
     raise exception 'NOT_FOUND: another account has this address now' using errcode = '02000';
   end if;
-  if exists (select 1 from auth.users u
-              where u.id = target
-                and u.raw_app_meta_data->'providers' ? 'email'
-                and jsonb_array_length(u.raw_app_meta_data->'providers') > 1) then
-    raise exception 'INVALID_STATE: a password next to another way to sign in' using errcode = '22023';
+  if public.has_single_sign_in(target) is not true then
+    raise exception 'INVALID_STATE: this account opens in several ways' using errcode = '22023';
   end if;
   select role into target_role from public.profiles where id = target;
   update public.profiles
@@ -149,5 +176,34 @@ end;
 $$;
 revoke execute on function public.name_institution_admin(uuid, text, uuid) from public, anon;
 grant execute on function public.name_institution_admin(uuid, text, uuid) to authenticated;
+
+-- ─── 5. The code of a school without an administrator ───────────────────────
+create or replace function public.list_institutions()
+returns jsonb
+language plpgsql stable
+security definer
+set search_path = public
+as $$
+begin
+  perform public.assert_super_admin();
+  return coalesce((
+    select jsonb_agg(jsonb_build_object(
+      'id', i.id,
+      'name', i.name,
+      'created_at', i.created_at,
+      'code', (select c.code from public.institution_staff_codes c where c.institution_id = i.id),
+      'teachers', (select count(*) from public.profiles p where p.institution_id = i.id and p.role = 'teacher'),
+      'pending', (select count(*) from public.profiles p where p.institution_id = i.id and p.role = 'pending_teacher'),
+      'admins', coalesce((
+        select jsonb_agg(jsonb_build_object('id', p.id, 'name', coalesce(p.display_name, p.username), 'email', u.email, 'account_created_at', u.created_at) order by p.created_at)
+          from public.profiles p
+          join auth.users u on u.id = p.id
+         where p.institution_id = i.id and p.role = 'institution_admin'
+      ), '[]'::jsonb)
+    ) order by lower(i.name))
+    from public.institutions i
+  ), '[]'::jsonb);
+end;
+$$;
 
 commit;

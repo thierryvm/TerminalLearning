@@ -47,8 +47,6 @@ export function NameAdminForm({ school, institutions, onCancel, onDone }: NameAd
   };
 
   const name = account?.name ?? account?.email ?? '';
-  // A password next to Google or GitHub may belong to whoever created the account first.
-  const mixed = Boolean(account && account.providers.length > 1 && account.providers.includes('email'));
   const methods = account
     ? account.providers.map((p) => (p === 'google' || p === 'github' || p === 'email' ? t.methods[p] : p)).join(', ')
     : '';
@@ -95,7 +93,7 @@ export function NameAdminForm({ school, institutions, onCancel, onDone }: NameAd
           {/* One line each: a name must not pass for an address. */}
           <p className="text-[var(--github-text-primary)] break-words"><bdi>{account.name ?? copy.unnamed}</bdi></p>
           <p className="text-[var(--github-text-primary)] break-all"><bdi>{account.email}</bdi></p>
-          {mixed ? (
+          {!account.single_sign_in ? (
             <p role="alert" className="text-[var(--github-red)]">{t.mixed(methods)}</p>
           ) : (
             <>

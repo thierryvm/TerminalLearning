@@ -20,7 +20,7 @@ export interface SchoolGuideCopy {
 const fr: SchoolGuideCopy = {
   title: 'Ton école a plusieurs enseignants',
   intro:
-    'L’école peut gérer elle-même ses enseignants : elle les invite, accepte leurs demandes et retire ceux qui partent. C’est gratuit. Tu es seul à utiliser Terminal Learning dans ton école ? Passe cette partie, les étapes ci-dessus suffisent.',
+    'L’école peut gérer elle-même ses enseignants : elle les invite, accepte leurs demandes et retire ceux qui partent. C’est gratuit. Tu es seul à utiliser Terminal Learning dans ton école ? Passe cette partie, les étapes ci-dessus suffisent, et celles de Moodle plus bas si ton école l’utilise.',
   roles: [
     {
       title: 'La personne qui gère l’école',
@@ -56,7 +56,7 @@ const fr: SchoolGuideCopy = {
 const en: SchoolGuideCopy = {
   title: 'Your school has several teachers',
   intro:
-    'The school can manage its own teachers: it invites them, accepts their requests and removes those who leave. It is free. Are you the only one using Terminal Learning at your school? Skip this part, the steps above are enough.',
+    'The school can manage its own teachers: it invites them, accepts their requests and removes those who leave. It is free. Are you the only one using Terminal Learning at your school? Skip this part, the steps above are enough, with the Moodle ones below if your school uses it.',
   roles: [
     {
       title: 'The person who manages the school',

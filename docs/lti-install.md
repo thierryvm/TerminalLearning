@@ -69,6 +69,10 @@ Message type :
 >
 > Nous ne demandons jamais de mot de passe ni de paiement.
 
+### Donner le code de l'école
+
+Un cours Moodle ne se relie qu'à une classe de la même école. Les enseignants entrent donc le code de l'école dans leur profil **avant** de créer la classe. Dans la réponse qui annonce l'activation du Moodle, donner ce code (panneau administrateur, « Écoles »). Une école avec un seul enseignant n'a pas besoin d'administrateur : le code suffit.
+
 ### Nommer l'administrateur d'un établissement
 
 Deux codes au hasard, envoyés par e-mail, qui reviennent ensemble par « Aide & feedback » **depuis le compte à nommer** :
@@ -78,7 +82,7 @@ Deux codes au hasard, envoyés par e-mail, qui reviennent ensemble par « Aide &
 
 Une adresse confirmée ne suffit pas : un élève a pu créer un compte avec l'adresse d'un enseignant, qui aurait confirmé sans comprendre. L'élève connaît alors le mot de passe mais ne lit pas la boîte ; l'enseignant lit la boîte mais ne peut pas ouvrir le compte. Personne ne peut donc renvoyer les deux codes depuis ce compte.
 
-Une seule exception, refusée par le panneau et par la base : un compte qui s'ouvre avec un mot de passe **et** avec Google ou GitHub. Chacun pourrait y entrer de son côté. Demander un compte neuf avec une autre adresse, ou l'effacement de celui-ci.
+Une exception, refusée par le panneau et par la base : un compte qui s'ouvre de plusieurs façons (mot de passe, Google, GitHub). Chacun pourrait y entrer de son côté. Demander un compte neuf avec une autre adresse, ou l'effacement de celui-ci.
 
 Au moindre doute, ne pas nommer. Risque restant : une boîte e-mail de l'école piratée passe tous ces contrôles.
 

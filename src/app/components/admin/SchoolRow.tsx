@@ -44,6 +44,11 @@ export function SchoolRow({ school, institutions, onStart, onResult }: SchoolRow
         <div className="min-w-0">
           <h3 className="text-base font-medium text-[var(--github-text-primary)] break-words">{school.name}</h3>
           <p className="text-xs text-[var(--github-text-secondary)]">{t.counts(school.teachers, school.pending)}</p>
+          {school.code && (
+            <p className="text-xs text-[var(--github-text-secondary)]">
+              {copy.staff.codeLabel} : <span className="font-mono text-emerald-400 select-all">{school.code}</span>
+            </p>
+          )}
         </div>
         <div className="flex flex-wrap gap-2">
           <Button type="button" id={controlId('name')} variant="ghost-gh" className="min-h-11 aria-disabled:opacity-50" aria-label={t.nameAdminLabel(school.name)} aria-expanded={open === 'name'} aria-disabled={busy || undefined} onClick={() => toggle('name')}>

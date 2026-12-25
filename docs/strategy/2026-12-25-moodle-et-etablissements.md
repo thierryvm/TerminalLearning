@@ -52,8 +52,9 @@ C'est le chantier suivant, demandé par Thierry le même jour. Il touche aux rô
 
 Relecture de sécurité des écrans (même jour), ce qui a changé :
 
-- **Un compte créé par un élève avec l'adresse d'un enseignant.** Si l'enseignant confirme, puis se connecte avec Google, le mot de passe de l'élève reste valable. Le panneau et la base refusent donc un compte qui s'ouvre avec un mot de passe et un autre moyen. Un second code, envoyé à l'adresse du compte, remplace la question sur la date de création, trop facile à retrouver.
+- **Un compte créé par un élève avec l'adresse d'un enseignant.** Si l'enseignant confirme, puis se connecte avec Google, le mot de passe de l'élève reste valable. Le panneau et la base refusent donc un compte qui s'ouvre de plusieurs façons. Un second code, envoyé à l'adresse du compte, remplace la question sur la date de création, trop facile à retrouver.
 - **Des noms fiables** (migration 062). Le nom choisi dans le profil arrive dans `profiles.display_name` (le vrai nom d'un compte GitHub, lui, n'est pas montré de lui-même), les caractères invisibles sont retirés, les homonymes sont acceptés (la contrainte unique sur `username` bloquait l'inscription d'un second « Marie Dupont » venu de Google). La demande d'accès enseignant exige un nom ; deux noms qui se ressemblent portent une marque dans la liste.
+- **Un seul enseignant et un Moodle** : pas besoin d'administrateur, le panneau montre le code de l'école à l'équipe, qui le donne avec l'activation.
 - **Pas d'approbation à l'aveugle** : sans l'adresse e-mail de la personne, le bouton « Approuver » reste bloqué.
 - **Sentry** ne reçoit plus le libellé des boutons, qui peut contenir un nom.
 

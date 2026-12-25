@@ -9,6 +9,7 @@ insert into auth.users(id,email,raw_user_meta_data,email_confirmed_at) values
  ('00000000-0000-0000-0000-0000000000a1','prof@ecole-a.be','{"name":"Prof A"}',now()),
  ('00000000-0000-0000-0000-0000000000a2','ancien@ecole-a.be','{"name":"Prof solo"}',now()),
  ('00000000-0000-0000-0000-0000000000c1','eleve@ecole-a.be','{"name":"Petit malin"}',now());
+insert into auth.identities(user_id, provider) select id, 'email' from auth.users;
 alter table profiles disable trigger prevent_role_escalation_trigger;
 update profiles set role='super_admin' where id='00000000-0000-0000-0000-0000000000f1';
 update profiles set role='teacher' where id='00000000-0000-0000-0000-0000000000a2';

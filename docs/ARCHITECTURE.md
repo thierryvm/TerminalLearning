@@ -141,7 +141,7 @@ Content blocks, command help, and reference entries all resolve env-specific var
 
 ```sql
 -- profiles: extends auth.users
-profiles (id uuid PK, username text UNIQUE, created_at timestamptz)
+profiles (id uuid PK, username text, created_at timestamptz)
 
 -- progress: lesson completion records
 progress (user_id uuid FK, lesson_id text, completed bool,
@@ -206,7 +206,7 @@ TS = Terminal Sentinel — periodic security audit feeding Security Center (Phas
 **Phase 3 (live):**
 
 ```sql
-profiles (id uuid PK, username text UNIQUE, created_at timestamptz)
+profiles (id uuid PK, username text, created_at timestamptz)
 progress (user_id uuid FK, lesson_id text, completed bool,
           completed_at timestamptz, score int 0-100) PK: (user_id, lesson_id)
 ```

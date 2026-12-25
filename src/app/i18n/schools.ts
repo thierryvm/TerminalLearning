@@ -39,7 +39,7 @@ export interface SchoolsCopy {
     found: string;
     checkIntro: string;
     checks: (day: string, methods: string) => string[];
-    /** A password next to Google or GitHub: this account cannot get the role. */
+    /** More than one way to sign in: this account cannot get the role. */
     mixed: (methods: string) => string;
     methods: Record<'google' | 'github' | 'email', string>;
     confirmName: (name: string) => string;
@@ -119,7 +119,7 @@ export const SCHOOLS_COPY: Record<Locale, SchoolsCopy> = {
       empty: 'Aucune école pour l’instant.',
       readFailed: 'La liste n’a pas pu être lue. Recharge la page.',
       counts: (t, p) => `${plural(t, 'enseignant', 'enseignants')} · ${plural(p, 'demande en attente', 'demandes en attente')}`,
-      noAdmin: 'Pas encore d’administrateur : personne ne traite les demandes de cette école, à part toi.',
+      noAdmin: 'Pas encore d’administrateur : personne ne traite les demandes de cette école, à part toi. Un seul enseignant dans l’école ? Donne-lui le code, cela suffit.',
       adminsOf: (school) => `Administrateurs de ${school}`,
       accountCreated: (day) => `compte créé le ${day}`,
       revoke: 'Retirer le rôle',
@@ -143,7 +143,7 @@ export const SCHOOLS_COPY: Record<Locale, SchoolsCopy> = {
         'Le second code, envoyé par e-mail à l’adresse de ce compte, est revenu avec le premier.',
         `Rien ne te surprend ici : compte créé le ${day}, connexion par ${methods}.`,
       ],
-      mixed: (methods) => `Ce compte s’ouvre de plusieurs façons (${methods}). Quelqu’un d’autre a pu choisir le mot de passe : ne le nomme pas. Demande à la personne un compte neuf, avec une autre adresse de l’école, ou l’effacement de celui-ci.`,
+      mixed: (methods) => `Ce compte s’ouvre de plusieurs façons (${methods}). Quelqu’un d’autre a pu garder un de ces accès : ne le nomme pas. Demande à la personne un compte neuf, avec une autre adresse de l’école, ou l’effacement de celui-ci.`,
       methods: { google: 'Google', github: 'GitHub', email: 'e-mail et mot de passe' },
       confirmName: (name) => `Tout est vérifié, nommer ${name}`,
       named: (name, school) => `${name} administre maintenant ${school}.`,
@@ -173,7 +173,7 @@ export const SCHOOLS_COPY: Record<Locale, SchoolsCopy> = {
       teachersHeading: 'Enseignants de l’école',
       teachersIntro: 'Retire une personne dès qu’elle quitte l’école : elle ne voit alors plus les élèves.',
       noTeacher: 'Aucun enseignant pour l’instant. Envoie le code ci-dessus pour commencer.',
-      unclearNames: 'Un nom manque, ou deux noms se ressemblent : quatre caractères les distinguent. Demande à ces personnes d’écrire leur nom complet dans leur page Profil.',
+      unclearNames: 'Un nom manque ou peut se confondre avec un autre : quatre caractères les distinguent. Demande à ces personnes d’écrire leur nom complet dans leur page Profil.',
       openClasses: (n) => (n === 0 ? 'aucune classe ouverte' : plural(n, 'classe ouverte', 'classes ouvertes')),
       remove: 'Retirer',
       removeLabel: (name) => `Retirer ${name} de l’école`,
@@ -218,7 +218,7 @@ export const SCHOOLS_COPY: Record<Locale, SchoolsCopy> = {
       empty: 'No school yet.',
       readFailed: 'The list could not be read. Reload the page.',
       counts: (t, p) => `${pluralEn(t, 'teacher', 'teachers')} · ${pluralEn(p, 'pending request', 'pending requests')}`,
-      noAdmin: 'No administrator yet: nobody handles the requests of this school, apart from you.',
+      noAdmin: 'No administrator yet: nobody handles the requests of this school, apart from you. A single teacher at the school? Give them the code, that is enough.',
       adminsOf: (school) => `Administrators of ${school}`,
       accountCreated: (day) => `account created on ${day}`,
       revoke: 'Remove the role',
@@ -242,7 +242,7 @@ export const SCHOOLS_COPY: Record<Locale, SchoolsCopy> = {
         'The second code, sent by email to the address of this account, came back with the first.',
         `Nothing surprises you here: account created on ${day}, sign-in by ${methods}.`,
       ],
-      mixed: (methods) => `This account opens in several ways (${methods}). Someone else may have chosen the password: do not name it. Ask the person for a new account, with another address of the school, or to have this one erased.`,
+      mixed: (methods) => `This account opens in several ways (${methods}). Someone else may have kept one of them: do not name it. Ask the person for a new account, with another address of the school, or to have this one erased.`,
       methods: { google: 'Google', github: 'GitHub', email: 'email and password' },
       confirmName: (name) => `All checked, name ${name}`,
       named: (name, school) => `${name} now runs ${school}.`,
@@ -272,7 +272,7 @@ export const SCHOOLS_COPY: Record<Locale, SchoolsCopy> = {
       teachersHeading: 'Teachers of the school',
       teachersIntro: 'Remove a person as soon as they leave the school: they then no longer see the students.',
       noTeacher: 'No teacher yet. Send the code above to get started.',
-      unclearNames: 'A name is missing, or two names look alike: four characters tell them apart. Ask these people to write their full name on their Profile page.',
+      unclearNames: 'A name is missing or can be mistaken for another: four characters tell them apart. Ask these people to write their full name on their Profile page.',
       openClasses: (n) => (n === 0 ? 'no open class' : pluralEn(n, 'open class', 'open classes')),
       remove: 'Remove',
       removeLabel: (name) => `Remove ${name} from the school`,

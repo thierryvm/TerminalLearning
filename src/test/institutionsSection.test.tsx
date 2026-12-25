@@ -17,7 +17,7 @@ const { InstitutionsSection } = await import('@/app/components/admin/Institution
 
 const ADMIN = { id: 'u1', name: 'Dominique', email: 'direction@a.be', account_created_at: '2026-12-01T10:00:00Z' };
 const FULL: Institution = { id: 's1', name: 'Athénée A', created_at: '2026-12-01T10:00:00Z', teachers: 2, pending: 1, admins: [ADMIN] };
-const EMPTY: Institution = { id: 's2', name: 'Institut B', created_at: '2026-12-02T10:00:00Z', teachers: 0, pending: 0, admins: [] };
+const EMPTY: Institution = { id: 's2', code: 'EC0123456789AB', name: 'Institut B', created_at: '2026-12-02T10:00:00Z', teachers: 0, pending: 0, admins: [] };
 
 function Harness() {
   return <InstitutionsSection institutions={useInstitutions()} />;
@@ -51,6 +51,11 @@ describe.each(['fr', 'en'] as const)('InstitutionsSection (%s)', (locale) => {
   const copy = SCHOOLS_COPY[locale];
   const t = copy.admin;
 
+  it('shows the code to give to the only teacher of a school', async () => {
+    await open(locale);
+    expect(screen.getByText('EC0123456789AB')).toBeTruthy();
+  });
+
   it('creates a school and says what comes next', async () => {
     db.answers.create_institution = () => 's3';
     await open(locale);
@@ -73,7 +78,7 @@ describe.each(['fr', 'en'] as const)('InstitutionsSection (%s)', (locale) => {
 
   it('names an admin only after showing the account to compare', async () => {
     db.answers.preview_institution_admin = () => ({
-      id: 'u2', name: 'Camille', email: 'camille@b.be', role: 'student', account_created_at: '2026-12-20T10:00:00Z', providers: ['google'],
+      id: 'u2', name: 'Camille', email: 'camille@b.be', role: 'student', account_created_at: '2026-12-20T10:00:00Z', single_sign_in: true, providers: ['google'],
     });
     db.answers.name_institution_admin = () => 'u2';
     await open(locale);
@@ -91,7 +96,7 @@ describe.each(['fr', 'en'] as const)('InstitutionsSection (%s)', (locale) => {
 
   it('refuses an account that opens with a password and with Google', async () => {
     db.answers.preview_institution_admin = () => ({
-      id: 'u2', name: 'Camille', email: 'camille@b.be', role: 'student', account_created_at: '2026-12-20T10:00:00Z', providers: ['email', 'google'],
+      id: 'u2', name: 'Camille', email: 'camille@b.be', role: 'student', account_created_at: '2026-12-20T10:00:00Z', single_sign_in: false, providers: ['email', 'google'],
     });
     await open(locale);
     fireEvent.click(screen.getByRole('button', { name: t.nameAdminLabel('Institut B') }));
@@ -103,7 +108,7 @@ describe.each(['fr', 'en'] as const)('InstitutionsSection (%s)', (locale) => {
 
   it('forgets the account shown when the address changes', async () => {
     db.answers.preview_institution_admin = () => ({
-      id: 'u2', name: 'Camille', email: 'camille@b.be', role: 'student', account_created_at: '2026-12-20T10:00:00Z', providers: [],
+      id: 'u2', name: 'Camille', email: 'camille@b.be', role: 'student', account_created_at: '2026-12-20T10:00:00Z', single_sign_in: true, providers: [],
     });
     await open(locale);
     fireEvent.click(screen.getByRole('button', { name: t.nameAdminLabel('Institut B') }));
