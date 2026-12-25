@@ -5,6 +5,16 @@
 
 ---
 
+## 🧭 25 December 2026 — Searching is no longer a mistake
+
+*Lessons · terminal · Linux, macOS and Windows · French and English*
+
+**The challenge:** during an exercise, opening a folder or listing its content counted as a wrong answer. The answer, once unlocked, was hidden in a small grey link. And opening another page erased the terminal, the history and the steps already passed.
+
+**The decision:** exploring is free. Only real tries count, and someone who searches for a long time still ends up getting a helping hand. The hint and the answer are now buttons, just above the terminal. The terminal of a lesson you started is there as you left it when you come back, as long as the tab stays open. And when an exercise reuses a notion from the beginning, such as `~` or `>`, a quick reminder explains it again, with a link to its lesson.
+
+**The impact:** every lesson was read again on the three systems. Texts for Linux still showed on Windows or macOS: they have their own version, and a test keeps them from coming back. A command from another system, such as `free` on a Mac, is explained instead of being just “not found”. The lesson on memory goes back over bytes and gigabytes from the start.
+
 ## 📱 25 December 2026 — The tip from the reel leads to its lesson
 
 *Instagram · beginners · French and English*

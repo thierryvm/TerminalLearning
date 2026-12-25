@@ -904,6 +904,10 @@
   :root[data-terminal-keyboard] .tl-lesson-footer {
     display: none !important;
   }
+  /* An open hint leaves the last lines and the command being typed in sight. */
+  :root[data-terminal-keyboard] .tl-lesson-help {
+    max-height: calc(var(--tl-room) * 0.25) !important;
+  }
   /* A small phone keeps the lines of the terminal rather than its heading. */
   @media (max-height: 700px) {
     :root[data-terminal-keyboard] .tl-lesson-terminal-head {

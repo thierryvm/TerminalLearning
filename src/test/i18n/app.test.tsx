@@ -337,6 +337,7 @@ describe('lesson page', () => {
     const french = printed();
     expect(french).toContain('bash: cd: nulle-part: No such file or directory');
     cleanup();
+    sessionStorage.clear();
     await drawn('en', '/app/learn/navigation/pwd');
     type('cd nulle-part', APP_COPY.en.terminal.input);
     // bash's own message is not ours to translate.

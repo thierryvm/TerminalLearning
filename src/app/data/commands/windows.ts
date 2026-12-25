@@ -874,9 +874,11 @@ export function handleWindows(
     }
 
     case 'pbcopy':
+      if (env !== 'macos') return null;
       return { lines: [{ text: '[contenu copié dans le presse-papiers]', type: 'success' }], newState };
 
     case 'pbpaste':
+      if (env !== 'macos') return null;
       return { lines: [{ text: '[contenu du presse-papiers]', type: 'output' }], newState };
 
     case 'winget': {
