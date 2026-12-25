@@ -952,6 +952,12 @@ While building these screens, we played the clever cheat. A teacher leaves one s
 
 Schools also had to be checked. We had planned a phone call. Thierry said no, not feeling legitimate enough yet to phone a head teacher. We found something better, a code sent to the official address of the school. It is more discreet, and safer.
 
+### Student number one (25 December 2026)
+
+Thierry took a lesson, like any student. He wanted to look at what a folder contained. The terminal answered that he was wrong. Then it announced an unlocked answer, which he never found. “A student who knows nothing at all about it must not be too lost for too long. Otherwise, they will lose heart.”
+
+We had thousands of tests, and none of them wandered around. They typed the right command, the first time, without ever opening another page. So we read every lesson again through the eyes of a beginner, on the three systems. There was an idea of flashcards to revise with, kept for later. First, being able to search without being scolded.
+
 ---
 
 ## Open epilogue

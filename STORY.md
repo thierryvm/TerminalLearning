@@ -952,6 +952,12 @@ En construisant ces écrans, on a joué le petit malin. Un professeur quitte une
 
 Il fallait aussi vérifier les écoles. On avait prévu un appel. Thierry a dit non : il ne se sentait pas encore légitime pour téléphoner à une direction. On a trouvé mieux, un code envoyé à l'adresse officielle de l'école. C'est plus discret, et plus sûr.
 
+### L'élève numéro un (25 décembre 2026)
+
+Thierry a fait une leçon, comme n'importe quel élève. Il a voulu regarder ce que contenait un dossier. Le terminal lui a répondu qu'il se trompait. Puis il lui a annoncé une réponse débloquée, qu'il n'a jamais trouvée. « Il faut qu'un élève qui n'y connaît rien du tout ne soit pas trop perdu trop longtemps. Sinon, il va se décourager. »
+
+On avait des milliers de tests, et aucun ne se promenait. Ils tapaient la bonne commande, du premier coup, sans jamais ouvrir une autre page. On a donc relu toutes les leçons avec les yeux de quelqu'un qui débute, dans les trois systèmes. Il y a eu une idée de cartes à réviser, gardée pour plus tard. D'abord, qu'on puisse chercher sans se faire gronder.
+
 ---
 
 ## Épilogue ouvert
