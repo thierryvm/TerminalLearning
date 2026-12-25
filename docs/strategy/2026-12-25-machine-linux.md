@@ -59,7 +59,9 @@ Demandés par Thierry, menés par des IA qui inventent leurs charges : d'abord e
 
 - **Hors d'atteinte** : compte, cookies, stockage, progression, base de données, tuteur IA (absent de la page). Les requêtes web vers l'extérieur sont bloquées.
 - **Corrigé** : `printf '\033[2147483647S'` figeait l'onglet, car xterm obéit au nombre sans le borner. Un cadre qui répète ses messages ne peut plus arrêter une machine saine ni prendre le clavier.
-- **Accepté** : un élève peut faire afficher « Réparé ! » à sa propre page ; rien n'est enregistré. Si v86 lui-même cédait, le code pourrait joindre un serveur par WebRTC, que la CSP ne couvre pas : il verrait l'adresse IP de l'élève et le contenu de la machine, aucun secret du site.
+- **Fermé ensuite, à la demande de Thierry** : si l'émulateur lui-même avait cédé, son code aurait pu joindre un serveur et montrer l'adresse IP de l'élève, par WebRTC ou par `<link rel=prerender>`, que la CSP ne couvre pas. L'émulateur tourne maintenant dans un worker, sans page ni WebRTC, l'écran perd WebRTC avant de démarrer, et l'en-tête `Connection-Allowlist` ferme le reste dans Chrome et Edge 152 et suivants. Attaques rejouées dans Chromium 159 : plus aucune sortie.
+- **Reste, sans effet connu** : dans Safari, une page peut ouvrir une connexion avec `<link rel=preconnect>` sans que la CSP l'arrête. Il faudrait que l'écran (xterm, qui n'affiche que du texte) exécute du code étranger. Aucune attaque n'y est parvenue.
+- **Sans conséquence** : un élève peut faire afficher « Réparé ! » à sa propre page ; rien n'est enregistré.
 - **Téléchargements** : 40 par adresse et par 10 minutes ([`docs/vercel-firewall.md`](../vercel-firewall.md)). Cela ralentit un abus, sans l'empêcher depuis beaucoup d'adresses à la fois : 28 Mo par premier lancement, 100 Go par mois offerts. En dernier recours, `published` à `false` ferme la page.
 
 Reste à faire : un essai sur un vrai iPhone.

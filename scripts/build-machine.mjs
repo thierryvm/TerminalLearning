@@ -75,19 +75,20 @@ writeFileSync(
   [v86, path.join(root, 'node_modules/@xterm/xterm')].map((from) => readFileSync(path.join(from, 'LICENSE'), 'utf8')).join('\n---\n\n'),
 );
 copyFileSync(path.join(player, 'index.html'), path.join(to, 'index.html'));
+const common = { outdir: to, bundle: true, minify: true, target: 'es2022', legalComments: 'none', logLevel: 'warning' };
 await build({
+  ...common,
   entryPoints: [path.join(player, 'player.ts'), path.join(player, 'player.css')],
-  outdir: to,
   outExtension: { '.js': '.mjs' },
-  bundle: true,
-  minify: true,
   format: 'esm',
-  target: 'es2022',
+});
+await build({
+  ...common,
+  entryPoints: [path.join(player, 'engine.ts')],
+  format: 'iife',
   // v86 also runs in Node: these branches never run in a browser.
   external: ['node:*', 'fs', 'crypto', 'perf_hooks', 'url'],
   define: { __MACHINE_MEMORY_MB__: String(image.memoryMb) },
   plugins: [restoreClosedFiles],
-  legalComments: 'none',
-  logLevel: 'warning',
 });
 console.log(`Machine (Debian, v86 ${image.v86}) → public/vm/${image.version}/`);

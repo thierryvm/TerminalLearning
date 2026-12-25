@@ -32,10 +32,10 @@ function collectSrc(dir: string): string[] {
 function getCsp(): string {
   return cspOf('/(.*)');
 }
-/** The policy of one rule: the pages, or the Python of the terminal. */
-function cspOf(source: string): string {
+/** A header of one rule, its policy by default: the pages, the Python of the terminal, the virtual machine. */
+function cspOf(source: string, key = 'Content-Security-Policy'): string {
   const hdrs = readVercel().headers as Array<{ source: string; headers: Array<{ key: string; value: string }> }>;
-  return hdrs.find((b) => b.source === source)?.headers.find((h) => h.key === 'Content-Security-Policy')?.value ?? '';
+  return hdrs.find((b) => b.source === source)?.headers.find((h) => h.key === key)?.value ?? '';
 }
 /** What a page is served with: the virtual machine has its own rule. */
 function getHeader(key: string): string {
@@ -279,6 +279,8 @@ describe('Security -- Content Security Policy', () => {
     const csp = cspOf('/vm/(.*)');
     expect(csp).toBe("sandbox allow-scripts; default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'");
     expect(csp).not.toContain('allow-same-origin');
+    // What a CSP does not cover (WebRTC, <link rel=prerender>) is closed by the browser itself, Chrome and Edge 152 or later.
+    expect(cspOf('/vm/(.*)', 'Connection-Allowlist')).toBe('(response-origin)');
     const sources = (readVercel().headers as Array<{ source: string }>).map((h) => h.source);
     expect(sources.indexOf('/vm/(.*)')).toBeGreaterThan(sources.indexOf('/(.*)'));
   });

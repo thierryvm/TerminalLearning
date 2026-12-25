@@ -10,7 +10,7 @@ A real Debian 12 that runs in the learner's browser ([v86](https://github.com/co
 | `machine/build.sh` | Does all three and packs the result |
 | `src/lib/machine/image.json` | Version, address and SHA-256 of the published image |
 | `src/lib/machine/outages.ts` | What breaks the machine and what checks the repair |
-| `src/lib/machine/player/` | The screen and the keyboard, in a sandboxed frame |
+| `src/lib/machine/player/` | The screen and the keyboard in a sandboxed frame, the emulator in a worker (`engine.ts`) |
 | `scripts/build-machine.mjs` | Puts the image and the player in `public/vm/`, before `dev` and `build` |
 
 The image is not in git: 30 MB of files that change as a whole. While `published` is `false`, nothing is downloaded and the page says it is not open yet.
@@ -39,7 +39,9 @@ Do it again at least every three months, for the Debian security fixes, and when
 
 ## What keeps it safe
 
-- The frame has `sandbox="allow-scripts"` and its own policy in `vercel.json`: no origin, no cookie, no storage of the site, no web request outside this site, even if its address is opened alone. WebRTC is the exception: no policy covers it, and there is no secret in the frame.
+- The frame has `sandbox="allow-scripts"` and its own policy in `vercel.json`: no origin, no cookie, no storage of the site, no web request outside this site, even if its address is opened alone.
+- The emulator runs in a worker (`player/engine.ts`): no page there, so no WebRTC, no link that opens a connection, no clipboard, in any browser. It only trades bytes with the screen.
+- The frame around it loses WebRTC and `execCommand` before anything starts (`player/lockDown.ts`). The `Connection-Allowlist` header, read by Chrome and Edge 152 or later, closes what a CSP does not cover, such as `<link rel=prerender>`.
 - The machine has no network card. The learner is root in it, so everything it says is checked by the page and shown as text.
 - One sequence of a few bytes could ask xterm for two billion lines and freeze the tab: the player ignores such counts.
 - A check returns one word. It gives no certificate and no progress: the learner could answer anything.

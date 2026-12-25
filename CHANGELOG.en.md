@@ -13,7 +13,7 @@
 
 **The decision:** one page, `/app/machine`, and three outages: a site that no longer starts, access denied to everyone, a backup that fails. The machine is locked inside the page, with no access to the site or the Internet. The check looks at the state of the server, never at the commands typed, and refuses false good ideas such as `chmod 777`. The exercise gives no certificate.
 
-**Before opening:** AIs played the attackers, from the machine and then from its frame. The account, the progress and the tutor stayed out of reach. One sequence of characters could freeze the tab: fixed. Downloads of the image are limited per address.
+**Before opening:** AIs played the attackers, from the machine and then from its frame. The account, the progress and the tutor stayed out of reach. One sequence of characters could freeze the tab: fixed. The emulator was then moved to a corner with no page, from which it only reaches this site: even hacked, it would not reveal the student's IP address. Downloads of the image are limited per address.
 
 **The impact:** a student on the System admin path repairs a real server from the browser, with no account and nothing to install.
 

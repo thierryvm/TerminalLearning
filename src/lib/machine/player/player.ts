@@ -1,21 +1,20 @@
 /**
- * The virtual machine of /app/machine: a real Debian in v86, and its screen.
+ * The screen of the virtual machine of /app/machine. The machine itself, a real
+ * Debian in v86, runs in a worker (engine.ts).
  *
  * Runs in a frame of its own (`sandbox="allow-scripts"`, own policy in
- * vercel.json): no access to the site's storage, cookies or pages, and no web
- * request outside this site (WebRTC is not covered by a policy). The page and the frame only exchange the messages
+ * vercel.json): no access to the site's storage, cookies or pages, and no
+ * request outside this site. The page and the frame only exchange the messages
  * of src/lib/machine/messages.ts. Bundled by scripts/build-machine.mjs.
  */
+import './lockDown'; // first
 import { FitAddon } from '@xterm/addon-fit';
 import { Terminal } from '@xterm/xterm';
-import { V86 } from 'v86';
 import type { FromMachine, ToMachine } from '../messages';
+import type { FromEngine, ToEngine } from './engine';
 import { createAnswerReader, encodeRequest } from './serial';
 import { setUpTouch } from './touch';
 
-const MEMORY = __MACHINE_MEMORY_MB__ * 1024 * 1024;
-// No graphical screen: the terminal is on the serial port (an option missing from v86.d.ts).
-const HEADLESS = { screen_dummy: true };
 // Opened outside our page (its address typed by hand), it stays an empty screen.
 const page = window.parent;
 const tell = (message: FromMachine) => page.postMessage(message, '*');
@@ -35,11 +34,12 @@ fit.fit();
 // Scroll, insert, delete, repeat, tab: xterm obeys a count up to 2^31, one by one, and freezes the tab.
 for (const final of 'LMSTbIZ') term.parser.registerCsiHandler({ final }, ([count]) => Number(count) > 9999);
 
-let machine: V86 | null = null;
+let engine: Worker | null = null;
 const waiting = new Map<string, (text: string) => void>();
 let count = 0;
 
-const send = (port: 0 | 1, bytes: Uint8Array) => machine?.serial_send_bytes(port, bytes);
+const tellEngine = (message: ToEngine, given: Transferable[] = []) => engine?.postMessage(message, given);
+const send = (port: 0 | 1, bytes: Uint8Array) => tellEngine({ type: 'send', port, bytes });
 const run = (script: string) =>
   new Promise<string>((resolve) => {
     count += 1;
@@ -50,32 +50,32 @@ const run = (script: string) =>
 const size = () => `stty -F /dev/ttyS0 rows ${term.rows} cols ${term.cols}`;
 const clock = () => `date -s @${Math.floor(Date.now() / 1000)} >/dev/null`;
 
+/** A frame without an origin can only start a worker from a text it holds. */
+async function loadEngine() {
+  const response = await fetch('engine.js');
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const address = URL.createObjectURL(new Blob([await response.text()], { type: 'text/javascript' }));
+  return new Worker(address);
+}
+
 async function start(script: string, state: ArrayBuffer) {
   let shown = false;
-  tell({ type: 'preparing' });
-  const v86 = new V86({
-    wasm_path: 'v86.wasm',
-    bios: { url: 'seabios.bin' },
-    vga_bios: { url: 'vgabios.bin' },
-    memory_size: MEMORY,
-    vga_memory_size: 2 * 1024 * 1024,
-    ...HEADLESS,
-    disable_speaker: true,
-    uart1: true,
-    autostart: true,
-    initial_state: { buffer: state },
-    filesystem: { basefs: 'fs.json', baseurl: 'flat/' },
-  });
-  machine = v86;
-  v86.add_listener('serial0-output-byte', (byte) => {
-    if (shown) term.write(Uint8Array.of(byte));
-  });
   const read = createAnswerReader((id, text) => {
     waiting.get(id)?.(text);
     waiting.delete(id);
   });
-  v86.add_listener('serial1-output-byte', read);
-  await new Promise<void>((resolve) => v86.add_listener('emulator-started', () => resolve()));
+  const worker = await loadEngine();
+  engine = worker;
+  await new Promise<void>((resolve) => {
+    worker.addEventListener('error', fail);
+    worker.addEventListener('message', ({ data }: MessageEvent<FromEngine>) => {
+      if (data.type === 'started') resolve();
+      else if (data.type === 'failed') fail();
+      else if (data.port === 1) data.bytes.forEach(read);
+      else if (shown) term.write(data.bytes);
+    });
+    tellEngine({ type: 'start', base: location.href, state }, [state]);
+  });
   await run(`${clock()}\n${size()}\n${script}`);
   shown = true;
   // Ctrl+L: the shell draws a clean screen and its prompt.
@@ -87,8 +87,8 @@ async function start(script: string, state: ArrayBuffer) {
   new ResizeObserver(() => fit.fit()).observe(document.body);
   // A hidden tab must not keep the processor busy.
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) void v86.stop();
-    else void Promise.resolve(v86.run()).then(() => run(clock()));
+    tellEngine({ type: document.hidden ? 'pause' : 'resume' });
+    if (!document.hidden) void run(clock());
   });
 }
 
@@ -100,20 +100,18 @@ term.attachCustomKeyEventHandler((event) => {
   return false;
 });
 
+let asked = false;
 window.addEventListener('message', ({ source, data }: MessageEvent<ToMachine>) => {
   if (source !== page || page === window) return;
-  if (data.type === 'start' && !machine) start(data.script, data.state).catch(fail);
-  else if (data.type === 'run' && machine) void run(data.script).then((text) => tell({ type: 'answer', id: data.id, text }));
+  if (data.type === 'start' && !asked) {
+    asked = true;
+    tell({ type: 'preparing' });
+    start(data.script, data.state).catch(fail);
+  } else if (data.type === 'run' && engine) void run(data.script).then((text) => tell({ type: 'answer', id: data.id, text }));
 });
 setUpTouch(term);
 const fail = () => tell({ type: 'failed' });
 window.addEventListener('unhandledrejection', fail);
-// v86 asks again after a 5xx, but only logs a 4xx, and the command that reads it hangs for good.
-const { send: request } = XMLHttpRequest.prototype;
-XMLHttpRequest.prototype.send = function (body) {
-  this.addEventListener('load', () => { if (this.status >= 400 && this.status < 500) fail(); });
-  request.call(this, body);
-};
 // The page gives the focus to the frame, the frame gives it to the terminal.
 window.addEventListener('focus', () => term.focus());
 tell({ type: 'loaded' });

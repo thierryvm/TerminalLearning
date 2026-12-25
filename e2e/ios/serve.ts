@@ -11,11 +11,12 @@ const TYPES: Record<string, string> = {
   '.webmanifest': 'application/manifest+json', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml',
 };
 
-// The Python worker lives under a policy of its own: Safari must accept it as deployed.
+// Python and the Linux machine live under policies of their own: Safari must accept them as deployed.
 const { headers } = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8')) as
   { headers: { source: string; headers: { key: string; value: string }[] }[] };
-const PYTHON_HEADERS = Object.fromEntries(
-  (headers.find((rule) => rule.source === '/python/(.*)')?.headers ?? []).map(({ key, value }) => [key, value]));
+const headersOf = (source: string) => Object.fromEntries(
+  (headers.find((rule) => rule.source === source)?.headers ?? []).map(({ key, value }) => [key, value]));
+const GUARDED = ['python', 'vm'].map((folder) => ({ folder: join(ROOT, folder), headers: headersOf(`/${folder}/(.*)`) }));
 
 const isFile = (path: string) => statSync(path, { throwIfNoEntry: false })?.isFile() ?? false;
 
@@ -29,7 +30,7 @@ createServer((req, res) => {
   }
   res.writeHead(200, {
     'content-type': TYPES[extname(file)] ?? 'application/octet-stream',
-    ...(file.startsWith(join(ROOT, 'python')) ? PYTHON_HEADERS : {}),
+    ...GUARDED.find(({ folder }) => file.startsWith(folder))?.headers,
   });
   createReadStream(file).pipe(res);
 }).listen(PORT, () => console.log(`http://localhost:${PORT} <- ${ROOT}`));

@@ -27,7 +27,7 @@ describe('cache headers of vercel.json', () => {
 
   it('keeps the image of the virtual machine a week, and asks again for its player', () => {
     expect(served('/vm/2026-12-25/state.bin.zst', 'Cache-Control')).toBe('public, max-age=604800');
-    for (const file of ['index.html', 'player.mjs', 'player.css']) {
+    for (const file of ['index.html', 'player.mjs', 'player.css', 'engine.js']) {
       expect(served(`/vm/2026-12-25/${file}`, 'Cache-Control')).toBe('public, max-age=0, must-revalidate');
     }
   });
