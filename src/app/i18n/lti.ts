@@ -63,16 +63,16 @@ export const LTI_COURSE_COPY: Record<Locale, LtiCourseCopy> = {
     heading: 'Ton cours Moodle',
     learnerLinked: 'Tu fais partie de la classe « {class} ». Ton enseignant suit ta progression.',
     learnerNotYet:
-      'Ton enseignant n’a pas encore relié ce cours à une classe. Relance l’activité depuis Moodle plus tard : tu y seras ajouté·e automatiquement.',
+      'Ton enseignant n’a pas encore relié ce cours à une classe. Plus tard, relance l’activité depuis Moodle et relie de nouveau ton compte : tu entreras dans la classe.',
     learnerNotMember:
       'Ce cours est relié à une classe dont tu ne fais pas partie (ou plus). Pour la rejoindre, demande le code d’invitation à ton enseignant.',
     notATeacher:
       'Pour relier ce cours à une classe, il faut un compte enseignant validé. Tu peux en faire la demande depuis ton profil.',
     classesFailed: 'Tes classes n’ont pas pu être chargées. Recharge la page dans un instant.',
     teacherLinked:
-      'Ce cours Moodle est relié à ta classe « {class} ». Les élèves qui lancent l’activité depuis ce cours y entrent automatiquement, sans code.',
+      'Ce cours Moodle est relié à ta classe « {class} ». Les élèves qui lancent l’activité depuis ce cours et relient leur compte y entrent sans code.',
     teacherUnlinked:
-      'Relie ce cours Moodle à une de tes classes : les élèves qui lancent l’activité depuis ce cours y entreront automatiquement, sans code.',
+      'Relie ce cours Moodle à une de tes classes : les élèves qui lancent l’activité depuis ce cours et relient leur compte y entreront sans code.',
     teacherChange: 'Le relier plutôt à une autre de tes classes :',
     teacherElsewhere:
       'Ce cours Moodle est déjà relié à la classe d’un autre enseignant. Demande-lui de l’archiver ou écris-nous depuis la page d’aide.',
@@ -91,13 +91,13 @@ export const LTI_COURSE_COPY: Record<Locale, LtiCourseCopy> = {
     heading: 'Your Moodle course',
     learnerLinked: 'You are in the class “{class}”. Your teacher follows your progress.',
     learnerNotYet:
-      'Your teacher has not linked this course to a class yet. Launch the activity from Moodle again later: you will be added automatically.',
+      'Your teacher has not linked this course to a class yet. Later, launch the activity from Moodle again and link your account once more: you will join the class.',
     learnerNotMember:
       'This course is linked to a class you are not (or no longer) in. To join it, ask your teacher for the invitation code.',
     notATeacher: 'Linking this course to a class takes an approved teacher account. You can ask for one from your profile.',
     classesFailed: 'Your classes could not be loaded. Reload the page in a moment.',
     teacherLinked:
-      'This Moodle course is linked to your class “{class}”. Students who launch the activity from this course join it automatically, without a code.',
+      'This Moodle course is linked to your class “{class}”. Students who launch the activity from this course and link their account join it without a code.',
     teacherUnlinked:
       'Link this Moodle course to one of your classes: students who launch the activity from this course will join it automatically, without a code.',
     teacherChange: 'Link it to another of your classes instead:',
@@ -187,9 +187,9 @@ export const LTI_COPY: Record<Locale, LtiLinkCopy> = {
       expired: 'Ce lancement a expiré (10 minutes). Relance l’activité depuis Moodle.',
       ticket_used: 'Ce lancement a déjà servi. Relance l’activité depuis Moodle.',
       linked_elsewhere:
-        'Ce compte Moodle est relié à un autre compte Terminal Learning. Si le compte affiché ci-dessus n’est pas le tien (une session restée ouverte sur un PC de l’école, par exemple), déconnecte-toi et connecte-toi avec ton compte. Si c’est bien le tien et que l’ancien lien était une erreur, tu peux relier ton compte Moodle ici : ton lancement depuis Moodle prouve qu’il est à toi.',
+        'Ce compte Moodle est relié à un autre compte Terminal Learning. Si le compte affiché ci-dessus n’est pas le tien (une session restée ouverte sur un PC de l’école, par exemple), déconnecte-toi, relance l’activité depuis Moodle et connecte-toi avec ton compte. Si c’est bien le tien et que l’ancien lien était une erreur, tu peux relier ton compte Moodle ici : ton lancement depuis Moodle prouve qu’il est à toi.',
       account_has_other_link:
-        'Ce compte Terminal Learning est déjà relié à un autre compte Moodle de la même école. Défais d’abord l’ancien lien depuis ton profil.',
+        'Ce compte Terminal Learning est déjà relié à un autre compte Moodle de la même école. Si le compte affiché ci-dessus n’est pas le tien, déconnecte-toi, relance l’activité depuis Moodle et connecte-toi avec ton compte. Si c’est bien le tien, défais d’abord l’ancien lien depuis ton profil.',
       platform_unavailable: 'Le Moodle de ton école n’est pas (ou plus) relié à Terminal Learning. Préviens ton enseignant.',
       unavailable: 'Le service est indisponible pour l’instant. Réessaie dans quelques minutes.',
     },
@@ -224,9 +224,9 @@ export const LTI_COPY: Record<Locale, LtiLinkCopy> = {
       expired: 'This launch has expired (10 minutes). Launch the activity again from Moodle.',
       ticket_used: 'This launch was already used. Launch the activity again from Moodle.',
       linked_elsewhere:
-        'This Moodle account is linked to another Terminal Learning account. If the account shown above is not yours (a session left open on a school PC, for example), sign out and sign in with your own account. If it is yours and the old link was a mistake, you can link your Moodle account here: your launch from Moodle proves it is yours.',
+        'This Moodle account is linked to another Terminal Learning account. If the account shown above is not yours (a session left open on a school PC, for example), sign out, launch the activity again from Moodle and sign in with your own account. If it is yours and the old link was a mistake, you can link your Moodle account here: your launch from Moodle proves it is yours.',
       account_has_other_link:
-        'This Terminal Learning account is already linked to another Moodle account of the same school. Undo the old link from your profile first.',
+        'This Terminal Learning account is already linked to another Moodle account of the same school. If the account shown above is not yours, sign out, launch the activity again from Moodle and sign in with your own account. If it is yours, undo the old link from your profile first.',
       platform_unavailable: 'Your school’s Moodle is not (or no longer) connected to Terminal Learning. Tell your teacher.',
       unavailable: 'The service is unavailable right now. Try again in a few minutes.',
     },

@@ -124,7 +124,7 @@ Full security policy and vulnerability reporting: [SECURITY.md](SECURITY.md). In
 | **Phase 5.5** | ✅ Done | Terminal Sentinel — automated security & content audit agents |
 | **Phase 7** | 🔄 In progress | Roles and member space — student / teacher / institution_admin / super_admin roles, profile, certificates and evaluations are live; stats and badges are planned |
 | **Phase 7b** | ✅ Done | AI Tutor V1 — optional BYOK contextual tutor (OpenRouter / Anthropic), client-side keys, live in production |
-| **Phase 7c** | 🔄 Trial phase | LTI 1.3 (Moodle first) — open in production since 23 December 2026: verified launch, account and course-to-class linking, grades back to the Moodle gradebook; a trial on a real Moodle comes next |
+| **Phase 7c** | 🔄 Trial phase | LTI 1.3 (Moodle first) — open in production since 23 December 2026: verified launch, account and course-to-class linking, grades back to the Moodle gradebook; launch, account link and grade tried on a real Moodle 5.3 on 25 December 2026, a pilot school comes next |
 | **B2B classroom** | ✅ Done | Teacher class management + invitation codes, student enrollment, career paths as assignments, progress and evaluations, institution-admin teacher approval |
 | **Verified progress** | ✅ Done | Lessons replayed by the server, public certificates, with the career path levels passed |
 | **Career path exams** | ✅ Done | Three levels for each of the 8 career paths, on random data, replayed by the server |

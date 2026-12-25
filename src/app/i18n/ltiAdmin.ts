@@ -22,6 +22,13 @@ export interface LtiAdminCopy {
   copyFailed: string;
   turnOff: (label: string) => string;
   toggleFailed: string;
+  remove: string;
+  removeLabel: (label: string) => string;
+  removeConfirm: (label: string) => string;
+  removeYes: string;
+  removeNo: string;
+  removed: (label: string) => string;
+  removeFailed: string;
   formHeading: string;
   formIntro: string;
   fields: Record<'label' | 'moodleUrl' | 'clientId' | 'deploymentId', { label: string; hint: string }>;
@@ -57,6 +64,13 @@ export const LTI_ADMIN_COPY: Record<Locale, LtiAdminCopy> = {
     copyFailed: 'La copie a échoué : sélectionne la valeur à la main.',
     turnOff: (label) => `Désactiver ${label}`,
     toggleFailed: 'Le changement a été refusé.',
+    remove: 'Retirer',
+    removeLabel: (label) => `Retirer ${label}`,
+    removeConfirm: (label) => `Retirer ${label} pour de bon ? Les comptes Moodle reliés, les cours reliés aux classes et l'envoi des notes de cette école seront effacés, avec l'historique des réparations de liens. Si l'école revient, un élève que son enseignant avait retiré peut rentrer dans la classe. Les classes et la progression restent. Pour suspendre l'école, ou pendant un incident, utilise plutôt « Désactiver ».`,
+    removeYes: 'Oui, retirer',
+    removeNo: 'Annuler',
+    removed: (label) => `${label} a été retiré.`,
+    removeFailed: 'Le retrait a été refusé.',
     formHeading: 'Inscrire un Moodle',
     formIntro: 'Moodle donne l\'identifiant client et l\'identifiant de déploiement une fois l\'outil ajouté (bouton « Détails de configuration »). Le Moodle est inscrit désactivé.',
     fields: {
@@ -102,6 +116,13 @@ export const LTI_ADMIN_COPY: Record<Locale, LtiAdminCopy> = {
     copyFailed: 'Copying failed: select the value by hand.',
     turnOff: (label) => `Turn off ${label}`,
     toggleFailed: 'The change was refused.',
+    remove: 'Remove',
+    removeLabel: (label) => `Remove ${label}`,
+    removeConfirm: (label) => `Remove ${label} for good? The linked Moodle accounts, the courses linked to classes and the grade sending of this school will be erased, along with the history of link repairs. If the school comes back, a student their teacher had removed can join the class again. Classes and progress stay. To suspend the school, or during an incident, use “Turn off” instead.`,
+    removeYes: 'Yes, remove',
+    removeNo: 'Cancel',
+    removed: (label) => `${label} was removed.`,
+    removeFailed: 'The removal was refused.',
     formHeading: 'Register a Moodle',
     formIntro: 'Moodle gives the client ID and the deployment ID once the tool is added (« View configuration details » button). The Moodle is registered turned off.',
     fields: {

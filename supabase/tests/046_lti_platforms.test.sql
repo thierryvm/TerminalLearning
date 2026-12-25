@@ -83,6 +83,10 @@ select pg_temp.fails('00000000-0000-0000-0000-0000000000a3',
   $q$update lti_platforms set jwks_url = 'https://evil.example/k'$q$, 'no row', 'an institution_admin changing the key URL');
 select pg_temp.fails('00000000-0000-0000-0000-0000000000a1',
   $q$update lti_platforms set enabled = false$q$, 'no row', 'a teacher changing a platform');
+select pg_temp.fails('00000000-0000-0000-0000-0000000000a3',
+  $q$delete from lti_platforms$q$, 'no row', 'an institution_admin removing its platform (admin panel « Retirer »)');
+select pg_temp.fails('00000000-0000-0000-0000-0000000000a1',
+  $q$delete from lti_platforms$q$, 'no row', 'a teacher removing a platform');
 
 -- Reading the table.
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000a3');
@@ -111,3 +115,10 @@ values ('Moodle A bis', 'https://moodle.a.be', 'clientA2', 'https://moodle.a.be/
 set role anon;
 select pg_temp.check((select count(*) from lti_platform_config('https://moodle.a.be')) = 0, 'no guess between two registrations');
 select pg_temp.check((select client_id from lti_platform_config('https://moodle.a.be', 'clientA2')) = 'clientA2', 'the named one is found');
+
+-- The super_admin removes a registration (admin panel « Retirer »).
+reset role;
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000d1');
+delete from lti_platforms where client_id = 'clientA2';
+select pg_temp.check((select count(*) from lti_platforms where issuer = 'https://moodle.a.be') = 1, 'the super_admin removes one registration, the other stays');

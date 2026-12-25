@@ -5,6 +5,7 @@
 import { Link } from 'react-router';
 import { ArrowRight } from 'lucide-react';
 import { usePageSEO } from '../hooks/useLessonSEO';
+import { toolSettings } from '@/lib/lti/platformForm';
 import { CLASS_GUIDE_COPY, classGuideSeo } from '../i18n/classGuide';
 import { CLASS_GUIDE_PATH } from '../i18n/classGuideLink';
 import { useLocale } from '../i18n/locale';
@@ -61,6 +62,49 @@ export function ClassGuideContent() {
             </li>
           ))}
         </ol>
+      </section>
+
+      <section aria-labelledby="moodle-title" className="mb-14">
+        <h2 id="moodle-title" className={heading}>{t.moodle.title}</h2>
+        <p className={lead}>{t.moodle.intro}</p>
+        <ul className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
+          {t.moodle.roles.map((role, i) => (
+            <li key={role.title} className={`tl-card rounded-2xl p-5 min-w-0 ${i === 0 ? 'lg:col-span-2' : ''}`}>
+              <h3 className="tl-display text-lg font-semibold">{role.title}</h3>
+              <p className="text-xs uppercase tracking-wide text-emerald-400 mb-3">{role.when}</p>
+              <ol className="list-decimal pl-5 space-y-2 text-sm leading-relaxed text-[var(--github-text-primary)] marker:text-emerald-400 break-words">
+                {role.steps.map((step) => (
+                  <li key={step} className="pl-1">{step}</li>
+                ))}
+              </ol>
+              {i === 0 && (
+                <div className="mt-4 rounded-lg border border-[var(--github-border-secondary)] bg-[var(--github-bg)]/60 px-4 py-3">
+                  <h4 className="text-sm font-semibold mb-2">{t.moodle.settings.title}</h4>
+                  <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                    {toolSettings('https://terminallearning.dev').map(({ key, value }) => (
+                      <div key={key} className="min-w-0">
+                        <dt className="text-[var(--github-text-secondary)]">{t.moodle.settings[key]}</dt>
+                        <dd><code className="font-mono text-xs text-emerald-400 break-all">{value}</code></dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+        <h3 className="tl-display text-lg font-semibold mb-1">{t.moodle.problems.title}</h3>
+        <p className={lead}>{t.moodle.problems.intro}</p>
+        <dl className="tl-card rounded-2xl p-5 space-y-4 text-sm leading-relaxed">
+          {t.moodle.problems.items.map((item) => (
+            <div key={item.message}>
+              <dt className="font-semibold text-[var(--github-text-heading)]">
+                {locale === 'fr' ? `«\u00a0${item.message}\u00a0»` : `“${item.message}”`}
+              </dt>
+              <dd className="text-[var(--github-text-secondary)]">{item.fix}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
       <section aria-labelledby="students-title" className="mb-14">

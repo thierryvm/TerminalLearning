@@ -24,12 +24,15 @@ const FIELDS = ['label', 'moodleUrl', 'clientId', 'deploymentId'] as const;
 
 export function LtiPlatformsSection() {
   const t = LTI_ADMIN_COPY[useLocale()];
-  const { loading, failed, platforms, busy, add, setPlatformEnabled } = useLtiPlatforms(true);
+  const { loading, failed, platforms, busy, add, setPlatformEnabled, remove } = useLtiPlatforms(true);
   const [draft, setDraft] = useState<PlatformDraft>(EMPTY);
   const [errors, setErrors] = useState<Array<DraftError | 'duplicate' | 'refused'>>([]);
   const [notice, setNotice] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [alert, setAlert] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState<string | null>(null);
+  const [removed, setRemoved] = useState<string | null>(null);
+  const removedRef = useRef<HTMLParagraphElement>(null);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(copyTimer.current), []);
 
@@ -71,6 +74,27 @@ export function LtiPlatformsSection() {
     setNotice(null);
     setAlert(null);
     if (!(await setPlatformEnabled(id, on))) setAlert(t.toggleFailed);
+  };
+
+  const removeOne = async (id: string, label: string) => {
+    setNotice(null);
+    setAlert(null);
+    setRemoved(null);
+    const ok = await remove(id);
+    setConfirming(null);
+    // The clicked button is gone: move the focus to the result, or back to the row.
+    if (ok) {
+      setRemoved(t.removed(label));
+      removedRef.current?.focus();
+    } else {
+      setAlert(t.removeFailed);
+      document.getElementById(`lti-remove-${id}`)?.focus();
+    }
+  };
+
+  const cancelRemove = (id: string) => {
+    setConfirming(null);
+    document.getElementById(`lti-remove-${id}`)?.focus();
   };
 
   return (
@@ -166,7 +190,7 @@ export function LtiPlatformsSection() {
                 {platforms.map((p) => (
                   <li
                     key={p.id}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-lg border border-[var(--github-border-secondary)] bg-[var(--github-bg)]/60 px-4 py-3 min-w-0"
+                    className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 rounded-lg border border-[var(--github-border-secondary)] bg-[var(--github-bg)]/60 px-4 py-3 min-w-0"
                   >
                     <div className="min-w-0">
                       <p className="text-sm text-[var(--github-text-primary)] break-words">{p.label}</p>
@@ -184,11 +208,45 @@ export function LtiPlatformsSection() {
                       >
                         {p.enabled ? t.disable : t.enable}
                       </Button>
+                      <Button
+                        type="button"
+                        id={`lti-remove-${p.id}`}
+                        variant="ghost-gh"
+                        className="min-h-11 text-[var(--github-red)] hover:text-[var(--github-red)] hover:border-[var(--github-red)]/40"
+                        aria-label={t.removeLabel(p.label)}
+                        aria-expanded={confirming === p.id}
+                        aria-disabled={busy || undefined}
+                        onClick={() => { if (!busy) { setAlert(null); setRemoved(null); setConfirming(confirming === p.id ? null : p.id); } }}
+                      >
+                        {t.remove}
+                      </Button>
                     </div>
+                    {confirming === p.id && (
+                      <div role="group" aria-label={t.removeLabel(p.label)} aria-describedby={`lti-remove-text-${p.id}`} className="basis-full min-w-0 flex flex-col gap-2 rounded-md border border-[var(--github-red)]/40 p-3">
+                        <p id={`lti-remove-text-${p.id}`} className="text-sm text-[var(--github-text-primary)] break-words">{t.removeConfirm(p.label)}</p>
+                        <div className="flex flex-wrap gap-2">
+                          <Button
+                            type="button"
+                            variant="destructive"
+                            className="min-h-11"
+                            aria-disabled={busy || undefined}
+                            onClick={() => { if (!busy) void removeOne(p.id, p.label); }}
+                          >
+                            {t.removeYes}
+                          </Button>
+                          <Button type="button" variant="ghost-gh" className="min-h-11" autoFocus aria-describedby={`lti-remove-text-${p.id}`} onClick={() => cancelRemove(p.id)}>
+                            {t.removeNo}
+                          </Button>
+                        </div>
+                      </div>
+                    )}
                   </li>
                 ))}
               </ul>
             )}
+            <p ref={removedRef} tabIndex={-1} role="status" aria-live="polite" className="mt-2 text-sm text-emerald-400 focus:outline-none">
+              {removed}
+            </p>
           </Step>
         </ol>
         {alert && (
