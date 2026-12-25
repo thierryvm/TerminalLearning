@@ -25,6 +25,16 @@
 
 **L'impact :** le même logo dans les pages, l'onglet du navigateur, l'icône ajoutée à l'écran d'un téléphone et les images de partage. Ses traits sont plus épais en petite taille, pour rester lisibles.
 
+## 🖼️ 25 décembre 2026 — Une image qui donne envie d'ouvrir le lien
+
+*Partage · page d'accueil · français et anglais*
+
+**Le défi :** envoyer le site à un ami montrait parfois encore une ancienne image. Les messageries gardent une image d'après son adresse, et la nôtre changeait de contenu sans changer d'adresse.
+
+**La décision :** l'image de l'accueil est redessinée : trois terminaux, un par système, chacun dans sa couleur. Les commandes et les réponses viennent du simulateur, les chiffres des leçons elles-mêmes. Elle a une nouvelle adresse ; l'ancienne répond toujours, avec la nouvelle image.
+
+**L'impact :** un aperçu à jour pour les nouveaux partages. Un lien déjà envoyé peut garder l'ancien, cela dépend de chaque messagerie. En bas de l'accueil, une image « Je soutiens Terminal Learning » attend ceux qui veulent en parler : la même pour tous, avec ou sans don.
+
 ## 🤖 24 décembre 2026 — Le tuteur connaît les nouvelles leçons
 
 *Tuteur IA · Python, éditeurs, missions · français et anglais*

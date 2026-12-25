@@ -4,6 +4,7 @@
  * Pure drawing: what each page says on its image is chosen in
  * scripts/og-cards.tsx. The fonts are committed in scripts/fonts/ (SIL OFL) and
  * loaded explicitly, so the same card always gives the same picture.
+ * The home page has a drawing of its own: scripts/og-hero.mjs.
  */
 import { Resvg } from '@resvg/resvg-js';
 import { resolve, dirname } from 'path';
@@ -18,14 +19,14 @@ const font = {
   fontFiles: ['inter-700.ttf', 'inter-400.ttf', 'jetbrains-mono-400.ttf'].map((f) => resolve(fonts, f)),
 };
 
-const SANS = 'Inter';
-const MONO = 'JetBrains Mono';
+export const SANS = 'Inter';
+export const MONO = 'JetBrains Mono';
 /** Width of one JetBrains Mono character, in em. */
-const MONO_EM = 0.6;
+export const MONO_EM = 0.6;
 const MARGIN = 80;
 const WIDTH = OG_WIDTH - 2 * MARGIN;
 
-const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const widths = new Map();
 /** Width in em of a word in Inter, measured once by the renderer itself. */
@@ -39,7 +40,7 @@ function wordEm(word, weight) {
 }
 const SPACE_EM = 0.29;
 
-function lineEm(line, { mono, weight }) {
+export function lineEm(line, { mono, weight }) {
   if (mono) return line.length * MONO_EM;
   const words = line.split(' ');
   return words.reduce((sum, w) => sum + wordEm(w, weight), 0) + (words.length - 1) * SPACE_EM;
@@ -72,7 +73,7 @@ function balanced(text, size, width, style) {
 }
 
 /** The first [size, number of lines] in which the text holds. */
-function fit(text, options, width, style) {
+export function fit(text, options, width, style) {
   for (const [size, maxLines] of options) {
     const lines = wrap(text, size, width, style);
     if (lines.length <= maxLines && fits(lines, size, width, style)) return { size, lines: balanced(text, size, width, style) };
@@ -83,7 +84,6 @@ function fit(text, options, width, style) {
 /** Sizes tried for the title, the largest first, each with the lines it may take. */
 const TITLE_SIZES = {
   command: [[116, 1], [96, 1], [80, 1], [68, 1], [64, 2]],
-  home: [[60, 3], [54, 3]],
   page: [[76, 2], [68, 2], [60, 2], [52, 2]],
 };
 /** Room between the brand line and the footer. */
@@ -95,30 +95,13 @@ function textLines({ lines, size }, x, y, lineHeight, { mono, weight }, fill) {
     .join('');
 }
 
-const TERMINAL = { x: 700, y: 176, width: 420, height: 318, size: 19, line: 33 };
-
-/** A terminal window; each line is a list of { text, fill } spans. */
-function terminalWindow(lines) {
-  const { x, y, width, height, size, line } = TERMINAL;
-  const rows = lines.map((spans, i) => {
-    if (spans.reduce((n, s) => n + s.text.length, 0) * MONO_EM * size > width - 48) throw new Error('og-image: terminal line too long');
-    const text = spans.map((s) => `<tspan fill="${s.fill}">${esc(s.text)}</tspan>`).join('');
-    return `<text x="${x + 24}" y="${y + 86 + i * line}" font-family="${MONO}" font-size="${size}" xml:space="preserve">${text}</text>`;
-  });
-  return `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="14" fill="#010409" stroke="#30363d"/>
-  <path d="M${x} ${y + 44}V${y + 14}a14 14 0 0 1 14-14h${width - 28}a14 14 0 0 1 14 14v30z" fill="#161b22"/>
-  ${['#ff5f57', '#febc2e', '#28c840'].map((c, i) => `<circle cx="${x + 26 + i * 22}" cy="${y + 22}" r="6.5" fill="${c}"/>`).join('')}
-  ${rows.join('\n  ')}`;
-}
-
 /** The SVG of a card (see OgCard in scripts/og-cards.tsx). */
 export function ogSvg(card) {
-  const { eyebrow, title, subtitle, accent, icon, mono = false, code, footer, terminal } = card;
-  const width = terminal ? TERMINAL.x - MARGIN - 40 : WIDTH;
+  const { eyebrow, title, subtitle, accent, icon, mono = false, code, footer } = card;
   const titleStyle = { mono, weight: mono ? 400 : 700 };
   const subStyle = { mono: false, weight: 400 };
-  const heading = fit(title, TITLE_SIZES[mono ? 'command' : terminal ? 'home' : 'page'], width, titleStyle);
-  const sub = fit(subtitle, terminal ? [[27, 4]] : [[32, 2], [29, 2], [26, 2]], width, subStyle);
+  const heading = fit(title, TITLE_SIZES[mono ? 'command' : 'page'], WIDTH, titleStyle);
+  const sub = fit(subtitle, [[32, 2], [29, 2], [26, 2]], WIDTH, subStyle);
   const codeSize = 28;
   // The syntax strip is a bonus: a syntax too long for it is left out, never cut.
   const strip = code && code.length * MONO_EM * codeSize <= WIDTH - 56 ? code : undefined;
@@ -146,7 +129,6 @@ export function ogSvg(card) {
       `<text x="${MARGIN + 28}" y="${y + 40}" font-family="${MONO}" font-size="${codeSize}" fill="#e6edf3" xml:space="preserve">${esc(strip)}</text>`,
     );
   }
-  if (terminal) parts.push(terminalWindow(terminal));
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${OG_WIDTH}" height="${OG_HEIGHT}" viewBox="0 0 ${OG_WIDTH} ${OG_HEIGHT}">
   <defs>
@@ -173,7 +155,8 @@ export function ogSvg(card) {
 </svg>`;
 }
 
+/** The PNG bytes of an SVG, drawn with the committed fonts. */
+export const renderPng = (svg) => new Resvg(svg, { font }).render().asPng();
+
 /** The PNG bytes of a card. */
-export function ogPng(card) {
-  return new Resvg(ogSvg(card), { font }).render().asPng();
-}
+export const ogPng = (card) => renderPng(ogSvg(card));

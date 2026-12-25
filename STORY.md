@@ -912,6 +912,12 @@ Demander un soutien sur un site qui se dit gratuit, c'est délicat. Trop fort, e
 
 Alors on a choisi un seul endroit, tout en bas de la page d'accueil. La première phrase ne parle pas d'argent : elle dit que les leçons restent ouvertes à tous. La dernière dit que ne rien donner, c'est très bien aussi.
 
+### Les fenêtres derrière la tasse (25 décembre 2026)
+
+Pour la page de dons, on avait dessiné trois terminaux, un par système, et une tasse posée devant. Thierry a aimé le dessin au point de vouloir le voir partout : quand on partage le site, et dans une image pour ceux qui le soutiennent. Cette image-là est la même pour tout le monde. On ne demande pas à celui qui la publie s'il a donné.
+
+Puis il a regardé la tasse de plus près. Le fond était un peu transparent, on devinait les fenêtres à travers. Personne d'autre ne l'avait vu. C'est corrigé.
+
 ### Le logo change de couleur (25 décembre 2026)
 
 Le premier logo était vert, comme les terminaux des vieux films. Puis l'application a appris trois systèmes, et chacun a pris sa couleur : ambre, violet, bleu. Le logo, lui, n'avait pas suivi.

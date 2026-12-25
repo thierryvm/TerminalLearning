@@ -25,6 +25,16 @@
 
 **The impact:** the same logo in the pages, the browser tab, the icon added to a phone screen and the share images. Its lines are thicker at small sizes, to stay readable.
 
+## 🖼️ 25 December 2026 — An image that makes you want to open the link
+
+*Sharing · home page · French and English*
+
+**The challenge:** sending the site to a friend sometimes still showed an old image. Messaging apps keep an image by its address, and ours changed its content without changing its address.
+
+**The decision:** the image of the home page is redrawn: three terminals, one per system, each in its own colour. The commands and the answers come from the simulator, the figures from the lessons themselves. It has a new address; the former one still answers, with the new image.
+
+**The impact:** an up-to-date preview for new shares. A link already sent may keep the old one, depending on each messaging app. At the bottom of the home page, an "I support Terminal Learning" image is there for those who want to talk about it: the same for everyone, with or without a donation.
+
 ## 🤖 24 December 2026 — The tutor knows the new lessons
 
 *AI tutor · Python, editors, missions · French and English*

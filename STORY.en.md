@@ -912,6 +912,12 @@ Asking for support on a site that calls itself free is delicate. Too loud, and t
 
 So we chose a single place, at the very bottom of the home page. The first sentence does not talk about money: it says that the lessons stay open to everyone. The last one says that giving nothing is perfectly fine too.
 
+### The windows behind the cup (25 December 2026)
+
+For the donation page, we had drawn three terminals, one per system, with a cup standing in front. Thierry liked the drawing enough to want it everywhere: when someone shares the site, and in an image for those who support it. That image is the same for everyone. Nobody who posts it is asked whether they gave.
+
+Then he looked at the cup more closely. Its background was slightly see-through, and you could make out the windows behind it. Nobody else had noticed. It is fixed.
+
 ### The logo changes color (25 December 2026)
 
 The first logo was green, like the terminals of old films. Then the application learned three systems, and each took its color: amber, purple, blue. The logo had not followed.

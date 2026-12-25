@@ -33,9 +33,15 @@ export function shareImageAlt(seo: Pick<PageSeo, 'title' | 'shareTitle'>): strin
   return `Terminal Learning — ${shareTitle(seo).replace(/^Terminal Learning — /, '')}`;
 }
 
-/** Address of the share image of a page, drawn at build time (scripts/og-image.mjs). */
+/**
+ * Messaging apps keep an image by its address: change the number when the drawing changes, or
+ * they go on showing the old one.
+ */
+const HOME_IMAGES: Record<string, string> = { '/': '/og-image-v3.png', '/en': '/og-image-en-v3.png' };
+
+/** Address of the share image of a page, drawn at build time (scripts/og-image.mjs, og-hero.mjs). */
 export function shareImagePath(path: string): string {
-  return path === '/' ? '/og-image.png' : `/og${path}.png`;
+  return HOME_IMAGES[path] ?? `/og${path}.png`;
 }
 
 export const PAGE_SEO = {

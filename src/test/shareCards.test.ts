@@ -11,9 +11,11 @@ import { renderHook } from '@testing-library/react';
 // @ts-expect-error — plain ESM build script, no type declarations
 import { withHead, withAlternates } from '../../scripts/prerender-html.mjs';
 // @ts-expect-error — plain ESM build script, no type declarations
-import { ogPng, ogSvg } from '../../scripts/og-image.mjs';
-import { renderHome, renderPages, shareOf } from '../../scripts/prerender-entry';
-import { homeTerminal } from '../../scripts/og-cards';
+import { ogSvg } from '../../scripts/og-image.mjs';
+// @ts-expect-error — plain ESM build script, no type declarations
+import { cardPng, heroSvg } from '../../scripts/og-hero.mjs';
+import { looseImages, renderHome, renderPages, shareOf } from '../../scripts/prerender-entry';
+import { heroTerminals } from '../../scripts/og-cards';
 import { PAGE_SEO, shareImagePath, shareTitle } from '../app/data/pageSeo';
 import { EXAM_INDEX } from '../app/data/exams/examIndex';
 import { usePageSEO } from '../app/hooks/useLessonSEO';
@@ -69,7 +71,7 @@ describe('home page (index.html, served as is)', () => {
     renderHook(() => usePageSEO(PAGE_SEO.home));
     const content = (key: string) => document.head.querySelector(`meta[property="${key}"]`)?.getAttribute('content');
     expect([content('og:title'), content('og:url'), content('og:image')]).toEqual([
-      PAGE_SEO.home.title, 'https://terminallearning.dev/', 'https://terminallearning.dev/og-image.png',
+      PAGE_SEO.home.title, 'https://terminallearning.dev/', 'https://terminallearning.dev/og-image-v3.png',
     ]);
     expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://terminallearning.dev/');
     // Landing asks for it in both languages.
@@ -78,8 +80,21 @@ describe('home page (index.html, served as is)', () => {
 
   it('shows the real numbers and what the simulator answers', () => {
     expect(home.card.subtitle).toContain(`${curriculum.length} modules, ${getTotalLessons()} `);
-    const lines = homeTerminal().map((spans) => spans.map((s) => s.text).join(''));
-    expect(lines).toEqual(['$ pwd', '/home/user', '$ ls', 'Documents  Downloads  projets', '$ ls projets', 'README.md  script.sh', '$ █']);
+    const shown = heroTerminals('fr').map(({ name, lines }) => [name, lines.map((spans) => spans.map((s) => s.text).join(''))]);
+    expect(shown).toEqual([
+      ['Linux', ['~$ pwd', '/home/user', '~$ ls projets', 'README.md  script.sh']],
+      ['macOS', ['~ % pwd', '/Users/user']],
+      ['Windows', ['PS> whoami', 'user', 'PS> echo Bonjour', 'Bonjour']],
+    ]);
+  });
+
+  it('keeps the former address of its image, and announces the new one everywhere', () => {
+    const drawn = looseImages().map(({ path }) => path);
+    expect(drawn).toEqual(expect.arrayContaining(['/og-image.png', '/og/en.png', '/og-image-v2.png', '/og-image-en-v2.png']));
+    expect(metas(shell, 'og:image')).toEqual([`https://terminallearning.dev${shareImagePath('/')}`]);
+    expect(metas(shell, 'twitter:image')).toEqual([`https://terminallearning.dev${shareImagePath('/')}`]);
+    expect(readFileSync(join(ROOT, 'public/manifest.webmanifest'), 'utf-8')).toContain(`"${shareImagePath('/')}"`);
+    expect(readFileSync(join(ROOT, 'public/sitemap.xml'), 'utf-8')).toContain(`https://terminallearning.dev${shareImagePath('/')}<`);
   });
 });
 
@@ -134,16 +149,16 @@ describe('head written for a page', () => {
 describe('images', () => {
   // ogSvg throws when a text does not hold on the card.
   it('every text fits on its card', () => {
-    for (const { card } of [home, ...pages]) expect(ogSvg(card)).toContain('terminallearning.dev');
+    for (const { card } of [home, ...looseImages(), ...pages]) expect('terminals' in card ? heroSvg(card) : ogSvg(card)).toContain('terminallearning.dev');
   }, 60_000);
 
   it('uses only characters the committed fonts have', () => {
-    const text = [home, ...pages].map(({ card }) => [card.eyebrow, card.title, card.subtitle, card.code ?? '', card.footer].join('')).join('');
+    const text = [home, ...looseImages(), ...pages].map(({ card }) => Object.values(card).filter((v) => typeof v === 'string' && !v.startsWith('<')).join('')).join('');
     expect([...new Set(text)].filter((c) => !/[\x20-\x7E\u00A0-\u017F—–·’‘“”…]/.test(c))).toEqual([]);
   });
 
-  it('is a 1200×630 PNG under 300 kB (WhatsApp ignores a heavier one)', () => {
-    const png = ogPng(home.card) as Buffer;
+  it.each(looseImages().map(({ path, card }) => [path, card] as const))('%s is a 1200×630 PNG under 300 kB (WhatsApp ignores a heavier one)', (_path, card) => {
+    const png = cardPng(card) as Buffer;
     expect(png.subarray(1, 4).toString()).toBe('PNG');
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
     expect(png.length).toBeLessThan(300_000);
