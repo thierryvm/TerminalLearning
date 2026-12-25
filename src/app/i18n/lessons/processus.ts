@@ -132,13 +132,14 @@ export const PROCESSUS_EN: ModuleBody = {
           contentByEnv: {
             macos: '`top` displays a dynamic view of the processes, refreshed in real time. Unlike `ps`, it updates automatically and lets you see who is consuming your resources. For a snapshot, sort the output of `ps`: `ps aux | sort -k4rn | head -3` keeps the three processes that use the most memory. `-k4` means column 4 (memory; column 3 is the processor), `r` puts the biggest first and `n` compares numbers.',
             windows:
-              '`Get-Process | Sort-Object CPU -Descending` is the static equivalent of `top`: the processes that use the processor most come first. The `WorkingSet` property gives the memory in use. For a dynamic view, use Task Manager (`taskmgr`) or `htop` through WSL2.',
+              '`Get-Process | Sort-Object CPU -Descending` takes a photo of the programs: the processes that use the processor most come first. The `WorkingSet` property gives the memory in use. For a dynamic view, use Task Manager (`taskmgr`).',
           },
         },
         {
           content:
             '$ top\ntop - 17:00:00 up 2 days,  4:00,  1 user,  load average: 0.15, 0.10, 0.08\nTasks:  95 total,   1 running,  94 sleeping\n%Cpu(s):  2.3 us,  0.7 sy,  0.0 ni, 96.8 id\nMiB Mem :   7900.0 total,   3200.0 free,   2400.0 used\n\n  PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND\n 1234 user      20   0  450000  25000  10000 S   2.3   0.3   0:05.23 node\n    1 root      20   0   22000   1500   1000 S   0.0   0.0   0:01.00 systemd',
           label: 'Output of top (Linux)',
+          labelByEnv: { macos: 'Output of top', windows: 'The ten greediest processes' },
           contentByEnv: {
             macos:
               '$ top\nProcesses: 250 total, 2 running\nLoad Avg: 1.45, 1.30, 1.20\nCPU usage: 8.33% user, 4.16% sys, 87.50% idle\nMemNet: 7.30G/8G used\n\n  PID COMMAND      %CPU TIME     #TH   #WQ  #POR MEM   PURG CMPR\n 1234 node         2.5  00:05.23 10    2    50   25M   0    0',
@@ -159,13 +160,15 @@ export const PROCESSUS_EN: ModuleBody = {
             'Shortcuts in `top`: `q` to quit, `k` to kill a process (enter the PID), `M` to sort by memory, `P` to sort by CPU, `h` for help.',
           contentByEnv: {
             windows:
-              '`htop` is an improved version of `top` with a colourful interface and keyboard navigation. Available through WSL2 (`sudo apt install htop`) or in Git Bash. In pure PowerShell, there is no native real-time equivalent.',
+              'To watch the list move live, open the Task Manager (`taskmgr`), "Processes" tab. A click on "CPU" or "Memory" sorts the column.',
           },
         },
         {
           content:
             '`htop` is an improved version of `top` with a colourful interface, keyboard navigation, and the ability to kill processes visually. Install it with `sudo apt install htop` (Ubuntu/Debian).',
           contentByEnv: {
+            windows:
+              'A program at the top of the list is not necessarily at fault: a browser open since this morning has had time to pile up. See whether it **keeps** rising before you stop it.',
             macos:
               '`htop` is available through Homebrew: `brew install htop`. It greatly improves the experience compared with the native macOS `top`. Activity Monitor offers an equivalent graphical interface.',
           },

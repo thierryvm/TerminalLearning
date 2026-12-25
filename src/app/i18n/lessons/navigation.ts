@@ -44,6 +44,10 @@ export const NAVIGATION_EN: ModuleBody = {
         {
           content:
             'Memorising every command is **not** the goal. Terminal pros use `man` and `--help` all the time. What matters is knowing where to look.',
+          contentByEnv: {
+            windows:
+              'Memorising every command is **not** the goal. Terminal pros use `Get-Help` all the time. What matters is knowing where to look.',
+          },
         },
       ],
       exercise: {
