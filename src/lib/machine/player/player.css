@@ -1,0 +1,13 @@
+@import "@xterm/xterm/css/xterm.css";
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #0d1117;
+}
+
+#screen {
+  position: absolute;
+  inset: 8px;
+}

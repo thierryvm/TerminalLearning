@@ -1,0 +1,13 @@
+This folder holds a virtual machine that runs in the browser.
+
+v86, BSD 2-Clause License, Copyright (c) 2012 The v86 contributors: https://github.com/copy/v86
+SeaBIOS 1.16.2, GNU LGPL v3: https://github.com/coreboot/seabios
+xterm.js, MIT License, Copyright (c) 2017 The xterm.js authors: https://github.com/xtermjs/xterm.js
+Their full licences are in LICENSES.txt, in this folder.
+
+Its disk is Debian GNU/Linux 12, unmodified packages. Their licences are in
+/usr/share/doc/*/copyright inside the machine. Their source code is published
+next to the image, in the same release of
+https://github.com/thierryvm/TerminalLearning/releases, and comes from these
+Debian source packages:
+

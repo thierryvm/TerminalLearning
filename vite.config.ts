@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import path from 'path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
@@ -7,9 +7,12 @@ import { sentryVitePlugin } from '@sentry/vite-plugin'
 
 // The folder of public/python/ that scripts/build-python.mjs fills.
 const pyodide = JSON.parse(readFileSync(path.resolve(import.meta.dirname, 'node_modules/pyodide/package.json'), 'utf8')) as { version: string }
+// The virtual machine of /app/machine, written by scripts/build-machine.mjs: without its image, the page stays closed.
+const machine = JSON.parse(readFileSync(path.resolve(import.meta.dirname, 'src/lib/machine/image.json'), 'utf8')) as { version: string }
+const machineReady = existsSync(path.resolve(import.meta.dirname, 'public/vm', machine.version, 'state.bin.zst'))
 
 export default defineConfig({
-  define: { __PYODIDE_VERSION__: JSON.stringify(pyodide.version) },
+  define: { __PYODIDE_VERSION__: JSON.stringify(pyodide.version), __MACHINE_READY__: JSON.stringify(machineReady) },
   plugins: [
     // The React and Tailwind plugins are both required for Make, even if
     // Tailwind is not being actively used – do not remove them

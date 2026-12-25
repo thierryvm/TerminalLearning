@@ -97,7 +97,7 @@
     { "source": "/en/app/epreuve/hacking-ethique-n3", "destination": "/en/app/epreuve/hacking-ethique-n3/index.html" },
     { "source": "/attestation/:id", "destination": "/attestation/index.html" },
     { "source": "/en/attestation/:id", "destination": "/en/attestation/index.html" },
-    { "source": "/((?!api|assets|python|manifest|favicon).*)", "destination": "/app-shell.html" }
+    { "source": "/((?!api|assets|python|vm/|manifest|favicon).*)", "destination": "/app-shell.html" }
   ],
   "headers": [
     {
@@ -152,6 +152,21 @@
     },
     {
       "source": "/python/(.*)/worker.mjs",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+    },
+    {
+      "source": "/vm/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=604800" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Cross-Origin-Resource-Policy", "value": "cross-origin" },
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "X-Robots-Tag", "value": "noindex" },
+        { "key": "Content-Security-Policy", "value": "sandbox allow-scripts; default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'" }
+      ]
+    },
+    {
+      "source": "/vm/(.*)/(index.html|player.mjs|player.css)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
     }
   ]

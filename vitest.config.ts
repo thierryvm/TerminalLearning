@@ -7,7 +7,7 @@ import path from 'path';
 const pyodide = JSON.parse(readFileSync(path.resolve(import.meta.dirname, 'node_modules/pyodide/package.json'), 'utf8')) as { version: string };
 
 export default defineConfig({
-  define: { __PYODIDE_VERSION__: JSON.stringify(pyodide.version) },
+  define: { __PYODIDE_VERSION__: JSON.stringify(pyodide.version), __MACHINE_READY__: 'true' },
   plugins: [react()],
   test: {
     environment: 'jsdom',

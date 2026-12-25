@@ -23,6 +23,7 @@ import { Button } from '../ui/button';
 import { useOptionalEnvironment } from '../../context/EnvironmentContext';
 import { ENV_GLOW } from '../landing/envGlow';
 import { NotFound } from '../NotFound';
+import { MACHINE_READY } from '@/lib/machine/ready';
 import { CompetencyFramework } from './CompetencyFramework';
 import { WhatWhenWhy } from './WhatWhenWhy';
 
@@ -355,6 +356,15 @@ export function CareerPathContent({ path: source }: { path: CareerPath }) {
         <p className="text-[var(--github-text-secondary)] text-sm mb-5 max-w-2xl">
           {t.nextIntro}
         </p>
+        {MACHINE_READY && path.slug === 'admin-systeme-devops' && (
+          <Link
+            to={localizePath('/app/machine', locale)}
+            className="tl-card tl-card-link mb-3 flex flex-col rounded-2xl p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]"
+          >
+            <span className="font-medium text-emerald-400">{t.machine}</span>
+            <span className="text-[var(--github-text-secondary)] text-sm mt-1">{t.machineNote}</span>
+          </Link>
+        )}
         <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {path.next.map((res) => (
             <li key={res.url}>

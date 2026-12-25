@@ -1,0 +1,5 @@
+#!/bin/sh
+case $1 in prereqs) exit 0 ;; esac
+. /scripts/functions
+mkdir -p "${rootmnt}"
+mount -n -t 9p -o trans=virtio,version=9p2000.L,cache=loose,rw host9p "${rootmnt}"
