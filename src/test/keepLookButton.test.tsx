@@ -57,7 +57,7 @@ describe('« Garder ce look »', () => {
     // The lesson where the look was made comes back as it was left, look included.
     const back = open('/app/learn/personnaliser/invite');
     expect(prompt()).toContain(' > ');
-    expect(button('Garder ce look')).toBeTruthy();
+    expect(screen.getByText(/C'est gardé/)).toBeTruthy();
     back.unmount();
     // Another system keeps its own terminal.
     env = system === 'linux' ? 'windows' : 'linux';
