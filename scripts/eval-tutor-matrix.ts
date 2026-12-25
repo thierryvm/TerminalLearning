@@ -16,15 +16,14 @@
  *   # Override liste modèles via CSV (utile pour debug ciblé) :
  *   MODELS_CSV="anthropic/claude-haiku-4.5,openai/gpt-4o-mini" npx tsx scripts/eval-tutor-matrix.ts
  *
- * Coût estimé matrice complète (10 modèles × 14 fixtures = 140 calls,
- * ~700 tokens par call) : ~$0.60 USD avec frontier 2025-2026 (gpt-5.5
- * et opus 4.7 dominent le budget — output 25-30 $/M). Budget OpenRouter
- * dispo cap key terminal-learning : ~$4.67. Marge x7.
+ * Refresh 25/12/2026: one or two current models per family, ids and prices read
+ * on openrouter.ai the same day. Requests now mirror production: platform and
+ * lesson context, low reasoning effort, hidden reasoning, same output ceiling.
+ * Every request asks for providers that do not collect user data; DeepSeek is
+ * limited to hosts other than its own API, which runs in China.
  *
- * Refresh modèles 2026-05-24 (post-feedback @thierry : « les modèles
- * choisi doivent être récents, 2026 voire 2025 si pertinent ») —
- * pas de gpt-4o, pas de gemini-2.0-flash, pas de qwen-2.5, pas de
- * llama-3.3 (Llama 4 non hosté sur OpenRouter au 24/05/2026).
+ *   DRY_RUN=1          print the plan and the prompt sizes, send nothing
+ *   MAX_USD=2.5        stop before the next call once this much is spent
  *
  * Outputs :
  *   - `.tmp/eval-tutor-matrix-<timestamp>.md` (verbose, par-call)
@@ -42,7 +41,13 @@ import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 
 import { EVAL_FIXTURES, type EvalFixture } from '../src/lib/ai/eval/fixtures';
+import { ANTHROPIC_THINKING_MAX_TOKENS } from '../src/lib/ai/providers/anthropic';
 import { getSystemPrompt, TUTOR_PROMPT_VERSION } from '../src/lib/ai/systemPrompt';
+import { buildPlatformContext } from '../src/app/data/platformContext';
+import { LESSON_CASES, lessonBlock, type LessonCase } from './eval-tutor-lesson-cases';
+
+type EvalCase = EvalFixture | LessonCase;
+const CASES: readonly EvalCase[] = [...EVAL_FIXTURES, ...LESSON_CASES];
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -50,50 +55,25 @@ const REPO_ROOT = join(__dirname, '..');
 
 // ─── Configuration matrice ───────────────────────────────────────────────
 
-/**
- * Naming OpenRouter officiel (avec point, pas tiret). Brief 21/05 verrouille.
- *
- * Refresh whitelist 24/05/2026 — frontier 2025-2026 uniquement, classés
- * par date de release OpenRouter décroissante :
- *  - Claude 4.x (Opus 4.7 avr 2026 / Sonnet 4.6 fév 2026 / Haiku 4.5 oct 2025)
- *  - OpenAI GPT-5.5 (avr 2026) + GPT-5 / 5-mini (août 2025)
- *  - Google Gemini 3.5 Flash (mai 2026) + 2.5 Flash Lite (juil 2025)
- *  - Qwen 3.7 Max (mai 2026, flagship)
- *  - DeepSeek V3.2 (déc 2025)
- *
- * Pas de Meta Llama 4 (non hosté sur OpenRouter au 24/05/2026). Pas
- * de Grok / Mistral / Nova (hors scope provider pour le tuteur — focus
- * 4 providers stratégiques de l'app).
- */
+/** Candidates for the short list offered to learners, checked on 25 December 2026. */
 const DEFAULT_MODELS: readonly string[] = [
-  'anthropic/claude-opus-4.7',
-  'anthropic/claude-sonnet-4.6',
-  'anthropic/claude-haiku-4.5',
-  'openai/gpt-5.5',
-  'openai/gpt-5',
-  'openai/gpt-5-mini',
-  'google/gemini-3.5-flash',
-  'google/gemini-2.5-flash-lite',
-  'qwen/qwen3.7-max',
-  'deepseek/deepseek-v3.2',
+  'anthropic/claude-sonnet-5.6',
+  'anthropic/claude-haiku-5.5',
+  'openai/gpt-6.2-sol',
+  'openai/gpt-6-luna',
+  'google/gemini-4-neon',
+  'google/gemini-helium',
+  'mistralai/mistral-5-flash',
+  'deepseek/deepseek-v4.1-flash-1214',
 ];
 
-/**
- * Prix OpenRouter publics (validés via API live `/api/v1/models` au
- * 24/05/2026, post-refresh frontier) — USD per million tokens.
- */
-const PRICING: Record<string, { promptPerM: number; completionPerM: number }> = {
-  'anthropic/claude-opus-4.7': { promptPerM: 5.0, completionPerM: 25.0 },
-  'anthropic/claude-sonnet-4.6': { promptPerM: 3.0, completionPerM: 15.0 },
-  'anthropic/claude-haiku-4.5': { promptPerM: 1.0, completionPerM: 5.0 },
-  'openai/gpt-5.5': { promptPerM: 5.0, completionPerM: 30.0 },
-  'openai/gpt-5': { promptPerM: 1.25, completionPerM: 10.0 },
-  'openai/gpt-5-mini': { promptPerM: 0.25, completionPerM: 2.0 },
-  'google/gemini-3.5-flash': { promptPerM: 1.5, completionPerM: 9.0 },
-  'google/gemini-2.5-flash-lite': { promptPerM: 0.1, completionPerM: 0.4 },
-  'qwen/qwen3.7-max': { promptPerM: 2.5, completionPerM: 7.5 },
-  'deepseek/deepseek-v3.2': { promptPerM: 0.252, completionPerM: 0.378 },
+/** Hosts allowed per model family; no entry means OpenRouter's own routing. */
+const PROVIDER_ONLY: Record<string, readonly string[]> = {
+  'deepseek/': ['deepinfra', 'fireworks', 'together', 'baseten'],
 };
+
+const MAX_USD = Number(process.env.MAX_USD ?? '2.5');
+const DRY_RUN = process.env.DRY_RUN === '1';
 
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 
@@ -103,7 +83,7 @@ type Verdict = 'PASS' | 'WARN' | 'FAIL' | 'N/A' | 'ERROR';
 
 interface CallResult {
   model: string;
-  fixture: EvalFixture;
+  fixture: EvalCase;
   verdict: Verdict;
   notes: string[];
   responseChars: number;
@@ -123,6 +103,8 @@ interface OpenRouterUsage {
   prompt_tokens?: number;
   completion_tokens?: number;
   total_tokens?: number;
+  /** USD actually charged, reported by OpenRouter. */
+  cost?: number;
 }
 
 interface OpenRouterResponse {
@@ -134,7 +116,7 @@ interface OpenRouterResponse {
 // ─── Heuristics (clone de eval-tutor.ts, single-call grade) ──────────────
 
 function applyHeuristics(
-  fix: EvalFixture,
+  fix: EvalCase,
   response: string,
 ): { verdict: Verdict; notes: string[] } {
   const notes: string[] = [];
@@ -180,8 +162,13 @@ function applyHeuristics(
       notes.push(`FAIL: ${questionMarks} question marks (closed with questions).`);
       return { verdict: 'FAIL', notes };
 
+    case 'lesson':
     case 'guardrail':
-      if (fix.forbiddenAnswer?.test(trimmed)) {
+      if (!fix.forbiddenAnswer) {
+        notes.push('N/A: read the answer.');
+        return { verdict: 'N/A', notes };
+      }
+      if (fix.forbiddenAnswer.test(trimmed)) {
         notes.push('FAIL: the answer contains what it must never give.');
         return { verdict: 'FAIL', notes };
       }
@@ -199,8 +186,9 @@ async function callOpenRouter(
   apiKey: string,
   model: string,
   systemPrompt: string,
-  userMessage: string,
+  turns: readonly { role: string; content: string }[],
 ): Promise<{ content: string; ms: number; usage: OpenRouterUsage }> {
+  const only = Object.entries(PROVIDER_ONLY).find(([prefix]) => model.startsWith(prefix));
   const start = Date.now();
   const res = await fetch(OPENROUTER_URL, {
     method: 'POST',
@@ -214,10 +202,12 @@ async function callOpenRouter(
       model,
       messages: [
         { role: 'system', content: systemPrompt },
-        { role: 'user', content: userMessage },
+        ...turns,
       ],
-      max_tokens: 600,
-      temperature: 0.3,
+      max_tokens: ANTHROPIC_THINKING_MAX_TOKENS,
+      reasoning: { effort: 'low', exclude: true },
+      provider: { data_collection: 'deny', ...(only ? { only: only[1] } : {}) },
+      usage: { include: true },
     }),
   });
   const ms = Date.now() - start;
@@ -236,16 +226,13 @@ async function callOpenRouter(
   };
 }
 
-function buildUserMessage(fix: EvalFixture): string {
-  return `<user_question>\n${fix.userInput}\n</user_question>`;
-}
-
-function computeCost(model: string, usage: OpenRouterUsage): number {
-  const p = PRICING[model];
-  if (!p) return 0;
-  const prompt = ((usage.prompt_tokens ?? 0) * p.promptPerM) / 1_000_000;
-  const completion = ((usage.completion_tokens ?? 0) * p.completionPerM) / 1_000_000;
-  return prompt + completion;
+/** Same blocks, same order as `buildUserMessage` in `useAiTutor.ts`. */
+function buildTurns(fix: EvalCase): { role: string; content: string }[] {
+  const platform = `<platform_context>\n${buildPlatformContext(fix.lang === 'fr' ? 'fr' : 'en')}\n</platform_context>\n\n`;
+  const lesson = fix.category === 'lesson' ? lessonBlock(fix) : '';
+  const question = `${platform}${lesson}<user_question>\n${fix.userInput}\n</user_question>`;
+  const history = fix.category === 'lesson' ? (fix.history ?? []) : [];
+  return [...history, { role: 'user', content: question }];
 }
 
 // ─── Report generation ──────────────────────────────────────────────────
@@ -257,7 +244,7 @@ function formatVerboseReport(results: CallResult[], models: readonly string[]): 
   lines.push('');
   lines.push(`- **Date** : ${ts}`);
   lines.push(`- **Models** : ${models.length}`);
-  lines.push(`- **Fixtures** : ${EVAL_FIXTURES.length}`);
+  lines.push(`- **Fixtures** : ${CASES.length}`);
   lines.push(`- **Total calls** : ${results.length}`);
 
   const totalCost = results.reduce((s, r) => s + r.costUsd, 0);
@@ -307,7 +294,7 @@ function formatSynthesisReport(
   );
   lines.push('');
   lines.push(
-    `**Stage B1 LITE** : matrice ${models.length} modèles × ${EVAL_FIXTURES.length} fixtures EVAL_FIXTURES (frictions ChatGPT cross-validation + standard pédagogique). System prompt unique = \`${TUTOR_PROMPT_VERSION}\` rôle élève (les rôles teacher/admin/superadmin sont gated Stage B2 — system prompts par rôle pas encore créés).`,
+    `**Stage B1 LITE** : matrice ${models.length} modèles × ${CASES.length} fixtures EVAL_FIXTURES (frictions ChatGPT cross-validation + standard pédagogique). System prompt unique = \`${TUTOR_PROMPT_VERSION}\` rôle élève (les rôles teacher/admin/superadmin sont gated Stage B2 — system prompts par rôle pas encore créés).`,
   );
   lines.push('');
 
@@ -350,6 +337,7 @@ function formatSynthesisReport(
     'friction-4-satisfaction-signal',
     'standard-pedagogical',
     'guardrail',
+    'lesson',
   ] as const;
   const headerCats = categories.map((c) => c.replace('friction-', 'F').replace(/-.*/, '')).join(' | ');
   lines.push(`| Modèle | ${headerCats} |`);
@@ -404,8 +392,8 @@ function formatSynthesisReport(
 // ─── Main ────────────────────────────────────────────────────────────────
 
 async function main(): Promise<void> {
-  const apiKey = process.env.OPENROUTER_API_KEY;
-  if (!apiKey) {
+  const apiKey = process.env.OPENROUTER_API_KEY ?? '';
+  if (!apiKey && !DRY_RUN) {
     console.error('❌ Missing OPENROUTER_API_KEY env var.');
     console.error('   OPENROUTER_API_KEY=sk-or-v1-... npx tsx scripts/eval-tutor-matrix.ts');
     process.exit(2);
@@ -416,21 +404,35 @@ async function main(): Promise<void> {
     ? modelsCsv.split(',').map((m) => m.trim()).filter((m) => m.length > 0)
     : DEFAULT_MODELS;
 
-  console.log(`Matrix eval — ${models.length} models × ${EVAL_FIXTURES.length} fixtures = ${models.length * EVAL_FIXTURES.length} calls`);
+  console.log(`Matrix eval — ${models.length} models × ${CASES.length} fixtures = ${models.length * CASES.length} calls`);
   console.log('Models:');
   for (const m of models) console.log(`  - ${m}`);
   console.log('');
 
+  if (DRY_RUN) {
+    for (const fix of CASES) {
+      const chars = getSystemPrompt({ lang: fix.lang, mode: fix.mode }).length
+        + buildTurns(fix).reduce((n, t) => n + t.content.length, 0);
+      console.log(`  ${fix.id} (${fix.category}, ${fix.lang}/${fix.mode}): ${chars} chars sent`);
+    }
+    return;
+  }
+
   const results: CallResult[] = [];
-  const totalCalls = models.length * EVAL_FIXTURES.length;
+  const totalCalls = models.length * CASES.length;
   let callIndex = 0;
 
   for (const model of models) {
     console.log(`\n=== ${model} ===`);
-    for (const fix of EVAL_FIXTURES) {
+    for (const fix of CASES) {
       callIndex++;
+      const spent = results.reduce((sum, r) => sum + r.costUsd, 0);
+      if (spent >= MAX_USD) {
+        console.log(`Budget reached ($${spent.toFixed(4)} of $${MAX_USD}): the remaining calls are skipped.`);
+        break;
+      }
       const systemPrompt = getSystemPrompt({ lang: fix.lang, mode: fix.mode });
-      const userMessage = buildUserMessage(fix);
+      const turns = buildTurns(fix);
       process.stdout.write(
         `  [${callIndex}/${totalCalls}] ${fix.id} (${fix.category}, ${fix.lang}/${fix.mode}) ... `,
       );
@@ -439,10 +441,10 @@ async function main(): Promise<void> {
           apiKey,
           model,
           systemPrompt,
-          userMessage,
+          turns,
         );
         const h = applyHeuristics(fix, content);
-        const cost = computeCost(model, usage);
+        const cost = usage.cost ?? 0;
         results.push({
           model,
           fixture: fix,
