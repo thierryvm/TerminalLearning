@@ -25,6 +25,16 @@
 
 **L'impact :** le même logo dans les pages, l'onglet du navigateur, l'icône ajoutée à l'écran d'un téléphone et les images de partage. Ses traits sont plus épais en petite taille, pour rester lisibles.
 
+## 🇪🇺 25 décembre 2026 — « Tu parles à une IA »
+
+*Tuteur IA · règlement européen sur l'IA · français et anglais*
+
+**Le défi :** depuis le 2 août 2026, le règlement européen sur l'intelligence artificielle demande qu'une personne sache clairement qu'elle parle à une IA. Le tuteur s'appelait déjà « Tuteur IA », mais aucune phrase simple ne le disait, alors que des élèves de 13 ans peuvent l'ouvrir.
+
+**La décision :** une phrase courte, avant l'accord puis sous la zone de question pendant toute la conversation : « Tu parles à une IA, pas à une personne. Elle peut se tromper : vérifie ses réponses. »
+
+**L'impact :** la phrase est aussi lue par les lecteurs d'écran, et deux tests la gardent. La page de confidentialité précise que les exercices, les épreuves et les attestations sont vérifiés par un programme à règles fixes, sans IA.
+
 ## 🖼️ 25 décembre 2026 — Une image qui donne envie d'ouvrir le lien
 
 *Partage · page d'accueil · français et anglais*

@@ -45,6 +45,11 @@ describe('AiConsentModal — disclosure body', () => {
     expect(link).toHaveAttribute('href', '/privacy#ai-processing');
   });
 
+  it('says it is an AI, not a person, before anything is accepted', () => {
+    renderModal();
+    expect(screen.getByText(/Tu parles à une IA, pas à une personne/)).toBeInTheDocument();
+  });
+
   it('mentions the 12-month consent validity', () => {
     renderModal();
     expect(screen.getByText(/12 mois/i)).toBeInTheDocument();
