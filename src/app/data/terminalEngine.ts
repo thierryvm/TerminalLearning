@@ -1,4 +1,5 @@
 // Types are defined in ./commands/types.ts and re-exported here for backward compatibility.
+import { baseSystem } from './commands/baseSystem';
 import { UNIX_ONLY } from './unixOnly';
 import { isPowerShellName } from './commands/psOnly';
 import type { TerminalEnv, FileNode, DirectoryNode, FSNode, GitCommit, GitState, TerminalState, CommandOutput, OutputLine, OutputPart } from './commands/types';
@@ -190,6 +191,7 @@ export function createInitialState(env: TerminalEnv = 'linux'): TerminalState {
         'root'
       ),
       tmp: makeDir({}, 'drwxrwxrwt', 'root'),
+      ...baseSystem(env, 'user'),
     },
     'drwxr-xr-x',
     'root'

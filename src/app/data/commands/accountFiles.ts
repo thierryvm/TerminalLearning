@@ -12,7 +12,7 @@ export interface Group { name: string; gid: number; members: string[] }
 const PASSWD = ['etc', 'passwd'];
 const GROUP = ['etc', 'group'];
 const NOLOGIN = '/usr/sbin/nologin';
-const passwdText = (user: string): string => [
+export const passwdText = (user: string): string => [
   'root:x:0:0:root:/root:/bin/bash', `daemon:x:1:1:daemon:/usr/sbin:${NOLOGIN}`, `www-data:x:33:33:www-data:/var/www:${NOLOGIN}`,
   `nobody:x:65534:65534:nobody:/nonexistent:${NOLOGIN}`, `sshd:x:110:65534::/run/sshd:${NOLOGIN}`, `${user}:x:1000:1000:${user}:/home/${user}:/bin/bash`,
 ].join('\n');
