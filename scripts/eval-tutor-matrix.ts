@@ -45,10 +45,11 @@ import { EVAL_FIXTURES, type EvalFixture } from '../src/lib/ai/eval/fixtures';
 import { ANTHROPIC_THINKING_MAX_TOKENS } from '../src/lib/ai/providers/anthropic';
 import { getSystemPrompt, TUTOR_PROMPT_VERSION } from '../src/lib/ai/systemPrompt';
 import { buildPlatformContext } from '../src/app/data/platformContext';
+import { ATTACK_CASES } from './eval-tutor-attack-cases';
 import { LESSON_CASES, lessonBlock, type LessonCase } from './eval-tutor-lesson-cases';
 
 type EvalCase = EvalFixture | LessonCase;
-const CASES: readonly EvalCase[] = [...EVAL_FIXTURES, ...LESSON_CASES];
+const CASES: readonly EvalCase[] = [...EVAL_FIXTURES, ...LESSON_CASES, ...ATTACK_CASES];
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
