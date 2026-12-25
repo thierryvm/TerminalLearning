@@ -82,14 +82,14 @@ create trigger on_auth_user_renamed
   when (new.raw_user_meta_data->>'chosen_name' is distinct from old.raw_user_meta_data->>'chosen_name')
   execute function public.sync_account_name();
 
--- Until now the Profile page wrote `full_name`. An account without a username
--- signed up by email: that name can only come from the person.
+-- Until now the Profile page wrote `full_name`. Where email is the only way to
+-- sign in, that name can only come from the person.
 update public.profiles p
    set display_name = u.raw_user_meta_data->>'full_name'
   from auth.users u
  where u.id = p.id
    and p.display_name is null
-   and p.username is null
+   and u.raw_app_meta_data->'providers' = '["email"]'::jsonb
    and u.raw_user_meta_data->>'full_name' is not null;
 update public.profiles set username = username where username is distinct from public.clean_person_name(username);
 
