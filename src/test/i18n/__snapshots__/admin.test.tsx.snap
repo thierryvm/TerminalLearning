@@ -36,11 +36,11 @@ exports[`supervision pages: every text has its English > leaves every French wor
     "unnamed": "Profil sans nom",
   },
   "panel": {
-    "footnote": "Drains custom analytics widget : Phase 9 v2.",
+    "footnote": "Les visites du site se lisent sur Vercel.",
     "heading": "Panneau administrateur",
     "health": {
-      "comingIn": "Phase 9 v2 — Supabase Admin queries",
-      "description": "Status RLS policies, RPC calls réussis vs erreur, événements auth Supabase.",
+      "comingIn": "En attendant, cela se lit sur supabase.com.",
+      "description": "Les règles d’accès de la base, les appels en échec et les connexions.",
       "title": "Santé application",
     },
     "heatmap": {
@@ -52,15 +52,15 @@ exports[`supervision pages: every text has its English > leaves every French wor
       "title": "Activité élèves",
     },
     "intro": "Supervision et monitoring de la plateforme.",
-    "liveData": "Données live :",
+    "liveData": "Pas encore affiché ici.",
     "loadFailed": "Chargement impossible. Réessaie dans un instant.",
     "loading": "Chargement…",
     "metaDescription": "Tableau de bord supervision Terminal Learning — santé application, événements Sentry, activité utilisateurs, heatmap. Accès réservé super_admin.",
     "metaTitle": "Panneau administrateur — Terminal Learning",
     "noData": "Aucune donnée pour le moment.",
     "sentry": {
-      "comingIn": "Phase 9 v2 — Sentry REST API (route serveur + secret)",
-      "description": "Erreurs et warnings des 24 dernières heures (free tier 5K events/mois).",
+      "comingIn": "En attendant, elles se lisent sur sentry.io.",
+      "description": "Les erreurs du site sur les dernières 24 heures.",
       "title": "Événements Sentry",
     },
     "supabase": {
@@ -156,11 +156,11 @@ exports[`supervision pages: every text has its English > leaves every French wor
     "unnamed": "Profil sans nom",
   },
   "panel": {
-    "footnote": "Drains custom analytics widget : Phase 9 v2.",
+    "footnote": "Les visites du site se lisent sur Vercel.",
     "heading": "Panneau administrateur",
     "health": {
-      "comingIn": "Phase 9 v2 — Supabase Admin queries",
-      "description": "Status RLS policies, RPC calls réussis vs erreur, événements auth Supabase.",
+      "comingIn": "En attendant, cela se lit sur supabase.com.",
+      "description": "Les règles d’accès de la base, les appels en échec et les connexions.",
       "title": "Santé application",
     },
     "heatmap": {
@@ -172,15 +172,15 @@ exports[`supervision pages: every text has its English > leaves every French wor
       "title": "Activité élèves",
     },
     "intro": "Supervision et monitoring de la plateforme.",
-    "liveData": "Données live :",
+    "liveData": "Pas encore affiché ici.",
     "loadFailed": "Chargement impossible. Réessaie dans un instant.",
     "loading": "Chargement…",
     "metaDescription": "Tableau de bord supervision Terminal Learning — santé application, événements Sentry, activité utilisateurs, heatmap. Accès réservé super_admin.",
     "metaTitle": "Panneau administrateur — Terminal Learning",
     "noData": "Aucune donnée pour le moment.",
     "sentry": {
-      "comingIn": "Phase 9 v2 — Sentry REST API (route serveur + secret)",
-      "description": "Erreurs et warnings des 24 dernières heures (free tier 5K events/mois).",
+      "comingIn": "En attendant, elles se lisent sur sentry.io.",
+      "description": "Les erreurs du site sur les dernières 24 heures.",
       "title": "Événements Sentry",
     },
     "supabase": {

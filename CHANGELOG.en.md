@@ -15,6 +15,9 @@
 
 **The impact:** you can look around before searching for the right command, as on a real machine.
 
+- The age screen no longer says "asked only once": the date may be asked again in a new tab.
+- Administrator panel: the two cards not wired yet now say so in plain words.
+
 ## 🔑 25 December 2026 — Forgotten password
 
 *Accounts · security · French and English*

@@ -15,6 +15,9 @@
 
 **L'impact :** on peut regarder autour de soi avant de chercher la bonne commande, comme sur une vraie machine.
 
+- L’écran de l’âge ne dit plus « demandée une seule fois » : la date peut être redemandée dans un nouvel onglet.
+- Panneau administrateur : les deux cartes pas encore branchées le disent en clair.
+
 ## 🔑 25 décembre 2026 — Mot de passe oublié
 
 *Comptes · sécurité · français et anglais*

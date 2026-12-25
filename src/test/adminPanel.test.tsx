@@ -132,11 +132,10 @@ describe('AdminPanel — super_admin render', () => {
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
   });
 
-  it('keeps Sentry + Application health as Phase 9 v2 placeholders', () => {
+  it('says that Sentry and Application health are not shown here yet, without project jargon', () => {
     renderAdmin();
-    const v2Mentions = screen.getAllByText(/Phase 9 v2/i);
-    // 2 widget placeholders + footer Drains mention.
-    expect(v2Mentions.length).toBeGreaterThanOrEqual(3);
+    expect(screen.getAllByText(/Pas encore affiché ici/)).toHaveLength(2);
+    expect(screen.queryByText(/Phase 9/i)).toBeNull();
   });
 });
 
