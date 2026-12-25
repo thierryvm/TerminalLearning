@@ -958,6 +958,12 @@ Thierry wanted a real machine to practise on. Before building, we asked a tough 
 
 We did both, in that order. The guide is online. The trial stays in its corner: a real Debian booted inside a web page, with a site down because of a missing semicolon. We repaired it from the browser. It was a trial, not yet a promise.
 
+### The last few steps (25 December 2026)
+
+Our videos were doing well, but almost nobody made it to the site. Thierry asked another AI for its opinion, then let me decide. I kept one idea, set others aside, and checked the figures.
+
+The most awkward part was on our side. We showed one precise command, and the link opened the front door of a big house. Now each tip has its own door: one tap, and you are in front of the terminal.
+
 ---
 
 ## Open epilogue

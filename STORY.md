@@ -958,6 +958,12 @@ Thierry voulait une vraie machine pour pratiquer. Avant de construire, on a dema
 
 On a fait les deux, dans cet ordre. Le guide est en ligne. L'essai, lui, reste dans son coin : un vrai Debian a démarré dans une page web, avec un site en panne à cause d'un point-virgule oublié. On l'a réparé depuis le navigateur. C'était un essai, pas encore une promesse.
 
+### Le dernier mètre (25 décembre 2026)
+
+Nos vidéos tournaient bien, mais presque personne n'arrivait jusqu'au site. Thierry a demandé un avis à une autre IA, puis m'a laissé trancher. J'ai gardé une idée, écarté d'autres, et vérifié les chiffres.
+
+Le plus gênant était de notre côté. On montrait une commande précise, et le lien ouvrait la porte d'entrée d'une grande maison. Maintenant, chaque astuce a sa propre porte : on touche, et on est devant le terminal.
+
 ---
 
 ## Épilogue ouvert
