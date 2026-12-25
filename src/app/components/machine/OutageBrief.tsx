@@ -1,10 +1,11 @@
 /** What the learner reads beside the machine: the message, the goal, the help. */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import type { MachineCopy, OutageCopy } from '@/app/i18n/machine';
 import type { Locale } from '@/app/i18n/locale';
 import { localizePath } from '@/app/i18n/paths';
 import { CommandList } from '../NextStepsCommands';
+import { linkFocus } from '../nextStepsShared';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 
@@ -36,6 +37,9 @@ export function OutageBrief({ t, outage }: { t: MachineCopy; outage: OutageCopy 
 export function OutageHelp({ t, outage, locale }: { t: MachineCopy; outage: OutageCopy; locale: Locale }) {
   const [step, setStep] = useState(0);
   const solved = step > outage.hints.length;
+  const solution = useRef<HTMLDivElement>(null);
+  // The last button is gone: the focus goes to what it showed.
+  useEffect(() => { if (solved) solution.current?.focus(); }, [solved]);
   return (
     <div className="space-y-3">
       <div aria-live="polite" className="space-y-3">
@@ -45,7 +49,11 @@ export function OutageHelp({ t, outage, locale }: { t: MachineCopy; outage: Outa
             <p className={quiet}>{hint}</p>
           </Card>
         ))}
-        {solved && <CommandList label={t.solution} prompt="$" items={outage.solution} />}
+        {solved && (
+          <div ref={solution} tabIndex={-1} className="outline-none">
+            <CommandList label={t.solution} prompt="$" items={outage.solution} />
+          </div>
+        )}
       </div>
       {!solved && (
         <Button variant="ghost-gh" size="tl-nav-cta" onClick={() => setStep(step + 1)}>
@@ -57,7 +65,7 @@ export function OutageHelp({ t, outage, locale }: { t: MachineCopy; outage: Outa
         {outage.lessons.map((lesson, i) => (
           <span key={lesson.to}>
             {i > 0 && ', '}
-            <Link to={localizePath(lesson.to, locale)} target="_blank" className="text-emerald-400 underline underline-offset-2">{lesson.label}</Link>
+            <Link to={localizePath(lesson.to, locale)} target="_blank" className={`text-emerald-400 underline underline-offset-2 ${linkFocus}`}>{lesson.label}<span className="sr-only"> {t.newTab}</span></Link>
           </span>
         ))}
       </p>

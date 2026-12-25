@@ -7,30 +7,52 @@
 import { build } from 'esbuild';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { fixClosedFiles } from './v86-closed-files.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const image = JSON.parse(readFileSync(path.join(root, 'src/lib/machine/image.json'), 'utf8'));
 const to = path.join(root, 'public/vm', image.version);
 const v86 = path.join(root, 'node_modules/v86');
 const player = path.join(root, 'src/lib/machine/player');
-const complete = () => existsSync(path.join(to, 'state.bin.zst'));
+// Holds the SHA-256 that was checked; absent when the image was built on this computer.
+const seal = path.join(to, '.checked');
+const complete = existsSync(path.join(to, 'state.bin.zst'));
+const checked = existsSync(seal) && readFileSync(seal, 'utf8') === image.sha256;
 
-if (!complete() && image.published) {
-  const response = await fetch(image.url);
-  if (!response.ok) throw new Error(`Machine image: HTTP ${response.status} for ${image.url}`);
-  const bytes = Buffer.from(await response.arrayBuffer());
+/** Three tries: a deploy must not fail on a short outage of GitHub. */
+async function download(url, tries = 3) {
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(120_000) });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return Buffer.from(await response.arrayBuffer());
+  } catch (error) {
+    if (tries === 1) throw new Error(`Machine image: ${url} cannot be read. Way out: machine/README.md`, { cause: error });
+    return download(url, tries - 1);
+  }
+}
+
+// Online, an image nobody checked is never served.
+const usable = checked || (complete && !process.env.VERCEL);
+if (!usable && image.published) {
+  const bytes = await download(image.url);
   const sum = createHash('sha256').update(bytes).digest('hex');
   if (sum !== image.sha256) throw new Error(`Machine image: SHA-256 ${sum}, expected ${image.sha256}`);
-  mkdirSync(to, { recursive: true });
-  const tar = path.join(to, 'image.tar');
+  // Whole or not at all: an extraction cut short must not pass for an image.
+  const part = `${to}.part`;
+  rmSync(part, { recursive: true, force: true });
+  mkdirSync(part, { recursive: true });
+  const tar = path.join(part, 'image.tar');
   writeFileSync(tar, bytes);
-  execFileSync('tar', ['-xf', tar, '-C', to, '--no-same-owner']);
+  execFileSync('tar', ['-xf', tar, '-C', part, '--no-same-owner']);
   rmSync(tar);
-}
-if (!complete()) {
+  writeFileSync(path.join(part, '.checked'), sum);
+  rmSync(to, { recursive: true, force: true });
+  renameSync(part, to);
+} else if (!usable) {
+  rmSync(to, { recursive: true, force: true });
   console.log('Machine: no image, /app/machine stays closed');
   process.exit(0);
 }
@@ -39,16 +61,10 @@ if (!complete()) {
 const { version } = JSON.parse(readFileSync(path.join(v86, 'package.json'), 'utf8'));
 if (version.split('+')[0] !== image.v86) throw new Error(`v86 ${version} installed, image saved with ${image.v86}`);
 
-/** v86 0.5.504 cannot restore a machine with closed files (lib/9p.js, set_state): one line. */
 const restoreClosedFiles = {
   name: 'v86-closed-files',
   setup(esbuild) {
-    esbuild.onLoad({ filter: /libv86\.mjs$/ }, ({ path: file }) => {
-      const source = readFileSync(file, 'utf8');
-      const fixed = source.replace('.map(function(b){return{inodeid:b[0]', '.map(function(b){b=b||[-1,0,0,""];return{inodeid:b[0]');
-      if (fixed === source) throw new Error('v86 changed: check the fix of set_state (scripts/build-machine.mjs)');
-      return { contents: fixed, loader: 'js' };
-    });
+    esbuild.onLoad({ filter: /libv86\.mjs$/ }, ({ path: file }) => ({ contents: fixClosedFiles(readFileSync(file, 'utf8')), loader: 'js' }));
   },
 };
 

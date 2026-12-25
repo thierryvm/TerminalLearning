@@ -62,6 +62,9 @@ export function MachinePage() {
               </li>
             ))}
           </ul>
+          <Button asChild variant="ghost-gh" size="tl-nav-cta" className="mt-8">
+            <Link to={localizePath('/parcours/admin-systeme-devops', locale)}>{t.back}</Link>
+          </Button>
         </>
       )}
     </div>

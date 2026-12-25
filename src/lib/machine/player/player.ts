@@ -11,6 +11,7 @@ import { Terminal } from '@xterm/xterm';
 import { V86 } from 'v86';
 import type { FromMachine, ToMachine } from '../messages';
 import { createAnswerReader, encodeRequest } from './serial';
+import { setUpTouch } from './touch';
 
 const MEMORY = __MACHINE_MEMORY_MB__ * 1024 * 1024;
 // No graphical screen: the terminal is on the serial port (an option missing from v86.d.ts).
@@ -47,8 +48,9 @@ const run = (script: string) =>
 const size = () => `stty -F /dev/ttyS0 rows ${term.rows} cols ${term.cols}`;
 const clock = () => `date -s @${Math.floor(Date.now() / 1000)} >/dev/null`;
 
-async function start(script: string) {
+async function start(script: string, state: ArrayBuffer) {
   let shown = false;
+  tell({ type: 'preparing' });
   const v86 = new V86({
     wasm_path: 'v86.wasm',
     bios: { url: 'seabios.bin' },
@@ -59,7 +61,7 @@ async function start(script: string) {
     disable_speaker: true,
     uart1: true,
     autostart: true,
-    initial_state: { url: 'state.bin.zst' },
+    initial_state: { buffer: state },
     filesystem: { basefs: 'fs.json', baseurl: 'flat/' },
   });
   machine = v86;
@@ -71,12 +73,8 @@ async function start(script: string) {
     waiting.delete(id);
   });
   v86.add_listener('serial1-output-byte', read);
-  v86.add_listener('download-progress', ({ file_name, loaded, total }) => {
-    if (file_name.startsWith('state')) tell({ type: 'progress', loaded, total });
-  });
   v86.add_listener('download-error', () => tell({ type: 'failed' }));
   await new Promise<void>((resolve) => v86.add_listener('emulator-started', () => resolve()));
-  tell({ type: 'preparing' });
   await run(`${clock()}\n${size()}\n${script}`);
   shown = true;
   // Ctrl+L: the shell draws a clean screen and its prompt.
@@ -103,9 +101,10 @@ term.attachCustomKeyEventHandler((event) => {
 
 window.addEventListener('message', ({ source, data }: MessageEvent<ToMachine>) => {
   if (source !== page || page === window) return;
-  if (data.type === 'start' && !machine) start(data.script).catch(() => tell({ type: 'failed' }));
+  if (data.type === 'start' && !machine) start(data.script, data.state).catch(() => tell({ type: 'failed' }));
   else if (data.type === 'run' && machine) void run(data.script).then((text) => tell({ type: 'answer', id: data.id, text }));
 });
+setUpTouch(term);
 // The page gives the focus to the frame, the frame gives it to the terminal.
 window.addEventListener('focus', () => term.focus());
 tell({ type: 'loaded' });

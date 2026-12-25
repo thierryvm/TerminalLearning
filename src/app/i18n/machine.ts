@@ -34,6 +34,8 @@ export interface MachineCopy {
   size: (mb: number) => string;
   loading: (percent: number) => string;
   preparing: string;
+  ready: string;
+  newTab: string;
   failed: string;
   retry: string;
   frame: string;
@@ -77,6 +79,8 @@ const fr: MachineCopy = {
   size: (mb) => `Environ ${mb} Mo à télécharger la première fois.`,
   loading: (percent) => `Téléchargement de la machine : ${percent} %`,
   preparing: 'La machine se réveille et la panne se met en place…',
+  ready: 'La machine est prête. Le clavier est dans son terminal.',
+  newTab: '(nouvel onglet)',
   failed: 'La machine n’a pas pu démarrer. Vérifie ta connexion, ou essaie un navigateur à jour sur un ordinateur.',
   retry: 'Réessayer',
   frame: 'Terminal de la machine virtuelle',
@@ -106,7 +110,7 @@ const fr: MachineCopy = {
       goal: 'le service nginx tourne et que l’intranet répond sur http://localhost.',
       know: [
         'Le serveur web s’appelle nginx. C’est un service.',
-        'Les réglages de ses sites sont dans /etc/nginx/sites-enabled.',
+        'Il lit tous les fichiers du dossier /etc/nginx/sites-enabled. Si tu fais une copie, range-la ailleurs, dans ton dossier personnel par exemple.',
         'Ton compte peut utiliser sudo, sans mot de passe.',
       ],
       hints: [
@@ -122,10 +126,12 @@ const fr: MachineCopy = {
         { cmd: 'curl localhost', why: 'Prouve que le site répond.' },
       ],
       reasons: {
-        stopped: 'Le service nginx ne tourne toujours pas.',
-        'no-page': 'nginx tourne, mais l’intranet ne s’affiche pas.',
+        stopped: 'Le service nginx ne tourne toujours pas. Relis son journal : quel fichier et quelle ligne cite-t-il maintenant ?',
+        'by-hand': 'Le site répond, mais nginx a été lancé à la main : il ne reviendra pas tout seul. Arrête-le avec sudo nginx -s stop, puis passe par systemctl.',
+        'as-root': 'nginx tourne maintenant avec tous les pouvoirs. Une faille du site donnerait toute la machine : rends-lui son compte www-data.',
+        'no-page': 'nginx tourne, mais la page d’origine de l’intranet, dans /srv/intranet, ne s’affiche pas.',
       },
-      after: 'Teste les réglages avec nginx -t avant chaque redémarrage, et garde une copie de l’ancien fichier. Cette panne n’aurait jamais atteint les utilisateurs.',
+      after: 'Teste les réglages avec nginx -t avant chaque redémarrage, et garde une copie de l’ancien fichier, hors de sites-enabled. Cette panne n’aurait jamais atteint les utilisateurs.',
       lessons: [
         { to: '/app/learn/depannage/services', label: 'Relancer un service' },
         { to: '/app/learn/administrer/editeur-nano', label: 'Modifier un fichier avec nano' },
@@ -144,7 +150,7 @@ const fr: MachineCopy = {
       hints: [
         'Le service tourne : le problème est ailleurs. Lis la fin de son journal d’erreurs.',
         'Regarde les droits du dossier de l’intranet lui-même, pas seulement ceux des fichiers qu’il contient.',
-        'Pour lire une page, www-data doit pouvoir traverser le dossier et lire le fichier. Il n’a pas besoin d’écrire.',
+        'Pour lire une page, www-data doit pouvoir entrer dans le dossier et lire le fichier. Sur un dossier, c’est le droit x qui permet d’entrer. Il n’a pas besoin d’écrire.',
       ],
       solution: [
         { cmd: 'sudo tail /var/log/nginx/error.log', why: 'Permission denied : nginx n’a pas le droit d’ouvrir la page.' },
@@ -154,9 +160,10 @@ const fr: MachineCopy = {
       ],
       reasons: {
         stopped: 'Le service nginx est arrêté : relance-le.',
+        'by-hand': 'Le site répond, mais nginx a été lancé à la main : il ne reviendra pas tout seul. Arrête-le avec sudo nginx -s stop, puis passe par systemctl.',
         'as-root': 'nginx tourne maintenant avec tous les pouvoirs. Une faille du site donnerait toute la machine : rends-lui son compte www-data.',
-        'no-page': 'L’intranet ne s’affiche pas encore.',
-        'too-open': 'Le site répond, mais tout le monde peut modifier ses fichiers. Retire le droit d’écriture aux autres.',
+        'no-page': 'La page d’origine de l’intranet, dans /srv/intranet, ne s’affiche pas encore.',
+        'too-open': 'Le site répond, mais tout le monde peut modifier ses fichiers, ou un dossier qui les contient. Retire le droit d’écriture aux autres, dans /srv aussi.',
       },
       after: 'Donne le droit le plus petit qui suffit. chmod 777 fait disparaître l’erreur, et ouvre la porte à n’importe quel compte de la machine.',
       lessons: [
@@ -222,6 +229,8 @@ const en: MachineCopy = {
   size: (mb) => `About ${mb} MB to download the first time.`,
   loading: (percent) => `Downloading the machine: ${percent}%`,
   preparing: 'The machine is waking up and the outage is being set up…',
+  ready: 'The machine is ready. The keyboard is in its terminal.',
+  newTab: '(new tab)',
   failed: 'The machine could not start. Check your connection, or try an up-to-date browser on a computer.',
   retry: 'Try again',
   frame: 'Terminal of the virtual machine',
@@ -251,7 +260,7 @@ const en: MachineCopy = {
       goal: 'the nginx service is running and the intranet answers on http://localhost.',
       know: [
         'The web server is called nginx. It is a service.',
-        'The settings of its sites are in /etc/nginx/sites-enabled.',
+        'It reads every file of the folder /etc/nginx/sites-enabled. If you make a copy, keep it elsewhere, in your home folder for example.',
         'Your account can use sudo, without a password.',
       ],
       hints: [
@@ -267,10 +276,12 @@ const en: MachineCopy = {
         { cmd: 'curl localhost', why: 'Proves that the site answers.' },
       ],
       reasons: {
-        stopped: 'The nginx service is still not running.',
-        'no-page': 'nginx is running, but the intranet does not show.',
+        stopped: 'The nginx service is still not running. Read its log again: which file and which line does it name now?',
+        'by-hand': 'The site answers, but nginx was started by hand: it would not come back on its own. Stop it with sudo nginx -s stop, then use systemctl.',
+        'as-root': 'nginx now runs with full powers. One flaw in the site would hand over the whole machine: give it back its www-data account.',
+        'no-page': 'nginx is running, but the original page of the intranet, in /srv/intranet, does not show.',
       },
-      after: 'Test the settings with nginx -t before every restart, and keep a copy of the old file. This outage would never have reached the users.',
+      after: 'Test the settings with nginx -t before every restart, and keep a copy of the old file, outside sites-enabled. This outage would never have reached the users.',
       lessons: [
         { to: '/app/learn/depannage/services', label: 'Restart a service' },
         { to: '/app/learn/administrer/editeur-nano', label: 'Edit a file with nano' },
@@ -289,7 +300,7 @@ const en: MachineCopy = {
       hints: [
         'The service is running: the problem is elsewhere. Read the end of its error log.',
         'Look at the permissions of the intranet folder itself, not only those of the files inside.',
-        'To read a page, www-data must be able to go through the folder and read the file. It does not need to write.',
+        'To read a page, www-data must be able to enter the folder and read the file. On a folder, the x permission is what lets an account in. It does not need to write.',
       ],
       solution: [
         { cmd: 'sudo tail /var/log/nginx/error.log', why: 'Permission denied: nginx may not open the page.' },
@@ -299,9 +310,10 @@ const en: MachineCopy = {
       ],
       reasons: {
         stopped: 'The nginx service is stopped: start it again.',
+        'by-hand': 'The site answers, but nginx was started by hand: it would not come back on its own. Stop it with sudo nginx -s stop, then use systemctl.',
         'as-root': 'nginx now runs with full powers. One flaw in the site would hand over the whole machine: give it back its www-data account.',
-        'no-page': 'The intranet does not show yet.',
-        'too-open': 'The site answers, but everyone can change its files. Take the write permission away from others.',
+        'no-page': 'The original page of the intranet, in /srv/intranet, does not show yet.',
+        'too-open': 'The site answers, but everyone can change its files, or a folder that holds them. Take the write permission away from others, in /srv too.',
       },
       after: 'Give the smallest permission that is enough. chmod 777 makes the error go away, and opens the door to any account of the machine.',
       lessons: [

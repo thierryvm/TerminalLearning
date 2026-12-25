@@ -25,6 +25,14 @@ describe('serial link with the machine', () => {
     expect(got.mock.calls).toEqual([['r1', '<h1>Inétranet\ntwo'], ['r2', 'ok']]);
   });
 
+  it('throws away an answer that never ends', () => {
+    const got = vi.fn();
+    const read = createAnswerReader(got);
+    for (let i = 0; i < 200_000; i += 1) read(0);
+    for (const byte of new TextEncoder().encode('\n<r1 ok>')) read(byte);
+    expect(got).toHaveBeenCalledWith('r1', 'ok');
+  });
+
   it('uses the same two stand-in characters as the agent of the image', () => {
     expect(agent).toContain('\\x1f');
     expect(agent).toContain('\\x1e');
@@ -33,10 +41,10 @@ describe('serial link with the machine', () => {
 
 describe('messages of the frame', () => {
   it('accepts the known shapes only', () => {
-    for (const good of [{ type: 'ready' }, { type: 'progress', loaded: 1, total: 2 }, { type: 'answer', id: 1, text: 'ok' }]) {
+    for (const good of [{ type: 'ready' }, { type: 'answer', id: 1, text: 'ok' }]) {
       expect(isFromMachine(good)).toBe(true);
     }
-    for (const bad of [null, 'ready', {}, { type: 'start' }, { type: 'constructor' }, { type: 'progress', loaded: '1', total: 2 }, { type: 'answer', id: 1, text: {} }]) {
+    for (const bad of [null, 'ready', {}, { type: 'start' }, { type: 'constructor' }, { type: 'answer', id: 1, text: {} }]) {
       expect(isFromMachine(bad)).toBe(false);
     }
   });

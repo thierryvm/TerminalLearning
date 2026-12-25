@@ -5,6 +5,16 @@
 
 ---
 
+## 🔧 25 December 2026 — Three outages on a real Linux, ready but closed
+
+*The machine · system administration · French and English*
+
+**The challenge:** repairing a server cannot be learned on a simulated terminal. The morning trial had shown that a real Debian could start in a web page. It still had to become an honest exercise.
+
+**The decision:** one page, `/app/machine`, and three outages: a site that no longer starts, access denied to everyone, a backup that fails. The machine is locked inside the page, with no access to the site or the Internet. The check looks at the state of the server, never at the commands typed, and refuses false good ideas such as `chmod 777`. The exercise gives no certificate.
+
+**The impact:** the page is built and tested, but it stays closed until the image of the machine is published.
+
 ## 🧰 25 December 2026 — Your own Linux, safe to break
 
 *What next · system administration · French and English*

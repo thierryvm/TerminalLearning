@@ -3,11 +3,33 @@ import image from '@/lib/machine/image.json';
 import { isFromMachine, type ToMachine } from '@/lib/machine/messages';
 import { OUTAGES, type OutageId } from '@/lib/machine/outages';
 
-export const MACHINE_URL = `/vm/${image.version}/index.html`;
+const FOLDER = `/vm/${image.version}`;
+export const MACHINE_URL = `${FOLDER}/index.html`;
+/** The frame answers at once: past this, it could not be loaded. */
+const FRAME_MS = 30_000;
 /** A check reads a few files: past this, the machine is stuck or its link was cut. */
 const CHECK_MS = 60_000;
 
 export type MachineStatus = 'loading' | 'preparing' | 'ready' | 'failed';
+
+/**
+ * The saved machine, 28 MB. Read here and handed over: the frame has no origin,
+ * so the browser would download it again at each start.
+ */
+async function readState(signal: AbortSignal, onPercent: (percent: number) => void): Promise<ArrayBuffer> {
+  const response = await fetch(`${FOLDER}/state.bin.zst`, { signal });
+  if (!response.ok || !response.body) throw new Error(`HTTP ${response.status}`);
+  const parts: Uint8Array<ArrayBuffer>[] = [];
+  let size = 0;
+  for (const reader = response.body.getReader(); ;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    parts.push(value);
+    size += value.length;
+    onPercent(Math.min(100, Math.round((size / image.stateBytes) * 100)));
+  }
+  return new Blob(parts).arrayBuffer();
+}
 
 /** Drives the frame of the virtual machine: break it, then ask it whether it is repaired. */
 export function useMachine(outage: OutageId, onLeave: () => void) {
@@ -20,19 +42,32 @@ export function useMachine(outage: OutageId, onLeave: () => void) {
   useEffect(() => { leave.current = onLeave; }, [onLeave]);
 
   // The frame has no origin of its own (sandbox): `*` is the only target it can have. Nothing secret is sent.
-  const post = useCallback((message: ToMachine) => frame.current?.contentWindow?.postMessage(message, '*'), []);
+  const post = useCallback(
+    (message: ToMachine, transfer: Transferable[] = []) => frame.current?.contentWindow?.postMessage(message, '*', transfer),
+    [],
+  );
 
   useEffect(() => {
+    const download = new AbortController();
+    const fail = () => { if (!download.signal.aborted) setStatus('failed'); };
+    const state = readState(download.signal, setPercent);
+    state.catch(fail);
+    const silent = setTimeout(fail, FRAME_MS);
     const listen = ({ source, data }: MessageEvent<unknown>) => {
       if (!source || source !== frame.current?.contentWindow || !isFromMachine(data)) return;
-      if (data.type === 'loaded') post({ type: 'start', script: OUTAGES[outage].setup });
-      else if (data.type === 'progress') setPercent(data.total > 0 ? Math.min(100, Math.max(0, Math.round((data.loaded / data.total) * 100))) : 0);
+      if (data.type === 'loaded') {
+        clearTimeout(silent);
+        // A failed download is already told by `fail`.
+        void state.then((bytes) => post({ type: 'start', script: OUTAGES[outage].setup, state: bytes }, [bytes]), () => undefined);
+      }
       else if (data.type === 'leave') leave.current();
       else if (data.type !== 'answer') setStatus(data.type);
       else if (data.id === pending.current?.id) pending.current.done(data.text);
     };
     window.addEventListener('message', listen);
     return () => {
+      download.abort();
+      clearTimeout(silent);
       window.removeEventListener('message', listen);
       pending.current?.done(null);
     };

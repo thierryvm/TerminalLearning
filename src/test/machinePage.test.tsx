@@ -1,7 +1,7 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { HelmetProvider } from 'react-helmet-async';
 import { MemoryRouter } from 'react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MachinePage } from '@/app/components/machine/MachinePage';
 import { MACHINE_URL } from '@/app/components/machine/useMachine';
 import { LocaleProvider, type Locale } from '@/app/i18n/locale';
@@ -29,7 +29,11 @@ function start() {
 }
 
 describe('MachinePage', () => {
-  beforeEach(() => { ready.MACHINE_READY = true; });
+  beforeEach(() => {
+    ready.MACHINE_READY = true;
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(new Uint8Array(4))));
+  });
+  afterEach(() => { vi.unstubAllGlobals(); });
 
   it('stays closed while no image is published', () => {
     ready.MACHINE_READY = false;
@@ -51,14 +55,16 @@ describe('MachinePage', () => {
     const { post, say } = start();
     const button = screen.getByRole('button', { name: 'Vérifier la réparation' });
     await say({ type: 'loaded' });
-    expect(post).toHaveBeenLastCalledWith({ type: 'start', script: OUTAGES.config.setup }, '*');
-    await say({ type: 'progress', loaded: 1, total: 4 });
-    expect(screen.getByText('Téléchargement de la machine : 25 %')).toBeTruthy();
+    await waitFor(() => expect(post).toHaveBeenCalledOnce());
+    const [message, , transfer] = post.mock.calls[0] as unknown as [{ state: ArrayBuffer }, string, ArrayBuffer[]];
+    expect(message).toMatchObject({ type: 'start', script: OUTAGES.config.setup });
+    expect(message.state.byteLength).toBe(4);
+    expect(transfer).toEqual([message.state]);
     expect(button).toHaveProperty('disabled', true);
     await say({ type: 'ready' });
 
     fireEvent.click(button);
-    expect(post).toHaveBeenLastCalledWith({ type: 'run', id: 1, script: OUTAGES.config.check }, '*');
+    expect(post).toHaveBeenLastCalledWith({ type: 'run', id: 1, script: OUTAGES.config.check }, '*', []);
     await say({ type: 'answer', id: 1, text: 'stopped' });
     expect(screen.getByText(/ne tourne toujours pas/)).toBeTruthy();
     fireEvent.click(button);
@@ -84,6 +90,12 @@ describe('MachinePage', () => {
     expect(document.querySelector('iframe')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
     expect(document.querySelector('iframe')).not.toBeNull();
+  });
+
+  it('says so when the machine cannot be downloaded', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: 404 })));
+    start();
+    expect(await screen.findByRole('alert')).toBeTruthy();
   });
 
   it('gives the hints one by one, then a repair', () => {

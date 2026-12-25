@@ -6,7 +6,8 @@ A real Debian 12 that runs in the learner's browser ([v86](https://github.com/co
 |---|---|
 | `machine/image/` | The disk: `Dockerfile`, the agent that runs the page's scripts, the two services of the exercises |
 | `machine/state.mjs` | Starts the machine once and saves it awake |
-| `machine/build.sh` | Does both and packs the result |
+| `machine/check-outages.mjs` | Tries 27 good and bad repairs in the image, and compares the verdicts |
+| `machine/build.sh` | Does all three and packs the result |
 | `src/lib/machine/image.json` | Version, address and SHA-256 of the published image |
 | `src/lib/machine/outages.ts` | What breaks the machine and what checks the repair |
 | `src/lib/machine/player/` | The screen and the keyboard, in a sandboxed frame |
@@ -19,7 +20,7 @@ The image is not in git: 30 MB of files that change as a whole. While `published
 Docker, Python 3, `zstd` and Node 22.18 or later, on Linux or WSL 2:
 
 ```bash
-bash machine/build.sh             # about 5 minutes; ready for `npm run dev` on this computer
+bash machine/build.sh             # about 10 minutes; ready for `npm run dev` on this computer
 SOURCES=yes bash machine/build.sh # also packs the source code of the Debian packages
 ```
 
@@ -30,10 +31,14 @@ SOURCES=yes bash machine/build.sh # also packs the source code of the Debian pac
 3. Create the release `machine-<version>` of this repository with `machine-<version>.tar` **and** `machine-<version>-sources.tar`. The GPL asks for the sources to stay beside what is published.
 4. Copy the SHA-256 printed by the script into `image.json`, set `published` to `true`, open a pull request.
 
+If GitHub Releases is down and a fix must go online, set `published` to `false`: the site builds without the machine.
+
+Before the first opening, add a rate limit on `/vm/*/state.bin.zst` in the Vercel firewall (28 MB each, 100 GB a month on Hobby), wide enough for a school behind one address.
+
 Do it again at least every three months, for the Debian security fixes, and whenever v86 changes: a saved machine only wakes up in the version that saved it. Debian 12 for 32-bit processors gets fixes until 30 June 2028, and Debian 13 has no 32-bit kernel.
 
 ## What keeps it safe
 
-- The frame has `sandbox="allow-scripts"` and its own policy in `vercel.json`: no origin, no cookie, no storage of the site, no request outside this site, even if its address is opened alone.
+- The frame has `sandbox="allow-scripts"` and its own policy in `vercel.json`: no origin, no cookie, no storage of the site, no `fetch` outside this site, even if its address is opened alone.
 - The machine has no network card. The learner is root in it, so everything it says is checked by the page and shown as text.
 - A check returns one word. It gives no certificate and no progress: the learner could answer anything.

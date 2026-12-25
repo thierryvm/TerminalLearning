@@ -7,7 +7,38 @@ body {
   background: #0d1117;
 }
 
+body {
+  display: flex;
+  flex-direction: column;
+}
+
 #screen {
-  position: absolute;
-  inset: 8px;
+  flex: 1;
+  min-height: 0;
+  margin: 8px;
+  touch-action: none;
+}
+
+/* Keys a phone keyboard does not have. */
+#keys {
+  display: none;
+  overflow-x: auto;
+  border-top: 1px solid #30363d;
+}
+
+#keys button {
+  flex: none;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: #e6edf3;
+  font: 14px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@media (pointer: coarse) {
+  #keys {
+    display: flex;
+  }
 }

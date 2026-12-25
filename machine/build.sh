@@ -10,7 +10,7 @@ out=machine/out
 site=public/vm/$version
 tools=$out/v86
 # The commit of v86 0.5.504: its BIOS files and the two scripts that cut a disk into files.
-commit=77214eb
+commit=77214eb3ef647e0558ad79258270e17490cd8c98
 
 mkdir -p "$out"
 [ -d "$tools" ] || git clone -q https://github.com/copy/v86 "$tools"
@@ -29,6 +29,7 @@ docker run --rm tl-machine dpkg-query -W -f '${source:Package} ${source:Version}
 cp machine/NOTICE.txt "$out/image/" && cat "$out/sources.txt" >> "$out/image/NOTICE.txt"
 
 node machine/state.mjs "$out/image"
+node machine/check-outages.mjs "$out/image"
 rm -rf "$site" && mkdir -p "$site" && cp -r "$out/image/." "$site/"
 tar -cf "$out/machine-$version.tar" -C "$out/image" .
 sha256sum "$out/machine-$version.tar"

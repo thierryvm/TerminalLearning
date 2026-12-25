@@ -5,6 +5,16 @@
 
 ---
 
+## 🔧 25 décembre 2026 — Trois pannes sur un vrai Linux, prêtes mais fermées
+
+*La machine · administration système · français et anglais*
+
+**Le défi :** réparer un serveur ne s'apprend pas sur un terminal simulé. L'essai du matin avait montré qu'un vrai Debian pouvait démarrer dans une page web. Restait à en faire un exercice honnête.
+
+**La décision :** une page, `/app/machine`, et trois pannes : un site qui ne démarre plus, un accès refusé à tout le monde, une sauvegarde qui échoue. La machine est enfermée dans la page, sans accès au site ni à Internet. Le contrôle regarde l'état du serveur, jamais les commandes tapées, et refuse les fausses bonnes idées comme `chmod 777`. L'exercice ne donne aucune attestation.
+
+**L'impact :** la page est construite et testée, mais elle reste fermée tant que l'image de la machine n'est pas publiée.
+
 ## 🧰 25 décembre 2026 — Ton propre Linux, à casser sans risque
 
 *Et après · administration système · français et anglais*

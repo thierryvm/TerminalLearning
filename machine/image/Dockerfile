@@ -1,15 +1,18 @@
 # The disk of the virtual machine: Debian 12 for 32-bit processors, the only
 # kind v86 emulates. Built by machine/build.sh, see machine/README.md.
-FROM i386/debian:bookworm-slim
+FROM i386/debian:bookworm-slim@sha256:87fa5756330f51ed9521e8016d565d35c46ed4c492985f2d76d38ffe490da7c5
 
 RUN apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends \
-      linux-image-686 systemd-sysv dbus initramfs-tools iproute2 procps sudo nano less curl man-db nginx-light \
+      linux-image-686 systemd-sysv dbus initramfs-tools iproute2 procps sudo nano vim-tiny less curl man-db nginx-light \
  && rm -rf /var/lib/apt/lists/*
 
 # The learner's account: no password anywhere, the machine has no network and lives in one browser tab.
 RUN useradd -m -s /bin/bash eleve && passwd -d eleve && passwd -d root \
  && usermod -aG sudo,adm,systemd-journal eleve \
  && echo 'eleve ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/eleve
+
+# The lessons teach vim; the small one starts in the old vi mode.
+RUN ln -s vim.tiny /usr/bin/vim && printf 'set nocompatible backspace=indent,eol,start ruler\n' > /etc/vim/vimrc.tiny
 
 # The root file system comes from the page (9p over virtio).
 COPY boot-9p /etc/initramfs-tools/scripts/boot-9p

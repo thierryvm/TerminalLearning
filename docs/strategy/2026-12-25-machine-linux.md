@@ -1,6 +1,6 @@
-# Une vraie machine Linux : guide et essai
+# Une vraie machine Linux : guide, essai et pilote
 
-25 décembre 2026. Accord de Thierry pour le guide et un essai hors du site. Rien d'autre n'est décidé.
+25 décembre 2026. Accord de Thierry pour le guide et un essai hors du site. Le pilote est construit, mais **fermé** : sa mise en ligne attend l'accord de Thierry.
 
 ## Décisions
 
@@ -34,4 +34,23 @@ Isolation vérifiée : page en bac à sable, stockage du site inaccessible, requ
 - **Durée de vie** : v86 est limité au 32 bits, Debian 12 reçoit ses correctifs jusqu'au 30 juin 2028.
 - **Licences** : publier l'image oblige à fournir les sources des logiciels GPL.
 
-Avant toute mise en ligne : `security-auditor`, accord de Thierry, et un avenant à la règle du 1er octobre (« services qui tournent vraiment » hors périmètre).
+## Pilote : `/app/machine`
+
+Trois pannes pour l'Admin système : un réglage de nginx cassé, des droits trop fermés, un disque de sauvegarde plein. Fabrication et sécurité : [`machine/README.md`](../../machine/README.md).
+
+- **Une page à part**, pas une leçon : 30 Mo ne se téléchargent qu'après un clic, et l'exercice ne compte ni dans la progression ni dans l'attestation.
+- **Le contrôle juge l'état du serveur**, pas les commandes tapées. Il refuse `chmod 777`, nginx lancé en `root` et une ancienne sauvegarde effacée.
+- **Les indices nomment l'outil ou l'endroit**, jamais la ligne à taper. Une réparation complète reste derrière un dernier bouton.
+- **27 réparations, bonnes et mauvaises**, sont rejouées dans la vraie image à chaque fabrication (`machine/check-outages.mjs`), dont une copie `.bak` oubliée à côté du réglage et de fausses sauvegardes.
+- **La page télécharge l'image, pas l'iframe** : une iframe sans origine n'a pas de cache, et chaque relance aurait repris 28 Mo du quota Vercel.
+- **256 Mo de mémoire** : avec 128 Mo, `systemctl daemon-reload` échoue.
+
+| Mesure, Chromium | Seuil | Résultat |
+| --- | --- | --- |
+| Téléchargé au démarrage | 40 Mo | environ 29 Mo |
+| Démarrage sans ralentissement | 20 s | environ 4 s |
+| Démarrage, processeur ralenti 4 fois | 20 s | 9 à 14 s selon la panne |
+
+**Avenant à la règle du 1er octobre.** Un service qui tourne vraiment restait hors périmètre. Il ne l'est plus dans cette page seulement : le terminal des leçons reste un simulateur, et les outils de métier restent sur des labos externes.
+
+Avant d'ouvrir : accord de Thierry, image et sources publiées dans une release GitHub, limite de débit Vercel sur l'image (28 Mo par premier lancement, 100 Go par mois offerts), essai sur un vrai iPhone.
