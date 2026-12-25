@@ -91,6 +91,9 @@ const MachinePage = lazyWithRetry(() =>
 const NextSteps = lazyWithRetry(() =>
   import('./components/NextSteps').then(({ NextSteps }) => ({ default: NextSteps }))
 );
+const ReelTips = lazyWithRetry(() =>
+  import('./components/ReelTips').then(({ ReelTips }) => ({ default: ReelTips }))
+);
 const ClassGuide = lazyWithRetry(() =>
   import('./components/ClassGuide').then(({ ClassGuide }) => ({ default: ClassGuide }))
 );
@@ -131,6 +134,7 @@ export const router = createBrowserRouter([
       { path: '/parcours/:pathSlug', Component: CareerPathPage },
       { path: '/et-apres', Component: NextSteps },
       { path: '/guide-enseignant', Component: ClassGuide },
+      { path: '/reels', Component: ReelTips },
       { path: '/attestation/:certificateId', Component: CertificatePage },
       // The same pages in English: one entry here and one in i18n/paths.ts per translated page.
       {
@@ -142,6 +146,7 @@ export const router = createBrowserRouter([
           { path: 'parcours/:pathSlug', Component: CareerPathPage },
           { path: 'et-apres', Component: NextSteps },
           { path: 'guide-enseignant', Component: ClassGuide },
+          { path: 'reels', Component: ReelTips },
           { path: 'privacy', Component: PrivacyPolicy },
           { path: 'story', Component: Story },
           { path: 'changelog', Component: ChangelogEn },
