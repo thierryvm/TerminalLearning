@@ -78,9 +78,9 @@ Un cours Moodle ne se relie qu'à une classe de la même école. Les enseignants
 Deux codes au hasard, envoyés par e-mail, qui reviennent ensemble par « Aide & feedback » **depuis le compte à nommer** :
 
 1. le premier à l'adresse officielle de l'école, avec le nom et l'adresse du compte à nommer : l'école est d'accord ;
-2. le second à l'adresse du compte : la personne lit bien cette boîte. Lui demander, dans ce message, de passer par « Mot de passe oublié ? » avant de répondre : le mot de passe change, et toute autre personne connectée à ce compte est mise dehors. Le panneau montre la date de la dernière connexion : elle doit être plus récente que l'envoi du code.
+2. le second à l'adresse du compte : la personne lit bien cette boîte. Lui demander, dans ce message, de passer par « Mot de passe oublié ? » avant de répondre : le mot de passe change, et toute autre personne connectée à ce compte est mise dehors, au plus tard une heure après. Attendre cette heure avant de nommer. Le panneau montre la date de la dernière connexion : elle doit être plus récente que l'envoi du code.
 
-Une adresse confirmée ne suffit pas : un élève a pu créer un compte avec l'adresse d'un enseignant, qui aurait confirmé sans comprendre. L'élève connaît alors le mot de passe mais ne lit pas la boîte ; l'enseignant lit la boîte mais ne connaît pas le mot de passe. Nos e-mails demandent le mot de passe avant de confirmer (`src/app/components/auth/NewPassword.tsx`), mais des comptes plus anciens ont été confirmés sans cela : le mot de passe refait couvre tous les cas.
+Une adresse confirmée ne suffit pas : un élève a pu créer un compte avec l'adresse d'un enseignant, qui aurait confirmé sans comprendre. L'élève connaît alors le mot de passe mais ne lit pas la boîte ; l'enseignant lit la boîte mais ne connaît pas le mot de passe. Nos e-mails demandent le mot de passe avant de confirmer (`src/app/components/auth/NewPassword.tsx`), mais des comptes plus anciens ont été confirmés sans cela : refaire le mot de passe met fin à cet accès. S'il est impossible à refaire, ne pas nommer : quelqu'un a peut-être verrouillé le compte.
 
 Une exception, refusée par le panneau et par la base : un compte qui s'ouvre de plusieurs façons (mot de passe, Google, GitHub). Chacun pourrait y entrer de son côté. Demander un compte neuf avec une autre adresse, ou l'effacement de celui-ci.
 

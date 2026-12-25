@@ -9,6 +9,8 @@ import { peekReturnTo, setReturnTo } from './returnToStorage';
  */
 const LANGUAGE_KEY = 'auth_recovery_lang';
 const DESTINATION_KEY = 'auth_recovery_to';
+/** The computer may serve someone else after that. */
+const DESTINATION_MS = 60 * 60 * 1000;
 
 function write(key: string, value: string | null): void {
   if (typeof window === 'undefined') return;
@@ -32,14 +34,17 @@ function read(key: string): string | null {
 /** Each request replaces what the previous one left. */
 export function rememberEmailReturn(locale: Locale): void {
   write(LANGUAGE_KEY, locale);
-  write(DESTINATION_KEY, peekReturnTo());
+  const page = peekReturnTo();
+  // A Moodle launch lives in its own tab: the new one could not go on with it.
+  const kept = page && !page.startsWith('/app/lti');
+  write(DESTINATION_KEY, kept ? `${Date.now()} ${page}` : null);
 }
 
 /** Gives that page to this tab, once. It is validated when read (returnToStorage). */
 export function takeEmailDestination(): void {
-  const destination = read(DESTINATION_KEY);
+  const [at, page] = (read(DESTINATION_KEY) ?? '').split(' ');
   write(DESTINATION_KEY, null);
-  if (destination) setReturnTo(destination);
+  if (page && Date.now() - Number(at) < DESTINATION_MS) setReturnTo(page);
 }
 
 /** Language of the page asked from; on another device, the browser's own. */

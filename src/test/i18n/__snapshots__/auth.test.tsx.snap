@@ -76,6 +76,7 @@ exports[`sign-in and help: every text has its English > leaves every French word
       "hide": "Masquer",
       "none": "Ce compte n’a pas de mot de passe, et celui que tu viens d’écrire n’est pas gardé : on y entre avec GitHub ou Google. La prochaine fois, utilise ce bouton.",
       "noneTitle": "Te voilà de retour",
+      "notMine": "Ce n’est pas mon compte : me déconnecter",
       "recovery": {
         "button": "Enregistrer",
         "intro": "Il remplacera l’ancien, et tes autres appareils seront déconnectés.",

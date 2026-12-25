@@ -53,6 +53,7 @@ export interface AuthCopy {
     continue: string;
     noneTitle: string;
     none: string;
+    notMine: string;
   };
   failedLink: {
     title: string;
@@ -163,6 +164,7 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       continue: 'Continuer',
       noneTitle: 'Te voilà de retour',
       none: 'Ce compte n’a pas de mot de passe, et celui que tu viens d’écrire n’est pas gardé : on y entre avec GitHub ou Google. La prochaine fois, utilise ce bouton.',
+      notMine: 'Ce n’est pas mon compte : me déconnecter',
     },
     failedLink: {
       title: 'Ce lien n’est plus valable',
@@ -273,6 +275,7 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       continue: 'Continue',
       noneTitle: 'Welcome back',
       none: 'This account has no password, and the one you have just typed is not kept: you sign in with GitHub or Google. Next time, use that button.',
+      notMine: 'This is not my account: sign out',
     },
     failedLink: {
       title: 'This link is no longer valid',

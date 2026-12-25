@@ -126,7 +126,7 @@ describe('the link of our emails', () => {
   });
 
   it('asks for the password even in the browser where the account was created, then goes back to the class', async () => {
-    localStorage.setItem('auth_recovery_to', '/app/join?code=0a1b2c3d4e5f');
+    localStorage.setItem('auth_recovery_to', `${Date.now()} /app/join?code=0a1b2c3d4e5f`);
     const where = await open(link('signup'));
     await type('signup');
     fireEvent.click(await screen.findByRole('button', { name: T.password.continue }));
@@ -162,6 +162,50 @@ describe('the link of our emails', () => {
     answers['/verify'] = () => json({ code: 'otp_expired', message: 'x' }, 403);
     await type('recovery');
     expect(await screen.findByRole('heading', { name: T.failedLink.title })).toHaveFocus();
+  });
+
+  it('asks again when the page is reloaded before the password is saved', async () => {
+    await open(link('signup'));
+    answers['/user'] = () => json({ code: 'weak_password', message: 'x' }, 422);
+    await type('signup');
+    await screen.findByRole('alert');
+    delete answers['/user'];
+    const reload = async () => {
+      cleanup();
+      vi.resetModules();
+      return open('/auth/callback');
+    };
+    await reload();
+    await type('recovery');
+    await screen.findByRole('heading', { name: T.password.recovery.savedTitle });
+    expect(sent('/verify')).toHaveLength(1);
+    const where = await reload();
+    await waitFor(() => expect(where()).toBe('/app'));
+  });
+
+  it("still asks after the service's own link, which opens the account by itself", async () => {
+    localStorage.setItem('sb-localhost-auth-token-code-verifier', JSON.stringify('verifier/recovery'));
+    await open('/auth/callback?code=abc');
+    await type('recovery');
+    expect(await screen.findByRole('heading', { name: T.password.recovery.savedTitle })).toHaveFocus();
+  });
+
+  it('does not pass off a session that ended as a saved password', async () => {
+    await open(link('signup'));
+    answers['/user'] = () => json({ code: 'session_not_found', message: 'x' }, 403);
+    await type('signup');
+    expect(await screen.findByRole('heading', { name: T.failedLink.title })).toHaveFocus();
+  });
+
+  it.each([
+    ['too old', `${Date.now() - 2 * 3_600_000} /app/join?code=0a1b2c3d4e5f`],
+    ['without a date', '/app/join?code=0a1b2c3d4e5f'],
+  ])('leaves aside the page of someone who used this computer before (%s)', async (_case, stored) => {
+    localStorage.setItem('auth_recovery_to', stored);
+    const where = await open(link('signup'));
+    await type('signup');
+    fireEvent.click(await screen.findByRole('button', { name: T.password.continue }));
+    await waitFor(() => expect(where()).toBe('/app'));
   });
 
   it('does not claim that the other devices are signed out when that failed', async () => {
@@ -217,6 +261,35 @@ describe('two people on one computer', () => {
     await type('recovery');
     expect(await screen.findByText('camille@example.test')).toBeInTheDocument();
     expect(screen.queryByText(T.password.replaces('noa@example.test'))).toBeNull();
+  });
+
+  it('lets the visitor out of an account that is not theirs', async () => {
+    const where = await open(link('signup'));
+    await type('signup');
+    fireEvent.click(await screen.findByRole('button', { name: T.password.notMine }));
+    await waitFor(() => expect(where()).toBe('/'));
+    await waitFor(() => expect(localStorage.getItem('sb-localhost-auth-token')).toBeNull());
+  });
+
+  it('forgets a link left on screen too long', async () => {
+    await open(link('recovery'));
+    await screen.findByLabelText(T.password.recovery.label);
+    const later = Date.now() + 16 * 60_000;
+    vi.spyOn(Date, 'now').mockImplementation(() => later);
+    await type('recovery');
+    expect(await screen.findByRole('heading', { name: T.failedLink.title })).toBeInTheDocument();
+    expect(sent('/verify')).toEqual([]);
+  });
+
+  it('signs out when the account was opened and the password never typed', async () => {
+    await open(link('recovery'));
+    answers['/user'] = () => json({ code: 'weak_password', message: 'x' }, 422);
+    await type('recovery');
+    await screen.findByRole('alert');
+    const later = Date.now() + 16 * 60_000;
+    vi.spyOn(Date, 'now').mockImplementation(() => later);
+    await type('recovery');
+    await waitFor(() => expect(localStorage.getItem('sb-localhost-auth-token')).toBeNull());
   });
 
   it('never changes the password of someone who has just signed in from another tab', async () => {
@@ -353,9 +426,16 @@ describe('asking for the link', () => {
     sessionStorage.setItem('auth_return_to', '/app/join?code=0a1b2c3d4e5f');
     await ask();
     await screen.findByText(T.reset.sentIfAccount);
-    expect(localStorage.getItem('auth_recovery_to')).toBe('/app/join?code=0a1b2c3d4e5f');
+    expect(localStorage.getItem('auth_recovery_to')).toMatch(/^\d+ \/app\/join\?code=0a1b2c3d4e5f$/);
     cleanup();
     sessionStorage.clear();
+    await ask();
+    await screen.findByText(T.reset.sentIfAccount);
+    expect(localStorage.getItem('auth_recovery_to')).toBeNull();
+  });
+
+  it('does not keep a Moodle launch, which only its own tab can finish', async () => {
+    sessionStorage.setItem('auth_return_to', '/app/lti');
     await ask();
     await screen.findByText(T.reset.sentIfAccount);
     expect(localStorage.getItem('auth_recovery_to')).toBeNull();
