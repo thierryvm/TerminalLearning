@@ -3188,6 +3188,8 @@ function applyArchive(state: TerminalState, result: ArchiveResult, env: Terminal
   const refuse = (path: string, why: string) => { errors.push({ text: refused?.(path, why) ?? `${path}: ${why}`, type: 'error' }); };
   // What an account takes out of an archive is its own; root keeps the owners.
   const owned = (entry: { owner: string; group: string }) => (runningAsRoot ? { owner: entry.owner, group: entry.group } : { owner: state.user, group: state.user });
+  // Folders get their own mode once everything is out, as tar and unzip do: a read-only one still fills up.
+  const sealed: { made: DirectoryNode; permissions: string }[] = [];
   for (const { path, entry } of writes) {
     // A file really called `~` stays where it is taken out.
     const place = resolvePath(state, path === entry.name && path.startsWith('~') ? `./${path}` : path);
@@ -3199,19 +3201,22 @@ function applyArchive(state: TerminalState, result: ArchiveResult, env: Terminal
       const there: FSNode | undefined = folder.children[name];
       if (isLast && !isFolder) {
         if (there?.type === 'directory') why = 'Is a directory';
-        else if (writeRefused(state, there ?? folder, env)) why = 'Permission denied';
+        // An old file is taken away and written again: its folder decides, not its own mode.
+        else if (writeRefused(state, folder, env)) why = 'Permission denied';
         else folder.children[name] = { ...makeFile(charge(entry.content ?? '')), permissions: entry.permissions, ...owned(entry) };
         break;
       }
       if (there?.type === 'file') { why = isLast ? 'File exists' : 'Not a directory'; break; }
       if (there) { folder = there; continue; }
       if (writeRefused(state, folder, env)) { why = 'Permission denied'; break; }
-      const made: DirectoryNode = { ...makeDir({}), ...owned(entry), ...(isLast ? { permissions: entry.permissions } : {}) };
+      const made: DirectoryNode = { ...makeDir({}), ...owned(entry) };
+      if (isLast) sealed.push({ made, permissions: entry.permissions });
       folder.children[name] = made;
       folder = made;
     }
     if (why) refuse(path, why);
   }
+  for (const { made, permissions } of sealed) made.permissions = permissions;
   return { lines: [...lines, ...errors], newState: { ...state, root }, status: errors.length ? status || (env === 'linux' ? 2 : 1) : status };
 }
 

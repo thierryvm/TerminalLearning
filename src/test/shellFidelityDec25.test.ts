@@ -81,3 +81,19 @@ describe('PowerShell', () => {
     expect(last('windows', 'Get-Content documents/notes.txt | Select-String mes -CaseSensitive')).toEqual([]);
   });
 });
+
+describe('archives with read-only files and folders', () => {
+  const archive = ['mkdir src', 'mkdir src/ro', 'touch src/ro/f', 'touch src/k', 'chmod 444 src/k', 'chmod 555 src/ro', 'tar -cf a.tar -C src .', 'mkdir o', 'tar -xf a.tar -C o'];
+
+  it('fills a read-only folder before sealing it', () => {
+    expect(last('linux', ...archive)).toEqual([]);
+    expect(last('linux', ...archive, 'ls o/ro')).toEqual(['f']);
+    expect(last('linux', ...archive, 'touch o/ro/new')).toEqual(["touch: cannot touch 'o/ro/new': Permission denied"]);
+  });
+
+  it('replaces a read-only file, but not one held by a read-only folder', () => {
+    const again = last('linux', ...archive, 'tar -xf a.tar -C o');
+    expect(again.join('\n')).toContain('ro/f');
+    expect(again.join('\n')).not.toMatch(/\bk:/);
+  });
+});

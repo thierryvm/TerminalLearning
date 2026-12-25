@@ -940,6 +940,10 @@ Puis Thierry a posé les questions qui comptent. Comment sait-on que c'est vraim
 
 Thierry voulait que chacun sache quoi faire, quand et pourquoi. On a donc traversé le site en élève puis en enseignant. Le guide de l'enseignant était clair. Le devoir de l'élève, lui, attendait sagement dans son profil, là où personne ne va le matin. Il est maintenant en haut du tableau de bord.
 
+### Le terminal qui disait toujours oui (25 décembre 2026)
+
+L'audit a posé les mêmes questions au simulateur et à un vrai shell. Après `chmod 000`, le vrai refusait tout, le nôtre continuait d'écrire. C'était un raccourci assumé, noté dans le code. Il ne tient plus dès qu'une leçon apprend à retirer un droit. La relecture a ensuite montré le piège suivant : en disant non partout, on cassait l'extraction des archives. Les réponses sont venues de `tar` et `unzip` eux-mêmes.
+
 ---
 
 ## Épilogue ouvert

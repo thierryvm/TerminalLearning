@@ -5,6 +5,16 @@
 
 ---
 
+## 🔐 25 décembre 2026 — Un terminal qui dit non comme un vrai
+
+*Terminal · Linux, macOS et Windows*
+
+**Le défi :** après `chmod 000`, on écrivait encore dans son propre fichier. Une leçon sur les permissions ne servait donc à rien une fois mise à l'épreuve. `ping` sous Linux répondait comme sur un Mac.
+
+**La décision :** vos propres permissions comptent désormais, pour écrire, lire, copier, entrer dans un dossier et lancer un script. Les attendus viennent d'un vrai shell Linux et d'un vrai PowerShell. macOS suit ses messages habituels, sans avoir été rejoué sur un Mac.
+
+**L'impact :** `ping` Linux, les options inconnues de `uname`, `date` et `whoami`, `git -v`, `$HOME` et `Select-String -CaseSensitive` se comportent enfin comme prévu.
+
 ## 🗺️ 25 décembre 2026 — Savoir quoi faire, et dans quel ordre
 
 *Audit complet · élèves et enseignants · français et anglais*

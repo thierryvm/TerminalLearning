@@ -940,6 +940,10 @@ Then Thierry asked the questions that matter. How do we know it is really a teac
 
 Thierry wanted everyone to know what to do, when and why. So we walked through the site as a student, then as a teacher. The teacher's guide was clear. The student's assignment sat quietly on the profile page, where nobody goes in the morning. It is now at the top of the dashboard.
 
+### The terminal that always said yes (25 December 2026)
+
+The audit asked the simulator and a real shell the same questions. After `chmod 000`, the real one refused everything, ours kept writing. It was a deliberate shortcut, noted in the code. It stops holding as soon as a lesson teaches you to remove a right. The review then showed the next trap: by saying no everywhere, we broke archive extraction. The answers came from `tar` and `unzip` themselves.
+
 ---
 
 ## Open epilogue
