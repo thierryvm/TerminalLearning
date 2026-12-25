@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router';
-import { ArrowLeft, Shield, ArrowUp } from 'lucide-react';
+import { ArrowLeft, Shield } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
+import { ScrollToTop } from './ScrollToTop';
 import { Button } from './ui/button';
 import { AnalyticsOptOut } from './AnalyticsOptOut';
 import { usePageSEO } from '../hooks/useLessonSEO';
@@ -21,18 +22,11 @@ export function PrivacyPolicy() {
   const navigate = useNavigate();
   const locale = useLocale();
   const t = PRIVACY_COPY[locale];
-  const [showScrollTop, setShowScrollTop] = useState(false);
   usePageSEO({
     ...t.seo,
     path: localizePath('/privacy', locale),
   });
   useAlternates('/privacy');
-
-  useEffect(() => {
-    const onScroll = () => setShowScrollTop(window.scrollY > 600);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   // The page is loaded on demand, after the browser looked for the anchor (/privacy#analytics).
   useEffect(() => {
@@ -203,20 +197,7 @@ export function PrivacyPolicy() {
       </footer>
 
       {/* ── SCROLL TO TOP ───────────────────────────────────────── */}
-      {showScrollTop && (
-        <Button
-          variant="floating"
-          size="icon-round"
-          onClick={() => {
-            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
-          }}
-          aria-label={t.scrollTop}
-          className="fixed right-6 bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-50 w-11 h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
-        >
-          <ArrowUp size={18} aria-hidden="true" />
-        </Button>
-      )}
+      <ScrollToTop label={t.scrollTop} />
     </div>
   );
 }

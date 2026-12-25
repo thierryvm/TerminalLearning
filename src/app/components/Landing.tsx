@@ -5,10 +5,11 @@ import { FadeIn } from './landing/FadeIn';
 import {
   Terminal, ChevronRight, BookOpen,
   CheckCircle2, Zap, Clock, Star, Heart,
-  Compass, Monitor, LogIn, Share2, Check, Download, ArrowUp, GraduationCap,
+  Compass, Monitor, LogIn, Share2, Check, Download, GraduationCap,
   ArrowRight,
 } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
+import { ScrollToTop } from './ScrollToTop';
 import { Github } from '@/app/components/icons/GithubIcon';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { useLandingAlternates } from '../hooks/useLandingAlternates';
@@ -110,16 +111,9 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
   const [shared, setShared] = useState(false);
   const { isInstalled } = usePWAInstall();
   const [showPWAModal, setShowPWAModal] = useState(false);
-  const [showScrollTop, setShowScrollTop] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
 
   useLandingAlternates();
-
-  useEffect(() => {
-    const onScroll = () => setShowScrollTop(window.scrollY > 600);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   // THI-235 Sprint 2.A étape 2.bis — open LoginModal automatically when a
   // guest is redirected here from a role-gated route (RequireRole/RequireAuth
@@ -823,17 +817,7 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
       </main>
 
       {/* ── SCROLL TO TOP ───────────────────────────────────────── */}
-      {showScrollTop && (
-        <Button
-          variant="floating"
-          size="icon-round"
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          aria-label={t.scrollTop}
-          className="fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] right-6 z-50"
-        >
-          <ArrowUp size={18} />
-        </Button>
-      )}
+      <ScrollToTop label={t.scrollTop} />
 
       {/* ── FOOTER ──────────────────────────────────────────────── */}
       <footer className="border-t border-[var(--github-border-secondary)] px-6 py-8 pb-[max(2rem,env(safe-area-inset-bottom))]">
