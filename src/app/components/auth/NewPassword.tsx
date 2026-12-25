@@ -38,9 +38,9 @@ async function whoIsHere(): Promise<string | null> {
 /**
  * The page our emails open. The password comes first, and the link is used only
  * once it is typed: someone may have created this account with an address that
- * is not theirs, and would get in with their own password from the moment it is
- * confirmed. For the same reason nobody is excused from typing it, not even in
- * the browser where the account was created: computers are shared.
+ * is not theirs. The database erases the password given then as soon as the
+ * address is confirmed (migration 064), so everybody types one here, even in the
+ * browser where the account was created: computers are shared.
  */
 export function NewPassword({ link, opened, signedInAs, onDone, onRefused, onLeave }: NewPasswordProps) {
   const { password: t, errors } = AUTH_COPY[useLocale()];

@@ -4,7 +4,7 @@ import type { Database } from '../../app/types/database';
 /**
  * The account a link received by email has opened in this tab, whose password is
  * still to be typed. Kept for the tab, so that reloading the page asks again:
- * until then, a password given by someone else would still work.
+ * without one, the visitor could not sign in the next time.
  */
 const KEY = 'auth_password_due';
 

@@ -17,6 +17,8 @@ French first, then English, in one message: Supabase keeps one template per emai
 - school mailboxes open links to check them, which would use it up. Ours waits for a press on a button;
 - ours asks for the password first, and confirms the account with it (`NewPassword.tsx`). With Supabase's link, someone who signed up with another person's address could get in as soon as that person confirmed.
 
+Migration 064 closes the last gap: confirming the address erases the password given at sign-up, in the same database statement. If the page is closed before the new one is saved, nobody can sign in with a password, and "Mot de passe oublié ?" gives the owner a new one. The same goes for an account confirmed by hand from the dashboard after a sign-up on the site. Order for a first installation: the site, then the templates, then the migration.
+
 ## Change a text
 
 1. Edit the file here. `src/test/emailTemplates.test.ts` checks it.

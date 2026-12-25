@@ -33,6 +33,7 @@ Parcours : « Mot de passe oublié ? » dans la fenêtre de connexion → e-mail
 | Un lien refusé moins d'une heure après la demande, ou seulement sur un autre appareil | Les modèles d'e-mails de Supabase sont revenus à `{{ .ConfirmationURL }}` | Recoller ceux de `supabase/email-templates/` |
 | Rien ne s'affiche comme erreur, mais aucun e-mail | Compte inexistant, lien déjà envoyé il y a moins d'une minute, ou envoi en panne : l'écran répond toujours la même chose, exprès | Vérifier l'adresse et les courriers indésirables, puis Supabase → Authentication → Logs |
 | Le lien ouvre l'accueil au lieu de la page | Page rechargée avant l'envoi du mot de passe : le jeton ne reste qu'en mémoire | Recliquer sur le lien de l'e-mail |
+| Adresse confirmée, mais aucun mot de passe ne marche | Page fermée avant d'enregistrer : le premier mot de passe s'efface quand l'adresse est confirmée (migration 064). Pareil si le compte est confirmé à la main depuis Supabase | « Mot de passe oublié ? » |
 | « Te voilà de retour », sans champ de mot de passe | Compte GitHub ou Google, sans mot de passe | Utiliser le bouton GitHub ou Google |
 | Aucun e-mail pour personne | Envoi en panne, ou limite atteinte (100 e-mails par jour chez Resend, limite horaire chez Supabase) | Supabase → Authentication → Logs, puis Resend → Emails, puis réglages SMTP |
 
