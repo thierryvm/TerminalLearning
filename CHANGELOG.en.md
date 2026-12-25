@@ -5,6 +5,16 @@
 
 ---
 
+## 💳 25 December 2026 — How much is left on my key?
+
+*AI tutor · settings · French and English*
+
+**The challenge:** learners pay for the AI tutor with their own key. To know what was already spent, they had to leave the site and look for the right page at the provider.
+
+**The decision:** a “See what is left” button in the AI settings, for an OpenRouter key. It shows the amount spent and what is left under the limit of the key. OpenRouter does not give the credit of the whole account to an ordinary key, and Anthropic only gives it on its own site: a link leads there, rather than asking the learner for an administrator key.
+
+**The impact:** nothing is sent before the click. The key then goes from the browser to OpenRouter, without passing through our servers, and tests guard this. An encrypted key asks for its passphrase again, and the passphrase is not kept.
+
 ## 🇪🇺 25 December 2026 — “You are talking to an AI”
 
 *AI tutor · European regulation on AI · French and English*

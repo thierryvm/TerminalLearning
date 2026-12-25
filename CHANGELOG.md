@@ -5,6 +5,16 @@
 
 ---
 
+## 💳 25 décembre 2026 — Combien reste-t-il sur ma clé ?
+
+*Tuteur IA · paramètres · français et anglais*
+
+**Le défi :** l'élève paie le tuteur IA avec sa propre clé. Pour savoir ce qui était déjà dépensé, il fallait quitter le site et chercher la bonne page chez le fournisseur.
+
+**La décision :** un bouton « Voir ce qu'il reste » dans les paramètres IA, pour une clé OpenRouter. Il affiche le montant utilisé et ce qu'il reste sous le plafond de la clé. OpenRouter ne donne pas le crédit du compte entier à une clé ordinaire, et Anthropic ne le donne que sur son site : un lien y mène, plutôt que de demander à l'élève une clé d'administrateur.
+
+**L'impact :** rien ne part avant le clic. La clé va alors du navigateur à OpenRouter, sans passer par nos serveurs, et des tests le gardent. Une clé chiffrée redemande sa phrase de passe, qui n'est pas conservée.
+
 ## 🇪🇺 25 décembre 2026 — « Tu parles à une IA »
 
 *Tuteur IA · règlement européen sur l'IA · français et anglais*

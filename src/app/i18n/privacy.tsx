@@ -222,6 +222,7 @@ const fr = {
       <>Un contexte statique de la plateforme (modules, leçons, parcours métier, fonctionnement du terminal simulé — pas de progression personnelle).</>,
       <>Le contexte de la leçon en cours si tu poses la question depuis une leçon (environnement choisi, titre, théorie et énoncé de l'exercice, des données publiques du programme ; ni tes commandes, ni tes essais).</>,
       <>La question que tu tapes, et les derniers messages de la conversation en cours (questions et réponses), pour garder le fil.</>,
+      <>En dehors des questions : si tu demandes le crédit de ta clé OpenRouter dans les paramètres, ta clé est envoyée à OpenRouter, et rien d'autre.</>,
     ] as ReactNode[],
     notSentTitle: (<>Données <em>non</em> envoyées</>) as ReactNode,
     notSent: [
@@ -538,6 +539,7 @@ const en: PrivacyCopy = {
       <>Static context about the platform (modules, lessons, career paths, how the simulated terminal works — no personal progress).</>,
       <>The context of the current lesson if you ask the question from a lesson (chosen environment, title, theory and exercise statement, public curriculum data; neither your commands nor your attempts).</>,
       <>The question you type, and the latest messages of the current conversation (questions and answers), to keep the thread.</>,
+      <>Apart from questions: if you ask for the credit of your OpenRouter key in the settings, your key is sent to OpenRouter, and nothing else.</>,
     ],
     notSentTitle: <>Data <em>not</em> sent</>,
     notSent: [

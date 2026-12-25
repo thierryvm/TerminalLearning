@@ -12,8 +12,9 @@
  *  - actions: edit a key (mounts AiKeySetup inline), forget a key,
  *    revoke consent
  *
- * No data ever leaves the browser from this page — every action is a
- * local read or local write. The consent revocation button calls
+ * One action leaves the browser, and only on a click: `AiKeyBudget` asks
+ * OpenRouter what is left on the key. Every other action is a local read
+ * or a local write. The consent revocation button calls
  * `useAiTutor.revokeConsent` which removes the JSON record from
  * localStorage; the next AI tutor open re-prompts.
  *
@@ -56,6 +57,7 @@ import {
 import { useLocale } from '../i18n/locale';
 import { localizePath } from '../i18n/paths';
 import { PageHeading, TileHeading } from './PageHeading';
+import { AiKeyBudget } from './ai/AiKeyBudget';
 import { AiKeySetup } from './ai/AiKeySetup';
 
 const PROVIDERS: readonly Provider[] = ['openrouter', 'anthropic', 'openai', 'gemini'];
@@ -110,6 +112,8 @@ export function AiSettings() {
   const t = AI_SETTINGS_COPY[locale];
   const [statuses, setStatuses] = useState<readonly ProviderStatus[]>([]);
   const [consent, setConsent] = useState<ConsentRecord | null>(null);
+  /** Changes when a key is saved, so an amount read with the old key goes away. */
+  const [keyRevision, setKeyRevision] = useState(0);
   const [editingProvider, setEditingProvider] = useState<Provider | null>(null);
   /** Provider whose last model choice could not be stored (storage blocked). */
   const [modelSaveError, setModelSaveError] = useState<Provider | null>(null);
@@ -164,6 +168,7 @@ export function AiSettings() {
 
   const onSavedFromEditor = useCallback(async () => {
     setEditingProvider(null);
+    setKeyRevision((n) => n + 1);
     await refresh();
   }, [refresh]);
 
@@ -279,6 +284,13 @@ export function AiSettings() {
                     )}
                   </div>
                 </div>
+                {s.configured && (
+                  <AiKeyBudget
+                    key={`${s.provider}-${keyRevision}`}
+                    provider={s.provider}
+                    encrypted={s.encrypted}
+                  />
+                )}
                 {getModelChoices(s.provider).length > 0 && (
                   <fieldset className="mt-3 min-w-0">
                     <legend className="text-xs text-[var(--github-text-secondary)]">
