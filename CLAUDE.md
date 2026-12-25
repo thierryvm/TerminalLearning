@@ -103,7 +103,7 @@ Règle permanente de Thierry, à appliquer sans qu'il la redemande.
 - À chaque PR, chercher (`grep` du chiffre, du nom, de la commande) ce que le changement rend faux ailleurs et le corriger dans la même PR, en français et en anglais.
 - Un chiffre ajouté dans un texte public reçoit son test, ou ne s'écrit pas. Quand un test de compteur échoue, corriger le texte, pas le test.
 - Ce qu'aucun test ne voit (statuts, promesses, captures) se relit à l'œil avant la PR.
-- Mettre à jour `CHANGELOG.md` et `STORY.md`, avec leurs jumeaux anglais, à chaque livraison ou décision qui compte.
+- Mettre à jour `CHANGELOG.md` et `STORY.md`, avec leurs jumeaux anglais, à chaque livraison ou décision qui compte. Même chose pour le README et les roadmaps dès qu'un statut change, sans attendre que Thierry le demande (24 décembre 2026). La CI le contrôle : `.claude/rules/public-content.md`.
 
 ## Base de données
 
