@@ -127,6 +127,7 @@ export function NewPassword({ link, opened, signedInAs, onDone, onRefused, onLea
     if (!hasPassword(account)) {
       setPasswordDue(null);
       setPassword('');
+      setSaving(false);
       setSaved('none');
       return;
     }
@@ -142,11 +143,13 @@ export function NewPassword({ link, opened, signedInAs, onDone, onRefused, onLea
     setPassword('');
     // Whoever knew the old password may still be signed in somewhere.
     const { error: stillOpen } = await supabase.auth.signOut({ scope: 'others' });
+    setSaving(false);
     setSaved(stillOpen ? 'here' : 'everywhere');
   };
 
+  // Not while saving: the answer, arriving after, would open the account again.
   const leave = (
-    <Button type="button" variant="link" size="link-inline" onClick={onLeave} className={`mt-2 min-h-11 w-full text-xs font-mono ${TEXT_LINK_CLASS}`}>
+    <Button type="button" variant="link" size="link-inline" disabled={saving} onClick={onLeave} className={`mt-2 min-h-11 w-full text-xs font-mono ${TEXT_LINK_CLASS}`}>
       {t.notMine}
     </Button>
   );

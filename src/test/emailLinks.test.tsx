@@ -12,7 +12,7 @@ const GOOD = 'une-phrase-longue-42';
 type Call = { url: URL; method: string; body: Record<string, unknown> };
 const calls: Call[] = [];
 /** Answers that differ from the usual success, by path. */
-let answers: Record<string, () => Response> = {};
+let answers: Record<string, () => Response | Promise<Response>> = {};
 let providers = ['email'];
 
 /** The service names its version; without it the SDK does not read `code`. */
@@ -269,6 +269,16 @@ describe('two people on one computer', () => {
     fireEvent.click(await screen.findByRole('button', { name: T.password.notMine }));
     await waitFor(() => expect(where()).toBe('/'));
     await waitFor(() => expect(localStorage.getItem('sb-localhost-auth-token')).toBeNull());
+  });
+
+  it('does not offer to sign out while the answer that would sign back in is awaited', async () => {
+    await open(link('signup'));
+    answers['/user'] = () => json({ code: 'weak_password', message: 'x' }, 422);
+    await type('signup');
+    expect(await screen.findByRole('button', { name: T.password.notMine })).toBeEnabled();
+    answers['/user'] = () => new Promise(() => {});
+    await type('signup');
+    await waitFor(() => expect(screen.getByRole('button', { name: T.password.notMine })).toBeDisabled());
   });
 
   it('forgets a link left on screen too long', async () => {
