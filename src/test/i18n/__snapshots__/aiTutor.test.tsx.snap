@@ -88,6 +88,7 @@ exports[`AI tutor: every text has its English > leaves every French word as it w
     "thinking": "Le tuteur réfléchit…",
   },
   "panel": {
+    "aiNotice": "Tu parles à une IA, pas à une personne. Elle peut se tromper : vérifie ses réponses.",
     "backToSocratic": "revenir aux questions",
     "chooseModel": "Choisir le modèle",
     "closeAria": "Fermer le tuteur IA",

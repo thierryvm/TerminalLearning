@@ -37,7 +37,7 @@ interface Props {
 export function MessageInput({ onSend, streaming, onStop, children }: Props) {
   const [text, setText] = useState('');
   const ref = useRef<HTMLTextAreaElement>(null);
-  const t = AI_TUTOR_COPY[useLocale()].input;
+  const { input: t, panel } = AI_TUTOR_COPY[useLocale()];
 
   useEffect(() => {
     // Skip auto-focus on touch devices: focusing a textarea pops the on-screen
@@ -92,6 +92,7 @@ export function MessageInput({ onSend, streaming, onStop, children }: Props) {
           maxLength={MAX_CHARS}
           placeholder={t.placeholder}
           aria-label={t.aria}
+          aria-describedby="ai-tutor-notice"
           // 16 px on a phone: under that, iOS zooms the page on focus.
           className="min-w-0 flex-1 resize-none rounded-lg border border-[var(--github-border-primary)] bg-[var(--github-bg-secondary)] px-3 py-2 text-base text-[var(--github-text-primary)] outline-none placeholder:text-[var(--github-text-secondary)] focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-0 md:text-sm"
         />
@@ -122,6 +123,9 @@ export function MessageInput({ onSend, streaming, onStop, children }: Props) {
           </Button>
         )}
       </div>
+      <p id="ai-tutor-notice" className="text-xs text-[var(--github-text-secondary)]">
+        {panel.aiNotice}
+      </p>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-[var(--github-text-secondary)]">
         {children}
         {remaining <= COUNTER_FROM && (
