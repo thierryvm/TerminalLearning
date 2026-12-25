@@ -9,6 +9,7 @@ import { LayoutDashboard, LogIn, UserRound } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router';
 
+import { BackLink } from '../BackLink';
 import { Button } from '../ui/button';
 import { AUTH_COPY } from '../../i18n/auth';
 import { useLocale } from '../../i18n/locale';
@@ -30,6 +31,7 @@ export function SignedOutState({ onSignIn, reason }: SignedOutStateProps) {
       <Helmet>
         <title>{`${t.signedOutTitle} — Terminal Learning`}</title>
       </Helmet>
+      <BackLink look="page" />
       <span className="tl-icon-tile mb-4" aria-hidden="true">
         <UserRound size={18} />
       </span>

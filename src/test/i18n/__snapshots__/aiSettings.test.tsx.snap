@@ -3,7 +3,6 @@
 exports[`AI settings: every text has its English > leaves every French word as it was before the translation 1`] = `
 {
   "acceptedOn": "Accepté le",
-  "backAria": "Retour au tableau de bord",
   "configure": "Configurer",
   "configured": "Configurée",
   "consentActive": "Consentement actif",

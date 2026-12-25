@@ -5,6 +5,16 @@
 
 ---
 
+## ↩️ 25 décembre 2026 — « Retour » ramène à la page d'avant
+
+*Navigation · ordinateur et téléphone · français et anglais*
+
+**Le défi :** « Mes signalements » n'avait aucun bouton pour revenir en arrière. Ailleurs, « Retour » menait au tableau de bord ou à l'accueil, même quand on venait d'une autre page.
+
+**La décision :** un seul « Retour », le même partout. Il ramène à la page qu'on vient de quitter, d'un seul pas, à l'endroit où on l'avait laissée. Sur téléphone, il reste en haut de l'écran, à côté du menu. Si la page a été ouverte directement, depuis un e-mail par exemple, il mène à la page juste au-dessus. Et le menu du téléphone se referme quand on y choisit une page.
+
+**L'impact :** plus de page sans issue. Un test lit la liste des pages et refuse celle qui n'a pas son « Retour ».
+
 ## 🧭 25 décembre 2026 — Chercher n'est plus une faute
 
 *Leçons · terminal · Linux, macOS et Windows · français et anglais*

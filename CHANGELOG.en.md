@@ -5,6 +5,16 @@
 
 ---
 
+## ↩️ 25 December 2026 — “Back” returns to the page before
+
+*Navigation · computer and phone · French and English*
+
+**The challenge:** “My reports” had no button to go back. Elsewhere, “Back” led to the dashboard or the home page, even when you came from another page.
+
+**The decision:** one single “Back”, the same everywhere. It returns to the page you have just left, one step, at the spot where you left it. On a phone, it stays at the top of the screen, beside the menu. If the page was opened directly, from an email for example, it leads to the page just above. And the phone menu closes when you choose a page in it.
+
+**The impact:** no more dead ends. A test reads the list of pages and refuses one without its “Back”.
+
 ## 🧭 25 December 2026 — Searching is no longer a mistake
 
 *Lessons · terminal · Linux, macOS and Windows · French and English*
