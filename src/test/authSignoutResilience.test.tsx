@@ -21,7 +21,7 @@ vi.mock('../lib/hooks/useUserRole', () => ({ clearUserRoleCache: clearRole }));
 
 // SDK resolves, no session, and the revocation call REJECTS (network failure) —
 // exercises the new `.catch` around `auth.signOut()`.
-const signOutReject = vi.fn(() => Promise.reject(new Error('revocation network fail')));
+const signOutReject = vi.fn((_options: { scope: string }) => Promise.reject(new Error('revocation network fail')));
 vi.mock('../lib/supabase', () => ({
   supabase: {
     auth: {
@@ -66,6 +66,7 @@ describe('THI-310 AuthContext.signOut — teardown + revocation rejection are re
     // revocation was attempted but caught — no throw, no unhandled rejection.
     await waitFor(() => expect(clearAi).toHaveBeenCalledOnce());
     expect(clearRole).toHaveBeenCalledOnce();
-    await waitFor(() => expect(signOutReject).toHaveBeenCalledOnce());
+    // The device is then signed out on its own, without waiting for the network.
+    await waitFor(() => expect(signOutReject.mock.calls).toEqual([[{ scope: 'global' }], [{ scope: 'local' }]]));
   });
 });

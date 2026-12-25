@@ -1,138 +1,101 @@
-import { useNoIndex } from '@/app/hooks/useNoIndex';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
+import type { Session } from '@supabase/supabase-js';
+import { useNoIndex } from '@/app/hooks/useNoIndex';
+import { forgetAgeAnswer } from '@/lib/auth/ageGate';
+import { endRecovery, isFailedLink, recoveryLanguage, recoveryTimeLeft, takeRecoveryDestination } from '@/lib/auth/passwordRecovery';
 import { useAuth } from '../../context/AuthContext';
-import { consumeReturnTo } from '@/lib/auth/returnToStorage';
-import { defaultRouteForRole } from '@/lib/auth/defaultRouteForRole';
-import { isAgeVerified } from '@/lib/auth/ageGate';
-import { stampAgeConfirmation } from '@/lib/auth/stampAgeConfirmation';
-import type { UserRole } from '../../types/database';
 import { AUTH_COPY } from '../../i18n/auth';
+import { LocaleProvider } from '../../i18n/locale';
 import { localizePath } from '../../i18n/paths';
-import { consumeReturnLanguage, peekReturnLanguage } from '../../i18n/returnLanguage';
+import { peekReturnLanguage } from '../../i18n/returnLanguage';
+import { FailedLink } from './FailedLink';
+import { NewPassword } from './NewPassword';
+import { SignInReturn, SigningIn } from './SignInReturn';
+
+interface Arrival {
+  outcome: 'waiting' | 'signed-in' | 'signed-in-by-link' | 'recovery' | 'failed-link';
+  /** The account signed in at that moment. Another one never takes its place on the page. */
+  as: string | null;
+}
+
+function readArrival(session: Session | null): Arrival {
+  const as = session?.user.id ?? null;
+  if (as && recoveryTimeLeft(as) !== null) return { outcome: 'recovery', as };
+  return { outcome: isFailedLink(window.location) ? 'failed-link' : 'signed-in', as };
+}
 
 /**
- * Handles OAuth PKCE callback — waits for AuthContext to resolve the session
- * (via onAuthStateChange) then redirects. Avoids a duplicate getSession() call
- * that would race with AuthContext's own getSession() and trigger navigator.locks contention.
- *
- * Uses `initialized` (one-way flag) rather than `!loading` so that a transient
- * null session during token rotation cannot trigger a premature redirect to "/".
- * `redirected` ref guarantees at most one navigation even if `initialized` or
- * `session` change again after the first redirect fires.
- *
- * Post-login redirect precedence (THI-235 Sprint 2.A étape 2.bis + 2.ter) :
- *   1. consumeReturnTo() returns a valid path → respect user explicit intent
- *      (came from a gated route fallback "Se connecter" click).
- *      validateReturnTo() guarantees `/app/*` allowlist — open-redirect safe.
- *   2. Otherwise, look up role via `get_my_role()` RPC and apply
- *      `defaultRouteForRole(role)` (THI-235 étape 2.ter adaptive routing) :
- *      super_admin → /app/admin, teacher → /app/teacher, others → /app.
- *   3. RPC failure or no session → safe fallback `/app` (student-style).
- *   4. On failed login (no session at all), send back to landing.
- *
- * Language: /auth/callback has no language of its own. The visitor comes back
- * in the language of the page they signed in from (i18n/returnLanguage.ts);
- * every destination above is first chosen and validated in French, then
- * `localizePath` gives its English twin when one exists, the same page otherwise.
- *
- * Also stamps the age confirmation for the OAuth path (THI-340) — see the
- * inline note below for why email signup does not go through here.
+ * /auth/callback: where GitHub, Google and the password email send people back.
+ * It has no language of its own; each screen below takes the one of the page
+ * the visitor left.
  */
 export function AuthCallback() {
   useNoIndex();
   const navigate = useNavigate();
-  const { session, initialized } = useAuth();
-  const redirected = useRef(false);
-  // The page itself has no language: its one line of text follows the one being returned to.
-  const [waitingLocale] = useState(peekReturnLanguage);
-  const signingIn = AUTH_COPY[waitingLocale].callback.signingIn;
-  // Track unmount to avoid `navigate()` calls after the component is gone
-  // (security-auditor L1 cleanup — async RPC may resolve after a fast
-  // user navigation; React 18 tolerates but emits a dev warning).
-  const isMounted = useRef(true);
+  const { session, initialized, signOut } = useAuth();
+  const [{ outcome, as }, setArrival] = useState<Arrival>({ outcome: 'waiting', as: null });
+  const [language] = useState(recoveryLanguage);
+  const [returnLanguage] = useState(peekReturnLanguage);
+  const userId = session?.user.id ?? null;
 
   useEffect(() => {
-    return () => {
-      isMounted.current = false;
-    };
-  }, []);
+    if (!initialized || outcome !== 'waiting') return;
+    // The SDK opens the session first and says that it comes from a password
+    // email in a timer of its own, set just before: ours fires after it.
+    const timer = setTimeout(() => {
+      const arrival = readArrival(session);
+      if (arrival.outcome === 'recovery') forgetAgeAnswer();
+      setArrival(arrival);
+      // A code that could not be used here still works in the browser that asked
+      // for it: it must not stay on screen.
+      window.history.replaceState(window.history.state, '', window.location.pathname);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [initialized, outcome, session]);
 
-  useEffect(() => {
-    if (!initialized || redirected.current) return;
-    redirected.current = true;
+  const expire = useCallback(() => {
+    endRecovery();
+    void signOut({ here: true });
+  }, [signOut]);
 
-    // Read once, like the returnTo below, whatever the outcome.
-    const language = consumeReturnLanguage();
+  // Signed out, or replaced by someone else from another tab: the password being
+  // chosen here belonged to the first account, and the link has served.
+  if (outcome === 'recovery' && userId !== as) setArrival({ outcome: 'failed-link', as: null });
+  // The account that was signed in has left: whoever comes next counts, even the same person.
+  if (outcome === 'failed-link' && !userId && as) setArrival({ outcome: 'failed-link', as: null });
+  // Signed in after all, from this page or another tab.
+  if (outcome === 'failed-link' && userId && userId !== as) setArrival({ outcome: 'signed-in-by-link', as: userId });
 
-    if (!session) {
-      // Exchange failed (expired code, wrong redirect URL, etc.) — back to landing
-      navigate(localizePath('/', language), { replace: true });
-      return;
-    }
-
-    // Read the one-shot returnTo synchronously, exactly as before, so nothing
-    // else can consume it while the async work below is in flight.
-    const stored = consumeReturnTo();
-
-    // Async block : we cannot await directly inside useEffect, so wrap
-    // in an IIFE. The redirected.current guard above already protects
-    // against double-fires; isMounted.current guards against post-unmount navigate.
-    void (async () => {
-      const safeNavigate = (target: string) => {
-        if (!isMounted.current) return;
-        navigate(localizePath(target, language), { replace: true });
-      };
-      try {
-        const { supabase } = await import('@/lib/supabase');
-
-        // THI-340 — OAuth half of the age gate. signInWithOAuth carries no user
-        // metadata, so unlike email signup the declaration cannot ride along to
-        // handle_new_user(); the profile row is stamped here instead. The gate
-        // ran in THIS tab just before the redirect, so its sessionStorage flag
-        // is still there. Awaited but never fatal: a failed stamp leaves
-        // age_confirmed_at NULL, which the schema treats as a valid state.
-        //
-        // It runs BEFORE any redirect branch. It used to sit after the returnTo
-        // early-return, so every login that came back through a gated route —
-        // a student opening a teacher's invite link, `/app/join?code=…` — was
-        // left unstamped (security-auditor M1, 23 September 2026).
-        if (supabase && isAgeVerified() && session.user?.id) {
-          await stampAgeConfirmation(supabase, session.user.id);
-        }
-
-        // 1. Explicit returnTo (user came from a gated route) takes priority.
-        if (stored !== null) {
-          safeNavigate(stored);
-          return;
-        }
-
-        // 2. No explicit returnTo → adaptive route per role.
-        if (!supabase) {
-          safeNavigate('/app');
-          return;
-        }
-
-        const { data, error } = await supabase.rpc('get_my_role');
-        if (error) {
-          // RPC failed (RLS recursion, network, etc.) — safe fallback.
-          // Don't expose the technical error to the user; AuthContext logs
-          // RPC failures separately in useUserRole.
-          safeNavigate('/app');
-          return;
-        }
-        safeNavigate(defaultRouteForRole(data as UserRole | null));
-      } catch {
-        // Keep the user's explicit destination if we had one — a failure in
-        // the stamp or the role lookup must not cost them their invite link.
-        safeNavigate(stored ?? '/app');
-      }
-    })();
-  }, [initialized, session, navigate]);
-
-  return (
-    <div className="min-h-dvh bg-[var(--github-bg)] flex items-center justify-center">
-      <span className="text-emerald-400 font-mono text-sm animate-pulse">{signingIn}</span>
-    </div>
-  );
+  switch (outcome) {
+    case 'waiting':
+      return <SigningIn text={AUTH_COPY[returnLanguage].callback.signingIn} />;
+    case 'failed-link':
+      return (
+        <LocaleProvider locale={language}>
+          <FailedLink />
+        </LocaleProvider>
+      );
+    case 'recovery':
+      if (!session) return null;
+      return (
+        <LocaleProvider locale={language}>
+          <NewPassword
+            user={session.user}
+            onDone={() => {
+              takeRecoveryDestination();
+              setArrival({ outcome: 'signed-in-by-link', as });
+            }}
+            onExpired={expire}
+            onSignOut={() => {
+              endRecovery();
+              navigate(localizePath('/', language), { replace: true });
+              void signOut();
+            }}
+          />
+        </LocaleProvider>
+      );
+    default:
+      return <SignInReturn linkLanguage={outcome === 'signed-in-by-link' ? language : undefined} />;
+  }
 }
