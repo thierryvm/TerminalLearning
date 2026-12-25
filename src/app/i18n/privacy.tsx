@@ -53,7 +53,7 @@ const LINKS = {
 const fr = {
   back: 'Retour',
   title: 'Politique de confidentialité',
-  updated: 'Dernière mise à jour : 24 décembre 2026',
+  updated: 'Dernière mise à jour : 25 décembre 2026',
   s1: {
     title: '1. Responsable du traitement',
     body: (
@@ -194,10 +194,13 @@ const fr = {
     aiAct: (
       <>
         Au sens du Règlement européen sur l'intelligence artificielle (AI Act —
-        Règlement UE 2024/1689), le tuteur IA est un{' '}
-        <B>système d'IA à risque limité</B> :
-        tu es informé que tu interagis avec une IA, et son rôle se limite à t'aider
-        à apprendre — il n'évalue pas, ne note pas et ne conditionne aucun accès.
+        Règlement UE 2024/1689), nous considérons le tuteur IA comme un système soumis à une{' '}
+        <B>obligation de transparence</B>{' '}
+        (article 50), et non comme un système à haut risque. Avant ta première question,
+        puis pendant toute la conversation, le panneau te dit que tu parles à une IA et
+        qu'elle peut se tromper. Son rôle se limite à t'aider à apprendre : il ne note pas
+        et ne conditionne aucun accès. Les exercices, les épreuves et les attestations sont
+        vérifiés par un programme à règles fixes, sans IA.
       </>
     ) as ReactNode,
     archTitle: 'Architecture sans serveur',
@@ -366,7 +369,7 @@ const en: PrivacyCopy = {
   back: 'Back',
   title: 'Privacy policy',
   // The French page is the reference text: say so where a reader looks for the date.
-  updated: 'Last updated: 24 December 2026. Translated from the French version, which prevails.',
+  updated: 'Last updated: 25 December 2026. Translated from the French version, which prevails.',
   s1: {
     title: '1. Data controller',
     body: (
@@ -507,10 +510,13 @@ const en: PrivacyCopy = {
     aiAct: (
       <>
         Within the meaning of the European regulation on artificial intelligence (AI Act —
-        Regulation (EU) 2024/1689), the AI tutor is a{' '}
-        <B>limited-risk AI system</B>:
-        you are informed that you are interacting with an AI, and its role is limited to helping you
-        learn — it does not assess, does not grade and does not make any access conditional.
+        Regulation (EU) 2024/1689), we consider the AI tutor to be a system under a{' '}
+        <B>transparency obligation</B>{' '}
+        (article 50), and not a high-risk system. Before your first question, then
+        throughout the conversation, the panel tells you that you are talking to an AI and
+        that it can be wrong. Its role is limited to helping you learn: it does not grade
+        and does not control any access. Exercises, exams and certificates are checked by
+        a program with fixed rules, without AI.
       </>
     ),
     archTitle: 'Serverless architecture',
