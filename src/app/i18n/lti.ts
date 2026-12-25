@@ -99,7 +99,7 @@ export const LTI_COURSE_COPY: Record<Locale, LtiCourseCopy> = {
     teacherLinked:
       'This Moodle course is linked to your class “{class}”. Students who launch the activity from this course and link their account join it without a code.',
     teacherUnlinked:
-      'Link this Moodle course to one of your classes: students who launch the activity from this course will join it automatically, without a code.',
+      'Link this Moodle course to one of your classes: students who launch the activity from this course and link their account will join it without a code.',
     teacherChange: 'Link it to another of your classes instead:',
     teacherElsewhere:
       'This Moodle course is already linked to another teacher’s class. Ask them to archive it, or write to us from the help page.',

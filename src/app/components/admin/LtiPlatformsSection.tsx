@@ -234,7 +234,7 @@ export function LtiPlatformsSection() {
                           >
                             {t.removeYes}
                           </Button>
-                          <Button type="button" variant="ghost-gh" className="min-h-11" autoFocus aria-describedby={`lti-remove-text-${p.id}`} onClick={() => cancelRemove(p.id)}>
+                          <Button type="button" variant="ghost-gh" className="min-h-11" autoFocus aria-describedby={`lti-remove-text-${p.id}`} aria-disabled={busy || undefined} onClick={() => { if (!busy) cancelRemove(p.id); }}>
                             {t.removeNo}
                           </Button>
                         </div>

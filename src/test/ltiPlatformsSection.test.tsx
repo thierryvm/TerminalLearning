@@ -96,6 +96,18 @@ describe.each(['fr', 'en'] as const)('LtiPlatformsSection (%s)', (locale) => {
     expect(await screen.findByText(t.removed(SCHOOL.label))).toHaveFocus();
   });
 
+  it('cannot pretend to cancel a removal already sent', () => {
+    renderSection(locale);
+    fireEvent.click(screen.getByRole('button', { name: t.removeLabel(SCHOOL.label) }));
+    hook.state = { ...(hook.state as object), busy: true };
+    // Any state change re-renders the section with the busy hook.
+    fireEvent.change(screen.getByLabelText(t.fields.label.label), { target: { value: 'x' } });
+    const cancel = screen.getByRole('button', { name: t.removeNo });
+    expect(cancel).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(cancel);
+    expect(screen.getByText(t.removeConfirm(SCHOOL.label))).toBeInTheDocument();
+  });
+
   it('says so when the removal is refused', async () => {
     renderSection(locale, [SCHOOL], undefined, vi.fn(async () => false));
     fireEvent.click(screen.getByRole('button', { name: t.removeLabel(SCHOOL.label) }));
