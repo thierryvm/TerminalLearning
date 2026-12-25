@@ -6,8 +6,12 @@ const skeleton = (name: string) =>
     .replace(/[^\p{L}\p{N}]/gu, '')
     .toLowerCase();
 
-/** Letters drawn like Latin ones, as in « Nоa » with a Cyrillic о, or signs that imitate the mark. */
-const canMislead = (name: string) => /[\p{Script=Cyrillic}\p{Script=Greek}()\d]/u.test(name);
+/**
+ * Anything but Latin letters and the usual signs of a name: letters drawn like
+ * Latin ones, as in « Nоa » with a Cyrillic о, or signs that imitate the mark.
+ * The dotless ı and a capital I inside a word pass for i and l.
+ */
+const canMislead = (name: string) => /[^\p{Script=Latin}\p{M} .'’-]|ı|\p{Ll}I/u.test(name);
 
 /**
  * The name to show for each teacher of a school. A person chooses their own

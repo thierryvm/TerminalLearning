@@ -17,8 +17,9 @@
 --   • list_institutions() gives the staff code to the super_admin: a school with
 --     a single teacher and a Moodle has no administrator to hand it out.
 --
--- Rollback: drop the two triggers and functions created here and recreate
--- name_institution_admin(uuid, text) of 060. The unique constraint on username
+-- Rollback: recreate preview_institution_admin(), list_institutions() and
+-- name_institution_admin(uuid, text) of 060, then drop the two triggers and the
+-- functions created here. The unique constraint on username
 -- can only come back once no two accounts share a name.
 
 begin;
@@ -135,6 +136,7 @@ begin
       'email', u.email,
       'role', p.role,
       'account_created_at', u.created_at,
+      'last_sign_in_at', u.last_sign_in_at,
       'single_sign_in', public.has_single_sign_in(u.id),
       'providers', coalesce(
         (select jsonb_agg(way) from (

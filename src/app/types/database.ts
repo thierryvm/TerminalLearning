@@ -598,7 +598,7 @@ export interface Database {
       create_institution: { Args: { p_name: string }; Returns: string };
       preview_institution_admin: {
         Args: { p_institution_id: string; p_email: string };
-        Returns: { id: string; name: string | null; email: string; role: UserRole; account_created_at: string; single_sign_in: boolean; providers: string[] };
+        Returns: { id: string; name: string | null; email: string; role: UserRole; account_created_at: string; last_sign_in_at: string | null; single_sign_in: boolean; providers: string[] };
       };
       name_institution_admin: { Args: { p_institution_id: string; p_email: string; p_account_id: string }; Returns: string };
       revoke_institution_admin: { Args: { p_user_id: string }; Returns: undefined };

@@ -9,7 +9,7 @@ import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import type { AdminPreview, Institution, UseInstitutionsResult } from '@/lib/hooks/useInstitutions';
 import type { SchoolError } from '@/lib/institution/errors';
-import { formatDay } from '@/lib/institution/formatDay';
+import { formatDay, formatMoment } from '@/lib/institution/formatDay';
 import { SCHOOLS_COPY } from '../../i18n/schools';
 import { useLocale } from '../../i18n/locale';
 
@@ -99,7 +99,11 @@ export function NameAdminForm({ school, institutions, onCancel, onDone }: NameAd
             <>
               <p className="text-[var(--github-text-secondary)]">{t.checkIntro}</p>
               <ul className="list-disc space-y-1 pl-5 text-[var(--github-text-secondary)]">
-                {t.checks(formatDay(account.account_created_at, copy.dateLocale), methods).map((check) => (
+                {t.checks(
+                  formatDay(account.account_created_at, copy.dateLocale),
+                  methods,
+                  account.last_sign_in_at ? formatMoment(account.last_sign_in_at, copy.dateLocale) : t.never,
+                ).map((check) => (
                   <li key={check}>{check}</li>
                 ))}
               </ul>

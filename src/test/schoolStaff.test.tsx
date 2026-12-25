@@ -134,11 +134,12 @@ describe.each(['fr', 'en'] as const)('the staff of a school (%s)', (locale) => {
         { id: 'xxxx-ffff', name: 'Lucas', classes: 0 },
         { id: 'xxxx-9999', name: 'N\u043Ea', classes: 0 },
         { id: 'xxxx-8888', name: 'Sam (9999)', classes: 0 },
+        { id: 'xxxx-7777', name: 'PauI', classes: 0 },
       ],
     };
     await open(locale);
     expect(await screen.findByText(t.unclearNames)).toBeTruthy();
-    for (const name of ['Zoé Petit (aaaa)', 'zoe  petit (bbbb)', `${copy.unnamed} (cccc)`, 'Noa', 'Lucas (ffff)', 'N\u043Ea (9999)', 'Sam (9999) (8888)'])
+    for (const name of ['Zoé Petit (aaaa)', 'zoe  petit (bbbb)', `${copy.unnamed} (cccc)`, 'Noa', 'Lucas (ffff)', 'N\u043Ea (9999)', 'Sam (9999) (8888)', 'PauI (7777)'])
       expect(screen.getByRole('button', { name: t.removeLabel(name).replace(/ +/g, ' ') })).toBeTruthy();
   });
 

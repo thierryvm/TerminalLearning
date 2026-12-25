@@ -78,7 +78,7 @@ describe.each(['fr', 'en'] as const)('InstitutionsSection (%s)', (locale) => {
 
   it('names an admin only after showing the account to compare', async () => {
     db.answers.preview_institution_admin = () => ({
-      id: 'u2', name: 'Camille', email: 'camille@b.be', role: 'student', account_created_at: '2026-12-20T10:00:00Z', single_sign_in: true, providers: ['google'],
+      id: 'u2', name: 'Camille', email: 'camille@b.be', role: 'student', account_created_at: '2026-12-20T10:00:00Z', last_sign_in_at: '2026-12-25T10:00:00Z', single_sign_in: true, providers: ['google'],
     });
     db.answers.name_institution_admin = () => 'u2';
     await open(locale);
@@ -96,7 +96,7 @@ describe.each(['fr', 'en'] as const)('InstitutionsSection (%s)', (locale) => {
 
   it('refuses an account that opens with a password and with Google', async () => {
     db.answers.preview_institution_admin = () => ({
-      id: 'u2', name: 'Camille', email: 'camille@b.be', role: 'student', account_created_at: '2026-12-20T10:00:00Z', single_sign_in: false, providers: ['email', 'google'],
+      id: 'u2', name: 'Camille', email: 'camille@b.be', role: 'student', account_created_at: '2026-12-20T10:00:00Z', last_sign_in_at: '2026-12-25T10:00:00Z', single_sign_in: false, providers: ['email', 'google'],
     });
     await open(locale);
     fireEvent.click(screen.getByRole('button', { name: t.nameAdminLabel('Institut B') }));
@@ -108,7 +108,7 @@ describe.each(['fr', 'en'] as const)('InstitutionsSection (%s)', (locale) => {
 
   it('forgets the account shown when the address changes', async () => {
     db.answers.preview_institution_admin = () => ({
-      id: 'u2', name: 'Camille', email: 'camille@b.be', role: 'student', account_created_at: '2026-12-20T10:00:00Z', single_sign_in: true, providers: [],
+      id: 'u2', name: 'Camille', email: 'camille@b.be', role: 'student', account_created_at: '2026-12-20T10:00:00Z', last_sign_in_at: '2026-12-25T10:00:00Z', single_sign_in: true, providers: [],
     });
     await open(locale);
     fireEvent.click(screen.getByRole('button', { name: t.nameAdminLabel('Institut B') }));

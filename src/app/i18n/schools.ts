@@ -38,7 +38,9 @@ export interface SchoolsCopy {
     lookErrors: Partial<Record<SchoolError, string>>;
     found: string;
     checkIntro: string;
-    checks: (day: string, methods: string) => string[];
+    checks: (day: string, methods: string, lastSignIn: string) => string[];
+    /** In place of the last sign-in of an account that never signed in. */
+    never: string;
     /** More than one way to sign in: this account cannot get the role. */
     mixed: (methods: string) => string;
     methods: Record<'google' | 'github' | 'email', string>;
@@ -138,11 +140,13 @@ export const SCHOOLS_COPY: Record<Locale, SchoolsCopy> = {
       },
       found: 'Compte trouvé',
       checkIntro: 'Avant de donner le rôle, vérifie ces points. Un élève peut avoir créé un compte avec l’adresse d’un adulte.',
-      checks: (day, methods) => [
+      checks: (day, methods, lastSignIn) => [
         'Le code envoyé à l’adresse officielle de l’école est revenu par « Aide & feedback », depuis ce compte.',
         'Le second code, envoyé par e-mail à l’adresse de ce compte, est revenu avec le premier.',
+        `La personne s’est déconnectée puis reconnectée après avoir reçu ce second code. Dernière connexion : ${lastSignIn}.`,
         `Rien ne te surprend ici : compte créé le ${day}, connexion par ${methods}.`,
       ],
+      never: 'jamais',
       mixed: (methods) => `Ce compte s’ouvre de plusieurs façons (${methods}). Quelqu’un d’autre a pu garder un de ces accès : ne le nomme pas. Demande à la personne un compte neuf, avec une autre adresse de l’école, ou l’effacement de celui-ci.`,
       methods: { google: 'Google', github: 'GitHub', email: 'e-mail et mot de passe' },
       confirmName: (name) => `Tout est vérifié, nommer ${name}`,
@@ -237,11 +241,13 @@ export const SCHOOLS_COPY: Record<Locale, SchoolsCopy> = {
       },
       found: 'Account found',
       checkIntro: 'Before giving the role, check these points. A student may have created an account with an adult’s address.',
-      checks: (day, methods) => [
+      checks: (day, methods, lastSignIn) => [
         'The code sent to the official address of the school came back through “Help & feedback”, from this account.',
         'The second code, sent by email to the address of this account, came back with the first.',
+        `The person signed out and back in after receiving that second code. Last sign-in: ${lastSignIn}.`,
         `Nothing surprises you here: account created on ${day}, sign-in by ${methods}.`,
       ],
+      never: 'never',
       mixed: (methods) => `This account opens in several ways (${methods}). Someone else may have kept one of them: do not name it. Ask the person for a new account, with another address of the school, or to have this one erased.`,
       methods: { google: 'Google', github: 'GitHub', email: 'email and password' },
       confirmName: (name) => `All checked, name ${name}`,
