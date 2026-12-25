@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import funding from '~/.github/FUNDING.yml?raw';
+import { looseImages } from '../../scripts/prerender-entry';
 import { SupportSection } from '../app/components/landing/SupportSection';
 import { LANDING_COPY } from '../app/i18n/landing';
 import type { Locale } from '../app/i18n/locale';
@@ -30,6 +31,9 @@ describe.each<Locale>(['fr', 'en'])('SupportSection (%s)', (locale) => {
     render(<SupportSection copy={copy} />);
     expect(screen.getByRole('link', { name: copy.star })).toHaveAttribute('href', 'https://github.com/thierryvm/TerminalLearning');
     expect(screen.getByRole('link', { name: copy.bug })).toHaveAttribute('href', 'https://github.com/thierryvm/TerminalLearning/issues');
+    // Drawn at build time: the link must be one of the images the build writes.
+    expect(screen.getByRole('link', { name: copy.imageLink })).toHaveAttribute('href', copy.image);
+    expect(looseImages().map(({ path }) => path)).toContain(copy.image);
   });
 
   it('loads nothing from the support services', () => {

@@ -14,7 +14,7 @@ import { curriculum, type Lesson, type Module } from '../src/app/data/curriculum
 import type { Exam } from '../src/app/data/exams/exam';
 import { MODULE_ICONS } from '../src/app/data/moduleIcons';
 import { PATH_ICONS } from '../src/app/data/pathIcons';
-import { createInitialState, processCommand } from '../src/app/data/terminalEngine';
+import { createInitialState, processCommand, type TerminalEnv } from '../src/app/data/terminalEngine';
 import { CERTIFICATES_COPY } from '../src/app/i18n/certificates';
 import { localizeCareerPath } from '../src/app/i18n/careerPaths';
 import { moduleTitle } from '../src/app/i18n/curriculum';
@@ -41,8 +41,25 @@ export interface OgCard {
   mono?: boolean;
   /** Syntax shown under the summary of a command. */
   code?: string;
-  /** Lines of the terminal window, each made of coloured spans. */
-  terminal?: Array<Array<{ text: string; fill: string }>>;
+}
+
+export interface HeroTerminal {
+  os: TerminalEnv;
+  name: string;
+  color: string;
+  /** Each line is made of coloured spans. */
+  lines: Array<Array<{ text: string; fill: string }>>;
+}
+
+/** Drawn by scripts/og-hero.mjs. */
+export interface HeroCard {
+  title: string;
+  /** Last line of the title, in the colours of the three systems. */
+  highlight: string;
+  subtitle: string;
+  footer: string;
+  emblem: 'prompt' | 'heart';
+  terminals: HeroTerminal[];
 }
 
 const EMERALD = '#10b981';
@@ -54,6 +71,9 @@ const LABELS = {
   fr: {
     footer: 'Gratuit · open source · sans installation',
     numbers: `${curriculum.length} modules, ${lessonsTotal} leçons et ${allCommands.length} commandes expliquées. Pour Linux, macOS et Windows.`,
+    hello: 'Bonjour',
+    support: 'Je soutiens',
+    supportText: 'Apprendre le terminal, gratuitement, sous Linux, macOS et Windows.',
     app: 'Les modules',
     lesson: 'Leçon',
     command: 'Commande',
@@ -78,6 +98,9 @@ const LABELS = {
   en: {
     footer: 'Free · open source · nothing to install',
     numbers: `${curriculum.length} modules, ${lessonsTotal} lessons and ${allCommands.length} commands explained. For Linux, macOS and Windows.`,
+    hello: 'Hello',
+    support: 'I support',
+    supportText: 'Learn the terminal, for free, on Linux, macOS and Windows.',
     app: 'The modules',
     lesson: 'Lesson',
     command: 'Command',
@@ -107,32 +130,54 @@ function card(locale: Locale, Icon: LucideIcon, accent: string, words: Pick<OgCa
   return { ...words, accent, icon: iconMarkup(Icon, accent), footer: LABELS[locale].footer };
 }
 
-/** What the simulator answers to a few first commands, in the colours of the site. */
-export function homeTerminal(): NonNullable<OgCard['terminal']> {
-  const prompt = { text: '$ ', fill: EMERALD };
-  let state = createInitialState('linux');
-  const rows: NonNullable<OgCard['terminal']> = [];
-  for (const command of ['pwd', 'ls', 'ls projets']) {
-    rows.push([prompt, { text: command, fill: '#e6edf3' }]);
-    const out = processCommand(state, command, 'linux');
-    state = out.newState;
-    for (const line of out.lines) {
-      const spans = line.parts ?? [{ text: line.text }];
-      rows.push(spans.map((s) => ({ text: s.text, fill: 'style' in s && s.style === 'directory' ? '#58a6ff' : 'style' in s && s.style === 'executable' ? '#3fb950' : '#9da7b3' })));
+const SYSTEMS: Array<Omit<HeroTerminal, 'lines'> & { prompt: string }> = [
+  { os: 'linux', name: 'Linux', color: '#f59e0b', prompt: '~$ ' },
+  { os: 'macos', name: 'macOS', color: '#8b5cf6', prompt: '~ % ' },
+  { os: 'windows', name: 'Windows', color: '#0ea5e9', prompt: 'PS> ' },
+];
+const SPAN_FILLS: Record<string, string> = { directory: '#58a6ff', executable: '#3fb950' };
+
+/** What the simulator answers to a few first commands, on each system. */
+export function heroTerminals(locale: Locale): HeroTerminal[] {
+  const hello = `echo ${LABELS[locale].hello}`;
+  const commands: Record<TerminalEnv, string[]> = { linux: ['pwd', 'ls projets'], macos: ['pwd'], windows: ['whoami', hello] };
+  return SYSTEMS.map(({ prompt, ...system }) => {
+    let state = createInitialState(system.os);
+    const lines: HeroTerminal['lines'] = [];
+    for (const command of commands[system.os]) {
+      lines.push([{ text: prompt, fill: system.color }, { text: command, fill: '#e6edf3' }]);
+      const out = processCommand(state, command, system.os);
+      state = out.newState;
+      for (const line of out.lines) {
+        const spans: Array<{ text: string; style?: string }> = line.parts ?? [{ text: line.text }];
+        lines.push(spans.map((s) => ({ text: s.text, fill: SPAN_FILLS[s.style ?? ''] ?? '#9da7b3' })));
+      }
     }
-  }
-  return [...rows, [prompt, { text: '█', fill: '#34d399' }]];
+    return { ...system, lines };
+  });
 }
 
-export function homeCard(locale: Locale): OgCard {
+export function homeCard(locale: Locale): HeroCard {
   const { hero } = LANDING_COPY[locale];
   return {
-    ...card(locale, Terminal, EMERALD, {
-      eyebrow: 'Linux · macOS · Windows',
-      title: `${hero.titleStart} ${hero.titleAccent}`,
-      subtitle: LABELS[locale].numbers,
-    }),
-    terminal: homeTerminal(),
+    title: hero.titleStart,
+    highlight: hero.titleAccent,
+    subtitle: LABELS[locale].numbers,
+    footer: LABELS[locale].footer,
+    emblem: 'prompt',
+    terminals: heroTerminals(locale),
+  };
+}
+
+/** For anyone who wants to talk about the project: no amount, no date, no word about a donation. */
+export function supportCard(locale: Locale): HeroCard {
+  return {
+    title: LABELS[locale].support,
+    highlight: 'Terminal Learning',
+    subtitle: LABELS[locale].supportText,
+    footer: LABELS[locale].footer,
+    emblem: 'heart',
+    terminals: heroTerminals(locale),
   };
 }
 

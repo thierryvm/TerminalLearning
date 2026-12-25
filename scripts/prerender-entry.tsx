@@ -39,6 +39,7 @@ import { JOIN_COPY } from '../src/app/i18n/joinClass';
 import { COMPETENCY_LEVELS } from '../src/app/data/competencies';
 import { EXAMS } from '../src/app/data/exams/registry';
 import * as cards from './og-cards';
+import { LANDING_COPY } from '../src/app/i18n/landing';
 
 const PAGES: Record<string, { seo: PageSeo; Component: ComponentType; card: cards.OgCard }> = {
   story: { seo: PAGE_SEO.story, Component: Story, card: cards.storyCard('fr') },
@@ -54,7 +55,7 @@ export interface RenderedPage {
   seo: PageSeo;
   body: string;
   /** What its share image says. */
-  card: cards.OgCard;
+  card: cards.OgCard | cards.HeroCard;
   /** The page is added to the built sitemap. */
   sitemap?: boolean;
   /** scripts/generate-sitemap.mjs already lists it. */
@@ -84,6 +85,18 @@ export function renderHome(locale: Locale): RenderedPage {
     card: cards.homeCard(locale),
     alternates: true,
   };
+}
+
+/** Images that no page announces as its own. */
+export function looseImages(): Array<{ path: string; card: cards.HeroCard }> {
+  return [
+    // Addresses of the home image until December 2026: links already sent still ask for them.
+    { path: '/og-image.png', card: cards.homeCard('fr') },
+    { path: '/og/en.png', card: cards.homeCard('en') },
+    // Linked from the support section, for anyone who wants to post it.
+    { path: LANDING_COPY.fr.support.image, card: cards.supportCard('fr') },
+    { path: LANDING_COPY.en.support.image, card: cards.supportCard('en') },
+  ];
 }
 
 /** What withHead writes about the share image of a page. */
