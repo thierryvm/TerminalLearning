@@ -5,6 +5,9 @@
  * address, nor fill the clipboard on a key press. A frame opened from this one
  * has its own WebRTC, but another origin: out of reach. e2e/machine.spec.ts.
  */
+// Vercel gives this page without its policy at an address such as /%76m/…: with the origin of the site, it stays empty.
+if (self.origin !== 'null') throw new Error('The machine only runs in its sandbox');
+
 for (const name of Object.getOwnPropertyNames(window)) {
   if (/RTC|WebTransport/.test(name)) Reflect.deleteProperty(window, name);
 }

@@ -1,4 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
+
+const image = JSON.parse(readFileSync(new URL('../src/lib/machine/image.json', import.meta.url), 'utf8')) as { version: string };
 
 /**
  * The real Linux of /app/machine: it starts and answers, and nothing leaves its
@@ -38,4 +41,12 @@ test('the machine starts, sees that the outage is still there, and has no way ou
     expect(await worker.evaluate(() => [typeof document, self.origin])).toEqual(['undefined', 'null']);
     expect(await worker.evaluate(left)).toEqual([]);
   }
+});
+
+test('the page of the machine stays empty outside its sandbox', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto(`/vm/${image.version}/index.html`);
+  await expect.poll(() => errors).toContain('The machine only runs in its sandbox');
+  expect(await page.locator('.xterm').count()).toBe(0);
 });
