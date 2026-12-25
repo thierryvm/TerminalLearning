@@ -204,7 +204,7 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
       <nav className="px-4 sm:px-6 pb-4 md:pb-3 pt-[max(1rem,var(--inset-top))] md:pt-[max(0.75rem,var(--inset-top))] flex items-center justify-between max-w-6xl mx-auto">
         <div className="flex items-center gap-2 shrink-0">
           <BrandLogo size={32} />
-          <span className="font-mono text-[var(--github-text-heading)] text-sm hidden sm:block whitespace-nowrap">Terminal Learning</span>
+          <span className="font-mono text-[var(--github-text-heading)] text-sm sr-only sm:not-sr-only whitespace-nowrap">Terminal Learning</span>
         </div>
         <div className="flex items-center gap-2 sm:gap-3">
           <Button asChild variant="nav-link" size="link-inline" className="hidden md:inline-flex text-sm mr-2">

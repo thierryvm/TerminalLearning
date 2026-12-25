@@ -1,8 +1,7 @@
 import { Link, useNavigate } from 'react-router';
 import {
-  CheckCircle2, ChevronRight, BookOpen, Lock, Footprints, LockOpen, Route,
+  CheckCircle2, ChevronRight, LayoutDashboard, BookOpen, Lock, Footprints, LockOpen, Route,
 } from 'lucide-react';
-import { BrandLogo } from './BrandLogo';
 import { curriculum } from '../data/curriculum';
 import { useProgress } from '../context/ProgressContext';
 import { MODULE_ICONS } from '../data/moduleIcons';
@@ -119,7 +118,9 @@ export function Dashboard() {
       {/* Header */}
       <div className="mb-6">
         <div className="flex items-center gap-3 mb-4">
-          <BrandLogo size={44} />
+          <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+            <LayoutDashboard size={24} className="text-emerald-400" aria-hidden="true" />
+          </div>
           <div>
             <h1 className="tl-display tl-display-lit text-2xl sm:text-3xl font-semibold">{t.title}</h1>
             <p className="text-[var(--github-text-secondary)] text-sm">{t.subtitle}</p>
