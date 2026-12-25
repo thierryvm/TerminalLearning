@@ -1137,7 +1137,7 @@ const baseCatalogue: BaseCategory[] = [
     id: 'processus',
     label: 'Processus & Tâches',
     level: 2,
-    prerequisites: ['navigation', 'fichiers'],
+    prerequisites: ['navigation', 'fichiers', 'lecture'],
     unlocks: ['ssh_vps', 'docker', 'sysadmin'],
     exerciseIdeas: [
       'Lister les processus',

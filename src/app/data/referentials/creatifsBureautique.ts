@@ -65,7 +65,7 @@ export const CREATIFS_BUREAUTIQUE: CareerReferential = {
       id: 'renommer-en-serie',
       level: 'autonome',
       statement: 'Renommer des centaines de fichiers selon une règle (date, client, numéro), après un essai à blanc.',
-      lessons: ['variables/scripts', 'scripts/conditions', 'scripts/boucles', 'scripts/arguments', 'scripts/renommer'],
+      lessons: ['permissions/chmod', 'variables/scripts', 'scripts/conditions', 'scripts/boucles', 'scripts/arguments', 'scripts/renommer'],
       commands: ['mv'],
       objectives: [],
       practice: 'C’est la corvée qui prend une heure à la souris et une minute au terminal.',

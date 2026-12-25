@@ -57,7 +57,7 @@ export const ENSEIGNANTS_ETUDIANTS: CareerReferential = {
       id: 'ecrire-un-premier-script',
       level: 'autonome',
       statement: 'Écrire et lancer un premier script de quelques lignes, avec un choix (if) et une répétition (for).',
-      lessons: ['variables/scripts', 'scripts/conditions', 'scripts/boucles'],
+      lessons: ['permissions/chmod', 'variables/scripts', 'scripts/conditions', 'scripts/boucles'],
       commands: ['run_script'],
       objectives: [{ framework: 'lpi-010', id: '013.3' }],
     },
