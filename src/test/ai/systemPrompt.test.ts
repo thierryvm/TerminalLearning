@@ -401,6 +401,11 @@ describe('teacher prompt — never evaluates a pupil (EU AI Act, Annex III)', ()
     }
   });
 
+  it('holds for the institution admin too', () => {
+    const admin = getSystemPrompt({ lang: 'fr', mode: 'direct', role: 'institution_admin' });
+    expect(admin).toContain("d'évaluer, de noter, de classer ou de comparer des élèves");
+  });
+
   it('leaves the pupil prompt without that teacher rule', () => {
     expect(getSystemPrompt({ lang: 'fr', mode: 'direct' })).not.toContain("Je n'évalue jamais un élève");
   });
