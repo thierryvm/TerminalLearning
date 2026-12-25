@@ -446,7 +446,9 @@ begin
 end;
 $$;
 
-create or replace function public.name_institution_admin(p_institution_id uuid, p_email text)
+-- The account an address belongs to, checked and locked: shared by the two
+-- functions below.
+create or replace function public.institution_admin_candidate(p_institution_id uuid, p_email text)
 returns uuid
 language plpgsql
 security definer
@@ -459,7 +461,7 @@ declare
 begin
   perform public.assert_super_admin();
   if not exists (select 1 from public.institutions where id = p_institution_id) then
-    raise exception 'NOT_FOUND: school' using errcode = '02000';
+    raise exception 'SCHOOL_NOT_FOUND: no such school' using errcode = '02000';
   end if;
   -- A confirmed address only: the account must belong to whoever reads it.
   select u.id into target
@@ -479,6 +481,45 @@ begin
   if target_role <> 'student' and target_institution is not null and target_institution <> p_institution_id then
     raise exception 'OTHER_INSTITUTION: this account belongs to another school' using errcode = '22023';
   end if;
+  return target;
+end;
+$$;
+revoke execute on function public.institution_admin_candidate(uuid, text) from public, anon, authenticated;
+
+-- What to compare with the person's answers before naming them: an address can be
+-- confirmed on an account that someone else created (docs/lti-install.md).
+create or replace function public.preview_institution_admin(p_institution_id uuid, p_email text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  target uuid := public.institution_admin_candidate(p_institution_id, p_email);
+begin
+  return (
+    select jsonb_build_object(
+      'name', coalesce(p.display_name, p.username),
+      'email', u.email,
+      'role', p.role,
+      'account_created_at', u.created_at,
+      'providers', coalesce(u.raw_app_meta_data->'providers', '[]'::jsonb))
+      from auth.users u join public.profiles p on p.id = u.id
+     where u.id = target);
+end;
+$$;
+
+create or replace function public.name_institution_admin(p_institution_id uuid, p_email text)
+returns uuid
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  target uuid := public.institution_admin_candidate(p_institution_id, p_email);
+  target_role text;
+begin
+  select role into target_role from public.profiles where id = target;
   update public.profiles
      set role = 'institution_admin', institution_id = p_institution_id
    where id = target;
@@ -762,6 +803,7 @@ $$;
 -- ─── 7. Who may call what ───────────────────────────────────────────────────
 revoke execute on function
   public.create_institution(text),
+  public.preview_institution_admin(uuid, text),
   public.name_institution_admin(uuid, text),
   public.revoke_institution_admin(uuid),
   public.delete_institution(uuid),
@@ -774,6 +816,7 @@ revoke execute on function
 from public, anon;
 grant execute on function
   public.create_institution(text),
+  public.preview_institution_admin(uuid, text),
   public.name_institution_admin(uuid, text),
   public.revoke_institution_admin(uuid),
   public.delete_institution(uuid),

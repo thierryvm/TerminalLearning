@@ -56,7 +56,11 @@ select pg_temp.fails('00000000-0000-0000-0000-0000000000f1', $q$select create_in
 select pg_temp.fails('00000000-0000-0000-0000-0000000000f1', $q$select name_institution_admin((select v::uuid from t_ctx where k='A'),'pas-confirme@ecole-a.be')$q$, 'NOT_FOUND', 'an unconfirmed address');
 select pg_temp.fails('00000000-0000-0000-0000-0000000000f1', $q$select name_institution_admin((select v::uuid from t_ctx where k='A'),'boss@tl')$q$, 'INVALID_STATE', 'a super_admin demoted by mistake');
 select pg_temp.fails('00000000-0000-0000-0000-0000000000a1', $q$select name_institution_admin((select v::uuid from t_ctx where k='A'),'prof@ecole-a.be')$q$, 'PERMISSION_DENIED', 'someone naming themself');
+select pg_temp.fails('00000000-0000-0000-0000-0000000000a1', $q$select preview_institution_admin((select v::uuid from t_ctx where k='A'),'boss@tl')$q$, 'PERMISSION_DENIED', 'looking up an address');
+select pg_temp.fails('00000000-0000-0000-0000-0000000000f1', $q$select institution_admin_candidate((select v::uuid from t_ctx where k='A'),'boss@tl')$q$, 'permission denied', 'the shared check is not for clients');
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000f1');
+select pg_temp.check((select x->>'email' = 'Direction@Ecole-A.be' and x->>'role' = 'student' and x ? 'account_created_at' and x ? 'providers' from preview_institution_admin((select v::uuid from t_ctx where k='A'), 'direction@ecole-a.be') x), 'what to compare before naming');
+select pg_temp.check((select role from profiles where id='00000000-0000-0000-0000-0000000000a3') = 'student', 'looking names nobody');
 select name_institution_admin((select v::uuid from t_ctx where k='A'), ' direction@ecole-a.BE ');
 select name_institution_admin((select v::uuid from t_ctx where k='B'), 'admin@ecole-b.be');
 select pg_temp.fails('00000000-0000-0000-0000-0000000000f1', $q$select name_institution_admin((select v::uuid from t_ctx where k='B'),'direction@ecole-a.be')$q$, 'INVALID_STATE', 'an admin of A named in B');
