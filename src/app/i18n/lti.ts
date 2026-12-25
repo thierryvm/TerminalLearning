@@ -55,7 +55,7 @@ export interface LtiCourseCopy {
   noClass: string;
   createClass: string;
   linkTo: string;
-  errors: Record<'no_course_launch' | 'not_a_teacher' | 'not_your_class' | 'course_linked_elsewhere' | 'other', string>;
+  errors: Record<'no_course_launch' | 'not_a_teacher' | 'not_your_class' | 'course_linked_elsewhere' | 'course_of_another_school' | 'other', string>;
 }
 
 export const LTI_COURSE_COPY: Record<Locale, LtiCourseCopy> = {
@@ -84,6 +84,7 @@ export const LTI_COURSE_COPY: Record<Locale, LtiCourseCopy> = {
       not_a_teacher: 'Seul un compte enseignant validé peut relier un cours à une classe.',
       not_your_class: 'Cette classe n’est pas une de tes classes ouvertes.',
       course_linked_elsewhere: 'Ce cours vient d’être relié à la classe d’un autre enseignant.',
+      course_of_another_school: 'Ce cours appartient à un établissement dont cette classe ne fait pas partie. Choisis une classe de cet établissement.',
       other: 'Le lien n’a pas pu être fait. Réessaie dans un instant.',
     },
   },
@@ -111,6 +112,7 @@ export const LTI_COURSE_COPY: Record<Locale, LtiCourseCopy> = {
       not_a_teacher: 'Only an approved teacher account can link a course to a class.',
       not_your_class: 'This class is not one of your open classes.',
       course_linked_elsewhere: 'This course has just been linked to another teacher’s class.',
+      course_of_another_school: 'This course belongs to a school that this class is not part of. Choose a class of that school.',
       other: 'The link could not be made. Try again in a moment.',
     },
   },

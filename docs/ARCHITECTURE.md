@@ -215,7 +215,7 @@ progress (user_id uuid FK, lesson_id text, completed bool,
 
 ```sql
 institutions (id, name, domain_whitelist[], admin_id)         -- ✅ live
-classes (id, teacher_id, institution_id, name)                -- ✅ live
+classes (id, teacher_id, institution_id, name)                -- ✅ live (teacher_id null once the teacher left the school: 060)
 class_enrollments (class_id, student_id)  -- PK composite    -- ✅ live
 -- profiles extensions: role, institution_id, display_name, preferred_env  -- ✅ live
 admin_audit_log (id, actor_id, action, target_type, target_id, metadata jsonb, created_at)

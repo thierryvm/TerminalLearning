@@ -118,6 +118,7 @@ describe('LtiCoursePanel', () => {
 
   it('reads only the fixed database codes', () => {
     expect(linkCourseErrorOf('lti: not_your_class')).toBe('not_your_class');
+    expect(linkCourseErrorOf('lti: course_of_another_school')).toBe('course_of_another_school');
     expect(linkCourseErrorOf('something else: <b>x</b>')).toBe('other');
   });
 });

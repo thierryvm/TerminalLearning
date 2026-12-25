@@ -69,6 +69,12 @@ Message type :
 >
 > Nous ne demandons jamais de mot de passe ni de paiement.
 
+### Nommer l'administrateur d'un établissement
+
+Même preuve : un code envoyé à l'adresse officielle de l'école, qui revient par « Aide & feedback » **depuis le compte à nommer**. Le message à l'école donne le nom et l'adresse de ce compte.
+
+Une adresse confirmée ne suffit pas : un élève a pu créer un compte avec l'adresse de la direction, qui aurait confirmé sans comprendre. Avant de nommer, demander donc à la personne quel jour elle a créé son compte, et comparer avec la date affichée dans le panneau. Au moindre doute, ne pas nommer.
+
 Terminal Learning ne demande jamais de mot de passe, de compte administrateur ni de clé privée.
 
 L'école est vérifiée une fois. Ensuite, un Moodle inscrit peut être désactivé ou retiré du panneau administrateur. Le retrait efface les liaisons de comptes et de cours, l'envoi des notes et l'historique des réparations de liens de cette école ; pour suspendre une école, la désactiver suffit. Les notes déjà arrivées dans Moodle, les classes et la progression des élèves restent.

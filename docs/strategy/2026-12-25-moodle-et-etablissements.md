@@ -33,9 +33,27 @@ Constat dans le code, le 25 décembre 2026 :
 
 C'est le chantier suivant, demandé par Thierry le même jour. Il touche aux rôles et à la base : relecture de sécurité et accord écrit avant la production.
 
+## La gestion d'un établissement (migration 060)
+
+| Sujet | Décision | Raison |
+|---|---|---|
+| Nommer l'administrateur d'une école | Par le super administrateur, avec l'adresse d'un compte existant et confirmé, une fois l'école vérifiée par écrit ([procédure](../lti-install.md)). Pas de code qui donne le rôle. | Un code donnant un rôle élevé circule. |
+| Rejoindre son école | Un « code de l'école », renouvelable. Il ne donne aucun rôle : il envoie la demande au bon administrateur, qui décide. | Un code affiché dans une salle des profs finit chez les élèves. |
+| Enseignant déjà validé sans école | Il rejoint directement avec le code. | Il a déjà été validé, il ne voit aucun élève de l'école, et l'administrateur peut le retirer. Le code est renouvelé à chaque retrait. |
+| Adresse e-mail | L'administrateur la voit pendant que la demande attend, pas après. | Un nom affiché seul ne prouve rien. |
+| Enseignant retiré | Les classes de l'école y restent, sans enseignant et archivées. L'administrateur les confie à un autre enseignant, avec un nouveau code. | Relecture de sécurité : sans cela, une personne retirée par une école puis validée ailleurs retrouvait les élèves de la première. |
+| Cours Moodle | Un cours relié à une classe d'une école ne peut plus partir vers une classe d'une autre école. | Deuxième relecture : un enseignant retiré pouvait emporter le cours, donc les élèves suivants. |
+| Compte d'enseignant supprimé | Les classes de l'école et les évaluations qu'il y a écrites restent. | Elles disparaissaient avec le compte. |
+| Classes créées sans école | Elles restent à l'enseignant, élèves compris, s'il change d'école. | L'école ne les a jamais eues, et les élèves ont rejoint cette personne avec son code. |
+| Écritures directes dans `institutions` | Fermées, même au super administrateur : seulement par les fonctions journalisées. | Une suppression directe emportait le Moodle d'une école en service. |
+
+Reste à faire avec les écrans : choisir l'école en inscrivant un Moodle. Tant que ce champ est vide, seul un cours déjà relié à une classe de l'école est protégé.
+
+Reste connu : un enseignant indépendant nommé administrateur d'une école ne voit plus le suivi de ses anciennes classes sans école.
+
 ## Points relevés par les relectures, à traiter ensuite
 
-- Retirer un Moodle ne laisse pas de trace dans `admin_audit_log`, et efface le journal des reprises de liens : déclencheur à ajouter.
+- Retirer un Moodle ne laisse pas de trace dans `admin_audit_log`, et efface le journal des reprises de liens : déclencheur ajouté par la migration 061.
 - Un lancement de plus de 10 minutes affiche « Ce lien ne marche que dans le navigateur… » au lieu de « Ce lancement a expiré » : le cookie part en même temps que le ticket.
 - `donnees/python`, exécutée dans le navigateur, compte dans le total de la note alors que le serveur ne peut pas la vérifier.
-- Deux durcissements de l'audit du même jour : gardes de base contournables par `set_config` (non atteignable par l'API), et adresse du Moodle résolue deux fois avant l'envoi d'une note.
+- Deux durcissements de l'audit du même jour : gardes de base contournables par `set_config` (non atteignable par l'API), corrigées par la migration 061, et adresse du Moodle résolue deux fois avant l'envoi d'une note.
