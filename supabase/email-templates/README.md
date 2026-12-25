@@ -26,7 +26,7 @@ Migration 064 closes the last gap: confirming the address erases the password gi
 3. Paste the file into Supabase → Authentication → Emails → Templates, and check the preview.
 4. Create a real account and ask for a new password, with a real mailbox.
 
-The other templates (magic link, email change, invitation, reauthentication) are not used by the site, but anyone can trigger a magic link. Keep them short, in both languages, without a link.
+The other templates (magic link, email change, invitation, reauthentication) are not used by the site, but anyone can trigger a magic link, and anyone signed in can ask for an email change. Keep them short, in both languages, without `{{ .ConfirmationURL }}`, `{{ .Token }}` or `{{ .TokenHash }}`. Migration 064 refuses the change of address even if a link gets out.
 
 Never use `{{ .Data }}`: it holds what the person typed when signing up, so anyone could write their own message into an email sent in our name.
 
@@ -48,5 +48,7 @@ Supabase → Authentication → Emails → SMTP Settings. Its built-in sender is
 - Hourly limit, in Authentication → Rate Limits: 50, for a class of 25 that signs up within minutes. The free Resend plan stops at 100 emails a day, reports included: a robot could use them up. If it happens, turn on CAPTCHA in Supabase (needs `captchaToken` in the forms, the CSP and `/privacy`).
 - Authentication → Multi-Factor: enrolment off while the site does not offer it. Someone who got into an account could otherwise lock its owner out with a second factor.
 - Authentication → Rate Limits, verifications: a school shares one IP address, so at least 50 per 5 minutes.
+- Authentication → Sign In / Providers → Email: OTP expiration 1800 seconds (30 minutes). On a shared computer, a link opened and not used stays in the browser's history until it expires.
+- Same page: manual linking off, secure email change on.
 - Authentication → URL Configuration: exact addresses only, never a wildcard. A sign-in code sent to an address we do not own gives the account away.
 - In Resend, leave click and open tracking off: tracking rewrites the link and records who opened it.
