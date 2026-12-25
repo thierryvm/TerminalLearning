@@ -5,6 +5,7 @@
  * 25 December 2026; linking a course to a class was not.
  * The quoted messages are guarded by src/test/classGuide.test.tsx.
  */
+import type { GuideRole } from './classGuideSchool';
 import type { Locale } from './locale';
 
 /** Who does what to launch Terminal Learning from a Moodle course (LTI 1.3), and what to do when a message blocks. */
@@ -14,7 +15,7 @@ export interface MoodleGuideCopy {
   /** Labels of the values to paste in Moodle; the values come from toolSettings(). */
   settings: Record<'toolUrl' | 'loginUrl' | 'redirectUri' | 'keysetUrl', string> & { title: string };
   /** The first role is the Moodle administrator: its card also shows `settings`. */
-  roles: { title: string; when: string; steps: string[] }[];
+  roles: GuideRole[];
   problems: {
     title: string;
     intro: string;
@@ -26,7 +27,7 @@ export interface MoodleGuideCopy {
 const fr: MoodleGuideCopy = {
   title: 'Ton école utilise Moodle',
   intro:
-    'Terminal Learning s’ouvre depuis un cours Moodle, et la note de chaque élève revient dans le carnet de notes. C’est gratuit et en phase d’essai : le lancement, la liaison du compte et le retour de la note ont été essayés sur un vrai Moodle 5.3 le 25 décembre 2026. Relier un cours à une classe n’y a pas encore été essayé, et aucune école pilote ne s’en sert. Trois personnes interviennent.',
+    'Terminal Learning s’ouvre depuis un cours Moodle, et la note de chaque élève revient dans le carnet de notes. C’est gratuit et ouvert à toutes les écoles : le lancement, la liaison du compte et le retour de la note ont été essayés sur un vrai Moodle 5.3 le 25 décembre 2026. Relier un cours à une classe n’y a pas encore été essayé, et aucune école pilote ne s’en sert. Trois personnes interviennent.',
   settings: {
     title: 'À coller dans Moodle',
     toolUrl: 'URL de l’outil',
@@ -84,7 +85,7 @@ const fr: MoodleGuideCopy = {
 const en: MoodleGuideCopy = {
   title: 'Your school uses Moodle',
   intro:
-    'Terminal Learning opens from a Moodle course, and each student’s grade comes back to the gradebook. It is free and being tried out: the launch, the account link and the grade coming back were tried on a real Moodle 5.3 on 25 December 2026. Linking a course to a class has not been tried there yet, and no pilot school uses it. Three people take part.',
+    'Terminal Learning opens from a Moodle course, and each student’s grade comes back to the gradebook. It is free and open to every school: the launch, the account link and the grade coming back were tried on a real Moodle 5.3 on 25 December 2026. Linking a course to a class has not been tried there yet, and no pilot school uses it. Three people take part.',
   settings: {
     title: 'To paste in Moodle',
     toolUrl: 'Tool URL',

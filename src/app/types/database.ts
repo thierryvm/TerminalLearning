@@ -596,9 +596,9 @@ export interface Database {
       create_institution: { Args: { p_name: string }; Returns: string };
       preview_institution_admin: {
         Args: { p_institution_id: string; p_email: string };
-        Returns: { name: string | null; email: string; role: UserRole; account_created_at: string; providers: string[] };
+        Returns: { id: string; name: string | null; email: string; role: UserRole; account_created_at: string; providers: string[] };
       };
-      name_institution_admin: { Args: { p_institution_id: string; p_email: string }; Returns: string };
+      name_institution_admin: { Args: { p_institution_id: string; p_email: string; p_account_id?: string }; Returns: string };
       revoke_institution_admin: { Args: { p_user_id: string }; Returns: undefined };
       delete_institution: { Args: { p_institution_id: string }; Returns: undefined };
       /** Migration 060 — institution_admin: their own school only. The address of a person shows while they wait. */

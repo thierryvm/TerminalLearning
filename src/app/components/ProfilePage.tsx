@@ -42,6 +42,7 @@ import { Input } from './ui/input';
 import { PageHeading, TileHeading } from './PageHeading';
 import { LESSON_ACCOUNT, homePrompt } from '../data/commands/account';
 import { terminalAccount } from '../../lib/username';
+import { accountName, chosenName } from '@/lib/accountName';
 import { ACCOUNT_COPY } from '../i18n/account';
 import { useLocale } from '../i18n/locale';
 import { localizePath } from '../i18n/paths';
@@ -111,10 +112,7 @@ function ProfilePageContent() {
     (user.user_metadata?.avatar_url as string | undefined) ??
     (user.user_metadata?.picture as string | undefined);
   const displayName =
-    (user.user_metadata?.full_name as string | undefined) ??
-    (user.user_metadata?.user_name as string | undefined) ??
-    user.email?.split('@')[0] ??
-    t.user;
+    accountName(user) || user.email?.split('@')[0] || t.user;
   const initials = displayName[0].toUpperCase();
   const provider = user.app_metadata?.provider;
 
@@ -147,9 +145,7 @@ function ProfilePageContent() {
       // updateUser acts on the caller's own JWT — no cross-user surface. The
       // emitted USER_UPDATED event refreshes `user` via AuthContext, so the
       // displayed name re-renders without a manual refetch.
-      const { error: updateError } = await supabase.auth.updateUser({
-        data: { full_name: parsed.data },
-      });
+      const { error: updateError } = await supabase.auth.updateUser(chosenName(parsed.data));
       if (updateError) {
         setError(updateError.message);
         return;

@@ -82,10 +82,21 @@ export interface AccountCopy {
     withdraw: string;
     pitch: string;
     iAmTeacher: string;
+    nameLabel: string;
+    nameHelp: string;
+    requestSent: string;
+    schoolJoined: string;
     noteLabel: string;
     notePlaceholder: string;
     noteHelp: (min: number, max: number, count: number) => string;
     send: string;
+    school: (name: string) => string;
+    pendingAt: (school: string) => string;
+    codeLabel: string;
+    codeHelp: string;
+    joinSchoolLabel: string;
+    joinSchoolHelp: string;
+    joinSchool: string;
   };
   tickets: {
     mustSignIn: string;
@@ -179,11 +190,24 @@ export const ACCOUNT_COPY: Record<Locale, AccountCopy> = {
       withdraw: 'Retirer ma demande',
       pitch: "Tu enseignes ou tu formes ? Demande l'accès enseignant pour créer des classes et suivre tes élèves.",
       iAmTeacher: 'Je suis enseignant',
+      nameLabel: 'Ton nom',
+      nameHelp: 'Prénom et nom, comme tes collègues les connaissent. Il s’affiche aussi dans ta page Profil.',
+      requestSent: 'Ta demande est envoyée.',
+      schoolJoined: 'Ton compte est relié à l’école.',
       noteLabel: 'Où et quoi enseignes-tu ?',
       notePlaceholder: 'Ex. : professeure d’informatique, Athénée de Liège, 5e et 6e secondaire',
       noteHelp: (min, max, count) =>
         `${min} à ${max} caractères (${count}). Cette note et ton nom sont lus par la personne qui valide les demandes (l'équipe Terminal Learning, ou l'administrateur de ton établissement s'il est inscrit). N'y mets ni adresse ni numéro de téléphone.`,
       send: 'Envoyer ma demande',
+      school: (name) => `Ton école : ${name}`,
+      pendingAt: (school) => `C’est l’administrateur de ${school} qui l’examine.`,
+      codeLabel: 'Code de l’école (facultatif)',
+      codeHelp:
+        'Il commence par EC et vient de la personne qui gère Terminal Learning dans ton école. Ta demande lui arrive alors directement : elle voit ton adresse e-mail tant que ta demande attend, et pourra te retirer l’accès enseignant si tu quittes l’école. Sans code, laisse vide.',
+      joinSchoolLabel: 'Code de l’école',
+      joinSchoolHelp:
+        'Ton école t’a donné un code qui commence par EC ? Il relie ton compte à l’école : les classes que tu créeras ensuite lui appartiendront, et la personne qui la gère pourra te retirer l’accès enseignant. Si ta demande attend encore, elle voit ton adresse e-mail et ta note jusqu’à sa réponse.',
+      joinSchool: 'Rejoindre l’école',
     },
     tickets: {
       mustSignIn: 'Tes signalements sont liés à ton compte, gratuit.',
@@ -279,11 +303,24 @@ export const ACCOUNT_COPY: Record<Locale, AccountCopy> = {
       withdraw: 'Withdraw my request',
       pitch: 'Do you teach or train? Request teacher access to create classes and track your students.',
       iAmTeacher: 'I am a teacher',
+      nameLabel: 'Your name',
+      nameHelp: 'First and last name, as your colleagues know them. It also shows on your Profile page.',
+      requestSent: 'Your request is sent.',
+      schoolJoined: 'Your account is linked to the school.',
       noteLabel: 'Where and what do you teach?',
       notePlaceholder: 'E.g. computing teacher, Athénée de Liège, 5th and 6th year of secondary school',
       noteHelp: (min, max, count) =>
         `${min} to ${max} characters (${count}). This note and your name are read by the person who approves requests (the Terminal Learning team, or the administrator of your institution if it is registered). Do not put an address or a phone number in it.`,
       send: 'Send my request',
+      school: (name) => `Your school: ${name}`,
+      pendingAt: (school) => `The administrator of ${school} is reviewing it.`,
+      codeLabel: 'School code (optional)',
+      codeHelp:
+        'It starts with EC and comes from the person who manages Terminal Learning at your school. Your request then goes straight to them: they see your email address while your request is waiting, and can remove your teacher access if you leave the school. No code? Leave it empty.',
+      joinSchoolLabel: 'School code',
+      joinSchoolHelp:
+        'Did your school give you a code starting with EC? It links your account to the school: the classes you create afterwards will belong to it, and the person who manages it can remove your teacher access. If your request is still waiting, they see your email address and your note until they answer.',
+      joinSchool: 'Join the school',
     },
     tickets: {
       mustSignIn: 'Your reports are tied to your account, which is free.',
@@ -322,6 +359,15 @@ export const ACCOUNT_ERRORS_EN: readonly (readonly [RegExp, string])[] = [
     'Your classes and your request could not be loaded. Reload the page to try again.',
   ],
   [/^Ta note doit faire entre (\d+) et (\d+) caractères\.$/, 'Your note must be between $1 and $2 characters.'],
+  [
+    /^Ce code d’école n’existe pas, ou a été remplacé\. Demande le code actuel à ton école\.$/,
+    'This school code does not exist, or was replaced. Ask your school for the current one.',
+  ],
+  [
+    /^Ton compte est déjà relié à une autre école\. Demande-lui de te retirer, puis réessaie\.$/,
+    'Your account is already linked to another school. Ask that school to remove you, then try again.',
+  ],
+  [/^Écris ton nom, en 50 caractères au plus\.$/, 'Write your name, in 50 characters at most.'],
   [/^Chargement des signalements impossible$/, 'The reports could not be loaded'],
 ];
 

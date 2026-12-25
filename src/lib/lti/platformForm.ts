@@ -8,6 +8,8 @@
  * (migration 046 and 055 constraints): this is a convenience, not the guard.
  */
 export interface PlatformDraft {
+  /** The school that owns this Moodle (institutions.id). */
+  schoolId: string;
   label: string;
   moodleUrl: string;
   clientId: string;
@@ -15,6 +17,7 @@ export interface PlatformDraft {
 }
 
 export interface PlatformRow {
+  institution_id: string;
   label: string;
   issuer: string;
   client_id: string;
@@ -25,7 +28,7 @@ export interface PlatformRow {
   enabled: boolean;
 }
 
-export type DraftError = 'label' | 'moodleUrl' | 'clientId' | 'deploymentId';
+export type DraftError = 'schoolId' | 'label' | 'moodleUrl' | 'clientId' | 'deploymentId';
 
 const HOST_RE = /^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/;
 const ID_RE = /^[\x21-\x7e]{1,255}$/;
@@ -55,6 +58,7 @@ export function platformFromDraft(d: PlatformDraft): { row: PlatformRow } | { er
   const issuer = moodleIssuer(d.moodleUrl);
   const clientId = d.clientId.trim();
   const deploymentId = d.deploymentId.trim();
+  if (!d.schoolId) errors.push('schoolId');
   if (label.length < 1 || label.length > 120) errors.push('label');
   if (!issuer) errors.push('moodleUrl');
   if (!ID_RE.test(clientId)) errors.push('clientId');
@@ -62,6 +66,7 @@ export function platformFromDraft(d: PlatformDraft): { row: PlatformRow } | { er
   if (errors.length > 0 || !issuer) return { errors };
   return {
     row: {
+      institution_id: d.schoolId,
       label,
       issuer,
       client_id: clientId,
