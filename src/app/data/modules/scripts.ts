@@ -16,6 +16,10 @@ const FOLDER_TEST = /(?:\[|\btest)\s+-d\s/;
 /** The script tests the file, and holds both answers. */
 const decides = (ctx: ExerciseCheckContext): boolean =>
   verifier(ctx).includes(BACKUP) && !badBrackets(verifier(ctx), ctx) && !FOLDER_TEST.test(verifier(ctx)) && /\bif\b|&&/.test(verifier(ctx)) && /\bOK\b/.test(verifier(ctx)) && /\bABSENT\b/.test(verifier(ctx));
+/** The question asked straight at the prompt, before any script: one answer shows, and nothing goes to a file. */
+const askedAtPrompt = (ctx: ExerciseCheckContext): boolean =>
+  ctx.command.includes(BACKUP) && /\[|\btest\b|Test-Path/i.test(ctx.command) && !/>|Set-Content|Out-File/i.test(ctx.command)
+  && /\bOK\b/.test(ctx.command) && /\bABSENT\b/.test(ctx.command) && /^(OK|ABSENT)$/.test(ctx.lines.map((l) => l.text.trim()).filter(Boolean).join('|'));
 const answers = (ctx: ExerciseCheckContext, word: string): boolean => runs('verifier', ctx.command) && shownLines(ctx).join('|') === word;
 const noScript = (ctx: ExerciseCheckContext): string | undefined => {
   if (elsewhere(ctx)) return elsewhere(ctx);
@@ -102,9 +106,22 @@ const conditions: Lesson = {
     hint: 'La théorie écrit et teste un script presque pareil, pour un dossier. Le vôtre cherche un fichier.',
     steps: [
       {
+        instruction: 'Posez d\'abord la question au terminal, sans fichier : il affiche `OK` si `sauvegarde.zip` existe, `ABSENT` sinon.',
+        hint: 'La question entre crochets, celle qui cherche un fichier, puis les deux réponses. Tout tient sur une ligne.',
+        hintByEnv: { windows: 'La question entre parenthèses, puis chaque réponse entre accolades. Tout tient sur une ligne.' },
+        check: (ctx) => askedAtPrompt(ctx) || decides(ctx),
+        warn: (ctx) => {
+          // Already writing the script: its advice is the one that helps.
+          if (elsewhere(ctx) || verifier(ctx).trim()) return noScript(ctx);
+          if (!ctx.command.includes(BACKUP)) return undefined;
+          if (badBrackets(ctx.command, ctx)) return SPACES;
+          return FOLDER_TEST.test(ctx.command) ? '`-d` cherche un dossier. Pour un fichier, la théorie donne une autre lettre.' : undefined;
+        },
+      },
+      {
         instruction: 'Écrivez le script `verifier.sh`. Si le fichier `sauvegarde.zip` existe, il affiche `OK`. Sinon, il affiche `ABSENT`.',
         instructionByEnv: { windows: 'Écrivez le script `verifier.ps1`. Si le fichier `sauvegarde.zip` existe, il affiche `OK`. Sinon, il affiche `ABSENT`.' },
-        hint: 'Une seule ligne suffit : la question, la réponse oui, la réponse non. Mettez-la entre apostrophes, et envoyez-la dans le fichier.',
+        hint: 'La ligne que vous venez d\'essayer, ou presque : mettez-la entre apostrophes, et envoyez-la dans le fichier.',
         check: decides,
         warn: noScript,
       },

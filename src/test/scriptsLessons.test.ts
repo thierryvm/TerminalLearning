@@ -36,26 +36,32 @@ describe('conditions', () => {
   const ID = 'conditions';
   const GOOD = `echo 'if [ -f sauvegarde.zip ]; then echo OK; else echo ABSENT; fi' > verifier.sh`;
   it.each(UNIX)('accepts other scripts and other ways to run them [%s]', (env) => {
-    expect(play(ID, env, [GOOD, 'chmod +x verifier.sh', './verifier.sh', 'touch sauvegarde.zip', './verifier.sh']).index).toBe(4);
-    expect(play(ID, env, [`echo '[ -e sauvegarde.zip ] && echo OK || echo ABSENT' > verifier.sh`, 'bash verifier.sh', 'echo x > sauvegarde.zip', 'bash ./verifier.sh']).index).toBe(4);
-    expect(play(ID, env, [`echo 'if [ ! -f sauvegarde.zip ]; then echo ABSENT; else echo OK; fi' > verifier.sh`, 'bash verifier.sh', 'touch sauvegarde.zip', 'bash verifier.sh']).index).toBe(4);
+    expect(play(ID, env, [GOOD, 'chmod +x verifier.sh', './verifier.sh', 'touch sauvegarde.zip', './verifier.sh']).index).toBe(5);
+    expect(play(ID, env, [`echo '[ -e sauvegarde.zip ] && echo OK || echo ABSENT' > verifier.sh`, 'bash verifier.sh', 'echo x > sauvegarde.zip', 'bash ./verifier.sh']).index).toBe(5);
+    expect(play(ID, env, [`echo 'if [ ! -f sauvegarde.zip ]; then echo ABSENT; else echo OK; fi' > verifier.sh`, 'bash verifier.sh', 'touch sauvegarde.zip', 'bash verifier.sh']).index).toBe(5);
   });
   it('accepts the other way round in PowerShell', () => {
-    expect(play(ID, 'windows', [`Set-Content verifier.ps1 'if (-not (Test-Path sauvegarde.zip)) { "ABSENT" } else { "OK" }'`, './verifier.ps1', 'ni sauvegarde.zip', '& .\\verifier.ps1']).index).toBe(4);
+    expect(play(ID, 'windows', [`Set-Content verifier.ps1 'if (-not (Test-Path sauvegarde.zip)) { "ABSENT" } else { "OK" }'`, './verifier.ps1', 'ni sauvegarde.zip', '& .\\verifier.ps1']).index).toBe(5);
   });
   it('refuses a typed answer, half a script, and swapped answers', () => {
-    expect(play(ID, 'linux', [GOOD, 'echo ABSENT']).index).toBe(1);
-    expect(play(ID, 'linux', [GOOD, 'cat verifier.sh']).index).toBe(1);
+    expect(play(ID, 'linux', [GOOD, 'echo ABSENT']).index).toBe(2);
+    expect(play(ID, 'linux', [GOOD, 'cat verifier.sh']).index).toBe(2);
     const half = play(ID, 'linux', [`echo 'if [ -f sauvegarde.zip ]; then echo OK; fi' > verifier.sh`]);
     expect(half.index).toBe(0);
     expect(half.warn).toContain('ABSENT');
     expect(play(ID, 'linux', [`echo 'if [ -f sauvegarde.zip ]; then echo ABSENT; else echo OK; fi' > verifier.sh`, 'bash verifier.sh']).warn).toContain('inversées');
   });
+  it.each(UNIX)('starts with the question at the prompt [%s]', (env) => {
+    expect(play(ID, env, ['if [ -f sauvegarde.zip ]; then echo OK; else echo ABSENT; fi']).index).toBe(1);
+    expect(play(ID, env, ['[ -f sauvegarde.zip ] && echo OK || echo ABSENT']).index).toBe(1);
+    expect(play(ID, env, ['echo ABSENT']).index).toBe(0);
+    expect(play(ID, env, ['echo "sauvegarde.zip [ OK ABSENT"']).index).toBe(0);
+  });
   it('shows the way out when the file was made too early', () => {
     const early = play(ID, 'linux', ['touch sauvegarde.zip', GOOD, 'bash verifier.sh']);
-    expect(early.index).toBe(1);
+    expect(early.index).toBe(2);
     expect(early.warn).toContain('supprimez-le');
-    expect(play(ID, 'linux', ['touch sauvegarde.zip', GOOD, 'rm sauvegarde.zip', 'bash verifier.sh', 'touch sauvegarde.zip', 'bash verifier.sh']).index).toBe(4);
+    expect(play(ID, 'linux', ['touch sauvegarde.zip', GOOD, 'rm sauvegarde.zip', 'bash verifier.sh', 'touch sauvegarde.zip', 'bash verifier.sh']).index).toBe(5);
   });
 });
 
@@ -230,9 +236,9 @@ describe('right answers once refused, wrong ones once accepted', () => {
       expect(tried.warn, bad).toContain('espace');
     }
     expect(play('conditions', env, [script('[ -d sauvegarde.zip ]')]).warn).toContain('dossier');
-    expect(play('conditions', env, [script('[[ -f "sauvegarde.zip" ]]')]).index).toBe(1);
+    expect(play('conditions', env, [script('[[ -f "sauvegarde.zip" ]]')]).index).toBe(2);
     // Brackets inside a text are not a question.
-    expect(play('conditions', env, [`echo 'if [ -f sauvegarde.zip ]; then echo OK; else echo "ABSENT [!]"; fi' > verifier.sh`]).index).toBe(1);
+    expect(play('conditions', env, [`echo 'if [ -f sauvegarde.zip ]; then echo OK; else echo "ABSENT [!]"; fi' > verifier.sh`]).index).toBe(2);
     expect(play('arguments', env, [`echo 'if [ ! -f "$1" ]; then echo "STOP [$1]"; exit 1; fi' > archiver.sh`]).index).toBe(1);
   });
   it('explains the whole path in PowerShell, and the missing word', () => {

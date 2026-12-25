@@ -319,7 +319,7 @@ export const PERMISSIONS_EN: ModuleBody = {
             '`find` searches by rights with `-perm`: `-perm -4000` keeps the files that have **all** the requested bits (here SUID), `-perm /6000` those that have **at least one** (SUID or SGID), and `-perm 4755` those that have **exactly** this mode. `-user root` keeps only the files owned by root.',
           contentByEnv: {
             windows:
-              'PowerShell reads the same rights with `Get-Acl projets/script.sh`. A Windows audit goes through the services (`Get-Service`) and the rights of their files; that part is not simulated in this training terminal.',
+              'PowerShell reads the same rights with `Get-Acl projets/script.sh`. A Windows audit goes through the services (`Get-Service`) and the rights of their files; the rights of those service files are not simulated in this training terminal.',
           },
         },
         {
@@ -340,10 +340,16 @@ export const PERMISSIONS_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Audit this server like a penetration tester: list the SUID programs, find the one that has no business there, remove that bit from it, then check.',
-        instructionByEnv: { windows: 'Read the rights of `Documents/notes.txt` with the two Windows tools, find what the `BUILTIN\\Users` group may do, then display your account.' },
+        instruction: 'Audit this server like a penetration tester: look at a SUID program, list them all, find the one that has no business there, remove that bit from it, then check.',
+        instructionByEnv: { windows: 'Show the services of this PC, read the rights of `Documents/notes.txt` with the two Windows tools, find what the `BUILTIN\\Users` group may do, then display your account.' },
         hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
         steps: [
+          {
+            instruction: 'Start by seeing what one looks like: show the detailed rights of `/usr/bin/sudo`.',
+            instructionByEnv: { windows: 'On Windows, the risk comes from services, the programs started on their own. Show the list of services of this PC.' },
+            hint: 'The long listing, on this file alone. Look for the `s` in the owner\'s rights.',
+            hintByEnv: { windows: 'A verb (Get), a hyphen, then the English word for a service.' },
+          },
           {
             instruction: 'List all the SUID programs stored under `/usr`.',
             instructionByEnv: { windows: 'Read the rights of the file `Documents/notes.txt` with the classic Windows tool, the one that also works outside PowerShell.' },
@@ -359,7 +365,7 @@ export const PERMISSIONS_EN: ModuleBody = {
           {
             instruction: 'Check your fix: `sauvegarde` must no longer appear in the list of SUID programs.',
             instructionByEnv: { windows: 'The rights of `BUILTIN\\Users` also apply to your account: display its name.' },
-            hint: 'The same search as in the first step.',
+            hint: 'The same search as the one that found the intruder.',
             hintByEnv: { windows: 'The command from the lesson on raising privileges, the one that answers “who am I?”.' },
           },
         ],
