@@ -1,19 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
-  <!-- Background rounded square -->
-  <rect width="100" height="100" rx="22" fill="#0d1117"/>
-
-  <!-- Subtle inner glow border -->
-  <rect width="100" height="100" rx="22" stroke="#10b981" stroke-width="1.5" stroke-opacity="0.3"/>
-
-  <!-- ">" chevron — terminal prompt -->
-  <path
-    d="M22 36 L40 50 L22 64"
-    stroke="#10b981"
-    stroke-width="7"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  />
-
-  <!-- "_" cursor — blinking underline -->
-  <rect x="47" y="58" width="28" height="6" rx="3" fill="#10b981"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <!-- Large sizes: thinner lines than favicon.svg. -->
+  <defs>
+    <linearGradient id="os" gradientUnits="userSpaceOnUse" x1="3" y1="0" x2="29" y2="0">
+      <stop stop-color="#fbbf24"/>
+      <stop offset=".5" stop-color="#c084fc"/>
+      <stop offset="1" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="30" height="30" rx="6" fill="#0d1117" stroke="url(#os)" stroke-width="2"/>
+  <path d="M8.5 10.5 L15 16 L8.5 21.5 M17.5 22 H23.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

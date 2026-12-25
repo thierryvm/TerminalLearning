@@ -155,12 +155,17 @@ export function ogSvg(card) {
       <stop offset="0.5" stop-color="${accent}" stop-opacity="0.07"/>
       <stop offset="1" stop-color="${accent}" stop-opacity="0"/>
     </radialGradient>
+    <linearGradient id="os" gradientUnits="userSpaceOnUse" x1="3" y1="0" x2="29" y2="0">
+      <stop stop-color="#fbbf24"/><stop offset="0.5" stop-color="#c084fc"/><stop offset="1" stop-color="#38bdf8"/>
+    </linearGradient>
   </defs>
   <rect width="1200" height="630" fill="#0d1117"/>
   <rect width="1200" height="630" fill="url(#glow)"/>
   <rect width="1200" height="5" fill="${accent}"/>
-  <rect x="${MARGIN}" y="58" width="50" height="50" rx="12" fill="#0b2a24" stroke="#14624c"/>
-  <path d="M${MARGIN + 15} 74l9 9-9 9M${MARGIN + 27} 93h10" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="translate(${MARGIN} 58) scale(1.5625)" fill="none">
+    <rect x="1" y="1" width="30" height="30" rx="6" fill="#0d1117" stroke="url(#os)" stroke-width="2"/>
+    <path d="M8.5 10.5 15 16l-6.5 5.5M17.5 22h6" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
   <text x="${MARGIN + 68}" y="91" font-family="${MONO}" font-size="25" fill="#e6edf3">Terminal Learning</text>
   ${parts.join('\n  ')}
   <text x="${MARGIN}" y="574" font-family="${MONO}" font-size="22" fill="#8b949e">${esc(footer)}</text>

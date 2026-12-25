@@ -912,6 +912,12 @@ Demander un soutien sur un site qui se dit gratuit, c'est délicat. Trop fort, e
 
 Alors on a choisi un seul endroit, tout en bas de la page d'accueil. La première phrase ne parle pas d'argent : elle dit que les leçons restent ouvertes à tous. La dernière dit que ne rien donner, c'est très bien aussi.
 
+### Le logo change de couleur (25 décembre 2026)
+
+Le premier logo était vert, comme les terminaux des vieux films. Puis l'application a appris trois systèmes, et chacun a pris sa couleur : ambre, violet, bleu. Le logo, lui, n'avait pas suivi.
+
+C'est une bannière qui a montré la suite, presque par hasard : le même signe, dans un cadre aux trois couleurs. On a gardé la flèche et la ligne qui attend une commande. Seul le cadre a changé, pour dire que la porte est la même, quel que soit l'ordinateur.
+
 ---
 
 ## Épilogue ouvert

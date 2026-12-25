@@ -912,6 +912,12 @@ Asking for support on a site that calls itself free is delicate. Too loud, and t
 
 So we chose a single place, at the very bottom of the home page. The first sentence does not talk about money: it says that the lessons stay open to everyone. The last one says that giving nothing is perfectly fine too.
 
+### The logo changes color (25 December 2026)
+
+The first logo was green, like the terminals of old films. Then the application learned three systems, and each took its color: amber, purple, blue. The logo had not followed.
+
+A banner showed the way, almost by chance: the same sign, in a frame of the three colors. We kept the arrow and the line that waits for a command. Only the frame changed, to say that the door is the same, whatever the computer.
+
 ---
 
 ## Open epilogue

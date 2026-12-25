@@ -8,6 +8,7 @@ import {
   Compass, Monitor, LogIn, Share2, Check, Download, ArrowUp, GraduationCap,
   ArrowRight,
 } from 'lucide-react';
+import { BrandLogo } from './BrandLogo';
 import { Github } from '@/app/components/icons/GithubIcon';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { useLandingAlternates } from '../hooks/useLandingAlternates';
@@ -202,9 +203,7 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
       <header className="border-b border-[var(--github-border-secondary)]">
       <nav className="px-4 sm:px-6 pb-4 md:pb-3 pt-[max(1rem,var(--inset-top))] md:pt-[max(0.75rem,var(--inset-top))] flex items-center justify-between max-w-6xl mx-auto">
         <div className="flex items-center gap-2 shrink-0">
-          <div className="p-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
-            <Terminal size={18} className="text-emerald-400" aria-hidden="true" />
-          </div>
+          <BrandLogo size={32} />
           <span className="font-mono text-[var(--github-text-heading)] text-sm hidden sm:block whitespace-nowrap">Terminal Learning</span>
         </div>
         <div className="flex items-center gap-2 sm:gap-3">
@@ -840,7 +839,7 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
       <footer className="border-t border-[var(--github-border-secondary)] px-6 py-8 pb-[max(2rem,env(safe-area-inset-bottom))]">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2 text-[var(--github-text-secondary)] text-sm font-mono">
-            <Terminal size={14} className="text-emerald-400" aria-hidden="true" />
+            <BrandLogo size={18} />
             Terminal Learning · MIT License
           </div>
           <nav

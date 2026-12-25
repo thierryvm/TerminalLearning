@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Terminal, ArrowLeft, Shield, ArrowUp } from 'lucide-react';
+import { ArrowLeft, Shield, ArrowUp } from 'lucide-react';
+import { BrandLogo } from './BrandLogo';
 import { Button } from './ui/button';
 import { AnalyticsOptOut } from './AnalyticsOptOut';
 import { usePageSEO } from '../hooks/useLessonSEO';
@@ -46,7 +47,7 @@ export function PrivacyPolicy() {
       {/* Nav */}
       <nav className="border-b border-[var(--github-border-primary)]/50 px-6 pb-4 pt-[max(1rem,var(--inset-top))] flex items-center justify-between max-w-4xl mx-auto">
         <div className="flex items-center gap-2.5">
-          <Terminal size={18} className="text-emerald-400" />
+          <BrandLogo />
           <span className="font-mono text-sm text-[var(--github-text-primary)]">Terminal Learning</span>
         </div>
         <div className="flex items-center gap-3">

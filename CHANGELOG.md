@@ -5,6 +5,16 @@
 
 ---
 
+## 🎨 25 décembre 2026 — Un logo aux couleurs des trois systèmes
+
+*Identité · logo, onglet, icône sur téléphone*
+
+**Le défi :** le logo était vert, alors que l'application apprend le terminal sur trois systèmes, chacun avec sa couleur. Les nouvelles bannières montraient déjà un autre dessin.
+
+**La décision :** une seule identité. Le même signe `>_`, en blanc, dans un cadre qui passe de l'ambre (Linux) au violet (macOS) puis au bleu (Windows). Quatre essais ont été comparés avec l'ancien, jusqu'à la taille d'un onglet. Le vert reste la couleur des boutons.
+
+**L'impact :** le même logo dans les pages, l'onglet du navigateur, l'icône ajoutée à l'écran d'un téléphone et les images de partage. Ses traits sont plus épais en petite taille, pour rester lisibles.
+
 ## 🤖 24 décembre 2026 — Le tuteur connaît les nouvelles leçons
 
 *Tuteur IA · Python, éditeurs, missions · français et anglais*
