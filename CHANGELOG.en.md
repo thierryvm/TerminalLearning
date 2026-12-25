@@ -13,7 +13,7 @@
 
 **The decision:** the page now counts these failures itself, for everyone, with or without an account. It notes the day, the page, the browser, the system and the type of error. Never who, nor what was typed. The admin panel shows them in plain words: what broke, whether it is serious, where, how many times.
 
-**The impact:** a button copies the technical details, ready to be used for the fix. The same log is ready for the Linux machine that is coming. The privacy page says what is counted.
+**The impact:** a button copies the technical details, ready to be used for the fix. The same log is ready for the Linux machine that is coming. The privacy page says what is counted. While trying it, we found a first defect: when the download of Python failed, the learner waited 90 seconds before knowing. They are now told at once.
 
 ## 🔑 25 December 2026 — Forgotten password
 

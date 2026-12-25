@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPythonRunner } from '@/lib/python/runner';
 import { lockDown } from '@/lib/python/lockDown';
+import { watchWasm } from '@/lib/python/watchWasm';
 import { PYTHON_LIMITS, type PythonRequest, type PythonRun } from '@/lib/python/types';
 
 const request = { source: 'print(1)' } as unknown as PythonRequest;
@@ -123,6 +124,20 @@ describe('what the journal of failures is told', () => {
       ['load_timeout', ''], ['load_failed', 'TypeError'], ['crashed', 'other'], ['bad_answer', ''], ['too_slow', ''],
       ['load_failed', 'WorkerError'], ['worker_refused', 'SecurityError'],
     ]);
+  });
+});
+
+describe('watchWasm', () => {
+  it('tells that the engine did not start, and changes nothing else', async () => {
+    const failed = vi.fn();
+    const lost = new TypeError('Failed to fetch');
+    const wasm = { instantiate: vi.fn().mockResolvedValue('engine'), instantiateStreaming: vi.fn().mockRejectedValue(lost) };
+    watchWasm(wasm, failed);
+    expect(await wasm.instantiate('bytes', 'imports')).toBe('engine');
+    expect(failed).not.toHaveBeenCalled();
+    await expect(wasm.instantiateStreaming()).rejects.toBe(lost);
+    expect(failed).toHaveBeenCalledExactlyOnceWith(lost);
+    expect(() => watchWasm({}, failed)).not.toThrow();
   });
 });
 

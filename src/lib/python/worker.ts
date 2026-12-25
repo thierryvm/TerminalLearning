@@ -10,12 +10,15 @@ import { loadPyodide } from 'pyodide';
 import { execute, prepare, type Interpreter } from './execute';
 import { lockDown, NETWORK, STORAGE } from './lockDown';
 import type { PythonRequest } from './types';
+import { watchWasm } from './watchWasm';
 import { errorName } from '../failures/errorName';
 
 const post = (message: unknown) => (self as unknown as { postMessage(m: unknown): void }).postMessage(message);
 
 // Before Pyodide: it keeps a hold on some of them. After it: it needs `fetch` to load.
 lockDown(self, STORAGE);
+const failed = (error: unknown) => post({ type: 'failed', why: errorName(error) });
+watchWasm(WebAssembly, failed);
 const ready = loadPyodide({ indexURL: new URL('.', self.location.href).href }).then((python) => {
   const interpreter = python as unknown as Interpreter;
   prepare(interpreter);
@@ -23,7 +26,7 @@ const ready = loadPyodide({ indexURL: new URL('.', self.location.href).href }).t
   post({ type: 'ready' });
   return interpreter;
 });
-ready.catch((error) => post({ type: 'failed', why: errorName(error) }));
+ready.catch(failed);
 
 self.addEventListener('message', (event: MessageEvent<PythonRequest>) => {
   void ready.then((python) => {
@@ -31,7 +34,7 @@ self.addEventListener('message', (event: MessageEvent<PythonRequest>) => {
       post({ type: 'done', run: execute(python, event.data) });
     } catch (error) {
       // The interpreter itself gave up (out of memory): the page starts a new one.
-      post({ type: 'failed', why: errorName(error) });
+      failed(error);
     }
   }, () => undefined);
 });

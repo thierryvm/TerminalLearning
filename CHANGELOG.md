@@ -13,7 +13,7 @@
 
 **La décision :** la page compte maintenant ces pannes elle-même, pour tout le monde, avec ou sans compte. Elle note le jour, la page, le navigateur, le système et le type d'erreur. Jamais qui, ni ce qui a été tapé. L'espace admin les affiche en mots simples : ce qui a cassé, si c'est grave, où, combien de fois.
 
-**L'impact :** un bouton copie le détail technique, prêt à servir pour la correction. Le même journal est prêt pour la machine Linux qui arrive. La page de confidentialité dit ce qui est compté.
+**L'impact :** un bouton copie le détail technique, prêt à servir pour la correction. Le même journal est prêt pour la machine Linux qui arrive. La page de confidentialité dit ce qui est compté. En l'essayant, on a trouvé un premier défaut : quand le téléchargement de Python échouait, l'élève attendait 90 secondes avant de le savoir. Il est prévenu tout de suite.
 
 ## 🔑 25 décembre 2026 — Mot de passe oublié
 
