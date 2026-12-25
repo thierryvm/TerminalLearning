@@ -80,6 +80,10 @@ export const FICHIERS_EN: ModuleBody = {
         {
           content:
             'To create a file with some content, use `echo "contenu" > fichier.txt` or a text editor such as `nano`.',
+          contentByEnv: {
+            windows:
+              'To create a file with some content, use `echo "contenu" > fichier.txt` or a text editor such as Notepad: `notepad fichier.txt`.',
+          },
         },
       ],
       exercise: {

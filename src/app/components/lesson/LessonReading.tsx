@@ -55,7 +55,7 @@ export function LessonReading({ mod, lesson: source }: { mod: Module; lesson: Le
           </section>
         )}
 
-        <LessonCommands moduleId={mod.id} lessonId={lesson.id} />
+        <LessonCommands moduleId={mod.id} lessonId={lesson.id} env="linux" />
 
         <nav aria-label={t.neighbours} className="mt-8 flex flex-wrap justify-between gap-x-6 gap-y-1">
           {prev ? (

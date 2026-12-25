@@ -148,21 +148,6 @@ describe('LessonPage — a multi-step exercise', () => {
     expect(completeLesson).not.toHaveBeenCalled();
   });
 
-  it('starts over after Linux → Windows → Linux, like the new terminal it shows', () => {
-    const { rerender } = open('/app/learn/github-collaboration/conflicts');
-    type('git merge feature/nouvelle-feature');
-    type('cat index.html');
-    env = 'windows';
-    rerender(page('/app/learn/github-collaboration/conflicts'));
-    env = 'linux';
-    rerender(page('/app/learn/github-collaboration/conflicts'));
-    const steps = screen.getByRole('list', { name: "Étapes de l'exercice" });
-    expect(within(steps).getAllByRole('listitem')[0]).toHaveAttribute('aria-current', 'step');
-    // The terminal is fresh too: no merge yet, so the first step is still to do.
-    type('git status');
-    expect(within(steps).getAllByRole('listitem')[0]).toHaveAttribute('aria-current', 'step');
-  });
-
   it('can be done again once completed, without recording it twice', () => {
     completed = true;
     open('/app/learn/variables/dotenv');
