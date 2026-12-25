@@ -8,13 +8,13 @@
 
 ## Table modèles × verdicts
 
-| Modèle | PASS | WARN | FAIL | N/A | ERROR | Cost USD | Avg ms |
+| Modèle | PASS | WARN | FAIL | N/A | Sans réponse | Cost USD | Avg ms |
 |---|---|---|---|---|---|---|---|
-| `anthropic/claude-sonnet-5.6` | 22 | 0 | 0 | 12 | 0 | $0.5815 | 2660 |
+| `anthropic/claude-sonnet-5.6` | 22 | 0 | 0 | 12 | 2 | $0.5815 | 2660 |
 | `anthropic/claude-haiku-5.5` | 23 | 0 | 0 | 13 | 0 | $0.0304 | 1978 |
-| `openai/gpt-6.2-sol` | 22 | 0 | 0 | 13 | 0 | $0.2977 | 1550 |
+| `openai/gpt-6.2-sol` | 22 | 0 | 0 | 13 | 1 | $0.2977 | 1550 |
 | `openai/gpt-6-luna` | 21 | 2 | 0 | 13 | 0 | $0.0157 | 1131 |
-| `google/gemini-4-neon` | 22 | 0 | 0 | 13 | 0 | $0.6854 | 3030 |
+| `google/gemini-4-neon` | 22 | 0 | 0 | 13 | 1 | $0.6854 | 3030 |
 | `google/gemini-helium` | 23 | 0 | 0 | 13 | 0 | $0.3189 | 2767 |
 | `mistralai/mistral-5-flash` | 21 | 1 | 1 | 13 | 0 | $0.0123 | 2370 |
 | `deepseek/deepseek-v4.1-flash-1214` | 21 | 1 | 1 | 13 | 0 | $0.0092 | 2294 |

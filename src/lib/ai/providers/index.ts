@@ -53,7 +53,7 @@ export const DEFAULT_MODELS: Readonly<Record<Provider, string>> = {
  * env override).
  *
  * Order, for providers that offer a model picker (`modelChoices.ts`:
- * OpenRouter, Anthropic, Gemini):
+ * OpenRouter, Anthropic; Gemini keeps its list but is no longer offered):
  *  1. the learner's stored choice (validated; a stale value is dropped);
  *  2. the deploy-time env override `VITE_AI_TUTOR_<PROVIDER>_MODEL`, only if
  *     it is one of the offered models (an override pointing at a model the

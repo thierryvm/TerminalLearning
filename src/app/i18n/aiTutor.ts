@@ -53,8 +53,6 @@ export interface AiTutorCopy {
   keySetup: {
     formAria: (provider: string) => string;
     paste: (provider: string) => string;
-    openaiBefore: string;
-    openaiAfter: string;
     keyLabel: (provider: string) => string;
     encrypt: string;
     encryptHint: string;
@@ -123,7 +121,7 @@ export const AI_TUTOR_COPY: Record<Locale, AiTutorCopy> = {
       intro: "Avant d'utiliser le tuteur IA, j'ai besoin que tu confirmes trois points importants :",
       points: [
         'Ta clé API reste stockée sur **ce navigateur uniquement**. Aucun serveur Terminal Learning ne la voit.',
-        'Tes questions sont envoyées **directement au fournisseur choisi** (OpenRouter ou Anthropic), avec le texte de la leçon ouverte et les derniers messages de la conversation. Si tu es enseignant ou administrateur, ce rôle est indiqué aussi. Ce que tu tapes dans le terminal, ton profil et ta progression ne sont pas envoyés.',
+        'Tes questions sont envoyées **directement au fournisseur choisi** (Anthropic, ou OpenRouter qui les transmet à l’hébergeur du modèle), avec le texte de la leçon ouverte et les derniers messages de la conversation. Si tu es enseignant ou administrateur, ce rôle est indiqué aussi. Ce que tu tapes dans le terminal, ton profil et ta progression ne sont pas envoyés.',
         'Tu peux supprimer ta clé à tout moment via le bouton « Oublier ma clé ».',
       ],
       detailsBefore: 'Détails complets dans la ',
@@ -142,9 +140,6 @@ export const AI_TUTOR_COPY: Record<Locale, AiTutorCopy> = {
     keySetup: {
       formAria: (provider) => `Configuration de la clé ${provider}`,
       paste: (provider) => `Colle ta clé **${provider}** ci-dessous. Préfixe attendu : `,
-      openaiBefore:
-        "⚠️ **OpenAI** bloque les appels directs depuis le navigateur (politique CORS officielle d'OpenAI). Ta clé sera enregistrée mais l'envoi échouera avec une erreur réseau. **Solution V1** : utilise **OpenRouter** à la place — il propose les mêmes modèles GPT (",
-      openaiAfter: '…) sans cette limitation. Le proxy OpenAI direct arrivera en V2.',
       keyLabel: (provider) => `Clé API ${provider}`,
       encrypt: 'Chiffrer cette clé avec une passphrase',
       encryptHint: '(recommandé pour les clés payantes)',
@@ -237,7 +232,7 @@ export const AI_TUTOR_COPY: Record<Locale, AiTutorCopy> = {
       intro: 'Before you use the AI tutor, I need you to confirm three important points:',
       points: [
         'Your API key stays stored in **this browser only**. No Terminal Learning server sees it.',
-        'Your questions are sent **directly to the provider you chose** (OpenRouter or Anthropic), with the text of the open lesson and the latest messages of the conversation. If you are a teacher or an administrator, that role is mentioned too. What you type in the terminal, your profile and your progress are not sent.',
+        'Your questions are sent **directly to the provider you chose** (Anthropic, or OpenRouter, which passes them to the host of the model), with the text of the open lesson and the latest messages of the conversation. If you are a teacher or an administrator, that role is mentioned too. What you type in the terminal, your profile and your progress are not sent.',
         'You can delete your key at any time with the “Forget my key” button.',
       ],
       detailsBefore: 'Full details in the ',
@@ -256,9 +251,6 @@ export const AI_TUTOR_COPY: Record<Locale, AiTutorCopy> = {
     keySetup: {
       formAria: (provider) => `${provider} key setup`,
       paste: (provider) => `Paste your **${provider}** key below. Expected prefix: `,
-      openaiBefore:
-        "⚠️ **OpenAI** blocks direct calls from the browser (OpenAI's official CORS policy). Your key will be saved, but sending will fail with a network error. **V1 solution**: use **OpenRouter** instead — it offers the same GPT models (",
-      openaiAfter: '…) without this limitation. The direct OpenAI proxy will come in V2.',
       keyLabel: (provider) => `${provider} API key`,
       encrypt: 'Encrypt this key with a passphrase',
       encryptHint: '(recommended for paid keys)',
@@ -351,7 +343,7 @@ export const AI_TUTOR_ERRORS_EN: Readonly<Record<UseAiTutorErrorCode, string>> =
     'Credit or quota used up on this key. Top up your account with the provider (for OpenRouter: openrouter.ai/credits), or try another provider.',
   model_unavailable: 'This model is not available. Choose another one in the tutor settings.',
   blocked:
-    'The safety filter of the provider blocked this question. Rephrase it, or choose another model in the tutor settings.',
+    'The provider refused this question, often because of its safety filter. Rephrase it, or choose another model in the tutor settings.',
   network: 'The provider cannot be reached. Check your connection.',
   server_error: 'The provider has a problem on its side. Try again later.',
   no_answer: 'The tutor did not answer. Rephrase your question or try another model.',

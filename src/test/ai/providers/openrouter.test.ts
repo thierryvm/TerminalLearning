@@ -173,6 +173,20 @@ describe('chat — request shape', () => {
     }
   });
 
+  it.each([[502, 'server_error'], [429, 'rate_limited'], [403, 'blocked'], ['odd', 'server_error']] as const)(
+    'an error %s sent in the middle of the answer is not taken for its end',
+    async (sent, code) => {
+      fetchSpy.mockResolvedValue(
+        makeStreamResponse([
+          'data: {"choices":[{"delta":{"content":"Début"}}]}\n\n',
+          `data: ${JSON.stringify({ error: { code: sent, message: 'x' }, choices: [{ delta: { content: '' } }] })}\n\n`,
+        ]),
+      );
+      const stream = await chat({ apiKey: FAKE_KEY, model: 'm', systemPrompt: FAKE_PROMPT, messages: [{ role: 'user', content: 'x' }] });
+      await expect(collect(stream)).rejects.toMatchObject({ name: 'ChatError', code });
+    },
+  );
+
   it('never leaks the API key into the request URL or body', async () => {
     fetchSpy.mockResolvedValue(makeStreamResponse(['data: [DONE]\n\n']));
 

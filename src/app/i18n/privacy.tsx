@@ -207,7 +207,7 @@ const fr = {
       <>
         <B>Aucun serveur Terminal Learning ne voit ta clé ni tes questions.</B>{' '}
         Quand tu poses une question au tuteur, ton navigateur appelle
-        directement l'API du provider que tu as choisi (OpenRouter,
+        directement l'API du provider que tu as choisi (OpenRouter
         ou Anthropic). Terminal Learning n'a pas
         d'intermédiaire dans la chaîne — ce choix est figé dans
         l'architecture (cf.{' '}
@@ -526,7 +526,7 @@ const en: PrivacyCopy = {
       <>
         <B>No Terminal Learning server sees your key or your questions.</B>{' '}
         When you ask the tutor a question, your browser calls
-        the API of the provider you chose directly (OpenRouter,
+        the API of the provider you chose directly (OpenRouter
         or Anthropic). Terminal Learning has no
         intermediary in the chain — this choice is built into
         the architecture (see{' '}

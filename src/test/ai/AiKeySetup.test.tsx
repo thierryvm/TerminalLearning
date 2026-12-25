@@ -55,20 +55,6 @@ describe('AiKeySetup — provider hints and prefix expectations', () => {
     expect(screen.getByText(/Attention au coût/)).toBeInTheDocument();
   });
 
-  it('shows the OpenAI CORS warning only for openai', () => {
-    renderSetup('openai');
-    // The warning lives in role="alert" — its text spans multiple inline
-    // elements (<strong>OpenAI</strong> bloque…) so we match on the alert
-    // wrapper's textContent instead of `screen.getByText`.
-    const alert = screen.getByRole('alert');
-    expect(alert).toHaveTextContent(/bloque les appels directs/i);
-  });
-
-  it('does NOT show the OpenAI CORS warning for openrouter', () => {
-    renderSetup('openrouter');
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-  });
-
   it('renders the privacy link to /privacy#ai-processing', () => {
     renderSetup('openrouter');
     const link = screen.getByRole('link', {

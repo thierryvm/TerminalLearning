@@ -19,7 +19,7 @@ exports[`AI tutor: every text has its English > leaves every French word as it w
     "minor": "OpenRouter, le fournisseur conseillé, demande 18 ans. Si tu es plus jeune, les leçons, les exercices et le terminal te sont ouverts en entier, sans le tuteur.",
     "points": [
       "Ta clé API reste stockée sur **ce navigateur uniquement**. Aucun serveur Terminal Learning ne la voit.",
-      "Tes questions sont envoyées **directement au fournisseur choisi** (OpenRouter ou Anthropic), avec le texte de la leçon ouverte et les derniers messages de la conversation. Si tu es enseignant ou administrateur, ce rôle est indiqué aussi. Ce que tu tapes dans le terminal, ton profil et ta progression ne sont pas envoyés.",
+      "Tes questions sont envoyées **directement au fournisseur choisi** (Anthropic, ou OpenRouter qui les transmet à l’hébergeur du modèle), avec le texte de la leçon ouverte et les derniers messages de la conversation. Si tu es enseignant ou administrateur, ce rôle est indiqué aussi. Ce que tu tapes dans le terminal, ton profil et ta progression ne sont pas envoyés.",
       "Tu peux supprimer ta clé à tout moment via le bouton « Oublier ma clé ».",
     ],
     "privacyLink": "section IA de la politique de confidentialité",
@@ -44,8 +44,6 @@ exports[`AI tutor: every text has its English > leaves every French word as it w
     "keyLabel": "Clé API OpenRouter",
     "lostWarning": "⚠️ La passphrase ne peut **pas** être récupérée. Si tu la perds, tu devras supprimer la clé chiffrée et en saisir une nouvelle.",
     "mismatch": "Cette clé ne correspond pas au provider OpenRouter (préfixe attendu : sk-or-).",
-    "openaiAfter": "…) sans cette limitation. Le proxy OpenAI direct arrivera en V2.",
-    "openaiBefore": "⚠️ **OpenAI** bloque les appels directs depuis le navigateur (politique CORS officielle d'OpenAI). Ta clé sera enregistrée mais l'envoi échouera avec une erreur réseau. **Solution V1** : utilise **OpenRouter** à la place — il propose les mêmes modèles GPT (",
     "passphraseLabel": "Passphrase (≥ 8 caractères)",
     "paste": "Colle ta clé **OpenRouter** ci-dessous. Préfixe attendu : ",
     "privacyLink": "section IA de la politique de confidentialité",

@@ -37,7 +37,7 @@ import { Rich } from '../../i18n/Rich';
 import { Button } from '../ui/button';
 
 export interface AiConsentModalProps {
-  /** Called when the learner ticks the checkbox and confirms. */
+  /** Called when the learner ticks both boxes and confirms. */
   onAccept: () => void;
   /** Optional: CSS class overrides for embedding contexts. */
   className?: string;
@@ -52,6 +52,7 @@ export function AiConsentModal({ onAccept, className, onDismiss, showKeySteps = 
   const [adult, setAdult] = useState(false);
   const checkboxId = useId();
   const adultId = useId();
+  const minorId = useId();
   const ready = checked && adult;
   const locale = useLocale();
   const t = AI_TUTOR_COPY[locale].consent;
@@ -137,13 +138,13 @@ export function AiConsentModal({ onAccept, className, onDismiss, showKeySteps = 
           checked={adult}
           onChange={(e: ChangeEvent<HTMLInputElement>) => setAdult(e.target.checked)}
           className="mt-0.5 h-4 w-4 cursor-pointer accent-emerald-500"
-          aria-describedby="ai-consent-minor"
+          aria-describedby={minorId}
         />
         <span className="text-[var(--github-text-primary)]">
           <Rich text={t.adult} />
         </span>
       </label>
-      <p id="ai-consent-minor" className="text-xs text-[var(--github-text-secondary)]">
+      <p id={minorId} className="text-xs text-[var(--github-text-secondary)]">
         {t.minor}
       </p>
       <Button
