@@ -19,10 +19,10 @@
  *   reset(): clears result + error, lets the user retry from a clean state.
  *
  * Error mapping (FR, actionable, no technical jargon) :
- *   - PGRST301 / 42501 → "Connectez-vous pour rejoindre une classe."
- *   - 22023 → "Entrez le code d'invitation que votre prof vous a partagé."
- *   - 02000 → "Ce code est invalide ou expiré. Vérifiez avec votre enseignant."
- *   - default → "Impossible de rejoindre la classe pour le moment. Réessayez dans un instant."
+ *   - PGRST301 / 42501 → "Connecte-toi pour rejoindre une classe."
+ *   - 22023 → "Entre le code d'invitation que ton prof t'a partagé."
+ *   - 02000 → "Ce code est invalide ou expiré. Vérifie avec ton enseignant."
+ *   - default → "Impossible de rejoindre la classe pour le moment. Réessaie dans un instant."
  *     (raw error.code preserved server-side for debugging via Sentry — never
  *     surfaced to the user, see THI-241 doctrine)
  */
@@ -50,24 +50,24 @@ function mapPostgrestError(errorCode: string | undefined, errorMessage: string):
   switch (errorCode) {
     case '42501':
     case 'PGRST301':
-      return 'Connectez-vous pour rejoindre une classe.';
+      return 'Connecte-toi pour rejoindre une classe.';
     case '22023':
-      return 'Entrez le code d’invitation que votre prof vous a partagé.';
+      return 'Entre le code d’invitation que ton prof t’a partagé.';
     case '02000':
-      return 'Ce code est invalide ou expiré. Vérifiez avec votre enseignant.';
+      return 'Ce code est invalide ou expiré. Vérifie avec ton enseignant.';
     default:
       // Some Supabase RLS denials don't carry a code; check the message
       // substring for the unauth-raise pattern.
       if (errorMessage.includes('must be authenticated')) {
-        return 'Connectez-vous pour rejoindre une classe.';
+        return 'Connecte-toi pour rejoindre une classe.';
       }
       if (errorMessage.includes('invitation code is required')) {
-        return 'Entrez le code d’invitation que votre prof vous a partagé.';
+        return 'Entre le code d’invitation que ton prof t’a partagé.';
       }
       if (errorMessage.includes('invalid invitation code')) {
-        return 'Ce code est invalide ou expiré. Vérifiez avec votre enseignant.';
+        return 'Ce code est invalide ou expiré. Vérifie avec ton enseignant.';
       }
-      return 'Impossible de rejoindre la classe pour le moment. Réessayez dans un instant.';
+      return 'Impossible de rejoindre la classe pour le moment. Réessaie dans un instant.';
   }
 }
 
@@ -83,13 +83,13 @@ export function useJoinClass(): UseJoinClassResult {
 
   const joinClass = useCallback(async (rawCode: string) => {
     if (!supabase) {
-      setError('Service indisponible pour le moment. Réessayez dans un instant.');
+      setError('Service indisponible pour le moment. Réessaie dans un instant.');
       return;
     }
 
     const code = rawCode.trim();
     if (!code) {
-      setError('Entrez le code d’invitation que votre prof vous a partagé.');
+      setError('Entre le code d’invitation que ton prof t’a partagé.');
       return;
     }
 
@@ -106,7 +106,7 @@ export function useJoinClass(): UseJoinClassResult {
       // The RPC `RETURNS TABLE` shape comes back as an array. Single row expected.
       const row = Array.isArray(data) ? data[0] : null;
       if (!row) {
-        setError('Impossible de rejoindre la classe pour le moment. Réessayez dans un instant.');
+        setError('Impossible de rejoindre la classe pour le moment. Réessaie dans un instant.');
         return;
       }
       setResult(row as JoinClassResult);
