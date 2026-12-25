@@ -116,7 +116,7 @@ professionals who leverage AI as a tool, not a replacement.
 
 ## Phase 5 — Curriculum Expansion 🔄 In progress
 
-17 modules, 115 lessons (23 December 2026)
+19 modules, 134 lessons (24 December 2026)
 
 ### Modules 1–7 ✅ (Phases 1–4)
 
@@ -163,12 +163,20 @@ professionals who leverage AI as a tool, not a replacement.
 - [x] The terminal runs the beginner's subset of `sed` and `awk`, and `Import-Csv`, `Export-Csv`, `ConvertFrom-Csv`; beyond it, a message says so
 - [x] Linked to 6 career paths and to their competency frameworks
 
-### Career path exams 🔄 In progress
+### Career path exams ✅ (24 December 2026)
 
 - [x] Level 1, shared by the 8 career paths (20 December 2026)
 - [x] Level 2 for Data, Creatives, Support and Teachers (23 December 2026), on Linux, macOS and Windows
 - [x] Level 2 for Developer (three systems), Sysadmin & DevOps, Cybersecurity and Ethical hacking (Linux), 23 December 2026
-- [ ] Level 3 for the 8 career paths
+- [x] Level 3 for the 8 career paths (24 December 2026)
+- [x] The levels passed show on the public certificate (24 December 2026)
+
+### Modules « Dépanner un poste » and « Administrer un système » ✅ (24 December 2026)
+
+- [x] Troubleshooting a computer, 4 lessons on the three systems: the sheet of a computer, a network failure, services, final mission
+- [x] Managing a system, 6 lessons on the three systems: software, accounts, groups, `nano`, `vim`, final mission
+- [x] A first lesson in real Python, run in the browser, in the Data & calculations module
+- [x] Every module ends with a mission without a given command or a full project (8 new missions)
 
 ### Module « Scripts & automatisation » ✅ (23 December 2026)
 
@@ -183,10 +191,9 @@ professionals who leverage AI as a tool, not a replacement.
 
 ### Planned additions (next sprints)
 
-- [ ] **Monitoring & System Tools**: `htop` dedicated module, `ps`, `lsof`, `df`/`du`, `free`
+- [ ] **Monitoring & System Tools**: a dedicated `htop` module remains an idea; disk space, services and troubleshooting have their lessons
 - [ ] **Text Editors**: first lessons on nano and vim online (Lot 5 below); a full vim/neovim course remains an idea
-  - nano: basics, save, exit, search
-  - vim: modes, navigation, edit, save, quit, config (`.vimrc`)
+  - vim, beyond the first lesson: config (`.vimrc`)
   - neovim: intro, plugin ecosystem (lazy.nvim), developer workflow
 - [ ] **Full dedicated courses** (long-term vision): Git deep-dive, Docker, shell scripting masterclass
 - [x] **Customising the terminal** (22 December 2026): a module of its own, "Personnaliser son terminal", four lessons open to everyone: aliases, prompt with colours, themes and plugins, then a theme with one's own colours (Starship, Oh My Zsh, Oh My Posh, nine themes and the default ones, with the Git branch); the practice terminal shows the learner's prompt. Not done: export of the profile. Original idea (@thierry, 29 September 2026): the profile file (`$PROFILE`, `~/.bashrc`, `~/.zshrc`), aliases and functions, writing one's own prompt (`PS1`, PowerShell's `prompt` function) with the folder, the git branch and the Node version, ANSI colours, then Starship (one config for bash, zsh and PowerShell) and Oh My Posh. The practice terminal shows the prompt the learner builds, live; an "export my config" button gives the real profile to copy. Includes the security lesson of `curl … | sh` / `iex (irm …)` installers. Needs multi-step exercises validated on the terminal state first. Installing Starship or Nerd Fonts cannot happen in the browser: the lessons simulate the configuration's effect.
@@ -205,9 +212,9 @@ Full rationale and scope: [`docs/strategy/2026-10-01-bases-vers-intermediaire.md
 - [x] **Lot 2** — archives and disk: `tar`, `zip`/`unzip`, `Compress-Archive`, `du`, `df` (`gzip` alone and `which`/`type`/`Get-Command` have no lesson yet)
 - [x] **Lot 3** — `sed` and `awk`, the subset a beginner uses, with an honest note beyond it (1–2 PRs). Done on 23 December 2026, with PowerShell's CSV commands and a module of 4 lessons
 - [x] **Lot 4** — "Logs and detection" module (22 December 2026): fictional auth and web server logs, and a final mission without the commands
-- [x] **Lot 5** — editors: `nano`, and surviving `vim`. Done on 23 December 2026 in the "Managing a system" module: two lessons, the editors open full screen in the terminal, Edit on Windows
+- [x] **Lot 5** — editors: `nano`, and surviving `vim`. Done on 24 December 2026 in the "Managing a system" module: two lessons, the editors open full screen in the terminal, Edit on Windows
 - [x] **Lot 6** — Scripts module: a small bash interpreter (`if`/`test`, loops, functions, arguments, exit codes), then lessons, then a PowerShell subset (4–6 PRs). Done on 23 December 2026: bash, zsh and PowerShell run loops and conditions, and the module has 6 lessons
-- [x] **Lot 7** — Linux system: `apt`, accounts, groups, `systemctl`, `journalctl`, `free`. Done on 23 December 2026 with the "Troubleshooting a computer" and "Managing a system" modules, outputs captured on a real system
+- [x] **Lot 7** — Linux system: `apt`, accounts, groups, `systemctl`, `journalctl`, `free`. Done on 24 December 2026 with the "Troubleshooting a computer" and "Managing a system" modules, outputs captured on a real system
 - [ ] **Lot 8** — final mission: a no-hint scenario across modules that unlocks what follows; can be taken directly to test out (1–2 PRs)
 - [x] **Career paths (13 December 2026, addendum to the plan)** — `/parcours` and one page per job (7 paths), pointing at existing lessons and free external resources; part of Lot 9 brought forward
 - [ ] **Lots 10a–10d (13 December 2026)** — job modules that can be simulated faithfully: CSV data, automating files, workstation hygiene and security, diagnosing a workstation. Automating files (10b) is done with the Scripts module (23 December 2026)
@@ -299,6 +306,8 @@ Full module track for senior fullstack + network/server expert + security fundam
 
 ## Phase 7 — Member Space + Full RBAC + Pedagogical Platform 🔄 THI-37
 >
+> **State on 24 December 2026:** the roles are live, with classes and invitation codes, career paths as assignments, progress per student with a CSV export, teacher evaluations, teacher approval by the school, and public certificates. The unticked lists below are the original April 2026 design: what is still unticked there is an idea, not a promise.
+>
 > DB layer ✅ Done 12 April 2026 (PR #92). UI (teacher pages, student profile, admin panel) = Phase 9.
 > Role model validated 10 April 2026. Prerequisite for Admin Panel and school/university rollout.
 > Extended 10 April 2026: CEFR levels, tracks, predictive analytics, institutional management pages.
@@ -388,19 +397,19 @@ Full module track for senior fullstack + network/server expert + security fundam
   - `badges (id, user_id, badge_type, earned_at, evidence_url, ob3_metadata jsonb)` — OB3-compatible
   - `teacher_notes (id, teacher_id, student_id, note, created_at)`
   - `progress` + `time_spent_seconds`, `attempts_count`, `hints_used`
-- [ ] `tickets (id, user_id, type, status, priority, context jsonb)` — Phase 8
+- [x] `support_tickets` (migration 028) — Phase 8 ✅
 - [ ] `security_reports (id, run_at, score, findings jsonb, component)` — Phase 5.5/9
 
-## Phase 8 — Ticket System 🔮
+## Phase 8 — Ticket System ✅ (written replies: 24 December 2026)
 
-- [ ] Floating feedback button (accessible from all `/app/*` pages)
-- [ ] Types: bug / suggestion / improvement / content_request
-- [ ] Auto-captured context: selected env, current module/lesson, last command
-- [ ] Status workflow: open → in_review → resolved / closed / wont_fix
-- [ ] Users can track their own tickets at `/app/my-tickets`
-- [ ] DB: `tickets` table — see canonical schema in Phase 7
+- [x] Report form in the app, stored in the `support_tickets` table (migration 028)
+- [x] Status workflow: open → in progress → resolved / closed
+- [x] Users follow their own reports at `/app/support`, with the administrator's written reply and a notice in the app (#613)
+- [x] A page of its own for the administrator, `/app/admin/signalements`, with a badge for the waiting ones (#618)
 
-## Phase 9 — Admin Panel 🔮
+## Phase 9 — Admin Panel 🔄 In progress
+>
+> **State on 24 December 2026:** `/app/admin` is live for the maintainer: accounts and lessons in figures, a year of activity, user reports, registration of school Moodle sites. The list below is the original design; what is unticked is not built.
 >
 > After Phase 7 (RBAC) + meaningful traffic signal. Inspired by Grafana, Sentry, Linear.
 > Visual stack: Recharts + Supabase Realtime + dark theme `#0d1117`.
@@ -411,7 +420,7 @@ Full module track for senior fullstack + network/server expert + security fundam
 - [ ] **Analytics** — DAU/MAU, completion funnels, command heatmap, env distribution (Linux/macOS/Windows)
 - [ ] **User Manager** — teacher approval flow, roles, suspension, teacher-student assignment
 - [ ] **Content Manager** — module activation, lesson editor, command catalogue CRUD
-- [ ] **Ticket Board** — Kanban (open → in_review → resolved), priority, assignment
+- [ ] **Ticket Board** — Kanban view, priority, assignment (the list of reports is live, see Phase 8)
 - [ ] **Health Monitor** — Supabase quotas, Vercel bandwidth, Sentry issues, npm audit
 - [ ] **Activity Heatmaps** (THI-77 + THI-78):
   - THI-77: `<StudentActivityHeatmap />` — GitHub-style grid (week × day), nb leçons/jour, palette emerald, vue classe + individuelle — teacher-facing
