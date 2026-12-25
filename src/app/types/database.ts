@@ -136,7 +136,8 @@ export interface Database {
         Row: {
           id: string;
           name: string;
-          teacher_id: string;
+          /** Null when the teacher left the school: the class stays, archived (migration 060). */
+          teacher_id: string | null;
           institution_id: string | null;
           created_at: string;
           /**
@@ -228,7 +229,8 @@ export interface Database {
           id: string;
           class_id: string;
           student_id: string;
-          teacher_id: string;
+          /** Null once the account of its author is deleted (migration 060). */
+          teacher_id: string | null;
           level: 'acquired' | 'in_progress' | 'not_acquired';
           comment: string | null;
           updated_at: string;
@@ -578,6 +580,42 @@ export interface Database {
       cancel_teacher_request: {
         Args: Record<PropertyKey, never>;
         Returns: void;
+      };
+      /** Migration 060 — super_admin: schools and their admins. */
+      list_institutions: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          id: string;
+          name: string;
+          created_at: string;
+          teachers: number;
+          pending: number;
+          admins: { id: string; name: string | null; email: string; account_created_at: string }[];
+        }[];
+      };
+      create_institution: { Args: { p_name: string }; Returns: string };
+      name_institution_admin: { Args: { p_institution_id: string; p_email: string }; Returns: string };
+      revoke_institution_admin: { Args: { p_user_id: string }; Returns: undefined };
+      delete_institution: { Args: { p_institution_id: string }; Returns: undefined };
+      /** Migration 060 — institution_admin: their own school only. The address of a person shows while they wait. */
+      get_my_institution_staff: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          id: string;
+          name: string;
+          code: string | null;
+          pending: { id: string; email: string }[];
+          teachers: { id: string; name: string | null; classes: number }[];
+          classes_without_teacher: { id: string; name: string; students: number }[];
+        };
+      };
+      renew_staff_code: { Args: Record<PropertyKey, never>; Returns: string };
+      remove_institution_teacher: { Args: { p_user_id: string }; Returns: undefined };
+      assign_institution_class: { Args: { p_class_id: string; p_teacher_id: string }; Returns: undefined };
+      /** Migration 060 — a student asks (note required), an approved teacher without a school joins. */
+      join_institution_as_staff: {
+        Args: { p_code: string; p_note?: string };
+        Returns: { status: 'requested' | 'joined'; institution: string };
       };
       /** Migration 040 — open assignments of the open classes the caller is enrolled in. */
       get_my_assignments: {

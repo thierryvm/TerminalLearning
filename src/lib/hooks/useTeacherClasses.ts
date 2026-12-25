@@ -33,7 +33,7 @@ import { supabase } from '@/lib/supabase';
 export interface TeacherClass {
   id: string;
   name: string;
-  teacher_id: string;
+  teacher_id: string | null;
   institution_id: string | null;
   invitation_code: string;
   created_at: string;

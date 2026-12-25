@@ -145,6 +145,10 @@ select pg_temp.check(pg_temp.note_of('00000000-0000-0000-0000-0000000000c3') = '
 select pg_temp.check(pg_temp.requested_of('00000000-0000-0000-0000-0000000000c3') > now() - interval '1 hour', 'a request cannot be back-dated to jump the queue');
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000c2');
 select public.request_teacher_role('Enseignant de l''établissement A, encore');
+-- Since 060 a declined person leaves the school: put Bob's new request back in A.
+reset role;
+update profiles set institution_id = (select institution_id from profiles where id = '00000000-0000-0000-0000-0000000000a3') where id = '00000000-0000-0000-0000-0000000000c2';
+set role authenticated;
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000a3');
 update profiles set role = 'student' where id = '00000000-0000-0000-0000-0000000000c2';
 select pg_temp.check(pg_temp.role_of('00000000-0000-0000-0000-0000000000c2') = 'student' and pg_temp.note_of('00000000-0000-0000-0000-0000000000c2') is null, 'a decline by PATCH also erases the note');
