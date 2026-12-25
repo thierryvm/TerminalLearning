@@ -1203,8 +1203,8 @@ function cmdCd(state: TerminalState, args: string[], env: TerminalEnv = 'linux')
   if (node.type !== 'directory') {
     return { lines: [cdError(shellOf(env), target, 'Not a directory')] };
   }
-  // To go into a folder takes its `x`; only other people's folders are looked at (see `ownedByOther`).
-  if (ownedByOther(state, node, env) && node.permissions[sharesGroup(state, node, env) ? 6 : 9] === '-') {
+  // To go into a folder takes its `x`.
+  if (env && rightRefused(state, node, env, 'x')) {
     return { lines: [cdError(shellOf(env), target, 'Permission denied')] };
   }
   return { lines: [], newCwd: resolved };
@@ -1325,7 +1325,8 @@ function cmdTouch(state: TerminalState, args: string[], env?: TerminalEnv): { li
     const name = resolved[resolved.length - 1];
     const parent = getNode(newRoot, parentPath) as DirectoryNode;
     if (parent?.type === 'directory' && parent.children[name]) {
-      if (env && writeRefused(state, parent.children[name], env)) fail(`cannot touch '${p}': Permission denied`);
+      // The owner may always change the dates of their own file, read-only or not.
+      if (env && parent.children[name].owner !== state.user && writeRefused(state, parent.children[name], env)) fail(`cannot touch '${p}': Permission denied`);
       continue;
     }
     if (noCreate) continue;
@@ -1391,6 +1392,12 @@ function readRefused(state: TerminalState, node: FSNode, env?: TerminalEnv): boo
   if (node.owner === state.user) return node.permissions[1] !== 'r';
   return (sharesGroup(state, node, env) ? node.permissions[4] : node.permissions[7]) !== 'r';
 }
+
+/** GNU's words for a short option it does not have. */
+const invalidOption = (command: string, option: string): OutputLine[] => [
+  { text: `${command}: invalid option -- '${option.charAt(1)}'`, type: 'error' },
+  { text: `Try '${command} --help' for more information.`, type: 'error' },
+];
 
 function cmdCat(state: TerminalState, args: string[], env?: TerminalEnv): OutputLine[] {
   return runCat(args, undefined, readerFor(state, env ?? 'windows')).lines;
@@ -1624,6 +1631,10 @@ function transfer(cmd: 'cp' | 'mv', state: TerminalState, args: string[], env?: 
     const srcNode = getNode(newRoot, srcPath);
     if (!srcNode) { lines.push(err(`cannot stat '${src}': No such file or directory`)); continue; }
     if (srcNode.type === 'directory' && !recursive) { lines.push(err(`-r not specified; omitting directory '${src}'`)); continue; }
+    if (cmd === 'cp' && srcNode.type === 'file' && env && readRefused(state, srcNode, env)) {
+      lines.push(err(env === 'macos' ? `${src}: Permission denied` : `cannot open '${src}' for reading: Permission denied`));
+      continue;
+    }
 
     // `cp -r . dir` copies the contents of `.` into `dir`; `mv .` is refused by the kernel.
     const name = srcPath[srcPath.length - 1];
@@ -2236,7 +2247,7 @@ function runScript(state: TerminalState, call: ScriptCall, env: TerminalEnv): Co
   if (!node) return fail('No such file or directory', 127);
   // zsh words it "permission denied" for a folder too.
   if (node.type === 'directory') return fail(env === 'macos' && !call.shell ? 'Permission denied' : 'Is a directory');
-  if (call.requireExec && !ownerCanExecute(node.permissions)) return fail('Permission denied');
+  if ((call.requireExec && !ownerCanExecute(node.permissions)) || readRefused(state, node, env)) return fail('Permission denied');
   const refused = env === 'windows' ? scriptPolicyRefusal(state, call.file, call.invoked) : null;
   if (refused) return refused;
   if (scriptDepth >= MAX_SCRIPT_DEPTH) return fail('trop de scripts imbriqués (limite du simulateur)');
@@ -2617,16 +2628,21 @@ function redirectTarget(state: TerminalState, raw: string, unquoted: string, env
 }
 
 /**
- * The learner may not change the content or the mode of this file: it belongs
- * to someone else and "others" have no write bit. Root always may. (Simplified
- * on purpose: the learner's own files stay writable whatever their mode, and
- * PowerShell, where ownership is an ACL matter, is left alone.)
+ * A file of someone else: what only its owner or root may do (chmod) is refused.
+ * PowerShell, where ownership is an ACL matter, is left alone.
  */
 function ownedByOther(state: TerminalState, node: FSNode | null | undefined, env: TerminalEnv): boolean {
   return Boolean(node) && env !== 'windows' && !runningAsRoot && node!.owner !== state.user;
 }
-const writeRefused = (state: TerminalState, node: FSNode | null | undefined, env: TerminalEnv): boolean =>
-  ownedByOther(state, node, env) && node!.permissions[sharesGroup(state, node!, env) ? 5 : 8] !== 'w';
+/** The learner may not use this right: the owner is judged on the owner's bit alone, so `chmod 000` shuts them out too. */
+function rightRefused(state: TerminalState, node: FSNode | null | undefined, env: TerminalEnv, right: 'w' | 'x'): boolean {
+  if (!node || env === 'windows' || runningAsRoot) return false;
+  const bit = right === 'w' ? 2 : 3;
+  const owned = node.owner === state.user ? 0 : sharesGroup(state, node, env) ? 3 : 6;
+  const given = node.permissions[owned + bit];
+  return right === 'w' ? given !== 'w' : given === '-' || given === 'S' || given === 'T';
+}
+const writeRefused = (state: TerminalState, node: FSNode | null | undefined, env: TerminalEnv): boolean => rightRefused(state, node, env, 'w');
 
 /** Gives a node (and what it contains) to `owner`: what a copy made by that account looks like. */
 function giveTo(node: FSNode, owner: string): FSNode {
@@ -2946,7 +2962,7 @@ function readerFor(state: TerminalState, env: TerminalEnv): ReadText {
     if (!node) return { error: 'missing' };
     if (node.type === 'directory') return { error: 'directory' };
     // A folder closed to this account hides what is in it.
-    if (resolvePath(state, p).some((_, i, path) => { const folder = getNode(state.root, path.slice(0, i)); return i > 0 && folder && ownedByOther(state, folder, env) && folder.permissions[sharesGroup(state, folder, env) ? 6 : 9] === '-'; })) return { error: 'denied' };
+    if (resolvePath(state, p).some((_, i, path) => { const folder = getNode(state.root, path.slice(0, i)); return i > 0 && folder && rightRefused(state, folder, env, 'x'); })) return { error: 'denied' };
     return readRefused(state, node, env) ? { error: 'denied' } : { content: charge(node.content) };
   };
 }
@@ -3373,7 +3389,7 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
       // Select-String ignores case by default; findstr only with /I.
       const whole = cmd === 'findstr' ? args.find((a) => /^\/c:/i.test(a))?.slice(3) : undefined;
       const pattern = whole ?? psParam(args, '-pattern') ?? args.find((a) => !a.startsWith('-') && !(cmd === 'findstr' && a.startsWith('/'))) ?? '';
-      const ignoreCase = cmd !== 'findstr' || args.some((a) => a.toLowerCase() === '/i');
+      const ignoreCase = cmd === 'findstr' ? args.some((a) => a.toLowerCase() === '/i') : !args.some((a) => /^-ca/i.test(a));
       const compiled = grepPattern([pattern], { dialect: 'js', ignoreCase });
       if (!compiled.ok) return same([{ text: `${cmd === 'findstr' ? 'findstr' : 'Select-String'}: ${compiled.error}`, type: 'error' }]);
       const regex = new RegExp(compiled.source, compiled.flags);
@@ -5461,7 +5477,9 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
 
   if (env === 'windows') {
     // A quoted text alone is an expression: PowerShell prints it (`"Bonjour" > note.txt`).
-    if (/^(?:"[^"]*"|'[^']*')$/.test(trimmed)) return runSimple(newState, `Write-Output ${trimmed}`, env);
+    if (/^(?:"[^"]*"|'(?:[^']|'')*')$/.test(trimmed)) return runSimple(newState, `Write-Output ${trimmed}`, env);
+    // `$HOME` alone prints the home folder.
+    if (/^\$home$/i.test(trimmed)) return { lines: [{ text: displayPathForEnv(['home', newState.user], env), type: 'output' }], newState };
     // `$PWD` alone prints what Get-Location does.
     if (/^\$pwd$/i.test(trimmed)) return runSimple(newState, 'Get-Location', env);
     // `$PROFILE` alone prints the path of the profile script, like PowerShell.
@@ -5924,6 +5942,7 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
       if (env === 'windows' && args.some((a) => /^\/(priv|groups|all)$/i.test(a))) {
         return { lines: whoamiDetails(args[0].toLowerCase(), newState.user).map((text) => ({ text, type: 'output' as const })), newState };
       }
+      if (env === 'linux' && args[0]?.startsWith('-') && args[0] !== '-') return { lines: invalidOption('whoami', args[0]), newState, status: 1 };
       // Under sudo the command runs as root: that is what `sudo whoami` demonstrates.
       return { lines: [{ text: runningAsRoot ? 'root' : newState.user, type: 'output' }], newState };
 
@@ -5958,6 +5977,8 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     case 'date': {
       // `date +"%Y-%m-%d"` formats; without a format, the C-locale default of GNU and BSD date.
       const format = args.find((a) => a.startsWith('+'));
+      const unknown = env === 'linux' ? args.find((a) => /^-[^-]/.test(a) && !/^-[uRIdfr]/.test(a)) : undefined;
+      if (unknown) return { lines: invalidOption('date', unknown), newState, status: 1 };
       return { lines: [{ text: strftime(new Date(), format ? format.slice(1) : '%a %b %e %H:%M:%S %Z %Y'), type: 'output' }], newState };
     }
 
@@ -5971,6 +5992,8 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
       {
         // Ubuntu 24.04's kernel, as /etc/os-release says which Ubuntu this is.
         const release = activityOf(newState).kernel;
+        const unknown = args.find((a) => /^-[^-]/.test(a) && !/^-[asnrvmpio]+$/.test(a));
+        if (unknown) return { lines: invalidOption('uname', unknown.replace(/^-[asnrvmpio]*/, '-')), newState, status: 1 };
         const flags = args.filter((a) => /^-[a-z]+$/.test(a)).join('');
         if (flags.includes('a')) {
           return { lines: [{ text: `Linux ${newState.hostname} ${release} #${/-(\d+)/.exec(release)?.[1] ?? '1'}-Ubuntu SMP x86_64 x86_64 x86_64 GNU/Linux`, type: 'output' }], newState };

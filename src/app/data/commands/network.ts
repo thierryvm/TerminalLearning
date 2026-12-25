@@ -145,6 +145,13 @@ function curlSite(args: string[], answer: SiteAnswer, state: TerminalState, save
 const PING_SHOWN = 10;
 const UNIX_TIMES = ['12.3', '11.8', '12.1', '12.6', '11.9'];
 
+/** The last line of an iputils ping: smallest, mean, largest and mean deviation, in milliseconds. */
+function roundTrip(times: number[]): string {
+  const mean = times.reduce((sum, t) => sum + t, 0) / times.length;
+  const deviation = Math.sqrt(times.reduce((sum, t) => sum + (t - mean) ** 2, 0) / times.length);
+  return `rtt min/avg/max/mdev = ${[Math.min(...times), mean, Math.max(...times), deviation].map((t) => t.toFixed(3)).join('/')} ms`;
+}
+
 export function handleNetwork(cmd: string, args: string[], newState: TerminalState, env: TerminalEnv = 'linux', io?: NetworkIO): CommandOutput {
   const save = io?.save;
   switch (cmd) {
@@ -188,12 +195,18 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
           newState,
         };
       }
+      // Linux (iputils) numbers from 1 and ends with the round-trip times; macOS (BSD) numbers from 0.
+      const mac = env === 'macos';
+      const replies = Array.from({ length: count }, (_, i) => Number(UNIX_TIMES[i % UNIX_TIMES.length]));
+      const source = mac ? host : host === ip ? ip : `${host} (${ip})`;
       return {
         lines: [
-          { text: `PING ${host} (${ip}): 56 data bytes`, type: 'output' },
-          ...Array.from({ length: count }, (_, i) => ({ text: `64 bytes from ${host}: icmp_seq=${i} ttl=54 time=${UNIX_TIMES[i % UNIX_TIMES.length]} ms`, type: 'output' as const })),
+          { text: mac ? `PING ${host} (${ip}): 56 data bytes` : `PING ${host} (${ip}) 56(84) bytes of data.`, type: 'output' },
+          ...replies.map((time, i) => ({ text: `64 bytes from ${source}: icmp_seq=${mac ? i : i + 1} ttl=54 time=${time} ms`, type: 'output' as const })),
+          ...(mac ? [] : [{ text: '', type: 'output' as const }]),
           { text: `--- ${host} ping statistics ---`, type: 'output' },
-          { text: `${count} packets transmitted, ${count} received, 0% packet loss`, type: 'success' },
+          { text: `${count} packets transmitted, ${count} received, 0% packet loss${mac ? '' : `, time ${(count - 1) * 1001}ms`}`, type: 'success' },
+          ...(mac ? [] : [{ text: roundTrip(replies), type: 'success' as const }]),
           ...notes,
         ],
         newState,
