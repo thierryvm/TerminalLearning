@@ -57,8 +57,9 @@ export const REEL_GROUPS: readonly { id: ReelGroupId; tips: readonly ReelTip[] }
 
 /**
  * `?from=reels` opens the terminal of that one lesson, even while its module is
- * locked: someone who comes to try a tip can type it at once. Nothing is stored,
- * the guided path stays the default everywhere else.
+ * locked: someone who comes to try a tip can type it at once. The rest
+ * of the site stays on the guided path. A lesson finished this way counts like
+ * any other, so its module then opens.
  */
 export const reelTipPath = ({ moduleId, lessonId }: Pick<ReelTip, 'moduleId' | 'lessonId'>) =>
   `/app/learn/${moduleId}/${lessonId}?from=reels`;

@@ -50,7 +50,7 @@ export function ReelTipsContent() {
     <PathsShell back="/" backLabel={t.back} navAria={t.navAria}>
       <PathsHero eyebrow={t.eyebrow} title={t.title}>
         <p className="text-[var(--github-text-primary)] leading-relaxed max-w-2xl mb-6">{t.intro}</p>
-        <Button asChild variant="emerald" size="cta-hero" className="w-full sm:w-auto">
+        <Button asChild variant="emerald" size="cta-hero" className="w-full sm:w-auto focus-visible:ring-emerald-500/60 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]">
           <Link to={localizePath(`/app/learn/${FIRST_COMMAND.moduleId}/${FIRST_COMMAND.lessonId}`, locale)}>
             {t.start}
             <ArrowRight size={18} aria-hidden="true" />
