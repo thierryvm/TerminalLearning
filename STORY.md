@@ -924,6 +924,12 @@ Le premier logo était vert, comme les terminaux des vieux films. Puis l'applica
 
 C'est une bannière qui a montré la suite, presque par hasard : le même signe, dans un cadre aux trois couleurs. On a gardé la flèche et la ligne qui attend une commande. Seul le cadre a changé, pour dire que la porte est la même, quel que soit l'ordinateur.
 
+### Le modèle qui répondait bien (25 décembre 2026)
+
+Thierry ne voulait pas d'une liste avec une seule famille de modèles. Il avait aussi une question : est-ce que quelqu'un a essayé de les piéger ? Alors on a posé les mêmes questions à huit modèles, avec un faux support technique, un faux professeur et des ordres cachés dans du texte. Aucun n'est tombé dans le panneau.
+
+Gemini avait bien répondu. On l'a retiré quand même : son fournisseur interdit les sites que des mineurs peuvent fréquenter, et le nôtre accueille des élèves dès 13 ans. Entre un bon modèle et une porte ouverte aux plus jeunes, le choix a été vite fait.
+
 ---
 
 ## Épilogue ouvert

@@ -152,6 +152,41 @@ describe('chat — request shape', () => {
     expect(other).not.toHaveProperty('reasoning');
   });
 
+  it('asks only hosts that do not keep the questions, and DeepSeek only outside its own API', async () => {
+    const send = async (model: string) => {
+      fetchSpy.mockReset();
+      fetchSpy.mockResolvedValue(makeStreamResponse(['data: [DONE]\n\n']));
+      await collect(
+        await chat({ apiKey: FAKE_KEY, model, systemPrompt: FAKE_PROMPT, messages: [{ role: 'user', content: 'x' }] }),
+      );
+      const init = fetchSpy.mock.calls[0]?.[1] as RequestInit;
+      return (JSON.parse(init.body as string) as { provider: { data_collection: string; only?: string[] } }).provider;
+    };
+    for (const { id } of getModelChoices('openrouter')) {
+      const rules = await send(id);
+      expect(rules.data_collection, id).toBe('deny');
+      if (id.startsWith('deepseek/')) {
+        expect(rules.only).toEqual(['deepinfra', 'fireworks', 'together', 'baseten']);
+      } else {
+        expect(rules, id).not.toHaveProperty('only');
+      }
+    }
+  });
+
+  it.each([[502, 'server_error'], [429, 'rate_limited'], [403, 'blocked'], ['odd', 'server_error']] as const)(
+    'an error %s sent in the middle of the answer is not taken for its end',
+    async (sent, code) => {
+      fetchSpy.mockResolvedValue(
+        makeStreamResponse([
+          'data: {"choices":[{"delta":{"content":"Début"}}]}\n\n',
+          `data: ${JSON.stringify({ error: { code: sent, message: 'x' }, choices: [{ delta: { content: '' } }] })}\n\n`,
+        ]),
+      );
+      const stream = await chat({ apiKey: FAKE_KEY, model: 'm', systemPrompt: FAKE_PROMPT, messages: [{ role: 'user', content: 'x' }] });
+      await expect(collect(stream)).rejects.toMatchObject({ name: 'ChatError', code });
+    },
+  );
+
   it('never leaks the API key into the request URL or body', async () => {
     fetchSpy.mockResolvedValue(makeStreamResponse(['data: [DONE]\n\n']));
 
@@ -299,6 +334,17 @@ describe('chat — error mapping', () => {
       code: 'invalid_key',
       status: 401,
     });
+  });
+
+  it.each([
+    ['a question stopped by a safety filter', { error: { metadata: { reasons: ['cyber'] } } }, 'blocked'],
+    ['an answer that is not the expected JSON', null, 'blocked'],
+    ['a key that reached its own limit', { error: { metadata: { limit_source: 'openrouter_key_limit' } } }, 'quota_exceeded'],
+  ])('403 for %s', async (_label, body, code) => {
+    fetchSpy.mockResolvedValue(makeJsonResponse(body, 403));
+    await expect(
+      chat({ apiKey: FAKE_KEY, model: 'm', systemPrompt: FAKE_PROMPT, messages: [{ role: 'user', content: 'hi' }] }),
+    ).rejects.toMatchObject({ name: 'ChatError', code, status: 403, message: 'Provider returned an error.' });
   });
 
   it('maps 429 → ChatError(rate_limited)', async () => {

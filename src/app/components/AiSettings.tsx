@@ -7,8 +7,8 @@
  *    key body itself is never rendered, masked or otherwise, to keep
  *    zero-disclosure on a casual screen-share or screenshot
  *  - consent record (accepted? when? expires when? remaining days)
- *  - model choice for OpenRouter, Anthropic and Gemini (`modelChoices.ts`),
- *    stored locally; OpenAI shows the model in use without a picker
+ *  - model choice for OpenRouter and Anthropic (`modelChoices.ts`),
+ *    stored locally; a key of a withdrawn provider can only be deleted
  *  - actions: edit a key (mounts AiKeySetup inline), forget a key,
  *    revoke consent
  *
@@ -26,6 +26,7 @@ import { useNoIndex } from '@/app/hooks/useNoIndex';
 import {
   useCallback,
   useEffect,
+  useRef,
   useState,
 } from 'react';
 import { Link } from 'react-router';
@@ -40,7 +41,7 @@ import {
   type Provider,
 } from '@/lib/ai/keyManager';
 import { getModelChoices, resolveModel, saveModelChoice } from '@/lib/ai/providers';
-import { PROVIDER_LABELS } from '@/lib/ai/providers/meta';
+import { OFFERED_PROVIDERS, PROVIDER_LABELS } from '@/lib/ai/providers/meta';
 import { subscribeToModelChoice } from '@/lib/hooks/useResolvedModel';
 import {
   CONSENT_KEY,
@@ -67,6 +68,8 @@ interface ProviderStatus {
   /** Model actually used (`resolveModel`), shown and selectable below. */
   model: string;
 }
+
+const isOffered = (p: Provider): boolean => OFFERED_PROVIDERS.includes(p);
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -110,6 +113,7 @@ export function AiSettings() {
   const t = AI_SETTINGS_COPY[locale];
   const [statuses, setStatuses] = useState<readonly ProviderStatus[]>([]);
   const [consent, setConsent] = useState<ConsentRecord | null>(null);
+  const keysSectionRef = useRef<HTMLElement>(null);
   const [editingProvider, setEditingProvider] = useState<Provider | null>(null);
   /** Provider whose last model choice could not be stored (storage blocked). */
   const [modelSaveError, setModelSaveError] = useState<Provider | null>(null);
@@ -149,6 +153,9 @@ export function AiSettings() {
       await kmForgetKey(p);
       if (editingProvider === p) setEditingProvider(null);
       await refresh();
+      // The whole row of a withdrawn provider goes away with its button: keep
+      // the keyboard focus in the section.
+      if (!isOffered(p)) keysSectionRef.current?.focus();
     },
     [editingProvider, refresh],
   );
@@ -186,6 +193,10 @@ export function AiSettings() {
     [],
   );
 
+  // OpenAI and Gemini are not offered (see `OFFERED_PROVIDERS`): their row only
+  // shows for a learner who still has a key to delete.
+  const shown = statuses.filter((s) => isOffered(s.provider) || s.configured);
+
   return (
     <div
       className="min-h-dvh bg-[var(--github-bg)] text-[var(--github-text-primary)]"
@@ -219,10 +230,10 @@ export function AiSettings() {
           }
         />
 
-        <section aria-labelledby="ai-settings-keys" className="mb-10">
+        <section ref={keysSectionRef} tabIndex={-1} aria-labelledby="ai-settings-keys" className="mb-10 outline-none">
           <TileHeading id="ai-settings-keys" icon={KeyRound} accent="emerald" title={t.keysTitle} />
           <ul className="space-y-3">
-            {statuses.map((s) => (
+            {shown.map((s) => (
               <li
                 key={s.provider}
                 className="tl-card rounded-xl px-5 py-4"
@@ -230,14 +241,6 @@ export function AiSettings() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="font-medium">{PROVIDER_LABELS[s.provider]}</p>
-                    {getModelChoices(s.provider).length === 0 && (
-                      <p className="mt-1 text-xs text-[var(--github-text-secondary)]">
-                        {t.modelUsedLabel}{' '}
-                        <code className="rounded bg-[var(--github-bg-tertiary)] px-1 py-0.5">
-                          {s.model}
-                        </code>
-                      </p>
-                    )}
                     <p className="mt-2 text-sm">
                       {t.status}{' '}
                       {s.configured ? (
@@ -256,19 +259,21 @@ export function AiSettings() {
                     </p>
                   </div>
                   <div className="flex shrink-0 flex-wrap gap-2">
-                    <Button
-                      type="button"
-                      variant="emerald-soft"
-                      size="sm"
-                      onClick={() =>
-                        setEditingProvider((cur) => (cur === s.provider ? null : s.provider))
-                      }
-                      aria-expanded={editingProvider === s.provider}
-                      aria-controls={`ai-settings-editor-${s.provider}`}
-                      className="min-h-11 text-xs sm:min-h-8"
-                    >
-                      {s.configured ? t.edit : t.configure}
-                    </Button>
+                    {isOffered(s.provider) && (
+                      <Button
+                        type="button"
+                        variant="emerald-soft"
+                        size="sm"
+                        onClick={() =>
+                          setEditingProvider((cur) => (cur === s.provider ? null : s.provider))
+                        }
+                        aria-expanded={editingProvider === s.provider}
+                        aria-controls={`ai-settings-editor-${s.provider}`}
+                        className="min-h-11 text-xs sm:min-h-8"
+                      >
+                        {s.configured ? t.edit : t.configure}
+                      </Button>
+                    )}
                     {s.configured && (
                       <DestructiveActionButton
                         onClick={() => void onForget(s.provider)}
@@ -279,7 +284,10 @@ export function AiSettings() {
                     )}
                   </div>
                 </div>
-                {getModelChoices(s.provider).length > 0 && (
+                {(s.provider === 'openai' || s.provider === 'gemini') && (
+                  <p className="mt-3 text-sm text-[var(--github-text-secondary)]">{t.withdrawn[s.provider]}</p>
+                )}
+                {isOffered(s.provider) && getModelChoices(s.provider).length > 0 && (
                   <fieldset className="mt-3 min-w-0">
                     <legend className="text-xs text-[var(--github-text-secondary)]">
                       {t.modelUsed}{' '}

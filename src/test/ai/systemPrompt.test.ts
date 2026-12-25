@@ -21,6 +21,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
+  TEACHER_PROMPT_VERSION,
   TUTOR_PROMPT_VERSION,
   getSystemPrompt,
   type TutorLang,
@@ -382,5 +383,30 @@ describe('getSystemPrompt — defensive', () => {
     expect(() =>
       getSystemPrompt({ lang: 'fr', mode: 'creative' as unknown as TutorMode }),
     ).toThrow();
+  });
+});
+
+describe('teacher prompt — never evaluates a pupil (EU AI Act, Annex III)', () => {
+  const prompt = getSystemPrompt({ lang: 'fr', mode: 'direct', role: 'teacher' });
+
+  it('is teacher/v1.2.0', () => {
+    expect(TEACHER_PROMPT_VERSION).toBe('teacher/v1.2.0');
+  });
+
+  it('refuses a level, a mark, a ranking and a ready-made comment', () => {
+    const rule = prompt.split('\n').find((line) => line.includes("Je n'évalue jamais un élève"));
+    expect(rule).toBeDefined();
+    for (const word of ['quel niveau', 'quelle note', 'classer', 'comparer', 'rédiger le commentaire', 'ne propose rien']) {
+      expect(rule).toContain(word);
+    }
+  });
+
+  it('holds for the institution admin too', () => {
+    const admin = getSystemPrompt({ lang: 'fr', mode: 'direct', role: 'institution_admin' });
+    expect(admin).toContain("d'évaluer, de noter, de classer ou de comparer des élèves");
+  });
+
+  it('leaves the pupil prompt without that teacher rule', () => {
+    expect(getSystemPrompt({ lang: 'fr', mode: 'direct' })).not.toContain("Je n'évalue jamais un élève");
   });
 });

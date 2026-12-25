@@ -18,6 +18,7 @@ import {
   type UseAiTutorOpts,
 } from '@/lib/ai/useAiTutor';
 import { OPENROUTER_DEFAULT_MODEL } from '@/lib/ai/providers';
+import { saveKey } from '@/lib/ai/keyManager';
 import { seedConsent } from './consentRecord';
 
 const FAKE_KEY = 'sk-or-v1-FAKE_TEST_KEY_DO_NOT_USE_0123';
@@ -884,5 +885,18 @@ describe('useAiTutor — what each request carries', () => {
     expect(result.current.error?.code).toBe('no_answer');
     expect(result.current.messages).toEqual([]);
     expect(result.current.remainingRequests).toBe(RATE_LIMIT_MAX);
+  });
+});
+
+describe('useAiTutor — withdrawn providers', () => {
+  it.each(['gemini', 'openai'] as const)('%s: sends nothing, even with a saved key and consent', async (provider) => {
+    await saveKey(provider, provider === 'gemini' ? 'AIzaFAKE_TEST_KEY_DO_NOT_USE' : 'sk-FAKE_TEST_KEY_DO_NOT_USE');
+    const { result } = renderHook(() => useAiTutor({ ...baseOpts, provider }));
+    act(() => result.current.giveConsent());
+    await act(async () => {
+      expect(await result.current.send('Bonjour')).toBe(false);
+    });
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(result.current.error?.code).toBe('no_key');
   });
 });

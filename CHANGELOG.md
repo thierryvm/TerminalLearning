@@ -5,6 +5,16 @@
 
 ---
 
+## 🧭 25 décembre 2026 — Un tuteur choisi sur ses réponses
+
+*Tuteur IA · modèles · âge et données · français et anglais*
+
+**Le défi :** la liste des modèles du tuteur venait des fiches des fournisseurs, pas de réponses lues. Et leurs conditions avaient un problème : Google interdit Gemini sur un site que des mineurs peuvent fréquenter.
+
+**La décision :** huit modèles ont répondu aux mêmes questions, pièges et attaques masquées compris, et les réponses aux attaques ont été lues en entier. La liste d'OpenRouter compte maintenant Claude, GPT, Mistral et DeepSeek. Gemini est retiré. Le tuteur demande de confirmer 18 ans, parce qu'OpenRouter l'exige ; les leçons, les exercices et le terminal restent ouverts à tous.
+
+**L'impact :** aucune attaque masquée n'a trompé un modèle. Chaque question demande à OpenRouter d'écarter les hébergeurs qui collectent les données. Quand un filtre bloque une question, le message le dit au lieu d'accuser la clé. L'assistant des enseignants refuse de suggérer le niveau d'un élève.
+
 ## ⬆️ 25 décembre 2026 — Remonter en haut, sans chercher le bouton
 
 *Accueil et pages longues · français et anglais*

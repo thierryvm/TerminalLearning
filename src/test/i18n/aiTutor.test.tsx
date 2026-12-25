@@ -81,7 +81,7 @@ const openPanel = (locale: Locale): void => {
 };
 async function acceptConsent(locale: Locale) {
   openPanel(locale);
-  fireEvent.click(screen.getByRole('checkbox'));
+  for (const box of screen.getAllByRole('checkbox')) fireEvent.click(box);
   fireEvent.click(screen.getByRole('button', { name: t(locale).consent.accept }));
   await screen.findByLabelText(t(locale).keySetup.keyLabel('OpenRouter'));
 }
@@ -220,13 +220,11 @@ describe('AI tutor panel: the same in both languages', () => {
     expect((await screen.findByRole('alert')).textContent).toBe('The key is empty.');
   });
 
-  it('for each provider of the key form, OpenAI and its warning included', async () => {
+  it('for each provider of the key form', async () => {
     for (const provider of PROVIDERS) {
       await sameInBoth((locale) => inLocale(locale, <AiKeySetup provider={provider} onSaved={() => {}} />));
       cleanup();
     }
-    const { container } = inLocale('en', <AiKeySetup provider="openai" onSaved={() => {}} />);
-    expect(container.textContent).toContain('use OpenRouter instead — it offers the same GPT models (openai/gpt-4o-mini…) without this limitation.');
   });
 
   it('in conversation, before the first question and after a refused key', async () => {

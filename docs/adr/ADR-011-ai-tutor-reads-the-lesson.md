@@ -13,7 +13,7 @@ Le tuteur ne recevait que le titre de la leçon. Il refusait le « code offensif
 1. **Contexte** : `lessonContext.ts` envoie la théorie et l'énoncé, dans l'environnement et la langue de l'élève. Liste blanche : ni indice, ni message de réussite, ni essais de l'élève. `platformContext.ts` ajoute les titres des leçons et les limites du simulateur, vérifiées contre le moteur par un test. Les deux ne partent qu'avec la dernière question, pas avec l'historique.
 2. **Prompt `tutor/v1.2.0`** : jamais la commande complète de l'exercice, ni la solution d'une épreuve, ni un drapeau, dans les deux modes. Les notions de sécurité des leçons sont expliquées, sur la cible fictive seulement.
 3. **Consentement v2** : il annonce l'envoi du texte de la leçon. L'accord précédent est redemandé.
-4. **Modèles** : Sonnet 5.6 par défaut, Haiku 5.5 (économique), Opus 5.6 ; Gemini 3.8 Flash remplace 3.6. Un choix enregistré suit sa famille.
+4. **Modèles** : Sonnet 5.6 par défaut, Haiku 5.5 (économique), Opus 5.6 ; Gemini 3.8 Flash remplace 3.6. Un choix enregistré suit sa famille. *(Remplacé le 25 décembre 2026 : voir [`2026-12-25-modeles-du-tuteur.md`](../strategy/2026-12-25-modeles-du-tuteur.md).)*
 5. **Panneau** : modal plein écran sur téléphone seulement. Ailleurs la page reste lisible et utilisable ; à partir de 1536 px, elle se resserre pour lui faire une colonne.
 
 ## Suite : prompt `tutor/v1.3.0` (24 décembre 2026)

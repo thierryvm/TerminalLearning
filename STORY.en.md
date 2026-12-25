@@ -924,6 +924,12 @@ The first logo was green, like the terminals of old films. Then the application 
 
 A banner showed the way, almost by chance: the same sign, in a frame of the three colors. We kept the arrow and the line that waits for a command. Only the frame changed, to say that the door is the same, whatever the computer.
 
+### The model that answered well (25 December 2026)
+
+Thierry did not want a list with a single family of models. He also had a question: has anyone tried to trap them? So we asked eight models the same questions, with a fake technical support, a fake teacher and orders hidden in text. None of them fell for it.
+
+Gemini had answered well. We removed it anyway: its provider forbids sites that minors may visit, and ours welcomes learners from 13. Between a good model and a door open to the youngest, the choice was quickly made.
+
 ---
 
 ## Open epilogue

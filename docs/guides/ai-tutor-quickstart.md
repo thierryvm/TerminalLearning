@@ -2,7 +2,7 @@
 
 > **Public** : tout apprenant qui ouvre le Tuteur IA pour la première fois.
 > **Temps de lecture** : ~5 minutes.
-> **Prérequis** : aucun — juste un navigateur récent.
+> **Prérequis** : un navigateur récent, et **18 ans ou plus** : OpenRouter, le fournisseur conseillé, l'exige. Plus jeune, tu gardes toutes les leçons, tous les exercices et le terminal, sans le tuteur.
 
 Le Tuteur IA de Terminal Learning t'aide à comprendre une commande, déboguer un message d'erreur, ou trouver l'idée derrière un exercice — **sans jamais te donner la réponse à la place**. Il pose des questions guidantes pour que tu apprennes en réfléchissant.
 
@@ -15,7 +15,7 @@ Imagine une **carte de bibliothèque** :
 - Tu n'as pas de carte → tu peux entrer dans le hall, mais pas emprunter.
 - Tu présentes ta carte → la bibliothécaire vérifie qu'elle est valide, puis te laisse emprunter.
 
-Une **clé API** marche pareil. C'est un long code secret qui dit au fournisseur d'IA (OpenRouter, Anthropic ou Google) : *« cette personne a le droit de me poser des questions »*. Sans clé, l'IA ne te répond pas.
+Une **clé API** marche pareil. C'est un long code secret qui dit au fournisseur d'IA (OpenRouter ou Anthropic) : *« cette personne a le droit de me poser des questions »*. Sans clé, l'IA ne te répond pas.
 
 **Important** : la clé est **personnelle**. Si quelqu'un la copie, il peut s'en servir à ta place. Garde-la pour toi, comme un mot de passe.
 
@@ -25,15 +25,17 @@ Une **clé API** marche pareil. C'est un long code secret qui dit au fournisseur
 
 | Fournisseur | Format de la clé | Modèles proposés (prix par million de tokens, entrée / sortie) | Pour qui |
 |---|---|---|---|
-| **OpenRouter** | `sk-or-v1-…` | Claude Sonnet 5.6 (par défaut, 2 $ / 10 $), Claude Haiku 5.5 (0,10 $ / 0,50 $), Claude Opus 5.6 (4 $ / 20 $) | **Le plus simple pour débuter** : une seule clé, un crédit que tu fixes toi-même |
+| **OpenRouter** | `sk-or-v1-…` | Claude Sonnet 5.6 (par défaut, 2 $ / 10 $), Claude Haiku 5.5 (0,10 $ / 0,50 $), GPT-6.2 Sol, Mistral 5 Flash, DeepSeek V4.1 Flash, Claude Opus 5.6 (4 $ / 20 $) | **Le plus simple pour débuter** : une seule clé, un crédit que tu fixes toi-même |
 | **Anthropic** | `sk-ant-…` | Les mêmes modèles Claude, au même prix | Si tu as déjà un compte Anthropic |
-| **Gemini** | `AIza…` | Gemini 3.5 Flash-Lite (par défaut, 0,30 $ / 2,50 $), Gemini 3.8 Flash (0,75 $ / 3,75 $ jusqu'au 31 décembre 2026, puis 1,50 $ / 7,50 $) | Google offre un quota gratuit limité ; au-delà, c'est payant |
 
 Prix relevés le 21 décembre 2026 sur les pages des fournisseurs : vérifie-les avant de créditer ton compte. Un token est un morceau de mot ; une question avec sa réponse en utilise quelques milliers, soit souvent quelques centimes au plus.
 
 **Pour dépenser le moins possible** : choisis **Claude Haiku 5.5** dans `Paramètres IA` (`/app/settings`). Il est environ 20 fois moins cher que Sonnet et suffit pour les questions simples.
 
-OpenAI n'est pas proposé : son API refuse les appels faits depuis un navigateur.
+Nous avons comparé ces modèles, sauf Opus, sur de vraies questions d'élèves le 25 décembre 2026 : [les réponses et les coûts](../strategy/2026-12-25-modeles-du-tuteur.md).
+
+Une clé OpenAI directe n'est pas proposée : son API refuse les appels faits depuis un navigateur. Gemini ne l'est plus : Google interdit son service sur un site que des mineurs peuvent fréquenter.
+
 
 ## 3. Comment obtenir une clé OpenRouter
 
@@ -48,14 +50,13 @@ OpenRouter regroupe plusieurs fournisseurs d'IA derrière une seule clé.
 
 > Tu préfères une autre IA ?
 > Anthropic ([console.anthropic.com](https://console.anthropic.com/)) → clé `sk-ant-…`
-> Gemini ([aistudio.google.com/apikey](https://aistudio.google.com/apikey)) → clé `AIza…`
 
 ---
 
 ## 4. Premier exemple
 
 1. Sur [terminallearning.dev](https://terminallearning.dev/), clique l'icône **✨ Sparkles** en bas à droite (ou `Ctrl+I` / `Cmd+I`).
-2. Lis les trois points, coche « J'ai lu et compris », puis clique **« Accepter et utiliser le tuteur IA »**.
+2. Lis les trois points, coche « J'ai lu et compris » et « J'ai 18 ans ou plus », puis clique **« Accepter et utiliser le tuteur IA »**.
 3. Sélectionne le bon fournisseur (OpenRouter par défaut).
 4. Colle ta clé. Le format est vérifié immédiatement — tu sais tout de suite si tu t'es trompé·e de provider.
 5. Clique **"Enregistrer"**.
@@ -92,6 +93,10 @@ Le tuteur strippe automatiquement les commandes destructives connues (`rm -rf /`
 ### Le panel affiche un avertissement jaune "clé exposée"
 
 Le tuteur a détecté que la réponse de l'IA contenait quelque chose qui ressemblait à une clé API et l'a **automatiquement masquée**. Par précaution, **révoque cette clé** chez ton provider (la même page où tu l'as créée propose un bouton "Revoke"), puis crée-en une nouvelle.
+
+### « Le fournisseur a refusé cette question »
+
+C'est souvent son filtre de sécurité, sur un sujet de piratage. Ta clé n'est pas en cause : reformule, ou choisis un autre modèle dans `Paramètres IA`.
 
 ### Erreur "invalid_key"
 
@@ -132,7 +137,7 @@ Ta question, le texte de la leçon ouverte (public) et une présentation du site
 
 **Non**. Le fil de conversation reste en mémoire de la page tant que le panel est ouvert. Dès que tu rafraîchis ou ferme l'onglet, tout est perdu — voulu, par souci de RGPD et de simplicité.
 
-OpenRouter, Anthropic et Google, eux, peuvent garder un journal côté serveur selon leurs propres conditions générales. Lis-les si c'est important pour toi.
+OpenRouter, l'hébergeur du modèle et Anthropic, eux, peuvent garder un journal côté serveur selon leurs propres conditions générales. Lis-les si c'est important pour toi.
 
 ---
 
