@@ -15,6 +15,16 @@
 
 **The impact:** once the password is changed, the other devices are signed out. An account opened with GitHub or Google is sent back to its button. Sign-in errors are shown in the language of the page. The review had shared computers in mind: a page left open closes after 15 minutes and never touches the account of the next person, and signing out works even without a network.
 
+## 📱 25 December 2026 — The tip from the reel leads to its lesson
+
+*Instagram · beginners · French and English*
+
+**The challenge:** our reels show a command, then the link of the account opened the home page. Someone who came for that command had to look for it themselves among all the modules.
+
+**The decision:** a separate page, `/reels`. At the top, a button to type your first command, without signing up. Below, the tips of the account, sorted by need, and each one opens the lesson that explains it, terminal included, even if its module is still locked. In the terminal, `Ctrl+A` and `Ctrl+E` go to the start and the end of the line, as in bash.
+
+**The impact:** from the phone to the right lesson, a single tap. A test checks that every lesson announced exists and does talk about the command of the reel.
+
 ## 🏫 25 December 2026 — A school manages its own teachers
 
 *Schools · teachers · security · French and English*

@@ -57,6 +57,8 @@
     { "source": "/en/et-apres", "destination": "/en/et-apres/index.html" },
     { "source": "/guide-enseignant", "destination": "/guide-enseignant/index.html" },
     { "source": "/en/guide-enseignant", "destination": "/en/guide-enseignant/index.html" },
+    { "source": "/reels", "destination": "/reels/index.html" },
+    { "source": "/en/reels", "destination": "/en/reels/index.html" },
     { "source": "/app", "destination": "/app/index.html" },
     { "source": "/en/app", "destination": "/en/app/index.html" },
     { "source": "/app/join", "destination": "/app/join/index.html" },

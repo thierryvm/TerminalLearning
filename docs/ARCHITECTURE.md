@@ -28,6 +28,7 @@
 /parcours[/:pathSlug]    → paths/CareerPathPage.tsx (career paths)
 /et-apres                → NextSteps.tsx         (moving to the real terminal)
 /guide-enseignant        → ClassGuide.tsx        (using the site with a class, for teachers)
+/reels                   → ReelTips.tsx          (the Instagram tips, each with its lesson)
 /attestation/:id         → certificates/CertificatePage.tsx (public certificate)
 /en/...                  → the same pages and the app in English (i18n/EnglishRoutes)
 /auth/callback           → AuthCallback.tsx      (OAuth PKCE exchange)

@@ -1,6 +1,6 @@
 import { stripComment } from '@/app/data/commands/shellSyntax';
 import { useState, useCallback, useLayoutEffect, useMemo, useRef, type CSSProperties, type ReactNode } from 'react';
-import { Navigate, useParams, useNavigate } from 'react-router';
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import {
   ChevronLeft, ChevronRight, CheckCircle2, Terminal,
   RotateCcw, BookOpen, Lock,
@@ -23,6 +23,7 @@ import { renderInlineMarkdown, stripInlineMarkdown } from '../../lib/renderInlin
 import { TerminalState, OutputLine, createInitialState } from '../data/terminalEngine';
 import { exerciseSteps, progressExercise, stepHint, stepInstruction, successMessage } from '../data/exerciseSteps';
 import { currentLessonKey } from '../data/movedLessons';
+import { opensFromReel } from '../data/reelTips';
 import { HELP_AFTER, isTry, unlockedBy } from '../data/exerciseHelp';
 import { recoveryFor } from '../data/exerciseRecovery';
 import { stepAnswer } from '../data/lessonSolutions';
@@ -652,6 +653,7 @@ function LockedLessonPreview({ mod, lesson, moduleId, lessonId }: {
 // then mounts LessonContent with a key so all child state resets naturally.
 export function LessonPage() {
   const { moduleId = '', lessonId = '' } = useParams();
+  const { search } = useLocation();
   const navigate = useNavigate();
   const { isModuleUnlocked } = useProgress();
   const { selectedEnv } = useEnvironment();
@@ -699,7 +701,7 @@ export function LessonPage() {
   // The English lesson is loaded on demand: wait for it rather than flash the French one.
   if (!mod || !lesson) return <PageLoader />;
 
-  if (!isModuleUnlocked(moduleId)) {
+  if (!isModuleUnlocked(moduleId) && !opensFromReel(moduleId, lessonId, search)) {
     return <LockedLessonPreview mod={mod} lesson={lesson} moduleId={moduleId} lessonId={lessonId} />;
   }
 
