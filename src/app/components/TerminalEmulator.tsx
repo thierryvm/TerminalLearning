@@ -453,8 +453,13 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
       e.preventDefault();
       setLines([]);
       setHistoryIndex(-1);
+    } else if ((e.key === 'a' || e.key === 'e') && e.ctrlKey && !e.altKey && environment !== 'windows') {
+      // bash and zsh: start and end of the line. The browser would select it all.
+      e.preventDefault();
+      const caret = e.key === 'a' ? 0 : e.currentTarget.value.length;
+      e.currentTarget.setSelectionRange(caret, caret);
     }
-  }, [historyPrev, historyNext, triggerTabCompletion, input, prompt, dialog, pythonBusy, stopPython]);
+  }, [historyPrev, historyNext, triggerTabCompletion, input, prompt, dialog, pythonBusy, stopPython, environment]);
 
   // The editor took the focus with it: the command line gets it back.
   const editorOpen = editor !== null;

@@ -15,6 +15,16 @@
 
 **L'impact :** on peut regarder autour de soi avant de chercher la bonne commande, comme sur une vraie machine.
 
+## 📱 25 décembre 2026 — L'astuce du reel mène à sa leçon
+
+*Instagram · débutants · français et anglais*
+
+**Le défi :** nos reels montrent une commande, puis le lien du compte ouvrait l'accueil. Celui qui venait pour cette commande devait la chercher lui-même parmi tous les modules.
+
+**La décision :** une page à part, `/reels`. En haut, un bouton pour taper sa première commande, sans inscription. Dessous, les astuces du compte, rangées par besoin, et chacune ouvre la leçon qui l'explique, terminal compris, même si son module est encore fermé. Dans le terminal, `Ctrl+A` et `Ctrl+E` mènent au début et à la fin de la ligne, comme dans bash.
+
+**L'impact :** du téléphone à la bonne leçon, un seul geste. Un test vérifie que chaque leçon annoncée existe et parle bien de la commande du reel.
+
 ## 🏫 25 décembre 2026 — Une école gère elle-même ses enseignants
 
 *Écoles · enseignants · sécurité · français et anglais*

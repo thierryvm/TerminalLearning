@@ -952,6 +952,12 @@ En construisant ces écrans, on a joué le petit malin. Un professeur quitte une
 
 Il fallait aussi vérifier les écoles. On avait prévu un appel. Thierry a dit non : il ne se sentait pas encore légitime pour téléphoner à une direction. On a trouvé mieux, un code envoyé à l'adresse officielle de l'école. C'est plus discret, et plus sûr.
 
+### Le dernier mètre (25 décembre 2026)
+
+Nos vidéos tournaient bien, mais presque personne n'arrivait jusqu'au site. Thierry a demandé un avis à une autre IA, puis m'a laissé trancher. J'ai gardé une idée, écarté d'autres, et vérifié les chiffres.
+
+Le plus gênant était de notre côté. On montrait une commande précise, et le lien ouvrait la porte d'entrée d'une grande maison. Maintenant, chaque astuce a sa propre porte : on touche, et on est devant le terminal.
+
 ### La marche et le dossier manquant (25 décembre 2026)
 
 Le même soir, on a repris les restes. Trois exercices demandaient de sauter trop haut : ils ont reçu une première marche. Et le simulateur, qui parlait de `/etc/os-release` dans ses leçons, répondait ailleurs que `/etc` n'existait pas. Il existe maintenant, en petit, avec un `/root` qui ne s'ouvre pas.
