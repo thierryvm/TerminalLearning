@@ -27,7 +27,7 @@ const fr: SchoolGuideCopy = {
       when: 'Une fois pour toute l’école',
       steps: [
         'Crée un compte gratuit avec ton adresse professionnelle et confirme-la. Écris-nous avec « Aide & feedback », dans le menu : ton nom, ta fonction, le nom de l’école et son site.',
-        'Nous envoyons deux codes par e-mail : un à l’adresse officielle affichée sur le site de l’école, un à l’adresse de ton compte. Renvoie les deux avec « Aide & feedback », depuis ce compte. Ces deux contrôles évitent que quelqu’un d’autre se fasse passer pour l’école.',
+        'Nous envoyons deux codes par e-mail : un à l’adresse officielle affichée sur le site de l’école, un à l’adresse de ton compte. Déconnecte-toi, reconnecte-toi à ce compte, puis renvoie les deux avec « Aide & feedback ». Ces deux contrôles évitent que quelqu’un d’autre se fasse passer pour l’école.',
         'Ouvre « Mon institution » dans le menu et clique sur « Copier un message prêt à envoyer ». Envoie-le à tes collègues : il contient le code de l’école et la marche à suivre.',
         'Quand une demande arrive, vérifie le nom et l’adresse e-mail, puis clique sur « Approuver » ou « Refuser ». Tu ne connais pas cette personne ? Refuse : un élève peut avoir trouvé le code.',
       ],
@@ -63,7 +63,7 @@ const en: SchoolGuideCopy = {
       when: 'Once for the whole school',
       steps: [
         'Create a free account with your work address and confirm it. Write to us with “Help & feedback”, in the menu: your name, your role, the name of the school and its website.',
-        'We send two codes by email: one to the official address shown on the school’s website, one to the address of your account. Send both back with “Help & feedback”, from that account. These two checks keep someone else from passing themselves off as the school.',
+        'We send two codes by email: one to the official address shown on the school’s website, one to the address of your account. Sign out, sign back in to that account, then send both back with “Help & feedback”. These two checks keep someone else from passing themselves off as the school.',
         'Open “My institution” in the menu and click “Copy a message ready to send”. Send it to your colleagues: it holds the school code and what to do.',
         'When a request arrives, check the name and the email address, then click “Approve” or “Decline”. You do not know this person? Decline: a student may have found the code.',
       ],

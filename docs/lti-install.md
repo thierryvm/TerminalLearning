@@ -80,11 +80,11 @@ Deux codes au hasard, envoyés par e-mail, qui reviennent ensemble par « Aide &
 1. le premier à l'adresse officielle de l'école, avec le nom et l'adresse du compte à nommer : l'école est d'accord ;
 2. le second à l'adresse du compte : la personne lit bien cette boîte. Lui demander, dans ce message, de se déconnecter puis de se reconnecter avant de répondre. Le panneau montre la date de la dernière connexion : elle doit être plus récente que l'envoi du code.
 
-Une adresse confirmée ne suffit pas : un élève a pu créer un compte avec l'adresse d'un enseignant, qui aurait confirmé sans comprendre. L'élève connaît alors le mot de passe mais ne lit pas la boîte ; l'enseignant lit la boîte mais ne connaît pas le mot de passe. Le lien de confirmation n'ouvre une session que dans le navigateur qui a créé le compte (PKCE, `src/lib/supabase.ts`, depuis le 25 décembre 2026) ; la reconnexion demandée écarte les sessions plus anciennes. Personne ne peut donc renvoyer les deux codes depuis ce compte.
+Une adresse confirmée ne suffit pas : un élève a pu créer un compte avec l'adresse d'un enseignant, qui aurait confirmé sans comprendre. L'élève connaît alors le mot de passe mais ne lit pas la boîte ; l'enseignant lit la boîte mais ne connaît pas le mot de passe. Le lien de confirmation n'ouvre une session que dans le navigateur qui a créé le compte (PKCE, `src/lib/supabase.ts`, depuis le 25 décembre 2026) ; la reconnexion demandée écarte les sessions plus anciennes.
 
 Une exception, refusée par le panneau et par la base : un compte qui s'ouvre de plusieurs façons (mot de passe, Google, GitHub). Chacun pourrait y entrer de son côté. Demander un compte neuf avec une autre adresse, ou l'effacement de celui-ci.
 
-Au moindre doute, ne pas nommer. Risque restant : une boîte e-mail de l'école piratée passe tous ces contrôles.
+Au moindre doute, ne pas nommer. Risque restant : une boîte e-mail de l'école piratée passe tous ces contrôles. La date de connexion ne dit pas non plus qui s'est connecté : elle ne protège pas une personne qui saute la reconnexion sur un ordinateur déjà ouvert par quelqu'un d'autre.
 
 Terminal Learning ne demande jamais de mot de passe, de compte administrateur ni de clé privée.
 
