@@ -952,6 +952,12 @@ While building these screens, we played the clever cheat. A teacher leaves one s
 
 Schools also had to be checked. We had planned a phone call. Thierry said no, not feeling legitimate enough yet to phone a head teacher. We found something better, a code sent to the official address of the school. It is more discreet, and safer.
 
+### The last few steps (25 December 2026)
+
+Our videos were doing well, but almost nobody made it to the site. Thierry asked another AI for its opinion, then let me decide. I kept one idea, set others aside, and checked the figures.
+
+The most awkward part was on our side. We showed one precise command, and the link opened the front door of a big house. Now each tip has its own door: one tap, and you are in front of the terminal.
+
 ---
 
 ## Open epilogue

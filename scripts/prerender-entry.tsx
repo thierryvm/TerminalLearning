@@ -30,6 +30,8 @@ import { allCommands } from '../src/app/components/reference/CommandDetails';
 import { CommandIndexContent, CommandPageContent } from '../src/app/components/reference/CommandPage';
 import { NextStepsContent } from '../src/app/components/NextSteps';
 import { nextStepsSeo } from '../src/app/i18n/nextSteps';
+import { ReelTipsContent } from '../src/app/components/ReelTips';
+import { REELS_PATH, reelsSeo } from '../src/app/i18n/reels';
 import { ClassGuideContent } from '../src/app/components/ClassGuide';
 import { classGuideSeo } from '../src/app/i18n/classGuide';
 import { CLASS_GUIDE_PATH } from '../src/app/i18n/classGuideLink';
@@ -210,6 +212,16 @@ export function renderPages(): RenderedPage[] {
       body: render(seo.path, <LocaleProvider locale={locale}><ClassGuideContent /></LocaleProvider>),
       card: cards.classGuideCard(locale),
       alternates: CLASS_GUIDE_PATH,
+    });
+  }
+  // The tips of the Instagram reels, in French and in English.
+  for (const locale of ['fr', 'en'] as Locale[]) {
+    const seo = reelsSeo(locale);
+    paths.push({
+      seo,
+      body: render(seo.path, <LocaleProvider locale={locale}><ReelTipsContent /></LocaleProvider>),
+      card: cards.reelsCard(locale),
+      alternates: REELS_PATH,
     });
   }
   // One page per lesson, as plain reading for Linux: the theory and the exercise's goal.
