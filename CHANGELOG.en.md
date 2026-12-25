@@ -5,7 +5,7 @@
 
 ---
 
-## 🔧 25 December 2026 — Three outages on a real Linux, ready but closed
+## 🔧 25 December 2026 — Three outages to repair on a real Linux
 
 *The machine · system administration · French and English*
 
@@ -13,7 +13,9 @@
 
 **The decision:** one page, `/app/machine`, and three outages: a site that no longer starts, access denied to everyone, a backup that fails. The machine is locked inside the page, with no access to the site or the Internet. The check looks at the state of the server, never at the commands typed, and refuses false good ideas such as `chmod 777`. The exercise gives no certificate.
 
-**The impact:** the page is built and tested, but it stays closed until the image of the machine is published.
+**Before opening:** AIs played the attackers, from the machine and then from its frame. The account, the progress and the tutor stayed out of reach. One sequence of characters could freeze the tab: fixed. Downloads of the image are limited per address.
+
+**The impact:** a student on the System admin path repairs a real server from the browser, with no account and nothing to install.
 
 ## 🧰 25 December 2026 — Your own Linux, safe to break
 

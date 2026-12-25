@@ -33,12 +33,13 @@ SOURCES=yes bash machine/build.sh # also packs the source code of the Debian pac
 
 If GitHub Releases is down and a fix must go online, set `published` to `false`: the site builds without the machine.
 
-Before the first opening, add a rate limit on `/vm/*/state.bin.zst` in the Vercel firewall (28 MB each, 100 GB a month on Hobby), wide enough for a school behind one address.
+The Vercel firewall allows 40 downloads of `state.bin.zst` per address and per 10 minutes (28 MB each, 100 GB a month on Hobby): [`docs/vercel-firewall.md`](../docs/vercel-firewall.md). Keep that file name, the rule looks for it.
 
 Do it again at least every three months, for the Debian security fixes, and whenever v86 changes: a saved machine only wakes up in the version that saved it. Debian 12 for 32-bit processors gets fixes until 30 June 2028, and Debian 13 has no 32-bit kernel.
 
 ## What keeps it safe
 
-- The frame has `sandbox="allow-scripts"` and its own policy in `vercel.json`: no origin, no cookie, no storage of the site, no `fetch` outside this site, even if its address is opened alone.
+- The frame has `sandbox="allow-scripts"` and its own policy in `vercel.json`: no origin, no cookie, no storage of the site, no web request outside this site, even if its address is opened alone. WebRTC is the exception: no policy covers it, and there is no secret in the frame.
 - The machine has no network card. The learner is root in it, so everything it says is checked by the page and shown as text.
+- One sequence of a few bytes could ask xterm for two billion lines and freeze the tab: the player ignores such counts.
 - A check returns one word. It gives no certificate and no progress: the learner could answer anything.

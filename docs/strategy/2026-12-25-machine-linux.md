@@ -1,6 +1,6 @@
 # Une vraie machine Linux : guide, essai et pilote
 
-25 décembre 2026. Accord de Thierry pour le guide et un essai hors du site. Le pilote est construit, mais **fermé** : sa mise en ligne attend l'accord de Thierry.
+25 décembre 2026. Accord de Thierry pour le guide et un essai hors du site, puis, le soir même, pour ouvrir la page après des tests d'intrusion.
 
 ## Décisions
 
@@ -53,4 +53,13 @@ Trois pannes pour l'Admin système : un réglage de nginx cassé, des droits tro
 
 **Avenant à la règle du 1er octobre.** Un service qui tourne vraiment restait hors périmètre. Il ne l'est plus dans cette page seulement : le terminal des leçons reste un simulateur, et les outils de métier restent sur des labos externes.
 
-Avant d'ouvrir : accord de Thierry, image et sources publiées dans une release GitHub, limite de débit Vercel sur l'image (28 Mo par premier lancement, 100 Go par mois offerts), essai sur un vrai iPhone.
+## Tests d'intrusion avant l'ouverture
+
+Demandés par Thierry, menés par des IA qui inventent leurs charges : d'abord en étant `root` dans la machine, puis en supposant l'iframe entièrement compromise.
+
+- **Hors d'atteinte** : compte, cookies, stockage, progression, base de données, tuteur IA (absent de la page). Les requêtes web vers l'extérieur sont bloquées.
+- **Corrigé** : `printf '\033[2147483647S'` figeait l'onglet, car xterm obéit au nombre sans le borner. Un cadre qui répète ses messages ne peut plus arrêter une machine saine ni prendre le clavier.
+- **Accepté** : un élève peut faire afficher « Réparé ! » à sa propre page ; rien n'est enregistré. Si v86 lui-même cédait, le code pourrait joindre un serveur par WebRTC, que la CSP ne couvre pas : il verrait l'adresse IP de l'élève et le contenu de la machine, aucun secret du site.
+- **Téléchargements** : 40 par adresse et par 10 minutes ([`docs/vercel-firewall.md`](../vercel-firewall.md)). Cela ralentit un abus, sans l'empêcher depuis beaucoup d'adresses à la fois : 28 Mo par premier lancement, 100 Go par mois offerts. En dernier recours, `published` à `false` ferme la page.
+
+Reste à faire : un essai sur un vrai iPhone.

@@ -958,7 +958,7 @@ Thierry voulait une vraie machine pour pratiquer. Avant de construire, on a dema
 
 On a fait les deux, dans cet ordre. Le guide est en ligne. L'essai, lui, reste dans son coin : un vrai Debian a démarré dans une page web, avec un site en panne à cause d'un point-virgule oublié. On l'a réparé depuis le navigateur. C'était un essai, pas encore une promesse.
 
-L'après-midi, on en a fait trois exercices. Le plus long n'a pas été de casser le serveur, mais d'écrire ce qui dit « réparé ». Un contrôle qui cherche une commande précise punit celui qui répare autrement. Le nôtre regarde seulement si le site répond, si les droits sont sains, si les anciennes sauvegardes sont encore là. La porte est construite. Elle reste fermée tant que Thierry n'a pas dit oui.
+L'après-midi, on en a fait trois exercices. Le plus long n'a pas été de casser le serveur, mais d'écrire ce qui dit « réparé ». Un contrôle qui cherche une commande précise punit celui qui répare autrement. Le nôtre regarde seulement si le site répond, si les droits sont sains, si les anciennes sauvegardes sont encore là. Avant de dire oui, Thierry a demandé des tests d'intrusion, menés par des IA qui inventent leurs propres attaques. Elles n'ont atteint ni le compte ni le tuteur, mais elles ont trouvé comment figer l'onglet avec quelques caractères. On a corrigé, puis ouvert la porte.
 
 ### Le dernier mètre (25 décembre 2026)
 

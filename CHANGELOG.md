@@ -5,7 +5,7 @@
 
 ---
 
-## 🔧 25 décembre 2026 — Trois pannes sur un vrai Linux, prêtes mais fermées
+## 🔧 25 décembre 2026 — Trois pannes à réparer sur un vrai Linux
 
 *La machine · administration système · français et anglais*
 
@@ -13,7 +13,9 @@
 
 **La décision :** une page, `/app/machine`, et trois pannes : un site qui ne démarre plus, un accès refusé à tout le monde, une sauvegarde qui échoue. La machine est enfermée dans la page, sans accès au site ni à Internet. Le contrôle regarde l'état du serveur, jamais les commandes tapées, et refuse les fausses bonnes idées comme `chmod 777`. L'exercice ne donne aucune attestation.
 
-**L'impact :** la page est construite et testée, mais elle reste fermée tant que l'image de la machine n'est pas publiée.
+**Avant d'ouvrir :** des IA ont joué les attaquants, depuis la machine puis depuis son cadre. Le compte, la progression et le tuteur sont restés hors d'atteinte. Une suite de caractères pouvait figer l'onglet : c'est corrigé. Les téléchargements de l'image sont limités par adresse.
+
+**L'impact :** un élève du parcours Admin système répare un vrai serveur depuis son navigateur, sans compte ni installation.
 
 ## 🧰 25 décembre 2026 — Ton propre Linux, à casser sans risque
 

@@ -958,7 +958,7 @@ Thierry wanted a real machine to practise on. Before building, we asked a tough 
 
 We did both, in that order. The guide is online. The trial stays in its corner: a real Debian booted inside a web page, with a site down because of a missing semicolon. We repaired it from the browser. It was a trial, not yet a promise.
 
-In the afternoon, we turned it into three exercises. The longest part was not breaking the server, but writing what says "repaired". A check that looks for one precise command punishes whoever repairs it another way. Ours only looks at whether the site answers, the permissions are healthy, the old backups are still there. The door is built. It stays closed until Thierry says yes.
+In the afternoon, we turned it into three exercises. The longest part was not breaking the server, but writing what says "repaired". A check that looks for one precise command punishes whoever repairs it another way. Ours only looks at whether the site answers, the permissions are healthy, the old backups are still there. Before saying yes, Thierry asked for intrusion tests, run by AIs that make up their own attacks. They reached neither the account nor the tutor, but they found how to freeze the tab with a few characters. We fixed it, then opened the door.
 
 ### The last few steps (25 December 2026)
 
