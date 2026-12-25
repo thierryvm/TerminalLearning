@@ -89,13 +89,16 @@ export function heroSvg({ title, highlight, subtitle, footer, emblem, terminals 
     ${halo('h3', 1150, 340, 290, '#0ea5e9', 0.26)}
     ${spectrum('title', LEFT, LEFT + Math.round(lineEm(second[0], bold) * size))}
     ${spectrum('emblem', 6, 58)}
+    ${spectrum('logo', 3, 29)}
     <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="17"/></filter>
     <filter id="soft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"/></filter>
   </defs>
   <rect width="1200" height="630" fill="#070a10"/>
   ${['h0', 'h1', 'h2', 'h3'].map((id) => `<rect width="1200" height="630" fill="url(#${id})"/>`).join('')}
-  <rect x="${LEFT}" y="54" width="50" height="50" rx="12" fill="#0b2a24" stroke="#14624c"/>
-  <path d="M${LEFT + 15} 70l9 9-9 9M${LEFT + 27} 89h10" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="translate(${LEFT} 54) scale(1.5625)" fill="none">
+    <rect x="1" y="1" width="30" height="30" rx="6" fill="#0d1117" stroke="url(#logo)" stroke-width="2"/>
+    <path d="M8.5 10.5 15 16l-6.5 5.5M17.5 22h6" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
   <text x="${LEFT + 68}" y="87" font-family="${MONO}" font-size="25" fill="#e6edf3">Terminal Learning</text>
   ${heading.join('\n  ')}
   ${text.join('\n  ')}

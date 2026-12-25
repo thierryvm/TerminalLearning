@@ -4,9 +4,10 @@ import { useFocusTrap } from '../../lib/hooks/useFocusTrap';
 import { useUserRole } from '../../lib/hooks/useUserRole';
 import { NO_NEWS, type MenuNews } from '../../lib/hooks/useMenuNews';
 import {
-  Terminal, LayoutDashboard, BookOpen, Settings,
+  LayoutDashboard, BookOpen, Settings,
   ChevronDown, ChevronRight, CheckCircle2, Circle, X, Menu, Home, Lock, School, ShieldCheck, ShieldUser, LifeBuoy, Inbox, MessageSquareText,
 } from 'lucide-react';
+import { BrandLogo } from './BrandLogo';
 import { UserMenu, type UserMenuSecondaryItem } from './auth/UserMenu';
 import { useAuth } from '../context/AuthContext';
 import { SupportTicketModal } from './support/SupportTicketModal';
@@ -209,9 +210,7 @@ export function Sidebar({ isOpen, onClose, news = NO_NEWS }: SidebarProps) {
         {/* Logo */}
         <div className="shrink-0 flex items-center justify-between px-4 py-4 border-b border-[var(--github-border-primary)]">
           <NavLink to={to('/app')} className="flex items-center gap-2.5" onClick={onClose}>
-            <div className="p-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
-              <Terminal size={18} className="text-emerald-400" />
-            </div>
+            <BrandLogo size={32} />
             <div>
               <div className="text-sm text-[var(--github-text-primary)] font-mono">Terminal</div>
               <div className="text-xs text-emerald-400 font-mono">Learning</div>

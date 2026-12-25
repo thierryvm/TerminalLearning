@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <!-- Android cuts this icon into its own shape: full background, drawing inside the safe zone. -->
+  <defs>
+    <linearGradient id="os" gradientUnits="userSpaceOnUse" x1="3" y1="0" x2="29" y2="0">
+      <stop stop-color="#fbbf24"/>
+      <stop offset=".5" stop-color="#c084fc"/>
+      <stop offset="1" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" fill="#0d1117"/>
+  <g transform="translate(6.4 6.4) scale(.6)">
+    <rect x="1" y="1" width="30" height="30" rx="6" stroke="url(#os)" stroke-width="2"/>
+    <path d="M8.5 10.5 L15 16 L8.5 21.5 M17.5 22 H23.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

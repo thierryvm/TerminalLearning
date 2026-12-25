@@ -90,9 +90,9 @@ export function renderHome(locale: Locale): RenderedPage {
 /** Images that no page announces as its own. */
 export function looseImages(): Array<{ path: string; card: cards.HeroCard }> {
   return [
-    // Addresses of the home image until December 2026: links already sent still ask for them.
-    { path: '/og-image.png', card: cards.homeCard('fr') },
-    { path: '/og/en.png', card: cards.homeCard('en') },
+    // Former addresses of the home image: links already sent still ask for them.
+    ...['/og-image.png', '/og-image-v2.png'].map((path) => ({ path, card: cards.homeCard('fr') })),
+    ...['/og/en.png', '/og-image-en-v2.png'].map((path) => ({ path, card: cards.homeCard('en') })),
     // Linked from the support section, for anyone who wants to post it.
     { path: LANDING_COPY.fr.support.image, card: cards.supportCard('fr') },
     { path: LANDING_COPY.en.support.image, card: cards.supportCard('en') },

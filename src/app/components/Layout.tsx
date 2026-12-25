@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router';
+import { BrandLogo } from './BrandLogo';
 import { Sidebar, MenuButton } from './Sidebar';
 import { useLocale } from '../i18n/locale';
 import { APP_COPY } from '../i18n/app';
@@ -49,7 +50,10 @@ export function Layout() {
         {/* Mobile top bar */}
         <div className={`${ownTopBar ? 'hidden' : 'lg:hidden'} shrink-0 h-14 border-b border-[var(--github-border-primary)] bg-[var(--github-border-secondary)] flex items-center gap-3 px-3`}>
           <MenuButton onClick={() => setSidebarOpen(true)} news={news} />
-          <span className="text-sm text-[var(--github-text-primary)] font-mono">Terminal Learning</span>
+          <span className="flex items-center gap-2.5 text-sm text-[var(--github-text-primary)] font-mono">
+            <BrandLogo />
+            Terminal Learning
+          </span>
         </div>
 
         {/* `relative`: an absolutely placed child (the `sr-only` texts of a long page) is placed
