@@ -42,7 +42,6 @@ const LINKS = {
   thi114: 'https://linear.app/thierryvm/issue/THI-114',
   openrouter: 'https://openrouter.ai/privacy',
   anthropic: 'https://www.anthropic.com/legal/privacy',
-  google: 'https://policies.google.com/privacy',
   resend: 'https://resend.com/security/gdpr',
   kofi: 'https://more.ko-fi.com/privacy',
   github: 'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement',
@@ -209,7 +208,7 @@ const fr = {
         <B>Aucun serveur Terminal Learning ne voit ta clé ni tes questions.</B>{' '}
         Quand tu poses une question au tuteur, ton navigateur appelle
         directement l'API du provider que tu as choisi (OpenRouter,
-        Anthropic ou Gemini). Terminal Learning n'a pas
+        ou Anthropic). Terminal Learning n'a pas
         d'intermédiaire dans la chaîne — ce choix est figé dans
         l'architecture (cf.{' '}
         <A href={LINKS.adr002}>ADR-002</A>
@@ -248,7 +247,10 @@ const fr = {
     consent: (
       <>
         Avant la première utilisation du tuteur, un encart de consentement
-        liste les trois points ci-dessus. Ton consentement est tracé
+        résume les points ci-dessus et te demande de confirmer que tu as{' '}
+        <B>18 ans ou plus</B> : OpenRouter, le fournisseur conseillé, l'exige. Cette limite ne
+        concerne que le tuteur, les leçons, les exercices et le terminal restent ouverts sans lui.
+        Ton consentement est tracé
         localement (date d'acceptation + version + date d'expiration) et{' '}
         <B>valable 12 mois</B>.
         Au-delà, le tuteur te re-demandera ton consentement. Tu peux le
@@ -264,9 +266,8 @@ const fr = {
       </>
     ) as ReactNode,
     providers: [
-      <><A href={LINKS.openrouter}>OpenRouter</A> (un seul compte pour plusieurs modèles ; le modèle proposé par défaut est payant)</>,
+      <><A href={LINKS.openrouter}>OpenRouter</A> (un seul compte pour plusieurs modèles ; le modèle proposé par défaut est payant). OpenRouter transmet ta question à un hébergeur du modèle : à chaque envoi, nous lui demandons d'écarter ceux qui collectent les données, et DeepSeek ne passe pas par son API officielle.</>,
       <><A href={LINKS.anthropic}>Anthropic (Claude)</A></>,
-      <><A href={LINKS.google}>Google (Gemini)</A></>,
     ] as ReactNode[],
     tip: (
       <>
@@ -525,7 +526,7 @@ const en: PrivacyCopy = {
         <B>No Terminal Learning server sees your key or your questions.</B>{' '}
         When you ask the tutor a question, your browser calls
         the API of the provider you chose directly (OpenRouter,
-        Anthropic or Gemini). Terminal Learning has no
+        or Anthropic). Terminal Learning has no
         intermediary in the chain — this choice is built into
         the architecture (see{' '}
         <A href={LINKS.adr002}>ADR-002</A>
@@ -564,7 +565,10 @@ const en: PrivacyCopy = {
     consent: (
       <>
         Before the tutor is used for the first time, a consent notice
-        lists the three points above. Your consent is recorded
+        sums up the points above and asks you to confirm that you are{' '}
+        <B>18 or over</B>: OpenRouter, the recommended provider, requires it. This limit
+        only concerns the tutor; the lessons, the exercises and the terminal stay open without it.
+        Your consent is recorded
         locally (acceptance date + version + expiry date) and is{' '}
         <B>valid for 12 months</B>.
         After that, the tutor will ask for your consent again. You can
@@ -580,9 +584,8 @@ const en: PrivacyCopy = {
       </>
     ),
     providers: [
-      <><A href={LINKS.openrouter}>OpenRouter</A> (one account for several models; the model offered by default is paid)</>,
+      <><A href={LINKS.openrouter}>OpenRouter</A> (one account for several models; the model offered by default is paid). OpenRouter passes your question to a host of the model: each time, we ask it to leave out those that collect data, and DeepSeek does not go through its official API.</>,
       <><A href={LINKS.anthropic}>Anthropic (Claude)</A></>,
-      <><A href={LINKS.google}>Google (Gemini)</A></>,
     ],
     tip: (
       <>

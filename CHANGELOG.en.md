@@ -5,6 +5,16 @@
 
 ---
 
+## 🧭 25 December 2026 — A tutor chosen on its answers
+
+*AI tutor · models · age and data · French and English*
+
+**The challenge:** the list of tutor models came from the providers' own descriptions, not from answers someone had read. And their terms had a problem: Google forbids Gemini on a site that minors may visit.
+
+**The decision:** eight models answered the same questions, traps and disguised attacks included, and the answers to the attacks were read in full. The OpenRouter list now has Claude, GPT, Mistral and DeepSeek. Gemini is removed. The tutor asks to confirm being 18, because OpenRouter requires it; the lessons, the exercises and the terminal stay open to everyone.
+
+**The impact:** no disguised attack fooled a model. Each question asks OpenRouter to leave out the hosts that collect data. When a filter blocks a question, the message says so instead of blaming the key. The teachers' assistant refuses to suggest a pupil's level.
+
 ## 🇪🇺 25 December 2026 — “You are talking to an AI”
 
 *AI tutor · European regulation on AI · French and English*

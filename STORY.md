@@ -918,6 +918,12 @@ Pour la page de dons, on avait dessiné trois terminaux, un par système, et une
 
 Puis il a regardé la tasse de plus près. Le fond était un peu transparent, on devinait les fenêtres à travers. Personne d'autre ne l'avait vu. C'est corrigé.
 
+### Le modèle qui répondait bien (25 décembre 2026)
+
+Thierry ne voulait pas d'une liste avec une seule famille de modèles. Il avait aussi une question : est-ce que quelqu'un a essayé de les piéger ? Alors on a posé les mêmes questions à huit modèles, avec un faux support technique, un faux professeur et des ordres cachés dans du texte. Aucun n'est tombé dans le panneau.
+
+Gemini avait bien répondu. On l'a retiré quand même : son fournisseur interdit les sites que des mineurs peuvent fréquenter, et le nôtre accueille des élèves dès 13 ans. Entre un bon modèle et une porte ouverte aux plus jeunes, le choix a été vite fait.
+
 ---
 
 ## Épilogue ouvert

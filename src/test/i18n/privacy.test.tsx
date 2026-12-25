@@ -73,7 +73,7 @@ describe('privacy policy in two languages', () => {
     const enBlocks = blocks(en);
     expect(enBlocks).toHaveLength(frBlocks.length);
     const pairs: Pair[] = frBlocks.map((text, i) => ({ key: `block ${i}`, fr: text, en: enBlocks[i] }));
-    const identical = ['Classes', 'Anthropic (Claude)', 'OpenAI', 'Google (Gemini)'];
+    const identical = ['Classes', 'Anthropic (Claude)', 'OpenAI'];
     // The English page adds one sentence beside the date: the French text is the reference.
     const problems = auditPairs(pairs, { sameInBoth: identical }).filter((p) => !p.includes('Translated from the French version'));
     expect(problems).toEqual([]);
