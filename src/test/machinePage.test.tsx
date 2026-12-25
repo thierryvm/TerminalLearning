@@ -85,8 +85,11 @@ describe('MachinePage', () => {
   });
 
   it('says so when the machine cannot start, and offers to try again', async () => {
-    const { say } = start();
+    const { post, say } = start();
+    await say({ type: 'loaded' });
+    await waitFor(() => expect(post).toHaveBeenCalledOnce());
     await say({ type: 'failed' });
+    expect(screen.getByRole('alert').textContent).toMatch(/est téléchargée, mais elle n’a pas démarré/);
     expect(document.querySelector('iframe')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
     expect(document.querySelector('iframe')).not.toBeNull();
@@ -105,13 +108,13 @@ describe('MachinePage', () => {
     // Loaded again: its machine is gone.
     await say({ type: 'loaded' });
     expect(post).toHaveBeenCalledOnce();
-    expect(await screen.findByRole('alert')).toBeTruthy();
+    expect((await screen.findByRole('alert')).textContent).toMatch(/s’est arrêtée/);
   });
 
   it('says so when the machine cannot be downloaded', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: 404 })));
     start();
-    expect(await screen.findByRole('alert')).toBeTruthy();
+    expect((await screen.findByRole('alert')).textContent).toMatch(/téléchargement .* a échoué/);
   });
 
   it('gives the hints one by one, then a repair', () => {

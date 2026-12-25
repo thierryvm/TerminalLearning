@@ -13,6 +13,8 @@ const START_MS = 90_000;
 const CHECK_MS = 60_000;
 
 export type MachineStatus = 'loading' | 'preparing' | 'ready' | 'failed';
+/** What went wrong, for the learner to know what to do. */
+export type MachineFailure = 'download' | 'start' | 'stopped';
 
 /**
  * The saved machine, 28 MB. Read here and handed over: the frame has no origin,
@@ -37,6 +39,7 @@ async function readState(signal: AbortSignal, onPercent: (percent: number) => vo
 export function useMachine(outage: OutageId, onLeave: () => void) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [status, setStatus] = useState<MachineStatus>('loading');
+  const [failure, setFailure] = useState<MachineFailure>('start');
   const [percent, setPercent] = useState(0);
   const pending = useRef<{ id: number; done: (answer: string | null) => void } | null>(null);
   const asked = useRef(0);
@@ -51,9 +54,14 @@ export function useMachine(outage: OutageId, onLeave: () => void) {
 
   useEffect(() => {
     const download = new AbortController();
-    const fail = () => { if (!download.signal.aborted) setStatus('failed'); };
+    let reached: MachineFailure = 'download';
+    const fail = () => {
+      if (download.signal.aborted) return;
+      setFailure(reached);
+      setStatus('failed');
+    };
     const state = readState(download.signal, setPercent);
-    state.catch(fail);
+    state.then(() => { if (reached === 'download') reached = 'start'; }, fail);
     let silent = setTimeout(fail, FRAME_MS);
     let started = false;
     const listen = ({ source, data }: MessageEvent<unknown>) => {
@@ -74,6 +82,8 @@ export function useMachine(outage: OutageId, onLeave: () => void) {
         silent = setTimeout(fail, START_MS);
       } else if (data.type !== 'answer') {
         clearTimeout(silent);
+        if (data.type === 'failed') return fail();
+        reached = 'stopped';
         setStatus(data.type);
       } else if (data.id === pending.current?.id) pending.current.done(data.text);
     };
@@ -104,5 +114,5 @@ export function useMachine(outage: OutageId, onLeave: () => void) {
 
   // Awake: the learner can type at once.
   useEffect(() => { if (status === 'ready') frame.current?.focus(); }, [status]);
-  return { frame, status, percent, check };
+  return { frame, status, failure, percent, check };
 }

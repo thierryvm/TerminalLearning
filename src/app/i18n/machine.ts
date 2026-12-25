@@ -36,7 +36,7 @@ export interface MachineCopy {
   preparing: string;
   ready: string;
   newTab: string;
-  failed: string;
+  failed: Record<'download' | 'start' | 'stopped', string>;
   retry: string;
   frame: string;
   leave: string;
@@ -81,7 +81,11 @@ const fr: MachineCopy = {
   preparing: 'La machine se réveille et la panne se met en place…',
   ready: 'La machine est prête. Le clavier est dans son terminal.',
   newTab: '(nouvel onglet)',
-  failed: 'La machine s’est arrêtée ou n’a pas pu démarrer. Vérifie ta connexion, ou essaie un navigateur à jour sur un ordinateur.',
+  failed: {
+    download: 'Le téléchargement de la machine a échoué. Vérifie ta connexion, puis réessaie.',
+    start: 'La machine est téléchargée, mais elle n’a pas démarré. Réessaie, ou essaie un autre navigateur à jour, sur un ordinateur.',
+    stopped: 'La machine s’est arrêtée. Réessaie : elle repartira de la panne du début.',
+  },
   retry: 'Réessayer',
   frame: 'Terminal de la machine virtuelle',
   leave: 'Une longue réponse s’ouvre dans un lecteur : les flèches la parcourent, y compris vers la droite, et q la ferme. Au clavier, Maj + Tab sort du terminal.',
@@ -231,7 +235,11 @@ const en: MachineCopy = {
   preparing: 'The machine is waking up and the outage is being set up…',
   ready: 'The machine is ready. The keyboard is in its terminal.',
   newTab: '(new tab)',
-  failed: 'The machine stopped or could not start. Check your connection, or try an up-to-date browser on a computer.',
+  failed: {
+    download: 'The machine could not be downloaded. Check your connection, then try again.',
+    start: 'The machine is downloaded, but it did not start. Try again, or try another up-to-date browser, on a computer.',
+    stopped: 'The machine stopped. Try again: it will start over from the outage.',
+  },
   retry: 'Try again',
   frame: 'Terminal of the virtual machine',
   leave: 'A long answer opens in a reader: the arrows move through it, to the right too, and q closes it. On the keyboard, Shift + Tab leaves the terminal.',

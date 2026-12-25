@@ -24,7 +24,7 @@ export function OutageRun({ id, onRestart, onLeave }: OutageRunProps) {
   const title = useRef<HTMLHeadingElement>(null);
   // The button that led here is gone: the reading starts again from the title.
   useEffect(() => title.current?.focus(), []);
-  const { frame, status, percent, check } = useMachine(id, useCallback(() => checkButton.current?.focus(), []));
+  const { frame, status, failure, percent, check } = useMachine(id, useCallback(() => checkButton.current?.focus(), []));
   const [checking, setChecking] = useState(false);
   const verdict = useRef<HTMLDivElement>(null);
   const [result, setResult] = useState<{ fixed: boolean; text: string } | null>(null);
@@ -70,7 +70,7 @@ export function OutageRun({ id, onRestart, onLeave }: OutageRunProps) {
               <div className="absolute inset-0 bg-[var(--github-bg)] flex flex-col items-center justify-center gap-4 p-6 text-center text-sm text-[var(--github-text-primary)]">
                 {status === 'failed' ? (
                   <>
-                    <p className="max-w-md" role="alert">{t.failed}</p>
+                    <p className="max-w-md" role="alert">{t.failed[failure]}</p>
                     <Button variant="emerald-soft" size="tl-nav-cta" onClick={onRestart}>{t.retry}</Button>
                   </>
                 ) : (
