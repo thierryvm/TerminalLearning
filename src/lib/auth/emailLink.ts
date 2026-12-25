@@ -30,3 +30,11 @@ export const pendingEmailLink = (): EmailLink | null => pending;
 export function dropEmailLink(): void {
   pending = null;
 }
+
+// Another link pasted into this very page changes only the end of the address:
+// the browser loads nothing, and the token would stay on screen, unused.
+if (typeof window !== 'undefined') {
+  window.addEventListener('hashchange', () => {
+    if (window.location.pathname === '/auth/callback' && LINK.test(window.location.hash)) window.location.reload();
+  });
+}
