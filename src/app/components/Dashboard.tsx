@@ -13,6 +13,7 @@ import { Progress } from './ui/progress';
 import { AiTutorPanel } from './ai/AiTutorPanel';
 import { StaffQuickActions } from './dashboard/StaffQuickActions';
 import { TicketUpdateNotice } from './dashboard/TicketUpdateNotice';
+import { MyAssignmentsSection } from './profile/MyAssignmentsSection';
 import { ResumeCard } from './dashboard/ResumeCard';
 import { ModuleRestart } from './dashboard/ModuleRestart';
 import { RestartCard } from './dashboard/RestartCard';
@@ -134,6 +135,9 @@ export function Dashboard() {
       </div>
 
       <TicketUpdateNotice />
+
+      {/* Homework comes first: a student sees what is due without opening the profile. */}
+      <MyAssignmentsSection hideOnError />
 
       <ResumeCard
         next={firstIncompleteLesson()}

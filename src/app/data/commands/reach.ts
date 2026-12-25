@@ -33,12 +33,13 @@ export function silentPing(host: string, address: string, count: number, env: Te
       ],
     };
   }
-  const waits = env === 'macos' ? Array.from({ length: Math.max(0, count - 1) }, (_, i) => `Request timeout for icmp_seq ${i}`) : [''];
+  const mac = env === 'macos';
+  const waits = mac ? Array.from({ length: Math.max(0, count - 1) }, (_, i) => `Request timeout for icmp_seq ${i}`) : [''];
   return {
     status: env === 'macos' ? 2 : 1,
     lines: [
-      ...out([`PING ${host} (${address}): 56 data bytes`, ...waits, `--- ${host} ping statistics ---`]),
-      { text: env === 'macos' ? `${count} packets transmitted, 0 packets received, 100.0% packet loss` : `${count} packets transmitted, 0 received, 100% packet loss`, type: 'error' },
+      ...out([mac ? `PING ${host} (${address}): 56 data bytes` : `PING ${host} (${address}) 56(84) bytes of data.`, ...waits, `--- ${host} ping statistics ---`]),
+      { text: env === 'macos' ? `${count} packets transmitted, 0 packets received, 100.0% packet loss` : `${count} packets transmitted, 0 received, 100% packet loss, time ${(count - 1) * 1001}ms`, type: 'error' },
     ],
   };
 }

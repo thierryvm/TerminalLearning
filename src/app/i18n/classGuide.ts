@@ -92,7 +92,7 @@ const fr: ClassGuideCopy = {
         when: 'À la fin du premier cours',
         title: 'Donne un parcours en devoir',
         what: 'Dans « Devoirs », clique sur « Donner un parcours ». Pour des débutants, choisis « Débuter ses études en informatique ». Ajoute une échéance et une consigne si tu veux.',
-        why: 'Chaque élève sait quoi faire et pour quand : le devoir s’affiche sur son profil, avec sa prochaine leçon.',
+        why: 'Chaque élève sait quoi faire et pour quand : le devoir s’affiche sur son tableau de bord, avec sa prochaine leçon.',
         link: { to: '/parcours/enseignants-etudiants', label: 'Voir ce parcours' },
       },
       {
@@ -115,7 +115,7 @@ const fr: ClassGuideCopy = {
     intro: 'Quatre phrases à projeter ou à copier dans ta consigne.',
     items: [
       { title: 'Rejoins la classe', body: 'Au premier cours, ouvre le lien donné par ton enseignant et crée ton compte, pour que ton travail soit compté.' },
-      { title: 'Ouvre ton devoir', body: 'Il est sur ton profil, dans « Mes devoirs ». Il te montre toujours la prochaine leçon à faire.' },
+      { title: 'Ouvre ton devoir', body: 'Il est sur ton tableau de bord, dans « Mes devoirs ». Il te montre toujours la prochaine leçon à faire.' },
       { title: 'Lis, puis tape', body: 'Lis la théorie avant l’exercice : tout ce qu’il faut pour réussir s’y trouve. Rien de ce que tu tapes ne peut abîmer l’ordinateur.' },
       { title: 'Finis avant l’échéance', body: 'Une leçon compte quand son exercice est réussi. Ton enseignant voit alors où tu en es et peut t’aider.' },
     ],
@@ -197,7 +197,7 @@ const en: ClassGuideCopy = {
         when: 'At the end of the first lesson',
         title: 'Set a path as an assignment',
         what: 'In “Assignments”, click “Assign a path”. For beginners, choose “Starting your computing studies”. Add a due date and instructions if you like.',
-        why: 'Each student knows what to do and by when: the assignment shows on their profile, with their next lesson.',
+        why: 'Each student knows what to do and by when: the assignment shows on their dashboard, with their next lesson.',
         link: { to: '/parcours/enseignants-etudiants', label: 'See this path' },
       },
       {
@@ -220,7 +220,7 @@ const en: ClassGuideCopy = {
     intro: 'Four sentences to show on screen or copy into your instructions.',
     items: [
       { title: 'Join the class', body: 'At the first lesson, open the link your teacher gives you and create your account, so that your work counts.' },
-      { title: 'Open your assignment', body: 'It is on your profile, under “My assignments”. It always shows you the next lesson to do.' },
+      { title: 'Open your assignment', body: 'It is on your dashboard, under “My assignments”. It always shows you the next lesson to do.' },
       { title: 'Read, then type', body: 'Read the theory before the exercise: everything you need to pass is in there. Nothing you type can damage the computer.' },
       { title: 'Finish before the due date', body: 'A lesson counts once its exercise is passed. Your teacher then sees where you are and can help you.' },
     ],

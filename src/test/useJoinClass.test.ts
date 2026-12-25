@@ -121,7 +121,7 @@ describe('useJoinClass — input validation', () => {
     });
 
     expect(rpcMock).not.toHaveBeenCalled();
-    expect(result.current.error).toContain('Entrez le code');
+    expect(result.current.error).toContain('Entre le code');
     expect(result.current.result).toBeNull();
   });
 
@@ -132,7 +132,7 @@ describe('useJoinClass — input validation', () => {
     });
 
     expect(rpcMock).not.toHaveBeenCalled();
-    expect(result.current.error).toContain('Entrez le code');
+    expect(result.current.error).toContain('Entre le code');
   });
 });
 
@@ -148,7 +148,7 @@ describe('useJoinClass — RPC error mapping', () => {
       await result.current.joinClass('0a1b2c3d4e5f');
     });
 
-    expect(result.current.error).toBe('Connectez-vous pour rejoindre une classe.');
+    expect(result.current.error).toBe('Connecte-toi pour rejoindre une classe.');
     expect(result.current.result).toBeNull();
   });
 
@@ -163,7 +163,7 @@ describe('useJoinClass — RPC error mapping', () => {
       await result.current.joinClass('valid-shape-but-empty-server-side');
     });
 
-    expect(result.current.error).toContain('Entrez le code');
+    expect(result.current.error).toContain('Entre le code');
   });
 
   it('maps 02000 (invalid code) to FR message', async () => {
@@ -205,7 +205,7 @@ describe('useJoinClass — RPC error mapping', () => {
       await result.current.joinClass('0a1b2c3d4e5f');
     });
 
-    expect(result.current.error).toBe('Connectez-vous pour rejoindre une classe.');
+    expect(result.current.error).toBe('Connecte-toi pour rejoindre une classe.');
   });
 
   it('detects "invalid invitation code" message when code is missing', async () => {

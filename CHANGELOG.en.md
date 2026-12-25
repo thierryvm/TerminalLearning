@@ -5,6 +5,26 @@
 
 ---
 
+## 🔐 25 December 2026 — A terminal that says no like a real one
+
+*Terminal · Linux, macOS and Windows*
+
+**The challenge:** after `chmod 000`, you could still write into your own file. A lesson on permissions fell apart as soon as you tried it out. `ping` on Linux answered the way a Mac does.
+
+**The decision:** your own permissions now count, to write, read, copy, enter a folder and run a script. The expected lines come from a real Linux shell and a real PowerShell. macOS follows its usual messages, without having been replayed on a Mac.
+
+**The impact:** Linux `ping`, unknown options of `uname`, `date` and `whoami`, `git -v`, `$HOME` and `Select-String -CaseSensitive` now behave as expected.
+
+## 🗺️ 25 December 2026 — Knowing what to do, and in which order
+
+*Full audit · students and teachers · French and English*
+
+**The challenge:** students only saw their assignment on their profile. A few lessons asked for a command before teaching it, and some career paths had you run a script without the lesson that allows it.
+
+**The decision:** the assignment now sits at the top of the dashboard. `sudo` comes before `chown`, the Processes module waits for file reading, and the paths gained the lessons they were missing. A path page says when a terminal stays closed, and how to open it.
+
+**The impact:** the “Join a class” page now talks to learners like the rest of the site, and no longer promises “shared lessons” that did not exist.
+
 ## 🏫 25 December 2026 — A real Moodle, and a guide to manage alone
 
 *Teachers · Moodle · French and English*

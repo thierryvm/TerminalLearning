@@ -106,7 +106,7 @@ describe('JoinClass — query param pre-fill', () => {
 
   it('hints to submit when the code is pre-filled', () => {
     renderJoinClass(['/app/join?code=0a1b2c3d4e5f']);
-    expect(screen.getByText(/Cliquez sur « Rejoindre »/i)).toBeInTheDocument();
+    expect(screen.getByText(/Clique sur « Rejoindre »/i)).toBeInTheDocument();
   });
 });
 
@@ -178,14 +178,14 @@ describe('JoinClass — success state', () => {
 
 describe('JoinClass — error state', () => {
   it('renders the error message in an alert', () => {
-    hookState.error = 'Ce code est invalide ou expiré. Vérifiez avec votre enseignant.';
+    hookState.error = 'Ce code est invalide ou expiré. Vérifie avec ton enseignant.';
     renderJoinClass(['/app/join?code=badcode']);
     const alert = screen.getByRole('alert');
     expect(alert).toHaveTextContent(/ce code est invalide/i);
   });
 
   it('keeps the form visible when there is an error (no success card)', () => {
-    hookState.error = 'Ce code est invalide ou expiré. Vérifiez avec votre enseignant.';
+    hookState.error = 'Ce code est invalide ou expiré. Vérifie avec ton enseignant.';
     renderJoinClass();
     expect(screen.getByRole('button', { name: /rejoindre la classe/i })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: /bienvenue/i })).not.toBeInTheDocument();

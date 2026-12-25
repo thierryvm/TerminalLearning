@@ -14,7 +14,7 @@ export const IA_DEV_EN: ModuleBody = {
         },
         {
           content:
-            'This module teaches you to use AI with discernment. Not to copy and paste blindly, but to collaborate intelligently. The difference between a junior developer and a senior one who both use AI is the mastery of the fundamentals — exactly what you have just acquired in the 10 previous modules.',
+            'This module teaches you to use AI with discernment. Not to copy and paste blindly, but to collaborate intelligently. The difference between a junior developer and a senior one who both use AI is the mastery of the fundamentals — exactly what you have just acquired in the previous modules.',
         },
         {
           content:
@@ -358,7 +358,7 @@ export const IA_DEV_EN: ModuleBody = {
         },
         {
           content:
-            '# What AI cannot learn for you\n✗ Reading and understanding an unfamiliar codebase of 50k lines\n✗ Anticipating scalability problems at 1M users\n✗ Weighing technical trade-offs under constraints\n✗ Communicating a technical decision to a non-technical client\n✗ Doing code reviews that train juniors\n✗ Taking responsibility for an architecture over 5 years\n# These skills come from practice and from mistakes\n# — and from the 10 modules you have just finished.',
+            '# What AI cannot learn for you\n✗ Reading and understanding an unfamiliar codebase of 50k lines\n✗ Anticipating scalability problems at 1M users\n✗ Weighing technical trade-offs under constraints\n✗ Communicating a technical decision to a non-technical client\n✗ Doing code reviews that train juniors\n✗ Taking responsibility for an architecture over 5 years\n# These skills come from practice and from mistakes\n# — and from the modules you have just finished.',
           label: 'Skills that cannot be delegated to AI',
         },
         {

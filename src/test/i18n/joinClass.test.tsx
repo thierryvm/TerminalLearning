@@ -113,10 +113,10 @@ describe('join a class: every text has its English', () => {
     }
     // No English line left behind for a message that is gone.
     for (const [re] of JOIN_ERRORS_EN) expect(messages.some((m) => re.test(m)), String(re)).toBe(true);
-    expect(localizeJoinError('Ce code est invalide ou expiré. Vérifiez avec votre enseignant.', 'en')).toBe(
+    expect(localizeJoinError('Ce code est invalide ou expiré. Vérifie avec ton enseignant.', 'en')).toBe(
       'This code is invalid or has expired. Check with your teacher.',
     );
-    expect(localizeJoinError('Connectez-vous pour rejoindre une classe.', 'en')).toBe('Sign in to join a class.');
+    expect(localizeJoinError('Connecte-toi pour rejoindre une classe.', 'en')).toBe('Sign in to join a class.');
   });
 
   it('never shows a French or technical message to an English reader', () => {
@@ -169,7 +169,7 @@ describe('join a class: the same page in both languages', () => {
 
   it('with the code of the link already filled in', () => {
     const { text, frWords } = sameInBoth(`?code=${CODE}`);
-    expect(frWords).toContain('Cliquez sur « Rejoindre » pour confirmer.');
+    expect(frWords).toContain('Clique sur « Rejoindre » pour confirmer.');
     expect(text).toContain('Click “Join the class” to confirm.');
     expect((screen.getByLabelText('Invitation code') as HTMLInputElement).value).toBe(CODE);
     // The English button it names is the one on the page.
@@ -201,7 +201,7 @@ describe('join a class: the same page in both languages', () => {
   });
 
   it('with an error', () => {
-    hook.error = 'Ce code est invalide ou expiré. Vérifiez avec votre enseignant.';
+    hook.error = 'Ce code est invalide ou expiré. Vérifie avec ton enseignant.';
     const { frWords } = sameInBoth(`?code=${CODE}`);
     expect(frWords).toContain(hook.error);
     expect(screen.getByRole('alert').textContent).toBe('This code is invalid or has expired. Check with your teacher.');
@@ -213,7 +213,7 @@ describe('join a class: the same page in both languages', () => {
     for (const word of ['Bienvenue dans la classe !', 'Classe rejointe', 'Voir le tableau de bord', 'Rejoindre une autre classe']) {
       expect(frWords, word).toContain(word);
     }
-    for (const word of ['Welcome to the class!', 'You can now access the lessons shared with your classmates.', 'Class joined', '5B — Réseaux']) {
+    for (const word of ['Welcome to the class!', 'Your teacher now sees the lessons you pass. If you get an assignment, it appears on your dashboard.', 'Class joined', '5B — Réseaux']) {
       expect(text, word).toContain(word);
     }
     expect(screen.getByRole('link', { name: 'Go to the dashboard' }).getAttribute('href')).toBe('/en/app');

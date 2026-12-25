@@ -38,7 +38,7 @@ const fr = {
     },
     {
       title: 'Donne un parcours en devoir',
-      text: 'Dans « Devoirs », choisis un parcours métier et une échéance. Tes élèves le retrouvent sur leur profil, avec ses leçons clés.',
+      text: 'Dans « Devoirs », choisis un parcours métier et une échéance. Tes élèves le retrouvent sur leur tableau de bord, avec ses leçons clés.',
     },
     {
       title: 'Suis leur avancement',
@@ -125,7 +125,7 @@ const en: TeacherGuideCopy = {
     },
     {
       title: 'Set a path as an assignment',
-      text: 'In “Assignments”, pick a career path and a due date. Your students find it on their profile, with its key lessons.',
+      text: 'In “Assignments”, pick a career path and a due date. Your students find it on their dashboard, with its key lessons.',
     },
     {
       title: 'Follow their progress',
