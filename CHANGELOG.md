@@ -25,7 +25,27 @@
 
 **La décision :** la page « Et après » explique comment créer une machine virtuelle gratuite, avec les mêmes commandes sous Windows, macOS et Linux, puis provoquer une première panne et la réparer. SadServers, qui propose de vrais serveurs à dépanner, rejoint les ressources conseillées.
 
-**L'impact :** un élève peut tout casser sans toucher à son ordinateur. À côté, hors du site, un essai a fait démarrer un vrai Debian dans une page web. Rien n'est en ligne : la suite se décide sur les mesures.
+**L'impact :** un élève peut tout casser sans toucher à son ordinateur. Et un essai a fait démarrer un vrai Debian dans une page web : c'est devenu l'exercice ci-dessus.
+
+## 🔑 25 décembre 2026 — Mot de passe oublié
+
+*Comptes · sécurité · français et anglais*
+
+**Le défi :** le site n'avait pas de « mot de passe oublié ». Un élève ou un enseignant bloqué devait nous écrire. Et une erreur de connexion s'affichait en anglais technique.
+
+**La décision :** un lien arrive par e-mail et ouvre une page pour choisir un nouveau mot de passe. Il ne marche que dans le navigateur qui l'a demandé. Un lien périmé, ou ouvert ailleurs, dit pourquoi et en propose un autre. La réponse est la même que le compte existe ou non, pour que personne ne s'en serve pour savoir qui est inscrit.
+
+**L'impact :** une fois le mot de passe changé, les autres appareils sont déconnectés. Un compte ouvert avec GitHub ou Google est renvoyé vers son bouton. Les erreurs de connexion s'affichent dans la langue de la page. La relecture a pensé aux ordinateurs partagés : une page oubliée ouverte se ferme après 15 minutes et ne touche jamais au compte de la personne suivante, et se déconnecter marche même sans réseau.
+
+## 🧭 25 décembre 2026 — Chercher n'est plus une faute
+
+*Leçons · terminal · Linux, macOS et Windows · français et anglais*
+
+**Le défi :** pendant un exercice, ouvrir un dossier ou lister son contenu comptait comme une mauvaise réponse. La réponse, une fois débloquée, se cachait dans un petit lien gris. Et ouvrir une autre page effaçait le terminal, l'historique et les étapes déjà réussies.
+
+**La décision :** explorer est libre. Seules les vraies tentatives comptent, et celui qui cherche longtemps finit quand même par recevoir un coup de pouce. L'indice et la réponse sont maintenant des boutons, juste au-dessus du terminal. Le terminal d'une leçon commencée se retrouve tel quel en revenant, tant que l'onglet reste ouvert. Et quand un exercice réutilise une notion du début, comme `~` ou `>`, un petit rappel la réexplique, avec un lien vers sa leçon.
+
+**L'impact :** toutes les leçons ont été relues dans les trois systèmes. Des textes de Linux s'affichaient encore sous Windows ou macOS : ils ont leur version, et un test empêche leur retour. Une commande d'un autre système, comme `free` sur un Mac, est expliquée au lieu d'être seulement « introuvable ». La leçon sur la mémoire reprend les octets et les gigaoctets depuis le début.
 
 ## 📱 25 décembre 2026 — L'astuce du reel mène à sa leçon
 

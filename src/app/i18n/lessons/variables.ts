@@ -21,7 +21,11 @@ export const VARIABLES_EN: ModuleBody = {
         },
         {
           content:
-            'The `env` command (Linux/macOS) or `Get-ChildItem Env:` (Windows) lists all the active environment variables.',
+            'The `env` command lists all the active environment variables.',
+          contentByEnv: {
+            windows:
+              '`Get-ChildItem Env:` lists all the active environment variables. The colon is part of the name.',
+          },
         },
         {
           content:
@@ -40,7 +44,11 @@ export const VARIABLES_EN: ModuleBody = {
       blocks: [
         {
           content:
-            '`$PATH` is the most important environment variable. It holds a list of directories separated by `:` (Linux/macOS) or `;` (Windows). When you type a command, the shell looks in each of these directories.',
+            '`$PATH` is the most important environment variable. It holds a list of directories, separated by `:`. When you type a command, the shell looks in each of these directories.',
+          contentByEnv: {
+            windows:
+              '`$env:PATH` is the most important environment variable. It holds a list of folders, separated by `;`. When you type a command, PowerShell looks in each of these folders.',
+          },
         },
         {
           content: '$ echo $PATH\n/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin',
@@ -60,8 +68,10 @@ export const VARIABLES_EN: ModuleBody = {
         },
         {
           content:
-            'Changing the PATH with `export` in the terminal is temporary (until you close it). To make it permanent, add it to your shell config file (`.bashrc`, `.zshrc`).',
+            'Changing the PATH with `export` in the terminal is temporary (until you close it). To make it permanent, add the same line to the configuration file of your shell, `~/.bashrc`.',
           contentByEnv: {
+            macos:
+              'Changing the PATH with `export` in the terminal is temporary (until you close it). To make it permanent, add the same line to the configuration file of your shell, `~/.zshrc`.',
             windows:
               'Changing `$env:PATH` in PowerShell is temporary (until you close the window). To make it permanent, add the same line to your PowerShell profile (the `$PROFILE` file).',
           },
@@ -83,30 +93,38 @@ export const VARIABLES_EN: ModuleBody = {
         },
         {
           content:
-            'Important files:\n• Linux (bash): `~/.bashrc` (interactive shell), `~/.profile` (login shell)\n• macOS (zsh): `~/.zshrc`\n• Windows (PowerShell): `$PROFILE`',
+            'Your shell is bash. It reads two files, stored in your home folder (`~`):\n• `~/.bashrc`, each time a terminal opens: this is where your settings go.\n• `~/.profile`, when you log in.',
+          contentByEnv: {
+            macos:
+              'Your shell is zsh. It reads two files, stored in your home folder (`~`):\n• `~/.zshrc`, each time a terminal opens: this is where your settings go.\n• `~/.zprofile`, just before, once for each window or tab opened.\nYou will also come across `~/.bashrc` and `~/.profile`, the files of bash, the former shell of Macs.',
+            windows:
+              'PowerShell reads one file each time it opens: your **profile**. Its path is long, so a variable keeps it for you: `$PROFILE`.',
+          },
         },
         {
           content:
-            '# In ~/.bashrc or ~/.zshrc:\nexport EDITOR=nano\nexport NODE_ENV=development\nalias ll="ls -la"\nalias gs="git status"',
+            '# In ~/.bashrc:\nexport EDITOR=nano\nexport NODE_ENV=development\nalias ll="ls -la"\nalias gs="git status"',
           contentByEnv: {
+            macos: '# In ~/.zshrc:\nexport EDITOR=nano\nexport NODE_ENV=development\nalias ll="ls -la"\nalias gs="git status"',
             windows: '# In $PROFILE:\n$env:EDITOR = "code"\n$env:NODE_ENV = "development"\nSet-Alias ll Get-ChildItem\nfunction gs { git status }',
           },
-          labelByEnv: { windows: 'Typical contents of $PROFILE' },
-          label: 'Typical contents of .bashrc/.zshrc',
+          labelByEnv: { macos: 'Typical contents of .zshrc', windows: 'Typical contents of $PROFILE' },
+          label: 'Typical contents of .bashrc',
         },
         {
           content:
-            '$ cat ~/.bashrc\n# Configuration Bash\nalias ll="ls -la"\nexport PATH=$PATH:/usr/local/bin\nexport EDITOR=nano',
+            '$ cat ~/.profile\n# ~/.profile\n# Chargé lors de la connexion\nif [ -f ~/.bashrc ]; then\n  . ~/.bashrc\nfi',
           contentByEnv: {
             windows: '# The path of your profile\n$PROFILE\n\n# Its contents (on a new PC, an error: this file does not exist yet)\nGet-Content $PROFILE',
           },
-          labelByEnv: { windows: 'Display your profile' },
-          label: 'Display your .bashrc',
+          labelByEnv: { macos: 'Display one of these files: here, an old one of Bash', windows: 'Display your profile' },
+          label: 'Display one of these files',
         },
         {
           content:
-            'After changing your config file, reload it without restarting the terminal: `source ~/.bashrc` (or `. ~/.zshrc` on macOS).',
+            'After changing your config file, reload it without restarting the terminal: `source ~/.bashrc`. A dot does the same: `. ~/.bashrc`.',
           contentByEnv: {
+            macos: 'After changing your config file, reload it without restarting the terminal: `source ~/.zshrc`. A dot does the same: `. ~/.zshrc`.',
             windows: 'After changing your profile, reload it without restarting the terminal: `. $PROFILE` (a dot, a space, then the path). No profile yet? `New-Item $PROFILE -Force` creates it, with its folder. Careful: on an existing profile, `-Force` empties it.',
           },
         },
@@ -253,10 +271,16 @@ export const VARIABLES_EN: ModuleBody = {
         {
           content:
             'A bash script is simply a text file containing commands. It starts with a line `#!/bin/bash` (the "shebang") that tells the system which interpreter to use.',
+          contentByEnv: {
+            windows:
+              'A script is simply a text file containing commands, one per line. PowerShell runs them from top to bottom, as if you typed them. Its name ends with `.ps1`.',
+          },
         },
         {
           content: '#!/bin/bash\n# My first script\necho "Hello $USER!"\ndate\necho "Current directory: $(pwd)"',
           label: 'Structure of a bash script',
+          contentByEnv: { windows: '# My first script\nWrite-Output "Hello $env:USERNAME!"\nGet-Date\nWrite-Output "Current folder: $(Get-Location)"' },
+          labelByEnv: { windows: 'Structure of a PowerShell script' },
         },
         {
           content:
@@ -325,14 +349,20 @@ export const VARIABLES_EN: ModuleBody = {
         {
           content:
             '`cron` is the job scheduler of Unix/Linux. It lets you run scripts automatically according to a schedule defined in a file called a "crontab".',
+          contentByEnv: {
+            windows:
+              'The **Task Scheduler** runs your scripts by itself, at the time you choose: a backup every morning, a clean-up every Monday. PowerShell sets it up with a few commands, without opening a single window.',
+          },
         },
         {
           content:
             '# Format of a crontab line:\n# minute   hour    day    month  day_of_week    command\n#   *         *      *      *          *          command\n\n# Examples:\n0 9 * * 1-5   /home/user/backup.sh      # Monday to Friday at 9am\n*/15 * * * *   /usr/bin/check-disk.sh    # Every 15 minutes\n0 0 1 * *      /home/user/monthly.sh     # 1st of the month at midnight',
           contentByEnv: {
             macos: '# Format of a crontab line:\n# minute   hour    day    month  day_of_week    command\n#   *         *      *      *          *          command\n\n# Examples:\n0 9 * * 1-5   /Users/user/backup.sh      # Monday to Friday at 9am\n*/15 * * * *   /usr/bin/check-disk.sh    # Every 15 minutes\n0 0 1 * *      /Users/user/monthly.sh     # 1st of the month at midnight',
+            windows: '# Every day at 8 am\n$trigger = New-ScheduledTaskTrigger -Daily -At 8am\n\n# Every Monday at 9 am\n$trigger = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday -At 9am\n\n# When the machine starts\n$trigger = New-ScheduledTaskTrigger -AtStartup',
           },
           label: 'crontab syntax',
+          labelByEnv: { windows: 'Say when: the trigger' },
         },
         {
           content:
@@ -368,14 +398,23 @@ export const VARIABLES_EN: ModuleBody = {
             windows: 'PS> Get-ScheduledTask       # List the scheduled tasks',
           },
           label: 'crontab commands',
+          labelByEnv: { windows: 'See what is scheduled' },
         },
         {
           content:
-            'On Windows, the equivalent of cron is the "Task Scheduler", available via `taskschd.msc`, or in PowerShell: `Get-ScheduledTask` lists the tasks, `Register-ScheduledTask` creates one.',
+            'A scheduled task only runs if the computer is on at the given time. On Windows, the same job is done by the Task Scheduler.',
+          contentByEnv: {
+            windows:
+              'The **Task Scheduler** also has its window: `taskschd.msc`. In PowerShell, `Get-ScheduledTask` lists the tasks, `Register-ScheduledTask` creates one. On Linux and macOS, the tool is called cron.',
+          },
         },
         {
           content:
             'Use https://crontab.guru to check the syntax of your cron expressions before using them in production.',
+          contentByEnv: {
+            windows:
+              'Before you rely on a scheduled task, run it once by hand: `Start-ScheduledTask -TaskName "Backup"`. A backup nobody has ever seen run is not a backup.',
+          },
         },
       ],
       exercise: {

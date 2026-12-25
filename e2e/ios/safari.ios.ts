@@ -46,6 +46,9 @@ const inputFocused = () => phone.read(() => document.activeElement?.getAttribute
 const output = () => phone.read(() => document.querySelector('[role="log"]')?.textContent ?? '');
 
 async function openTerminal(path = LESSON) {
+  // One Safari for the whole file, and a lesson keeps its terminal as long as the tab lives:
+  // each check starts as a learner who has typed nothing yet.
+  await phone.read(() => sessionStorage.clear());
   await phone.open(path);
   await phone.tap(SHOW_TERMINAL);
   // On an iPhone SE the command line starts just below the fold: a person scrolls or taps the text.
@@ -167,6 +170,19 @@ describe('Safari on the iPhone simulator', () => {
     await phone.type(typed);
     await phone.until('the text is typed', async () => (await value()).length >= typed.length, 10_000).catch(() => undefined);
     assert.equal(await value(), typed);
+  });
+
+  check('the terminal is as it was after a visit to another page', 'retour', async () => {
+    await openTerminal();
+    await phone.type('echo bonjour\n');
+    await phone.until('the command answers', async () => (await output()).includes('bonjour'), 10_000);
+    await phone.type('cd Doc');
+    await phone.until('the line is typed', async () => (await value()) === 'cd Doc', 10_000);
+    await phone.open('/app/reference');
+    await phone.open(LESSON);
+    await phone.tap(SHOW_TERMINAL);
+    assert.equal(await value(), 'cd Doc', 'the line being typed is lost');
+    assert.ok((await output()).includes('bonjour'), 'the screen is lost');
   });
 
   check('an exercise can be done with the thumbs', 'exercice', async () => {

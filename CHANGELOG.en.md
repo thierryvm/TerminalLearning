@@ -25,7 +25,27 @@
 
 **The decision:** the "What next" page explains how to create a free virtual machine, with the same commands on Windows, macOS and Linux, then cause a first outage and repair it. SadServers, which offers real servers to troubleshoot, joins the recommended resources.
 
-**The impact:** a student can break everything without touching their computer. On the side, away from the site, a trial booted a real Debian inside a web page. Nothing is online: the measurements will decide what comes next.
+**The impact:** a student can break everything without touching their computer. And a trial booted a real Debian inside a web page: it became the exercise above.
+
+## 🔑 25 December 2026 — Forgotten password
+
+*Accounts · security · French and English*
+
+**The challenge:** the site had no “forgotten password”. A student or a teacher who was locked out had to write to us. And a sign-in error was shown in technical English.
+
+**The decision:** a link arrives by email and opens a page to choose a new password. It only works in the browser that asked for it. A link that has expired, or is opened elsewhere, says why and offers another one. The answer is the same whether the account exists or not, so that nobody can use it to find out who is registered.
+
+**The impact:** once the password is changed, the other devices are signed out. An account opened with GitHub or Google is sent back to its button. Sign-in errors are shown in the language of the page. The review had shared computers in mind: a page left open closes after 15 minutes and never touches the account of the next person, and signing out works even without a network.
+
+## 🧭 25 December 2026 — Searching is no longer a mistake
+
+*Lessons · terminal · Linux, macOS and Windows · French and English*
+
+**The challenge:** during an exercise, opening a folder or listing its content counted as a wrong answer. The answer, once unlocked, was hidden in a small grey link. And opening another page erased the terminal, the history and the steps already passed.
+
+**The decision:** exploring is free. Only real tries count, and someone who searches for a long time still ends up getting a helping hand. The hint and the answer are now buttons, just above the terminal. The terminal of a lesson you started is there as you left it when you come back, as long as the tab stays open. And when an exercise reuses a notion from the beginning, such as `~` or `>`, a quick reminder explains it again, with a link to its lesson.
+
+**The impact:** every lesson was read again on the three systems. Texts for Linux still showed on Windows or macOS: they have their own version, and a test keeps them from coming back. A command from another system, such as `free` on a Mac, is explained instead of being just “not found”. The lesson on memory goes back over bytes and gigabytes from the start.
 
 ## 📱 25 December 2026 — The tip from the reel leads to its lesson
 

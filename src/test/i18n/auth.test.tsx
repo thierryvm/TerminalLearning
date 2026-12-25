@@ -125,6 +125,8 @@ describe('sign-in window: the same in both languages', () => {
         markAgeBlocked('2099-01-01');
         fireEvent.click(screen.getByRole('button', { name: t.login.createAccount }));
       },
+      // The forgotten password.
+      (_c, t) => fireEvent.click(screen.getByRole('button', { name: t.login.forgotPassword })),
       // A form error.
       (container, t) => {
         fireEvent.change(container.querySelector('input[type=email]')!, { target: { value: 'not-an-email' } });
@@ -135,7 +137,7 @@ describe('sign-in window: the same in both languages', () => {
         fireEvent.change(container.querySelector('input[type=email]')!, { target: { value: 'a@example.test' } });
         fireEvent.change(container.querySelector('input[type=password]')!, { target: { value: 'short' } });
         fireEvent.submit(container.querySelector('form')!);
-        expect(container.textContent).toContain(t.login.passwordTooShort);
+        expect(container.textContent).toContain(t.errors.passwordTooShort);
       },
     ];
     states.forEach((reach, i) => {

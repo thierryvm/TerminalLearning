@@ -4,6 +4,7 @@ import {
 } from 'lucide-react';
 import { curriculum } from '../data/curriculum';
 import { useProgress } from '../context/ProgressContext';
+import { forgetAllLessonWork } from '../lib/lessonWork';
 import { MODULE_ICONS } from '../data/moduleIcons';
 import { usePageSEO } from '../hooks/useLessonSEO';
 import { setFreeAccess, useFreeAccess } from '../lib/freeAccess';
@@ -292,7 +293,7 @@ export function Dashboard() {
                       ))}
                     </div>
 
-                    <ModuleRestart title={title} completed={completed} onRestart={() => resetModule(mod.id)} />
+                    <ModuleRestart title={title} completed={completed} onRestart={() => { forgetAllLessonWork(mod.id); resetModule(mod.id); }} />
                   </>
                 )}
               </Card>
@@ -301,7 +302,7 @@ export function Dashboard() {
         </div>
       </div>
 
-      <RestartCard totalCompleted={totalCompleted} onRestart={resetProgress} />
+      <RestartCard totalCompleted={totalCompleted} onRestart={() => { forgetAllLessonWork(); resetProgress(); }} />
 
       {/* What next: the bridge to the real terminal (/et-apres). */}
       <Link

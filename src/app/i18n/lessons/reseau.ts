@@ -28,10 +28,10 @@ export const RESEAU_EN: ModuleBody = {
         },
         {
           content:
-            'On Linux/macOS, `ping` sends packets continuously (Ctrl+C to stop). Use `-c 4` to limit it to 4 packets. On Windows, `ping` stops automatically after 4 packets.',
+            '`ping` sends packets continuously: Ctrl+C stops it. With `-c 4`, it stops by itself after 4 packets.',
           contentByEnv: {
             windows:
-              'On Windows, `ping` sends 4 packets by default and stops automatically. On Linux/macOS, add `-c 4` for the same behaviour.',
+              '`ping` sends 4 packets, then stops by itself. With `-t`, it goes on until Ctrl+C: handy to wait for a machine to come back.',
           },
         },
         {
@@ -78,7 +78,7 @@ export const RESEAU_EN: ModuleBody = {
         },
         {
           content:
-            '`curl` is available natively on Linux, macOS and Windows 10+. In Windows PowerShell 5.1, `curl` is an alias for `Invoke-WebRequest` — use `curl.exe` to force the real curl.',
+            '`curl` is already installed on most systems, and is written the same way everywhere. Without an option, it shows the page itself, tags included: it is normal for it to be unreadable.',
           contentByEnv: {
             windows:
               'In Windows PowerShell 5.1 (the one shipped with Windows), `curl` is an alias for `Invoke-WebRequest`, which does not know curl’s options: `curl -I` fails there. PowerShell 7 removed that alias. Type `curl.exe`: it is the real curl in both.',
@@ -121,7 +121,7 @@ export const RESEAU_EN: ModuleBody = {
         },
         {
           content:
-            '`wget` is preinstalled on most Linux distributions and available via Homebrew on macOS. On Windows, you have to install it or use `Invoke-WebRequest` from PowerShell.',
+            '`wget` is preinstalled on most Linux distributions. On macOS, install it with Homebrew: `brew install wget`.',
           contentByEnv: {
             windows:
               'On Windows, the native equivalent of `wget` is `Invoke-WebRequest` (alias `iwr`). Always give `-OutFile`: without it, the page is displayed and nothing is saved. Careful, in Windows PowerShell 5.1, `wget` is only an alias of `Invoke-WebRequest`.',
@@ -131,10 +131,18 @@ export const RESEAU_EN: ModuleBody = {
           content:
             '# Download in the background\n$ wget -b https://example.com/gros-fichier.iso\n\n# Download several files from a list (one URL per line)\n$ echo "https://example.com/a.zip" > liste-urls.txt\n$ wget -i liste-urls.txt\n\n# Limit the speed (useful to avoid saturating the connection)\n$ wget --limit-rate=1m https://example.com/fichier.iso',
           label: 'Advanced options (Linux/macOS)',
+          contentByEnv: {
+            windows: '# Choose the destination folder\nPS> Invoke-WebRequest https://example.com/archive.zip -OutFile Downloads/archive.zip',
+          },
+          labelByEnv: { windows: 'Save somewhere else' },
         },
         {
           content:
             'To download a whole site locally (mirror): `wget --mirror --convert-links https://example.com`. Useful for archiving or reading offline.',
+          contentByEnv: {
+            windows:
+              'A large file never ends in Windows PowerShell 5.1? The progress bar slows everything down. Switch it off for this window: `$ProgressPreference = \'SilentlyContinue\'`.',
+          },
         },
       ],
       exercise: {
@@ -171,7 +179,7 @@ export const RESEAU_EN: ModuleBody = {
         },
         {
           content:
-            '`nslookup` is available on Linux, macOS and Windows. `dig` is available on Linux and macOS (and via Chocolatey on Windows). For Windows, `Resolve-DnsName` is the native PowerShell alternative.',
+            '`nslookup` answers the same on every system. `dig` gives more details; with `+short`, it only keeps the address.',
           contentByEnv: {
             windows:
               '`nslookup` is available natively on Windows. `Resolve-DnsName` is the more modern native PowerShell tool. `dig` is not included by default but can be installed via Chocolatey.',

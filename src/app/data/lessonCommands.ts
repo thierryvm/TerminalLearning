@@ -1,3 +1,5 @@
+import type { EnvId } from './curriculum';
+
 /**
  * Which commands of the Reference (ids of commandCatalogue.ts) each lesson
  * teaches. One list, read both ways: a lesson links to the full pages of its
@@ -105,7 +107,83 @@ const LABELS: Readonly<Record<string, string>> = {
   ssh_keyscan: 'ssh-keyscan',
   import_csv: 'Import-Csv / Export-Csv',
   getcomputerinfo: 'Get-ComputerInfo',
-  systemctl: 'systemctl / Get-Service',
+};
+
+/**
+ * What the page of a command is called on a system that has another word for it,
+ * or null when that system has nothing of the kind: a Mac learner is not sent to
+ * `free`, nor to `Get-ComputerInfo` (seen by @thierry, 25/12/2026).
+ * `unix` stands for Linux and macOS.
+ */
+const ELSEWHERE: Readonly<Record<string, Partial<Record<EnvId | 'unix', string | null>>>> = {
+  pwd: { windows: 'Get-Location' },
+  ls: { windows: 'Get-ChildItem' },
+  man: { windows: 'Get-Help' },
+  touch: { windows: 'New-Item' },
+  cp: { windows: 'Copy-Item' },
+  mv: { windows: 'Move-Item' },
+  rm: { windows: 'Remove-Item' },
+  rmdir: { windows: null },
+  tree: { windows: null },
+  find: { windows: 'Get-ChildItem -Recurse' },
+  df: { windows: 'Get-PSDrive' },
+  du: { windows: 'Measure-Object' },
+  zip_unzip: { windows: 'Compress-Archive / Expand-Archive' },
+  cat: { windows: 'Get-Content' },
+  less_more: { windows: null },
+  head_tail: { windows: '-TotalCount / -Tail' },
+  grep: { windows: 'Select-String' },
+  wc: { windows: 'Measure-Object' },
+  sort: { windows: 'Sort-Object' },
+  uniq: { windows: 'Group-Object' },
+  cut: { windows: 'Split' },
+  diff: { windows: 'Compare-Object' },
+  sed: { windows: '-replace' },
+  awk: { windows: null },
+  import_csv: { unix: null },
+  chmod: { windows: 'icacls' },
+  chown: { windows: 'icacls' },
+  sudo: { windows: 'RunAs' },
+  umask: { windows: null },
+  getacl: { unix: null },
+  ps: { windows: 'Get-Process' },
+  kill: { windows: 'Stop-Process' },
+  top_htop: { windows: null },
+  jobs: { windows: 'Get-Job' },
+  bg: { windows: 'Start-Job' },
+  fg: { windows: 'Receive-Job' },
+  tee: { windows: 'Tee-Object' },
+  echo: { windows: 'Write-Output' },
+  run_script: { windows: '.\\script.ps1' },
+  export: { windows: '$env:' },
+  env: { windows: 'Get-ChildItem Env:' },
+  source: { windows: '. $PROFILE' },
+  crontab: { windows: 'Get-ScheduledTask' },
+  python: { unix: 'python3' },
+  alias: { windows: 'Set-Alias' },
+  wget: { windows: 'Invoke-WebRequest' },
+  uptime: { windows: 'Get-Uptime' },
+  free: { macos: 'sysctl', windows: null },
+  uname: { macos: null, windows: null },
+  getcomputerinfo: { unix: null },
+  systemctl: { linux: 'systemctl', macos: 'launchctl', windows: 'Get-Service' },
+  apt: { macos: null, windows: null },
+  brew: { linux: null, windows: null },
+  winget: { unix: null },
+  adduser: { macos: 'sysadminctl', windows: 'New-LocalUser' },
+  passwd: { macos: null, windows: 'Disable-LocalUser' },
+  id: { windows: 'whoami /groups' },
+  usermod: { macos: 'dseditgroup', windows: 'Add-LocalGroupMember' },
+  nano: { windows: 'edit' },
+  base64: { windows: null },
+  sha256sum: { macos: null, windows: null },
+  journalctl: { macos: null, windows: 'Get-WinEvent' },
+  who: { windows: 'query user' },
+  last: { windows: 'Get-WinEvent' },
+  ip: { macos: 'ifconfig', windows: 'ipconfig' },
+  ss: { macos: null, windows: 'Get-NetTCPConnection' },
+  lsof: { linux: null, windows: null },
+  ufw: { macos: null, windows: 'New-NetFirewallRule' },
 };
 
 export interface CommandRef {
@@ -115,12 +193,28 @@ export interface CommandRef {
   path: string;
 }
 
-export function commandsOfLesson(moduleId: string, lessonId: string): CommandRef[] {
-  return (LESSON_COMMANDS[`${moduleId}/${lessonId}`] ?? []).map((id) => ({
-    id,
-    label: LABELS[id] ?? id.replace(/_/g, ' '),
-    path: `/app/reference/${id.replace(/_/g, '-')}`,
-  }));
+/** Lessons that do without one of their commands on Windows. */
+const NOT_ON_WINDOWS: Readonly<Record<string, readonly string[]>> = {
+  'administrer/comptes': ['id'],
+  // Two pages, one tool there: icacls is already named by chmod.
+  'administrer/groupes': ['chown'],
+};
+
+/** The name of a command on a system, null when it has none. */
+function labelOn(id: string, env: EnvId): string | null {
+  const there = ELSEWHERE[id] ?? {};
+  if (there[env] !== undefined) return there[env];
+  if (env !== 'windows' && there.unix !== undefined) return there.unix;
+  return LABELS[id] ?? id.replace(/_/g, ' ');
+}
+
+export function commandsOfLesson(moduleId: string, lessonId: string, env: EnvId): CommandRef[] {
+  const key = `${moduleId}/${lessonId}`;
+  return (LESSON_COMMANDS[key] ?? []).flatMap((id) => {
+    if (env === 'windows' && NOT_ON_WINDOWS[key]?.includes(id)) return [];
+    const label = labelOn(id, env);
+    return label === null ? [] : [{ id, label, path: `/app/reference/${id.replace(/_/g, '-')}` }];
+  });
 }
 
 /** The lessons that practise a command, in the order of the curriculum. */

@@ -86,7 +86,8 @@ describe('finding a process', () => {
   });
 
   it('macOS has no pidof, PowerShell has neither', () => {
-    expect(run('macos', ['pidof node']).kinds).toEqual(['error']);
+    // The « info » line says where the command lives (data/elsewhere.ts).
+    expect(run('macos', ['pidof node']).kinds).toEqual(['error', 'info']);
     expect(run('windows', ['pgrep node']).kinds).toContain('error');
   });
 

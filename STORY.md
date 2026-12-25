@@ -966,6 +966,18 @@ Nos vidéos tournaient bien, mais presque personne n'arrivait jusqu'au site. Thi
 
 Le plus gênant était de notre côté. On montrait une commande précise, et le lien ouvrait la porte d'entrée d'une grande maison. Maintenant, chaque astuce a sa propre porte : on touche, et on est devant le terminal.
 
+### L'élève numéro un (25 décembre 2026)
+
+Thierry a fait une leçon, comme n'importe quel élève. Il a voulu regarder ce que contenait un dossier. Le terminal lui a répondu qu'il se trompait. Puis il lui a annoncé une réponse débloquée, qu'il n'a jamais trouvée. « Il faut qu'un élève qui n'y connaît rien du tout ne soit pas trop perdu trop longtemps. Sinon, il va se décourager. »
+
+On avait des milliers de tests, et aucun ne se promenait. Ils tapaient la bonne commande, du premier coup, sans jamais ouvrir une autre page. On a donc relu toutes les leçons avec les yeux de quelqu'un qui débute, dans les trois systèmes. Il y a eu une idée de cartes à réviser, gardée pour plus tard. D'abord, qu'on puisse chercher sans se faire gronder.
+
+### La clé perdue (25 décembre 2026)
+
+Thierry répétait qu'un professeur devait s'en sortir sans lui écrire. On avait soigné l'école, les classes, le guide. Et puis on a cherché la petite phrase que tout le monde connaît, « mot de passe oublié ». Elle n'existait pas.
+
+La page était simple. Le reste l'était moins : un lien qui rouvre un compte intéresse aussi celui qui n'en est pas le propriétaire. Il ne s'ouvre donc que là où on l'a demandé, et il l'explique quand il refuse.
+
 ---
 
 ## Épilogue ouvert
