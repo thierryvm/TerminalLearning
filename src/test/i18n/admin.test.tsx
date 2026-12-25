@@ -376,7 +376,7 @@ describe('« Panneau administrateur »: same page, other words', () => {
     analytics.heatmap = [{ day: new Date().toISOString().slice(0, 10), completions: 7 }];
     failures.rows = [{
       day: '2026-12-25', system: 'python', kind: 'load_failed', place: 'donnees/python', browser: 'Firefox 147', os: 'Windows',
-      detail: 'TypeError', times: 3, first_seen: '2026-12-25T10:00:00Z', last_seen: '2026-12-25T12:00:00Z',
+      detail: 'TypeError', times: 3,
     }];
     const { text, words, frWords } = await sameInBoth('admin');
     expect(frWords).toContain('Panneau administrateur');

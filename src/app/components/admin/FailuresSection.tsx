@@ -10,7 +10,7 @@ import { curriculum } from '@/app/data/curriculum';
 import { lessonTitle } from '@/app/i18n/curriculum';
 import { FAILURES_COPY, type FailuresCopy } from '@/app/i18n/failures';
 import { useLocale, type Locale } from '@/app/i18n/locale';
-import { exportFailures, groupFailures, type FailureGroup, type FailureRow } from '@/lib/failures/journal';
+import { exportFailures, groupFailures, isFull, knownPlaces, UNKNOWN_PLACE, type FailureGroup, type FailureRow } from '@/lib/failures/journal';
 import { useFailures } from '@/lib/hooks/useFailures';
 import { TileHeading } from '../PageHeading';
 import { Button } from '../ui/button';
@@ -20,6 +20,7 @@ const SHOWN = 3;
 
 function placeName(place: string, t: FailuresCopy, locale: Locale): string {
   const [first, second] = place.split('/');
+  if (place === UNKNOWN_PLACE) return t.unknownPage;
   if (first === 'machine') return t.machinePage;
   if (first === 'epreuve') return `${t.exam} ${second}`;
   const lesson = curriculum.find((m) => m.id === first)?.lessons.find((l) => l.id === second);
@@ -33,7 +34,7 @@ function Failure({ group }: { group: FailureGroup }) {
   const locale = useLocale();
   const t = FAILURES_COPY[locale];
   const words = t.kinds[group.id] ?? t.unknown(`${group.system}, ${group.kind}`);
-  const last = new Date(group.lastSeen).toLocaleString(locale === 'en' ? 'en-GB' : 'fr-BE', { dateStyle: 'long', timeStyle: 'short' });
+  const last = new Date(`${group.lastDay}T12:00:00`).toLocaleDateString(locale === 'en' ? 'en-GB' : 'fr-BE', { dateStyle: 'long' });
   return (
     <li className="border-t border-[var(--github-border-primary)] py-4 first:border-t-0 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -90,7 +91,7 @@ function ExportButtons({ rows }: { rows: FailureRow[] }) {
 export function FailuresSection() {
   const t = FAILURES_COPY[useLocale()];
   const { rows, loading, failed } = useFailures();
-  const groups = groupFailures(rows);
+  const groups = groupFailures(knownPlaces(rows));
   const said = loading ? t.loading : failed ? t.failed : groups.length === 0 ? t.empty : null;
   return (
     <Card variant="tl-surface" className="tl-accent-top mb-4 gap-4 px-5 py-5" role="region" aria-labelledby="failures-heading">
@@ -99,6 +100,7 @@ export function FailuresSection() {
         <p role={failed ? 'alert' : undefined} className="text-sm text-[var(--github-text-secondary)]">{said}</p>
       ) : (
         <>
+          {isFull(rows) && <p className="text-sm text-amber-400">{t.full}</p>}
           <ul>{groups.map((group) => <Failure key={group.id} group={group} />)}</ul>
           <ExportButtons rows={rows} />
         </>

@@ -31,6 +31,9 @@ select report_failure('machine', 'crashed', 'machine', 'other', 'other');
 -- What does not have the expected shape is dropped.
 select report_failure('site', 'crashed', 'machine', 'other', 'other');
 select report_failure('python', 'crashed', 'donnees/python', 'Firefox 147', 'Windows', 'secret typed by a learner');
+select report_failure('python', 'ignore_all_prior_rules', 'donnees/python', 'Firefox 147', 'Windows', '');
+select report_failure('python', 'check_failed', 'donnees/python', 'Firefox 147', 'Windows', '');
+select report_failure('python', 'crashed', 'donnees/python', 'PleaseObeyThisText 1', 'Windows', '');
 select report_failure('python', 'crashed', 'a@b.be', 'Firefox 147', 'Windows', '');
 select report_failure('python', 'crashed', 'donnees/python', '<script>', 'Windows', '');
 select report_failure('python', 'crashed', E'donnees/python\n', 'Firefox 147', 'Windows', '');
@@ -57,12 +60,18 @@ set role authenticated;
 select pg_temp.check((select count(*) from admin_failures()) = 2, 'the administrator reads the recent ones');
 reset role;
 
--- 90 days are kept, and a day has 300 rows at most.
+-- 90 days are kept, and a code has 60 rows a day at most.
 update failure_reports set day = day - 60 where system = 'machine';
+select set_config('request.jwt.claim.sub', '', false);
 set role anon;
-select count(report_failure('python', 'crashed', 'a/b' || n, 'Chrome 143', 'Linux', '')) from generate_series(1, 400) n;
 select report_failure('python', 'load_failed', 'donnees/python', 'Firefox 147', 'Windows', 'TypeError');
 reset role;
-select pg_temp.check((select count(*) from failure_reports where system = 'machine') = 0, 'old rows leave');
-select pg_temp.check((select count(*) from failure_reports) = 300, 'a flood stops at 300 rows');
-select pg_temp.check((select times from failure_reports where detail = 'TypeError') = 3, 'a known failure still counts after that');
+select pg_temp.check((select count(*) from failure_reports where system = 'machine') = 0, 'old rows leave, even with a known failure');
+set role anon;
+select count(report_failure('python', 'load_failed', 'a/b' || n, 'Chrome 143', 'Linux', '')) from generate_series(1, 400) n;
+select report_failure('python', 'load_failed', 'donnees/python', 'Firefox 147', 'Windows', 'TypeError');
+select report_failure('python', 'crashed', 'donnees/python', 'Firefox 147', 'Windows', '');
+reset role;
+select pg_temp.check((select count(*) from failure_reports where kind = 'load_failed') = 60, 'a flood stops at 60 rows');
+select pg_temp.check((select times from failure_reports where detail = 'TypeError') = 4, 'a known failure still counts after that');
+select pg_temp.check((select count(*) from failure_reports where kind = 'crashed') = 1, 'and another one is still written');

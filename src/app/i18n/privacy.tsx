@@ -131,7 +131,7 @@ const fr = {
         Data Privacy Framework) pour l'encadrement des transferts hors UE.
       </>
     ) as ReactNode,
-    supabaseTitle: 'Supabase (comptes & synchronisation) — uniquement si tu crées un compte',
+    supabaseTitle: 'Supabase (comptes, synchronisation et comptage des pannes)',
     supabase: (
       <>
         Si tu crées un compte, l'authentification (email / OAuth GitHub / Google)
@@ -144,7 +144,8 @@ const fr = {
         sont encadrés par les clauses contractuelles types de l'UE (2021/914),
         conformément à son{' '}
         <A href={LINKS.supabaseDpa}>accord de traitement des données</A>.
-        Aucune donnée n'est transmise à Supabase tant que tu n'as pas créé de compte.
+        Sans compte, ton navigateur n'y envoie que deux choses : le comptage des pannes
+        décrit plus bas et, si tu ouvres une attestation, son numéro pour la vérifier.
       </>
     ) as ReactNode,
     supportTitle: 'Ko-fi et GitHub Sponsors (soutien) — uniquement si tu cliques',
@@ -168,9 +169,10 @@ const fr = {
         et d'un échantillon des temps de chargement ; les rapports passent par notre propre
         domaine, sont reçus dans l'UE et sont purgés des informations personnelles comme
         les adresses e-mail, les clés et les jetons). Quand Python ou la machine Linux tombe en
-        panne dans ton navigateur, notre base compte aussi la panne : le jour, la page, le
-        navigateur, le système et le type d'erreur, sans compte, ni adresse IP, ni ce que tu as
-        tapé. Ces compteurs sont gardés environ 90 jours.
+        panne dans ton navigateur, notre base, chez Supabase, compte aussi la panne : le jour, la
+        page, le navigateur, le système et le type d'erreur. Nous n'enregistrons avec ces
+        compteurs ni ton compte, ni ton adresse IP, ni ce que tu as tapé. Ils sont effacés
+        après environ 90 jours.
       </>
     ) as ReactNode,
     optOut: {
@@ -455,7 +457,7 @@ const en: PrivacyCopy = {
         Data Privacy Framework, which governs transfers outside the EU.
       </>
     ),
-    supabaseTitle: 'Supabase (accounts & sync) — only if you create an account',
+    supabaseTitle: 'Supabase (accounts, sync and failure counters)',
     supabase: (
       <>
         If you create an account, authentication (email / GitHub / Google OAuth)
@@ -468,7 +470,8 @@ const en: PrivacyCopy = {
         are governed by the EU standard contractual clauses (2021/914),
         in accordance with its{' '}
         <A href={LINKS.supabaseDpa}>data processing addendum</A>.
-        No data is sent to Supabase until you have created an account.
+        Without an account, your browser only sends it two things: the failure counters
+        described below and, if you open a certificate, its number to check it.
       </>
     ),
     supportTitle: 'Ko-fi and GitHub Sponsors (support) — only if you click',
@@ -492,9 +495,10 @@ const en: PrivacyCopy = {
         and of a sample of loading times; reports go through our own
         domain, are received in the EU and are stripped of personal information such as
         email addresses, keys and tokens). When Python or the Linux machine breaks down in
-        your browser, our database also counts the failure: the day, the page, the
-        browser, the system and the type of error, with no account, no IP address and nothing you
-        typed. These counters are kept for about 90 days.
+        your browser, our database, at Supabase, also counts the failure: the day, the
+        page, the browser, the system and the type of error. We record neither your account,
+        nor your IP address, nor what you typed with these counters. They are erased
+        after about 90 days.
       </>
     ),
     optOut: {

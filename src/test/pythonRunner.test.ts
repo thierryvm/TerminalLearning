@@ -120,7 +120,7 @@ describe('what the journal of failures is told', () => {
     await broken;
     await createPythonRunner(told, () => { throw new DOMException('no', 'SecurityError'); }).run(request);
     expect(told.mock.calls.map(([kind, detail]) => [kind, detail ?? ''])).toEqual([
-      ['load_timeout', ''], ['load_failed', 'TypeError'], ['crashed', ''], ['bad_answer', ''], ['too_slow', ''],
+      ['load_timeout', ''], ['load_failed', 'TypeError'], ['crashed', 'other'], ['bad_answer', ''], ['too_slow', ''],
       ['load_failed', 'WorkerError'], ['worker_refused', 'SecurityError'],
     ]);
   });

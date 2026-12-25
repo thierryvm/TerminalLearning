@@ -722,8 +722,7 @@ export interface Database {
       admin_failures: {
         Args: Record<PropertyKey, never>;
         Returns: {
-          day: string; system: string; kind: string; place: string; browser: string; os: string; detail: string;
-          times: number; first_seen: string; last_seen: string;
+          day: string; system: string; kind: string; place: string; browser: string; os: string; detail: string; times: number;
         }[];
       };
     };

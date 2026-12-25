@@ -25,6 +25,9 @@ export interface FailuresCopy {
   devices: string;
   exam: string;
   machinePage: string;
+  unknownPage: string;
+  /** Shown when a limit of the journal was reached (migration 063). */
+  full: string;
   more: (n: number) => string;
   copy: string;
   copied: string;
@@ -63,6 +66,8 @@ export const FAILURES_COPY: Record<Locale, FailuresCopy> = {
     devices: 'Sur :',
     exam: 'Épreuve',
     machinePage: 'Page de la machine Linux',
+    unknownPage: 'Page inconnue',
+    full: 'Le journal a atteint sa limite au moins un jour : il manque des pannes. Une grosse panne, ou quelqu\'un qui envoie de fausses pannes exprès.',
     more: (n) => `et ${n} de plus`,
     copy: 'Copier pour Claude',
     copied: 'Copié',
@@ -99,6 +104,8 @@ export const FAILURES_COPY: Record<Locale, FailuresCopy> = {
     devices: 'On:',
     exam: 'Exam',
     machinePage: 'Linux machine page',
+    unknownPage: 'Unknown page',
+    full: 'The log reached its limit on at least one day: some failures are missing. Either a big failure, or someone sending false ones on purpose.',
     more: (n) => `and ${n} more`,
     copy: 'Copy for Claude',
     copied: 'Copied',
