@@ -418,6 +418,10 @@ export const curriculum: Module[] = [
             type: 'warning',
             content:
               "Mémoriser toutes les commandes n'est **pas** l'objectif. Les pros du terminal utilisent `man` et `--help` en permanence. L'important est de savoir où chercher.",
+            contentByEnv: {
+              windows:
+                "Mémoriser toutes les commandes n'est **pas** l'objectif. Les pros du terminal utilisent `Get-Help` en permanence. L'important est de savoir où chercher.",
+            },
           },
         ],
         exercise: {
@@ -860,6 +864,10 @@ export const curriculum: Module[] = [
             type: 'tip',
             content:
               'Pour créer un fichier avec du contenu, utilisez `echo "contenu" > fichier.txt` ou un éditeur de texte comme `nano`.',
+            contentByEnv: {
+              windows:
+                'Pour créer un fichier avec du contenu, utilisez `echo "contenu" > fichier.txt` ou un éditeur de texte comme le Bloc-notes : `notepad fichier.txt`.',
+            },
           },
         ],
         exercise: {
@@ -1698,6 +1706,7 @@ export const curriculum: Module[] = [
             type: 'code',
             content: '$ sudo apt update\n[sudo] password for user: ****\nHit:1 http://archive.ubuntu.com/ubuntu noble InRelease\n...\n\n$ sudo -i          # ouvrir un shell root\n$ sudo -l          # lister les commandes autorisées\n$ sudo !!          # relancer la dernière commande en sudo',
             label: 'sudo — exemples courants (Linux)',
+            labelByEnv: { macos: 'sudo — exemples courants', windows: 'Ouvrir un programme en administrateur' },
             contentByEnv: {
               macos: '$ sudo launchctl kickstart -k system/com.openssh.sshd\n[sudo] password for user: ****\n\n$ sudo -i          # ouvrir un shell root\n$ sudo dscacheutil -flushcache  # vider le cache DNS\n$ sudo -l          # lister les commandes autorisées',
               windows: 'PS> Start-Process powershell -Verb RunAs\n# Ouvre une nouvelle fenêtre PowerShell administrateur\n\nPS> Start-Process notepad -ArgumentList "C:\\Windows\\System32\\hosts" -Verb RunAs\n# Ouvrir un fichier système avec droits admin',
@@ -1716,6 +1725,12 @@ export const curriculum: Module[] = [
             type: 'info',
             content:
               'La configuration de sudo se trouve dans `/etc/sudoers` (éditable avec `visudo`). Elle définit qui peut exécuter quoi avec sudo. Sur Ubuntu, les membres du groupe `sudo` ont accès complet.',
+            contentByEnv: {
+              macos:
+                'La configuration de sudo se trouve dans `/etc/sudoers` (éditable avec `visudo`). Elle définit qui peut exécuter quoi avec sudo. Sur un Mac, les comptes administrateurs y ont un accès complet : ce sont les membres du groupe `admin`.',
+              windows:
+                'Un compte **administrateur** ne travaille pas avec tous ses droits : Windows demande une confirmation avant chaque action sensible. C\'est le **contrôle de compte d\'utilisateur** (UAC). Lisez toujours le nom du programme avant de répondre « Oui ».',
+            },
           },
           {
             type: 'code',
@@ -1750,7 +1765,7 @@ export const curriculum: Module[] = [
           {
             type: 'tip',
             content:
-              'Principe de sécurité fondamental : **Moindre privilège**. N\'accordez que les droits strictement nécessaires. Un processus compromis avec les droits root peut tout détruire, un processus utilisateur est limité à vos fichiers.',
+              'Principe de sécurité fondamental : **Moindre privilège**. N\'accordez que les droits strictement nécessaires. Un processus compromis avec les droits d\'administrateur peut tout détruire, un processus utilisateur est limité à vos fichiers.',
           },
         ],
         exercise: {
@@ -1804,6 +1819,10 @@ export const curriculum: Module[] = [
             type: 'info',
             content:
               '`chgrp` est l\'équivalent de `chown :groupe` — il ne change que le groupe. Dans la pratique, `chown user:groupe` est plus pratique car il fait les deux en une commande.',
+            contentByEnv: {
+              windows:
+                'Un fichier a un seul propriétaire, mais plusieurs comptes peuvent avoir des droits dessus. Changer de propriétaire ne change pas ces droits : `icacls` les montre, un compte par ligne.',
+            },
           },
           {
             type: 'warning',
@@ -2278,13 +2297,14 @@ export const curriculum: Module[] = [
             contentByEnv: {
               macos: '`top` affiche une vue dynamique des processus actualisée en temps réel. Contrairement à `ps`, il se met à jour automatiquement et permet de voir qui consomme vos ressources. Pour une photo instantanée, triez la sortie de `ps` : `ps aux | sort -k4rn | head -3` garde les trois processus qui utilisent le plus de mémoire. `-k4` désigne la colonne 4 (la mémoire ; la 3 est le processeur), `r` met les plus gros en premier et `n` compare des nombres.',
               windows:
-                '`Get-Process | Sort-Object CPU -Descending` est l\'équivalent statique de `top` : les processus qui utilisent le plus le processeur viennent en premier. La propriété `WorkingSet`, elle, donne la mémoire occupée. Pour une vue dynamique, utilisez le Gestionnaire des tâches (`taskmgr`) ou `htop` via WSL2.',
+                '`Get-Process | Sort-Object CPU -Descending` prend une photo des programmes : les processus qui ont pris le plus de temps de processeur depuis leur lancement viennent en premier. La propriété `WorkingSet`, elle, donne la mémoire occupée. Pour une vue dynamique, utilisez le Gestionnaire des tâches (`taskmgr`).',
             },
           },
           {
             type: 'code',
             content: '$ top\ntop - 17:00:00 up 2 days,  4:00,  1 user,  load average: 0.15, 0.10, 0.08\nTasks:  95 total,   1 running,  94 sleeping\n%Cpu(s):  2.3 us,  0.7 sy,  0.0 ni, 96.8 id\nMiB Mem :   7900.0 total,   3200.0 free,   2400.0 used\n\n  PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND\n 1234 user      20   0  450000  25000  10000 S   2.3   0.3   0:05.23 node\n    1 root      20   0   22000   1500   1000 S   0.0   0.0   0:01.00 systemd',
             label: 'Sortie de top (Linux)',
+            labelByEnv: { macos: 'Sortie de top', windows: 'Les dix qui ont pris le plus de temps de processeur' },
             contentByEnv: {
               macos: '$ top\nProcesses: 250 total, 2 running\nLoad Avg: 1.45, 1.30, 1.20\nCPU usage: 8.33% user, 4.16% sys, 87.50% idle\nMemNet: 7.30G/8G used\n\n  PID COMMAND      %CPU TIME     #TH   #WQ  #POR MEM   PURG CMPR\n 1234 node         2.5  00:05.23 10    2    50   25M   0    0',
               windows: 'PS> Get-Process | Sort-Object CPU -Descending | Select-Object -First 10 Name,CPU,WorkingSet\nName          CPU WorkingSet\n----          --- ----------\nChrome     124.5  350000000\nVSCode      45.2   80000000\nnode        12.3   45000000\n...\n# Pour une vue dynamique : ouvrez le Gestionnaire des tâches\n# ou tapez "taskmgr" dans la barre de recherche',
@@ -2305,7 +2325,7 @@ export const curriculum: Module[] = [
               'Raccourcis dans `top` : `q` pour quitter, `k` pour tuer un processus (entrez le PID), `M` pour trier par mémoire, `P` pour trier par CPU, `h` pour l\'aide.',
             contentByEnv: {
               windows:
-                '`htop` est une version améliorée de `top` avec une interface colorée et la navigation au clavier. Disponible via WSL2 (`sudo apt install htop`) ou dans Git Bash. En PowerShell pur, il n\'y a pas d\'équivalent natif temps réel.',
+                'Pour voir la liste bouger en direct, ouvrez le Gestionnaire des tâches (`taskmgr`), onglet « Processus ». Un clic sur « Processeur » ou « Mémoire » trie la colonne.',
             },
           },
           {
@@ -2313,6 +2333,8 @@ export const curriculum: Module[] = [
             content:
               '`htop` est une version améliorée de `top` avec interface colorée, navigation au clavier, et possibilité de tuer des processus visuellement. Installez-le avec `sudo apt install htop` (Ubuntu/Debian).',
             contentByEnv: {
+              windows:
+                'Un programme en tête de liste n\'est pas forcément fautif : un navigateur ouvert depuis ce matin a eu le temps d\'accumuler. Regardez s\'il **continue** de monter avant de l\'arrêter.',
               macos: '`htop` est disponible via Homebrew : `brew install htop`. Il améliore largement l\'expérience vs le `top` macOS natif. Activity Monitor offre une interface graphique équivalente.',
             },
           },
@@ -2665,7 +2687,11 @@ export const curriculum: Module[] = [
           {
             type: 'info',
             content:
-              'La commande `env` (Linux/macOS) ou `Get-ChildItem Env:` (Windows) liste toutes les variables d\'environnement actives.',
+              'La commande `env` liste toutes les variables d\'environnement actives.',
+            contentByEnv: {
+              windows:
+                '`Get-ChildItem Env:` liste toutes les variables d\'environnement actives. Les deux-points font partie du nom.',
+            },
           },
           {
             type: 'tip',
@@ -2691,7 +2717,11 @@ export const curriculum: Module[] = [
           {
             type: 'text',
             content:
-              '`$PATH` est la variable d\'environnement la plus importante. Elle contient une liste de répertoires séparés par `:` (Linux/macOS) ou `;` (Windows). Quand vous tapez une commande, le shell cherche dans chacun de ces répertoires.',
+              '`$PATH` est la variable d\'environnement la plus importante. Elle contient une liste de répertoires, séparés par `:`. Quand vous tapez une commande, le shell cherche dans chacun de ces répertoires.',
+            contentByEnv: {
+              windows:
+                '`$env:PATH` est la variable d\'environnement la plus importante. Elle contient une liste de dossiers, séparés par `;`. Quand vous tapez une commande, PowerShell cherche dans chacun de ces dossiers.',
+            },
           },
           {
             type: 'code',
@@ -2712,8 +2742,10 @@ export const curriculum: Module[] = [
           {
             type: 'warning',
             content:
-              'Modifier le PATH avec `export` dans le terminal est temporaire (jusqu\'à la fermeture). Pour le rendre permanent, ajoutez-le à votre fichier de config shell (`.bashrc`, `.zshrc`).',
+              'Modifier le PATH avec `export` dans le terminal est temporaire (jusqu\'à la fermeture). Pour le rendre permanent, ajoutez la même ligne au fichier de configuration de votre shell, `~/.bashrc`.',
             contentByEnv: {
+              macos:
+                'Modifier le PATH avec `export` dans le terminal est temporaire (jusqu\'à la fermeture). Pour le rendre permanent, ajoutez la même ligne au fichier de configuration de votre shell, `~/.zshrc`.',
               windows:
                 'Modifier `$env:PATH` dans PowerShell est temporaire (jusqu\'à la fermeture de la fenêtre). Pour le rendre permanent, ajoutez la même ligne à votre profil PowerShell (le fichier `$PROFILE`).',
             },
@@ -2741,31 +2773,39 @@ export const curriculum: Module[] = [
           {
             type: 'info',
             content:
-              'Fichiers importants :\n• Linux (bash) : `~/.bashrc` (shell interactif), `~/.profile` (connexion)\n• macOS (zsh) : `~/.zshrc`\n• Windows (PowerShell) : `$PROFILE`',
+              'Votre shell est bash. Il lit deux fichiers, rangés dans votre dossier personnel (`~`) :\n• `~/.bashrc`, à chaque terminal ouvert : c\'est là que vont vos réglages.\n• `~/.profile`, quand vous ouvrez votre session.',
+            contentByEnv: {
+              macos:
+                'Votre shell est zsh. Il lit deux fichiers, rangés dans votre dossier personnel (`~`) :\n• `~/.zshrc`, à chaque terminal ouvert : c\'est là que vont vos réglages.\n• `~/.zprofile`, juste avant, une fois par fenêtre ou onglet ouvert.\nVous croiserez aussi `~/.bashrc` et `~/.profile`, les fichiers de bash, l\'ancien shell des Mac.',
+              windows:
+                'PowerShell lit un fichier à chaque ouverture : votre **profil**. Son chemin est long, alors une variable le garde pour vous : `$PROFILE`.',
+            },
           },
           {
             type: 'code',
-            content: '# Dans ~/.bashrc ou ~/.zshrc :\nexport EDITOR=nano\nexport NODE_ENV=development\nalias ll="ls -la"\nalias gs="git status"',
+            content: '# Dans ~/.bashrc :\nexport EDITOR=nano\nexport NODE_ENV=development\nalias ll="ls -la"\nalias gs="git status"',
             contentByEnv: {
+              macos: '# Dans ~/.zshrc :\nexport EDITOR=nano\nexport NODE_ENV=development\nalias ll="ls -la"\nalias gs="git status"',
               windows: '# Dans $PROFILE :\n$env:EDITOR = "code"\n$env:NODE_ENV = "development"\nSet-Alias ll Get-ChildItem\nfunction gs { git status }',
             },
-            labelByEnv: { windows: 'Contenu typique de $PROFILE' },
-            label: 'Contenu typique de .bashrc/.zshrc',
+            labelByEnv: { macos: 'Contenu typique de .zshrc', windows: 'Contenu typique de $PROFILE' },
+            label: 'Contenu typique de .bashrc',
           },
           {
             type: 'code',
-            content: '$ cat ~/.bashrc\n# Configuration Bash\nalias ll="ls -la"\nexport PATH=$PATH:/usr/local/bin\nexport EDITOR=nano',
+            content: '$ cat ~/.profile\n# ~/.profile\n# Chargé lors de la connexion\nif [ -f ~/.bashrc ]; then\n  . ~/.bashrc\nfi',
             contentByEnv: {
               windows: '# Le chemin de votre profil\n$PROFILE\n\n# Son contenu (sur un PC neuf, une erreur : ce fichier n\'existe pas encore)\nGet-Content $PROFILE',
             },
-            labelByEnv: { windows: 'Afficher votre profil' },
-            label: 'Afficher votre .bashrc',
+            labelByEnv: { macos: 'Afficher un de ces fichiers : ici, un ancien de bash', windows: 'Afficher votre profil' },
+            label: 'Afficher l\'un de ces fichiers',
           },
           {
             type: 'tip',
             content:
-              'Après avoir modifié votre fichier de config, rechargez-le sans relancer le terminal : `source ~/.bashrc` (ou `. ~/.zshrc` sur macOS).',
+              'Après avoir modifié votre fichier de config, rechargez-le sans relancer le terminal : `source ~/.bashrc`. Un point fait la même chose : `. ~/.bashrc`.',
             contentByEnv: {
+              macos: 'Après avoir modifié votre fichier de config, rechargez-le sans relancer le terminal : `source ~/.zshrc`. Un point fait la même chose : `. ~/.zshrc`.',
               windows: 'Après avoir modifié votre profil, rechargez-le sans relancer le terminal : `. $PROFILE` (un point, une espace, puis le chemin). Pas encore de profil ? `New-Item $PROFILE -Force` le crée, avec son dossier. Attention : sur un profil existant, `-Force` le vide.',
             },
           },
@@ -2975,11 +3015,17 @@ export const curriculum: Module[] = [
             type: 'text',
             content:
               'Un script bash est simplement un fichier texte contenant des commandes. Il commence par une ligne `#!/bin/bash` (le "shebang") qui indique au système quel interpréteur utiliser.',
+            contentByEnv: {
+              windows:
+                'Un script est simplement un fichier texte contenant des commandes, une par ligne. PowerShell les exécute de haut en bas, comme si vous les tapiez. Son nom finit par `.ps1`.',
+            },
           },
           {
             type: 'code',
             content: '#!/bin/bash\n# Mon premier script\necho "Bonjour $USER !"\ndate\necho "Répertoire courant : $(pwd)"',
             label: 'Structure d\'un script bash',
+            contentByEnv: { windows: '# Mon premier script\nWrite-Output "Bonjour $env:USERNAME !"\nGet-Date\nWrite-Output "Dossier courant : $(Get-Location)"' },
+            labelByEnv: { windows: 'Structure d\'un script PowerShell' },
           },
           {
             type: 'code',
@@ -3065,14 +3111,20 @@ export const curriculum: Module[] = [
             type: 'text',
             content:
               '`cron` est le planificateur de tâches d\'Unix/Linux. Il permet d\'exécuter des scripts automatiquement selon un calendrier défini dans un fichier appelé "crontab".',
+            contentByEnv: {
+              windows:
+                'Le **Planificateur de tâches** lance vos scripts tout seul, à l\'heure que vous choisissez : une sauvegarde chaque matin, un ménage chaque lundi. PowerShell le règle avec quelques commandes, sans ouvrir une seule fenêtre.',
+            },
           },
           {
             type: 'code',
             content: '# Format d\'une ligne crontab :\n# minute   heure   jour   mois   jour_semaine   commande\n#   *         *      *      *          *          commande\n\n# Exemples :\n0 9 * * 1-5   /home/user/backup.sh      # Lundi-vendredi à 9h\n*/15 * * * *   /usr/bin/check-disk.sh    # Toutes les 15 minutes\n0 0 1 * *      /home/user/monthly.sh     # 1er du mois à minuit',
             contentByEnv: {
               macos: '# Format d\'une ligne crontab :\n# minute   heure   jour   mois   jour_semaine   commande\n#   *         *      *      *          *          commande\n\n# Exemples :\n0 9 * * 1-5   /Users/user/backup.sh      # Lundi-vendredi à 9h\n*/15 * * * *   /usr/bin/check-disk.sh    # Toutes les 15 minutes\n0 0 1 * *      /Users/user/monthly.sh     # 1er du mois à minuit',
+              windows: '# Chaque jour à 8 h\n$trigger = New-ScheduledTaskTrigger -Daily -At 8am\n\n# Chaque lundi à 9 h\n$trigger = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday -At 9am\n\n# Au démarrage de la machine\n$trigger = New-ScheduledTaskTrigger -AtStartup',
             },
             label: 'Syntaxe crontab',
+            labelByEnv: { windows: 'Dire quand : le déclencheur' },
           },
           {
             type: 'code',
@@ -3110,16 +3162,25 @@ export const curriculum: Module[] = [
               windows: 'PS> Get-ScheduledTask       # Lister les tâches planifiées',
             },
             label: 'Commandes crontab',
+            labelByEnv: { windows: 'Voir ce qui est planifié' },
           },
           {
             type: 'info',
             content:
-              'Sur Windows, l\'équivalent de cron est le "Planificateur de tâches" (Task Scheduler), accessible via `taskschd.msc`, ou en PowerShell : `Get-ScheduledTask` liste les tâches, `Register-ScheduledTask` en crée une.',
+              'Une tâche planifiée ne tourne que si l\'ordinateur est allumé à l\'heure dite. Sous Windows, le même travail revient au Planificateur de tâches.',
+            contentByEnv: {
+              windows:
+                'Le **Planificateur de tâches** a aussi sa fenêtre : `taskschd.msc`. En PowerShell, `Get-ScheduledTask` liste les tâches, `Register-ScheduledTask` en crée une. Sous Linux et macOS, l\'outil s\'appelle cron.',
+            },
           },
           {
             type: 'tip',
             content:
               'Utilisez https://crontab.guru pour vérifier la syntaxe de vos expressions cron avant de les utiliser en production.',
+            contentByEnv: {
+              windows:
+                'Avant de compter sur une tâche planifiée, lancez-la une fois à la main : `Start-ScheduledTask -TaskName "Backup"`. Une sauvegarde qu\'on n\'a jamais vue tourner n\'est pas une sauvegarde.',
+            },
           },
         ],
         exercise: {
@@ -3187,9 +3248,9 @@ export const curriculum: Module[] = [
           {
             type: 'info',
             content:
-              'Sur Linux/macOS, `ping` envoie des paquets en continu (Ctrl+C pour arrêter). Utilisez `-c 4` pour limiter à 4 paquets. Sur Windows, `ping` s\'arrête automatiquement après 4 paquets.',
+              '`ping` envoie des paquets en continu : Ctrl+C l\'arrête. Avec `-c 4`, il s\'arrête seul après 4 paquets.',
             contentByEnv: {
-              windows: 'Sur Windows, `ping` envoie 4 paquets par défaut et s\'arrête automatiquement. Sur Linux/macOS, ajoutez `-c 4` pour le même comportement.',
+              windows: '`ping` envoie 4 paquets, puis s\'arrête seul. Avec `-t`, il continue jusqu\'à Ctrl+C : pratique pour attendre qu\'une machine revienne.',
             },
           },
           {
@@ -3239,7 +3300,7 @@ export const curriculum: Module[] = [
           {
             type: 'info',
             content:
-              '`curl` est disponible nativement sur Linux, macOS et Windows 10+. Sur Windows PowerShell 5.1, `curl` est un alias de `Invoke-WebRequest` — utilisez `curl.exe` pour forcer le vrai curl.',
+              '`curl` est déjà installé sur la plupart des systèmes, et s\'écrit partout de la même façon. Sans option, il affiche la page elle-même, balises comprises : c\'est normal que ce soit illisible.',
             contentByEnv: {
               windows: 'Dans Windows PowerShell 5.1 (celui livré avec Windows), `curl` est un alias de `Invoke-WebRequest`, qui ne connaît pas les options de curl : `curl -I` y échoue. PowerShell 7 a retiré cet alias. Tapez `curl.exe` : c’est le vrai curl dans les deux.',
             },
@@ -3285,7 +3346,7 @@ export const curriculum: Module[] = [
           {
             type: 'info',
             content:
-              '`wget` est préinstallé sur la plupart des distributions Linux et disponible via Homebrew sur macOS. Sur Windows, il faut l\'installer ou utiliser `Invoke-WebRequest` de PowerShell.',
+              '`wget` est préinstallé sur la plupart des distributions Linux. Sur macOS, il s\'installe avec Homebrew : `brew install wget`.',
             contentByEnv: {
               windows: 'Sur Windows, l\'équivalent natif de `wget` est `Invoke-WebRequest` (alias `iwr`). Donnez toujours `-OutFile` : sans lui, la page s\'affiche et rien n\'est enregistré. Attention, dans Windows PowerShell 5.1, `wget` n\'est qu\'un alias d\'`Invoke-WebRequest`.',
             },
@@ -3294,10 +3355,18 @@ export const curriculum: Module[] = [
             type: 'code',
             content: '# Télécharger en arrière-plan\n$ wget -b https://example.com/gros-fichier.iso\n\n# Télécharger plusieurs fichiers d\'une liste (une URL par ligne)\n$ echo "https://example.com/a.zip" > liste-urls.txt\n$ wget -i liste-urls.txt\n\n# Limiter la vitesse (utile pour ne pas saturer la connexion)\n$ wget --limit-rate=1m https://example.com/fichier.iso',
             label: 'Options avancées (Linux/macOS)',
+            contentByEnv: {
+              windows: '# Choisir le dossier d\'arrivée\nPS> Invoke-WebRequest https://example.com/archive.zip -OutFile Downloads/archive.zip',
+            },
+            labelByEnv: { windows: 'Enregistrer ailleurs' },
           },
           {
             type: 'tip',
             content: 'Pour télécharger un site entier en local (mirror) : `wget --mirror --convert-links https://example.com`. Utile pour archiver ou consulter hors-ligne.',
+          contentByEnv: {
+            windows:
+              'Un gros fichier n\'en finit pas dans Windows PowerShell 5.1 ? C\'est la barre de progression qui ralentit tout. Coupez-la pour cette fenêtre : `$ProgressPreference = \'SilentlyContinue\'`.',
+          },
           },
         ],
         exercise: {
@@ -3339,7 +3408,7 @@ export const curriculum: Module[] = [
           {
             type: 'info',
             content:
-              '`nslookup` est disponible sur Linux, macOS et Windows. `dig` est disponible sur Linux et macOS (et via Chocolatey sur Windows). Pour Windows, `Resolve-DnsName` est l\'alternative PowerShell native.',
+              '`nslookup` répond la même chose sur tous les systèmes. `dig` donne plus de détails ; avec `+short`, il ne garde que l\'adresse.',
             contentByEnv: {
               windows: '`nslookup` est disponible nativement sur Windows. `Resolve-DnsName` est l\'outil PowerShell natif plus moderne. `dig` n\'est pas inclus par défaut mais peut être installé via Chocolatey.',
             },

@@ -159,6 +159,10 @@ export const PERMISSIONS_EN: ModuleBody = {
         {
           content:
             '`chgrp` is the equivalent of `chown :group` — it only changes the group. In practice, `chown user:group` is handier because it does both in one command.',
+          contentByEnv: {
+            windows:
+              'A file has a single owner, but several accounts can have rights on it. Changing the owner does not change those rights: `icacls` shows them, one account per line.',
+          },
         },
         {
           content:
@@ -206,6 +210,7 @@ export const PERMISSIONS_EN: ModuleBody = {
           content:
             '$ sudo apt update\n[sudo] password for user: ****\nHit:1 http://archive.ubuntu.com/ubuntu noble InRelease\n...\n\n$ sudo -i          # open a root shell\n$ sudo -l          # list the commands you may run\n$ sudo !!          # run the last command again with sudo',
           label: 'sudo — common examples (Linux)',
+          labelByEnv: { macos: 'sudo — common examples', windows: 'Open a program as administrator' },
           contentByEnv: {
             macos:
               '$ sudo launchctl kickstart -k system/com.openssh.sshd\n[sudo] password for user: ****\n\n$ sudo -i          # open a root shell\n$ sudo dscacheutil -flushcache  # flush the DNS cache\n$ sudo -l          # list the commands you may run',
@@ -224,6 +229,12 @@ export const PERMISSIONS_EN: ModuleBody = {
         {
           content:
             'The configuration of sudo is in `/etc/sudoers` (edited with `visudo`). It defines who can run what with sudo. On Ubuntu, the members of the `sudo` group have full access.',
+          contentByEnv: {
+            macos:
+              'The configuration of sudo is in `/etc/sudoers` (edited with `visudo`). It defines who can run what with sudo. On a Mac, the administrator accounts have full access: they are the members of the `admin` group.',
+            windows:
+              'An **administrator** account does not work with all its rights: Windows asks for a confirmation before each sensitive action. This is **User Account Control** (UAC). Always read the name of the program before answering "Yes".',
+          },
         },
         {
           content:
@@ -257,7 +268,7 @@ export const PERMISSIONS_EN: ModuleBody = {
         },
         {
           content:
-            'A fundamental security principle: **Least privilege**. Grant only the rights that are strictly necessary. A compromised process with root rights can destroy everything, whereas a user process is limited to your files.',
+            'A fundamental security principle: **Least privilege**. Grant only the rights that are strictly necessary. A compromised process with administrator rights can destroy everything, whereas a user process is limited to your files.',
         },
       ],
       exercise: {

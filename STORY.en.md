@@ -958,6 +958,12 @@ Our videos were doing well, but almost nobody made it to the site. Thierry asked
 
 The most awkward part was on our side. We showed one precise command, and the link opened the front door of a big house. Now each tip has its own door: one tap, and you are in front of the terminal.
 
+### Student number one (25 December 2026)
+
+Thierry took a lesson, like any student. He wanted to look at what a folder contained. The terminal answered that he was wrong. Then it announced an unlocked answer, which he never found. “A student who knows nothing at all about it must not be too lost for too long. Otherwise, they will lose heart.”
+
+We had thousands of tests, and none of them wandered around. They typed the right command, the first time, without ever opening another page. So we read every lesson again through the eyes of a beginner, on the three systems. There was an idea of flashcards to revise with, kept for later. First, being able to search without being scolded.
+
 ### The step and the missing folder (25 December 2026)
 
 The same evening, we went back to what was left. Three exercises asked for too high a jump, so each got a first step. And the simulator, whose lessons spoke of `/etc/os-release`, answered elsewhere that `/etc` did not exist. It does now, in a small version, with a `/root` that stays shut.

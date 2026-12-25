@@ -4,6 +4,7 @@ import { BrandLogo } from './BrandLogo';
 import { Sidebar, MenuButton } from './Sidebar';
 import { useLocale } from '../i18n/locale';
 import { APP_COPY } from '../i18n/app';
+import { useLessonWorkOwner } from '../hooks/useLessonWorkOwner';
 import { useEnvironment } from '../context/EnvironmentContext';
 import { ENV_GLOW } from './landing/envGlow';
 import { useMenuNews } from '../../lib/hooks/useMenuNews';
@@ -16,6 +17,7 @@ export function Layout() {
   const main = useMainScrollRestoration();
   const news = useMenuNews();
   useRoomAboveKeyboard();
+  useLessonWorkOwner();
   const { selectedEnv } = useEnvironment();
   // A page with its own top bar (the lesson) takes the menu button into it on a phone.
   const [ownTopBar, setOwnTopBar] = useState(false);
