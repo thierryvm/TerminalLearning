@@ -80,7 +80,7 @@ export const decouper: Lesson = {
         '`cut` coupe à chaque séparateur, même à l\'intérieur de guillemets. Un tableau dont une case contient elle-même une virgule, comme `"Dupont, Nora"`, demande un vrai lecteur de CSV : un tableur ou un petit programme Python.',
       contentByEnv: {
         windows:
-          '`.Split()` coupe à chaque séparateur, même à l\'intérieur de guillemets. Pour un tableau dont une case contient elle-même une virgule, comme `"Dupont, Nora"`, PowerShell a un vrai lecteur de CSV : `Import-Csv` (non simulé ici).',
+          '`.Split()` coupe à chaque séparateur, même à l\'intérieur de guillemets. Pour un tableau dont une case contient elle-même une virgule, comme `"Dupont, Nora"`, PowerShell a un vrai lecteur de CSV : `Import-Csv`. Vous l\'apprendrez dans le module Données & calculs.',
       },
     },
   ],

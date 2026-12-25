@@ -1,0 +1,188 @@
+/** Reminders of the first modules: moving around, files, reading and sorting text. */
+import { word, type ReminderNote } from './types';
+
+export const FILES: ReminderNote[] = [
+  {
+    id: 'ls',
+    lesson: 'navigation/ls',
+    uses: { unix: word('ls'), windows: word('Get-ChildItem') },
+    example: { unix: 'ls photos', windows: 'Get-ChildItem photos' },
+    fr: {
+      unix: 'Affiche ce que contient un dossier. Sans nom, c\'est le dossier où vous êtes. `-l` ajoute les détails, `-a` les fichiers cachés.',
+      windows: 'Affiche ce que contient un dossier. Sans nom, c\'est le dossier où vous êtes. `-Force` ajoute les éléments cachés, `-Recurse` descend dans les sous-dossiers.',
+    },
+    en: {
+      unix: 'Shows what a folder contains. Without a name, it is the folder you are in. `-l` adds the details, `-a` the hidden files.',
+      windows: 'Shows what a folder contains. Without a name, it is the folder you are in. `-Force` adds the hidden items, `-Recurse` goes down into the subfolders.',
+    },
+  },
+  {
+    id: 'pwd',
+    lesson: 'navigation/pwd',
+    uses: { unix: word('pwd'), windows: word('Get-Location') },
+    example: { unix: 'pwd', windows: 'Get-Location' },
+    fr: 'Affiche le chemin du dossier où vous êtes. Le bon réflexe quand on se sent perdu.',
+    en: 'Shows the path of the folder you are in. The right reflex when you feel lost.',
+  },
+  {
+    id: 'cd',
+    lesson: 'navigation/cd',
+    uses: word('cd'),
+    example: 'cd photos',
+    fr: 'Entre dans un dossier. `cd ..` remonte d\'un cran, `cd ~` ramène à votre dossier personnel.',
+    en: 'Goes into a folder. `cd ..` goes up one level, `cd ~` brings you back to your home folder.',
+  },
+  {
+    id: 'mkdir',
+    lesson: 'fichiers/mkdir',
+    uses: word('mkdir'),
+    example: { unix: 'mkdir musique videos', windows: 'mkdir musique, videos' },
+    fr: { unix: 'Crée un ou plusieurs dossiers, séparés par une espace.', windows: 'Crée un ou plusieurs dossiers, séparés par une virgule.' },
+    en: { unix: 'Creates one or more folders, separated by a space.', windows: 'Creates one or more folders, separated by a comma.' },
+  },
+  {
+    id: 'touch',
+    lesson: 'fichiers/touch',
+    uses: { unix: word('touch'), windows: word('New-Item') },
+    example: { unix: 'touch liste.txt', windows: 'New-Item liste.txt' },
+    fr: 'Crée un fichier vide.',
+    en: 'Creates an empty file.',
+  },
+  {
+    id: 'cp',
+    lesson: 'fichiers/cp',
+    uses: { unix: word('cp'), windows: word('Copy-Item') },
+    example: { unix: 'cp lettre.txt copie.txt', windows: 'Copy-Item lettre.txt copie.txt' },
+    fr: 'Copie un fichier : l\'original d\'abord, la copie ensuite.',
+    en: 'Copies a file: the original first, the copy next.',
+  },
+  {
+    id: 'mv',
+    lesson: 'fichiers/mv',
+    uses: { unix: word('mv'), windows: word('Move-Item') },
+    example: { unix: 'mv lettre.txt courrier', windows: 'Move-Item lettre.txt courrier' },
+    fr: 'Déplace un fichier : ce qu\'on déplace d\'abord, le dossier d\'arrivée ensuite.',
+    en: 'Moves a file: what you move first, the destination folder next.',
+  },
+  {
+    id: 'rm',
+    lesson: 'fichiers/rm',
+    uses: { unix: word('rm'), windows: word('Remove-Item') },
+    example: { unix: 'rm brouillon.txt', windows: 'Remove-Item brouillon.txt' },
+    fr: 'Supprime un fichier, pour de bon : il n\'y a pas de corbeille.',
+    en: 'Deletes a file for good: there is no recycle bin.',
+  },
+  {
+    id: 'rmdir',
+    lesson: 'fichiers/arborescence',
+    uses: { unix: word('rmdir') },
+    example: { unix: 'rmdir vide' },
+    fr: 'Supprime un dossier, seulement s\'il est vide.',
+    en: 'Deletes a folder, only if it is empty.',
+  },
+  {
+    id: 'find',
+    lesson: 'fichiers/find',
+    uses: { unix: word('find') },
+    example: { unix: 'find photos -type d' },
+    fr: 'Cherche dans un dossier et tous ses sous-dossiers. `-type d` ne garde que les dossiers, `-type f` que les fichiers.',
+    en: 'Searches a folder and all its subfolders. `-type d` keeps the folders only, `-type f` the files only.',
+  },
+  {
+    id: 'disk',
+    lesson: 'fichiers/espace-disque',
+    uses: { unix: word('df', 'du'), windows: word('Get-PSDrive') },
+    example: { unix: 'du -sh photos', windows: 'Get-PSDrive C' },
+    fr: {
+      unix: 'La taille d\'un dossier. Pour la place qui reste sur le disque : `df -h`.',
+      windows: 'La place prise et la place libre sur le disque C.',
+    },
+    en: { unix: 'The size of a folder. For the room left on the disk: `df -h`.', windows: 'The used and the free room on drive C.' },
+  },
+  {
+    id: 'cat',
+    lesson: 'lecture/cat',
+    uses: { unix: word('cat'), windows: word('Get-Content', 'cat') },
+    example: { unix: 'cat photos/liste.txt', windows: 'Get-Content photos\\liste.txt' },
+    fr: 'Affiche le contenu d\'un fichier. S\'il est rangé ailleurs, écrivez le dossier devant son nom.',
+    en: 'Shows the content of a file. If it is stored elsewhere, write the folder before its name.',
+  },
+  {
+    id: 'head',
+    lesson: 'lecture/head-tail',
+    uses: { unix: word('head'), windows: /-TotalCount|-First/i },
+    example: { unix: 'head -n 5 journal.log', windows: 'Get-Content journal.log -TotalCount 5' },
+    fr: {
+      unix: 'Les premières lignes d\'un fichier, ou de ce qui arrive par un `|`.',
+      windows: 'Les premières lignes d\'un fichier. Derrière un `|`, c\'est `Select-Object -First 5`.',
+    },
+    en: {
+      unix: 'The first lines of a file, or of what comes through a `|`.',
+      windows: 'The first lines of a file. After a `|`, it is `Select-Object -First 5`.',
+    },
+  },
+  {
+    id: 'skip-title',
+    lesson: 'lecture/cut',
+    uses: { unix: /tail -n \+2/, windows: /-Skip 1/i },
+    example: { unix: 'tail -n +2 clients.csv', windows: 'Get-Content clients.csv | Select-Object -Skip 1' },
+    fr: 'Saute la ligne des titres : on garde tout, à partir de la ligne 2.',
+    en: 'Skips the line of the titles: you keep everything, from line 2 on.',
+  },
+  {
+    id: 'grep',
+    lesson: 'lecture/grep',
+    uses: { unix: word('grep'), windows: word('Select-String') },
+    example: { unix: 'grep urgent courrier.txt', windows: 'Select-String urgent courrier.txt' },
+    fr: {
+      unix: 'Affiche les lignes qui contiennent un mot. `-c` les compte, `-v` garde toutes les autres.',
+      windows: 'Affiche les lignes qui contiennent un mot. Entre parenthèses, avec `.Count` derrière, on obtient leur nombre.',
+    },
+    en: {
+      unix: 'Shows the lines that contain a word. `-c` counts them, `-v` keeps all the others.',
+      windows: 'Shows the lines that contain a word. Between brackets, with `.Count` after it, you get their number.',
+    },
+  },
+  {
+    id: 'sort',
+    lesson: 'lecture/sort',
+    uses: { unix: word('sort'), windows: word('Sort-Object') },
+    example: { unix: 'sort -rn points.txt', windows: 'Get-Content points.txt | Sort-Object { [int]$_ } -Descending' },
+    fr: {
+      unix: 'Met les lignes dans l\'ordre. `-n` compare des nombres, `-r` part du plus grand.',
+      windows: 'Met les lignes dans l\'ordre. `[int]` compare des nombres, `-Descending` part du plus grand.',
+    },
+    en: {
+      unix: 'Puts the lines in order. `-n` compares numbers, `-r` starts from the largest.',
+      windows: 'Puts the lines in order. `[int]` compares numbers, `-Descending` starts from the largest.',
+    },
+  },
+  {
+    id: 'uniq',
+    lesson: 'lecture/uniq',
+    uses: { unix: word('uniq'), windows: word('Group-Object') },
+    example: { unix: 'sort votes.txt | uniq -c', windows: 'Get-Content votes.txt | Group-Object -NoElement' },
+    fr: {
+      unix: 'Compte les lignes identiques. Il faut trier avant : `uniq` ne voit que les lignes voisines.',
+      windows: 'Rassemble les lignes identiques et les compte.',
+    },
+    en: {
+      unix: 'Counts identical lines. Sort first: `uniq` only sees neighbouring lines.',
+      windows: 'Gathers identical lines and counts them.',
+    },
+  },
+  {
+    id: 'cut',
+    lesson: 'lecture/cut',
+    uses: { unix: word('cut'), windows: /\.Split\(/ },
+    example: { unix: "cut -d',' -f1 clients.csv", windows: "Get-Content clients.csv | ForEach-Object { $_.Split(',')[0] }" },
+    fr: {
+      unix: 'Garde une colonne. `-d` donne le séparateur, `-f` le numéro de la colonne, en partant de 1.',
+      windows: 'Garde une colonne : chaque ligne est coupée au séparateur, puis on prend un morceau, en comptant à partir de 0.',
+    },
+    en: {
+      unix: 'Keeps one column. `-d` gives the separator, `-f` the number of the column, starting from 1.',
+      windows: 'Keeps one column: each line is cut at the separator, then you take one piece, counting from 0.',
+    },
+  },
+];

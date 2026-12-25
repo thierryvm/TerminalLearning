@@ -1,9 +1,15 @@
 import '@testing-library/jest-dom/vitest';
+import { beforeEach } from 'vitest';
 import { pythonNow } from '../lib/python/now';
 import { recordedRun } from './pythonRuns';
 
 // `python3` in a lesson: what the real one answered, recorded.
 pythonNow.run = recordedRun;
+
+// Each test opens the site in a new tab: the terminal a lesson keeps there (lib/lessonWork.ts) is not the next test's.
+beforeEach(() => {
+  if (typeof window !== 'undefined') window.sessionStorage.clear();
+});
 
 // localStorage polyfill for jsdom environments where it is not fully available
 const makeLocalStorage = () => {

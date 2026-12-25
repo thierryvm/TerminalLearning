@@ -171,7 +171,7 @@ export const LECTURE_TEXTE_EN: ModuleBody['lessons'] = {
           '`cut` cuts at every separator, even inside quotes. A table with a comma inside a cell, such as `"Dupont, Nora"`, calls for a real CSV reader: a spreadsheet or a small Python program.',
         contentByEnv: {
           windows:
-            '`.Split()` cuts at every separator, even inside quotes. For a table with a comma inside a cell, such as `"Dupont, Nora"`, PowerShell has a real CSV reader: `Import-Csv` (not simulated here).',
+            '`.Split()` cuts at every separator, even inside quotes. For a table with a comma inside a cell, such as `"Dupont, Nora"`, PowerShell has a real CSV reader: `Import-Csv`. You will learn it in the Data & calculations module.',
         },
       },
     ],

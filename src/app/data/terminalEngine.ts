@@ -1,5 +1,6 @@
 // Types are defined in ./commands/types.ts and re-exported here for backward compatibility.
 import { UNIX_ONLY } from './unixOnly';
+import { elsewhereNote } from './elsewhere';
 import { isPowerShellName } from './commands/psOnly';
 import type { TerminalEnv, FileNode, DirectoryNode, FSNode, GitCommit, GitState, TerminalState, CommandOutput, OutputLine, OutputPart } from './commands/types';
 export type { TerminalEnv, FileNode, DirectoryNode, FSNode, GitCommit, GitState, TerminalState, CommandOutput, OutputLine };
@@ -3038,7 +3039,7 @@ function commandRunner(start: TerminalState, env: TerminalEnv): { deps: FindDeps
         const name = parseArgs(line, expansionVars(s, env))[0] ?? '';
         // find and xargs start programs: a shell builtin (cd, export…) is not one.
         if (SHELL_BUILTINS.has(name)) return { lines: [], ok: false, notFound: true };
-        const result = runSimple(s, line, env);
+        const result = runSimpleLine(s, line, env);
         s = result.newState;
         const notFound = result.lines.length === 1 && result.lines[0].text.startsWith(`${name}: commande introuvable.`);
         const ok = result.status !== undefined ? result.status === 0 : !result.lines.some((l) => l.type === 'error');
@@ -4987,7 +4988,8 @@ function getCmdHelp(cmdName: string, env: TerminalEnv = 'linux', typed = cmdName
   if (!entry) return null;
 
   // Under PowerShell, a cmdlet keeps its name: the bash syntax and options are another program's.
-  const cmdlet = env === 'windows' && key !== cmdName && (cmdName.includes('-') || cmdName === 'sls');
+  // `ls` is one of them there: Get-ChildItem, with none of the options of the Unix program.
+  const cmdlet = env === 'windows' && ((key !== cmdName && (cmdName.includes('-') || cmdName === 'sls')) || own(PS_ALIASES, cmdName) !== undefined);
   const lines: OutputLine[] = [
     { text: cmdlet ? typed : `${key.toUpperCase()} — ${entry.synopsis}`, type: 'info' },
     { text: '', type: 'output' },
@@ -5417,6 +5419,12 @@ const starshipInstalled = (state: TerminalState): boolean => getNode(state.root,
 const PS_BARE_COMMANDS = /^(whoami|hostname|pwd|date|ls|dir|gl|gci|gc|cat|type|ps|gps|h|history|ghy|gcm|cd|sl|tree|more|sort|ipconfig|notepad|help|man)$/i;
 
 function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): CommandOutput {
+  const result = runSimpleLine(state, typedLine, env);
+  const note = elsewhereNote(result.lines, env);
+  return note === null ? result : { ...result, lines: [...result.lines, { text: note, type: 'info' }] };
+}
+
+function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv): CommandOutput {
   if (++commandsRun > commandLimit) throw new TooManyCommands();
   let newState = state;
   // `env X=5 bash script.sh` runs the command with X set for it alone, as `X=5 bash script.sh` does.
@@ -5802,7 +5810,10 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
       return env === 'linux' ? { ...(cmd === 'resolvectl' ? runResolvectl(newState, args) : runLsbRelease(args)), newState } : commandNotFound(parts[0], newState);
     case 'scutil':
       return env === 'macos' ? { ...runScutil(newState, args), newState } : commandNotFound(parts[0], newState);
+    case 'alias':
     case 'service': {
+      // PowerShell tries an unknown name again with `Get-` in front (about_Command_Precedence).
+      if (env === 'windows') return runSimpleLine(newState, `Get-${trimmed}`, env);
       // The old name of the tool, still there on Ubuntu: `service cups start` hands over to systemctl.
       if (env !== 'linux') return commandNotFound(parts[0], newState);
       const { state: after, ...result } = runSystemctl(newState, args.length > 1 ? [args[1], args[0]] : ['list-units'], runningAsRoot);
@@ -5810,8 +5821,22 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     }
     case 'sw_vers':
       return env === 'macos' ? { ...runSwVers(args), newState } : commandNotFound(parts[0], newState);
-    case 'sysctl':
+    case 'sysctl': {
+      // Linux has the program, without the settings of a Mac (message of procps 4.0.4).
+      const macKey = env === 'linux' ? args.find((a) => /^hw\.\w+$/.test(a)) : undefined;
+      if (macKey) {
+        return {
+          lines: [
+            { text: `sysctl: cannot stat /proc/sys/${macKey.replace('.', '/')}: No such file or directory`, type: 'error' },
+            { text: macKey === 'hw.memsize' ? `${macKey} est un réglage de macOS. L'équivalent sous Linux : free -h` : `${macKey} est un réglage de macOS.`, type: 'info' },
+          ],
+          newState,
+          status: 1,
+        };
+      }
+      if (env === 'linux') return { lines: [{ text: 'sysctl existe sous Linux, mais ce terminal ne le simule pas.', type: 'info' }], newState, status: 1 };
       return env === 'macos' ? { ...runSysctl(newState, args), newState } : commandNotFound(parts[0], newState);
+    }
 
     case 'ss':
     case 'journalctl':
@@ -6089,6 +6114,8 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     }
 
     case 'man': {
+      // PowerShell's `man` is another name of its help.
+      if (env === 'windows') return runSimpleLine(newState, trimmed.replace(/^man\b/i, 'Get-Help'), env);
       if (!args.length) return { lines: [{ text: 'man: quelle commande voulez-vous ?', type: 'error' }], newState };
       const target = args[0].toLowerCase();
       const manLines = getCmdHelp(target, env, args[0]);
