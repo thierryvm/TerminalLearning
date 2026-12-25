@@ -38,6 +38,7 @@ C'est le chantier suivant, demandé par Thierry le même jour. Il touche aux rô
 | Sujet | Décision | Raison |
 |---|---|---|
 | Nommer l'administrateur d'une école | Par le super administrateur, avec l'adresse d'un compte existant et confirmé, une fois l'école vérifiée par écrit ([procédure](../lti-install.md)). Pas de code qui donne le rôle. | Un code donnant un rôle élevé circule. |
+| Vocabulaire à l'écran | « École » partout dans les nouveaux écrans, plus court et plus clair qu'« établissement ». | Un centre de formation s'y retrouve aussi. |
 | Rejoindre son école | Un « code de l'école », renouvelable. Il ne donne aucun rôle : il envoie la demande au bon administrateur, qui décide. | Un code affiché dans une salle des profs finit chez les élèves. |
 | Enseignant déjà validé sans école | Il rejoint directement avec le code. | Il a déjà été validé, il ne voit aucun élève de l'école, et l'administrateur peut le retirer. Le code est renouvelé à chaque retrait. |
 | Adresse e-mail | L'administrateur la voit pendant que la demande attend, pas après. | Un nom affiché seul ne prouve rien. |
@@ -47,7 +48,18 @@ C'est le chantier suivant, demandé par Thierry le même jour. Il touche aux rô
 | Classes créées sans école | Elles restent à l'enseignant, élèves compris, s'il change d'école. | L'école ne les a jamais eues, et les élèves ont rejoint cette personne avec son code. |
 | Écritures directes dans `institutions` | Fermées, même au super administrateur : seulement par les fonctions journalisées. | Une suppression directe emportait le Moodle d'une école en service. |
 
-Reste à faire avec les écrans : choisir l'école en inscrivant un Moodle. Tant que ce champ est vide, seul un cours déjà relié à une classe de l'école est protégé.
+Écrans (même jour) : « Écoles » dans `/app/admin` ; code, enseignants et classes sans enseignant dans `/app/institution` ; « Code de l'école » dans le profil ; école obligatoire en inscrivant un Moodle. Nommer un administrateur se fait en deux temps : le panneau montre d'abord le compte (nom, date de création, façon de se connecter), à regarder avant de donner le rôle.
+
+Relecture de sécurité des écrans (même jour), ce qui a changé :
+
+- **Un compte créé par un élève avec l'adresse d'un enseignant.** Si l'enseignant confirme, puis se connecte avec Google, le mot de passe de l'élève reste valable. Le panneau et la base refusent donc un compte qui s'ouvre avec un mot de passe et un autre moyen. Un second code, envoyé à l'adresse du compte, remplace la question sur la date de création, trop facile à retrouver.
+- **Des noms fiables** (migration 062). Le nom choisi dans le profil arrive dans `profiles.display_name` (le vrai nom d'un compte GitHub, lui, n'est pas montré de lui-même), les caractères invisibles sont retirés, les homonymes sont acceptés (la contrainte unique sur `username` bloquait l'inscription d'un second « Marie Dupont » venu de Google). La demande d'accès enseignant exige un nom ; deux noms qui se ressemblent portent une marque dans la liste.
+- **Pas d'approbation à l'aveugle** : sans l'adresse e-mail de la personne, le bouton « Approuver » reste bloqué.
+- **Sentry** ne reçoit plus le libellé des boutons, qui peut contenir un nom.
+
+Risque restant : une boîte e-mail de l'école piratée passe tous les contrôles, et un nom se choisit librement.
+
+Moodle passe de « en cours » à « disponible » dans les textes publics (question de Thierry). Reste « en cours » : un essai complet avec une première école, cours relié à une classe.
 
 Reste connu : un enseignant indépendant nommé administrateur d'une école ne voit plus le suivi de ses anciennes classes sans école.
 

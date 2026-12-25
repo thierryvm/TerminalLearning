@@ -5,6 +5,16 @@
 
 ---
 
+## 🏫 25 December 2026 — A school manages its own teachers
+
+*Schools · teachers · security · French and English*
+
+**The challenge:** a school could approve its teachers, but nothing linked it to them. Creating it and naming the person in charge was done by hand in the database, and a teacher had no way to join it. And a teacher who had left kept their classes, students included.
+
+**The decision:** the school is checked only once, in writing. The person in charge then gives a code to their colleagues, accepts or declines each request, and removes those who leave. The code gives no right by itself. A class stays with the school when its teacher leaves, and is handed to someone else. The guide says who does what, and the privacy page says who sees what.
+
+**The impact:** several security reviews looked for the way a clever cheat would get through. They found that a teacher removed by one school, then accepted by another, saw the students of the first one again. That is fixed and tested, like the other flaws, before any school uses it. Another defect showed up on the way: two people with the same Google name could not both create an account. The database now accepts namesakes, and the name chosen on the profile finally reaches the teacher. Moodle moves from “in progress” to “available”; a full trial with a first school is still to be done.
+
 ## 🏫 25 December 2026 — A real Moodle, and a guide to manage alone
 
 *Teachers · Moodle · French and English*

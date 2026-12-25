@@ -5,6 +5,16 @@
 
 ---
 
+## 🏫 25 décembre 2026 — Une école gère elle-même ses enseignants
+
+*Écoles · enseignants · sécurité · français et anglais*
+
+**Le défi :** une école pouvait valider ses enseignants, mais rien ne la reliait à eux. La créer et nommer son responsable se faisait à la main dans la base, et un enseignant n'avait aucun moyen de la rejoindre. Et un enseignant parti gardait ses classes, élèves compris.
+
+**La décision :** l'école est vérifiée une seule fois, par écrit. Son responsable donne ensuite un code à ses collègues, accepte ou refuse chaque demande, et retire ceux qui partent. Le code ne donne aucun droit à lui seul. Une classe reste à l'école quand son enseignant s'en va, et se confie à quelqu'un d'autre. Le guide dit qui fait quoi, et la page confidentialité dit qui voit quoi.
+
+**L'impact :** plusieurs relectures de sécurité ont cherché comment un petit malin passerait. Elles ont trouvé qu'un enseignant retiré par une école, puis accepté par une autre, revoyait les élèves de la première. C'est corrigé et testé, comme les autres failles, avant qu'une école s'en serve. Un autre défaut est apparu en route : deux personnes portant le même nom Google ne pouvaient pas toutes les deux créer un compte. La base accepte maintenant les homonymes, et le nom choisi dans le profil arrive enfin jusqu'à l'enseignant. Moodle passe de « en cours » à « disponible » ; il reste à faire un essai complet avec une première école.
+
 ## 🏫 25 décembre 2026 — Un vrai Moodle, et un guide pour s'en sortir seul
 
 *Enseignants · Moodle · français et anglais*

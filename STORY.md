@@ -936,6 +936,14 @@ Le jour de Noël, on a ouvert Terminal Learning depuis un Moodle de démonstrati
 
 Puis Thierry a posé les questions qui comptent. Comment sait-on que c'est vraiment un professeur ? Et qui a validé l'école ? Un courriel ne prouve rien. On a donc écrit comment vérifier une école, une seule fois, et un guide pour qu'ensuite personne n'ait besoin de nous écrire toutes les cinq minutes.
 
+### Le professeur qui partait avec sa classe (25 décembre 2026)
+
+« Imaginons un établissement qui utilise Terminal Learning. C'est lui qui ajoute ses profs. Est-ce que notre interface permet ça ? » La réponse honnête était non.
+
+En construisant ces écrans, on a joué le petit malin. Un professeur quitte une école, une autre l'accepte : il retrouvait les élèves de la première. Personne n'aurait rien vu. Désormais, la classe reste à l'école et change de mains, comme une salle dont on rend la clé.
+
+Il fallait aussi vérifier les écoles. On avait prévu un appel. Thierry a dit non : il ne se sentait pas encore légitime pour téléphoner à une direction. On a trouvé mieux, un code envoyé à l'adresse officielle de l'école. C'est plus discret, et plus sûr.
+
 ---
 
 ## Épilogue ouvert

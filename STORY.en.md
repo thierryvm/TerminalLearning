@@ -936,6 +936,14 @@ On Christmas Day, we opened Terminal Learning from a demonstration Moodle, which
 
 Then Thierry asked the questions that matter. How do we know it is really a teacher? And who approved the school? An email proves nothing. So we wrote down how to check a school, only once, and a guide so that afterwards nobody needs to write to us every five minutes.
 
+### The teacher who left with their class (25 December 2026)
+
+“Imagine a school that uses Terminal Learning. The school adds its own teachers. Does our interface allow that?” The honest answer was no.
+
+While building these screens, we played the clever cheat. A teacher leaves one school, another accepts them: they found the students of the first one again. Nobody would have noticed. From now on, the class stays with the school and changes hands, like a room whose key is given back.
+
+Schools also had to be checked. We had planned a phone call. Thierry said no, not feeling legitimate enough yet to phone a head teacher. We found something better, a code sent to the official address of the school. It is more discreet, and safer.
+
 ---
 
 ## Open epilogue
