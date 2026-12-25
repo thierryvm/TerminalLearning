@@ -40,7 +40,7 @@ No account required. No setup. Just open it and start learning.
 - 🎯 **Offensive security** — attack to defend better, on simulated machines only: the legal frame of a penetration test, reconnaissance, the hunt for forgotten secrets, encoding vs encryption, privilege escalation, the web on the command line, hardening and the final report, each flaw fixed after it is found
 - 💾 **Progress saved automatically** — locally, or synced to the cloud with a free account
 - 📖 **Contextual help** — `help <command>` returns usage and examples for your environment
-- 🧑‍🏫 **Optional AI tutor (BYOK)** — contextual help on the current lesson via your own key (OpenRouter, Anthropic or Google Gemini; OpenAI models through OpenRouter, because OpenAI refuses direct browser calls); keys stay in your browser, never relayed through our servers
+- 🧑‍🏫 **Optional AI tutor (BYOK)** — contextual help on the current lesson via your own key (OpenRouter, for Claude, GPT, Mistral and DeepSeek models, or Anthropic), for adults only because OpenRouter requires it; everything else is open from age 13; keys stay in your browser, never relayed through our servers
 - 🏫 **Multi-role classroom** — teachers create classes & share invitation codes, give career paths as assignments, follow and evaluate each student; institution admins approve their teachers — Row Level Security enforced at the database
 - 📜 **Proof of work** — lessons are replayed and verified by the server, and a signed-in learner can create a public certificate of them, with the career path levels passed
 - 🎓 **Designed for everyone** — schools, universities, self-taught developers
@@ -123,7 +123,7 @@ Full security policy and vulnerability reporting: [SECURITY.md](SECURITY.md). In
 | **Phase 5** | 🔄 In progress | Curriculum expansion: 19 modules, 134 lessons, 4,000+ unit tests, plus Playwright E2E on desktop, tablet and mobile |
 | **Phase 5.5** | ✅ Done | Terminal Sentinel — automated security & content audit agents |
 | **Phase 7** | 🔄 In progress | Roles and member space — student / teacher / institution_admin / super_admin roles, profile, certificates and evaluations are live; stats and badges are planned |
-| **Phase 7b** | ✅ Done | AI Tutor V1 — optional BYOK contextual tutor (OpenRouter / Anthropic / Gemini), client-side keys, live in production |
+| **Phase 7b** | ✅ Done | AI Tutor V1 — optional BYOK contextual tutor (OpenRouter / Anthropic), client-side keys, live in production |
 | **Phase 7c** | 🔄 Trial phase | LTI 1.3 (Moodle first) — open in production since 23 December 2026: verified launch, account and course-to-class linking, grades back to the Moodle gradebook; a trial on a real Moodle comes next |
 | **B2B classroom** | ✅ Done | Teacher class management + invitation codes, student enrollment, career paths as assignments, progress and evaluations, institution-admin teacher approval |
 | **Verified progress** | ✅ Done | Lessons replayed by the server, public certificates, with the career path levels passed |

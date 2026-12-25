@@ -918,6 +918,12 @@ For the donation page, we had drawn three terminals, one per system, with a cup 
 
 Then he looked at the cup more closely. Its background was slightly see-through, and you could make out the windows behind it. Nobody else had noticed. It is fixed.
 
+### The model that answered well (25 December 2026)
+
+Thierry did not want a list with a single family of models. He also had a question: has anyone tried to trap them? So we asked eight models the same questions, with a fake technical support, a fake teacher and orders hidden in text. None of them fell for it.
+
+Gemini had answered well. We removed it anyway: its provider forbids sites that minors may visit, and ours welcomes learners from 13. Between a good model and a door open to the youngest, the choice was quickly made.
+
 ---
 
 ## Open epilogue
