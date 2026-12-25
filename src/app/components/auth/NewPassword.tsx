@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '../../../lib/supabase';
 import { authMessage, passwordProblem } from '../../../lib/auth/authMessages';
-import { hasPassword } from '../../../lib/auth/passwordRecovery';
+import { endRecovery, hasPassword } from '../../../lib/auth/passwordRecovery';
 import { AUTH_COPY } from '../../i18n/auth';
 import { useLocale } from '../../i18n/locale';
 import { Button } from '../ui/button';
@@ -14,31 +14,47 @@ interface NewPasswordProps {
   user: User;
   /** The visitor is signed in and goes on to the application. */
   onDone: () => void;
+  onSignOut: () => void;
 }
 
 /** Step 2 of a forgotten password: the visitor arrives from the email, signed in. */
-export function NewPassword({ user, onDone }: NewPasswordProps) {
+export function NewPassword({ user, onDone, onSignOut }: NewPasswordProps) {
   const { reset: t, errors } = AUTH_COPY[useLocale()];
   const [password, setPassword] = useState('');
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<'no' | 'here' | 'everywhere'>('no');
+  const field = useRef<HTMLInputElement>(null);
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!supabase || saving) return;
     const problem = passwordProblem(password, errors, true);
-    setError(problem);
-    if (problem) return;
-
-    setSaving(true);
-    const { error: failure } = await supabase.auth.updateUser({ password });
-    if (failure) {
-      setError(authMessage(failure, errors));
+    const refuse = (message: string) => {
+      setError(message);
       setSaving(false);
+      field.current?.focus();
+    };
+    if (problem) {
+      refuse(problem);
       return;
     }
+    setError(null);
+    setSaving(true);
+    // The service changes the account signed in at this instant, which another
+    // tab may have replaced without this page having heard of it yet.
+    const { data } = await supabase.auth.getSession();
+    if (data.session?.user.id !== user.id || !hasPassword(data.session.user)) {
+      refuse(errors.sessionOver);
+      return;
+    }
+    const { error: failure } = await supabase.auth.updateUser({ password });
+    if (failure) {
+      refuse(authMessage(failure, errors));
+      return;
+    }
+    endRecovery();
     setPassword('');
     // Whoever knew the old password may still be signed in somewhere.
     const { error: stillOpen } = await supabase.auth.signOut({ scope: 'others' });
@@ -91,12 +107,13 @@ export function NewPassword({ user, onDone }: NewPasswordProps) {
               size="link-inline"
               onClick={() => setVisible((v) => !v)}
               aria-controls="new-password"
-              className={`min-h-11 px-1 text-xs font-mono ${TEXT_LINK_CLASS}`}
+              className={`min-h-11 min-w-11 px-1 text-xs font-mono ${TEXT_LINK_CLASS}`}
             >
               {visible ? t.hide : t.show}
             </Button>
           </div>
           <Input
+            ref={field}
             id="new-password"
             type={visible ? 'text' : 'password'}
             name="password"
@@ -127,10 +144,10 @@ export function NewPassword({ user, onDone }: NewPasswordProps) {
           type="button"
           variant="link"
           size="link-inline"
-          onClick={onDone}
+          onClick={onSignOut}
           className={`min-h-11 w-full text-xs font-mono ${TEXT_LINK_CLASS}`}
         >
-          {t.keepOld}
+          {t.signOut}
         </Button>
       </form>
     </AuthPage>

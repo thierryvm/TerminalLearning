@@ -29,7 +29,7 @@ export function FailedLink() {
           <Link to={localizePath('/', locale)}>{guard.backHome}</Link>
         </Button>
       </div>
-      <LoginModal open={asking} onClose={() => setAsking(false)} initialMode="reset" />
+      {asking && <LoginModal open onClose={() => setAsking(false)} initialMode="reset" />}
     </AuthPage>
   );
 }

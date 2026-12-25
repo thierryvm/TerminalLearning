@@ -7,6 +7,7 @@ import { isAgeVerified } from '@/lib/auth/ageGate';
 import { stampAgeConfirmation } from '@/lib/auth/stampAgeConfirmation';
 import type { UserRole } from '../../types/database';
 import { AUTH_COPY } from '../../i18n/auth';
+import type { Locale } from '../../i18n/locale';
 import { localizePath } from '../../i18n/paths';
 import { consumeReturnLanguage, peekReturnLanguage } from '../../i18n/returnLanguage';
 
@@ -47,13 +48,17 @@ export function SigningIn({ text }: { text: string }) {
  *
  * Also stamps the age confirmation for the OAuth path (THI-340) — see the
  * inline note below for why email signup does not go through here.
+ *
+ * `linkLanguage` is given when the visitor comes from an email link. It opened
+ * in a tab of its own, so nothing kept in this tab is theirs: the language comes
+ * from the link, and an age answer given here by someone else is not stamped.
  */
-export function SignInReturn() {
+export function SignInReturn({ linkLanguage }: { linkLanguage?: Locale }) {
   const navigate = useNavigate();
   const { session, initialized } = useAuth();
   const redirected = useRef(false);
   // The page itself has no language: its one line of text follows the one being returned to.
-  const [waitingLocale] = useState(peekReturnLanguage);
+  const [waitingLocale] = useState(() => linkLanguage ?? peekReturnLanguage());
   const signingIn = AUTH_COPY[waitingLocale].callback.signingIn;
   // Track unmount to avoid `navigate()` calls after the component is gone
   // (security-auditor L1 cleanup — async RPC may resolve after a fast
@@ -71,7 +76,8 @@ export function SignInReturn() {
     redirected.current = true;
 
     // Read once, like the returnTo below, whatever the outcome.
-    const language = consumeReturnLanguage();
+    const fromPage = consumeReturnLanguage();
+    const language = linkLanguage ?? fromPage;
 
     if (!session) {
       // No sign-in (given up on the provider's page, for instance) — back to landing
@@ -105,7 +111,7 @@ export function SignInReturn() {
         // early-return, so every login that came back through a gated route —
         // a student opening a teacher's invite link, `/app/join?code=…` — was
         // left unstamped (security-auditor M1, 23 September 2026).
-        if (supabase && isAgeVerified() && session.user?.id) {
+        if (supabase && !linkLanguage && isAgeVerified() && session.user?.id) {
           await stampAgeConfirmation(supabase, session.user.id);
         }
 
@@ -136,7 +142,7 @@ export function SignInReturn() {
         safeNavigate(stored ?? '/app');
       }
     })();
-  }, [initialized, session, navigate]);
+  }, [initialized, session, navigate, linkLanguage]);
 
   return (
     <SigningIn text={signingIn} />

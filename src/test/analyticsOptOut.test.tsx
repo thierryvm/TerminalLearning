@@ -23,6 +23,11 @@ describe('opting out of the audience measurement (/privacy)', () => {
     expect(isAnalyticsOff()).toBe(false);
   });
 
+  it.each(['?code=abc', '#error_code=otp_expired', ''])('never sends the sign-in code of a return (%s)', (rest) => {
+    const url = 'https://terminallearning.dev/auth/callback';
+    expect(measured({ type: 'pageview', url: url + rest })).toEqual({ type: 'pageview', url });
+  });
+
   it('sends nothing once opted out, and never a certificate id', () => {
     const event = { type: 'pageview', url: 'https://terminallearning.dev/en/attestation/abc-123?x=1' };
     expect(measured(event)).toEqual({ type: 'pageview', url: 'https://terminallearning.dev/en/attestation/[id]?x=1' });

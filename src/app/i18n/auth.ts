@@ -44,7 +44,7 @@ export interface AuthCopy {
     show: string;
     hide: string;
     save: string;
-    keepOld: string;
+    signOut: string;
     savedTitle: string;
     saved: string;
     savedElsewhere: string;
@@ -66,6 +66,7 @@ export interface AuthCopy {
     samePassword: string;
     tooMany: string;
     sessionOver: string;
+    offline: string;
     generic: string;
   };
   ageGate: {
@@ -111,10 +112,10 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       back: 'Retour',
       redirecting: 'Redirection…',
       continueWith: (provider) => `Continuer avec ${provider}`,
-      orByEmail: 'ou par email',
+      orByEmail: 'ou par e-mail',
       emailPlaceholder: 'email@exemple.com',
       passwordPlaceholder: 'Mot de passe (8 car. min.)',
-      invalidEmail: 'Email invalide',
+      invalidEmail: 'Adresse e-mail invalide',
       forgotPassword: 'Mot de passe oublié ?',
       nothingReceived:
         'Rien reçu ? Regarde dans les courriers indésirables. Si tu as déjà un compte avec cette adresse, aucun message ne part : connecte-toi.',
@@ -128,7 +129,7 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       sentIfAccount: 'Si un compte existe avec cette adresse, un lien vient de partir.',
       sentSameBrowser: 'Ouvre-le ici, dans ce navigateur : ailleurs, il ne marchera pas.',
       sentNothing:
-        'Rien après quelques minutes ? Regarde dans les courriers indésirables. Et si ton compte vient de GitHub ou de Google, reviens en arrière et utilise ce bouton.',
+        'Rien après quelques minutes ? Regarde dans les courriers indésirables, ou réessaie plus tard. Et si ton compte vient de GitHub ou de Google, reviens en arrière et utilise ce bouton.',
       chooseTitle: 'Choisis un nouveau mot de passe',
       chooseFor: 'Pour le compte',
       newPassword: 'Nouveau mot de passe',
@@ -136,14 +137,14 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       show: 'Afficher',
       hide: 'Masquer',
       save: 'Enregistrer',
-      keepOld: 'Garder l’ancien mot de passe',
+      signOut: 'Me déconnecter',
       savedTitle: 'Mot de passe changé',
-      saved: 'Ton compte est ouvert. La prochaine fois, utilise le nouveau.',
+      saved: 'La prochaine fois, connecte-toi avec le nouveau.',
       savedElsewhere: 'Tes autres appareils ont été déconnectés.',
       continue: 'Continuer',
-      noPasswordTitle: 'Ton compte est ouvert',
+      noPasswordTitle: 'Te voilà de retour',
       noPassword:
-        'Ce compte s’ouvre avec GitHub ou Google : il n’a pas de mot de passe. La prochaine fois, utilise ce bouton.',
+        'Ce compte n’a pas de mot de passe : on y entre avec GitHub ou Google. La prochaine fois, utilise ce bouton.',
       failedTitle: 'Ce lien ne marche pas ici',
       failedIntro: 'Il y a deux raisons possibles :',
       failedExpired: 'il a expiré, ou il a déjà servi ;',
@@ -152,14 +153,15 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
     },
     errors: {
       passwordTooShort: 'Minimum 8 caractères',
-      passwordTooLong: 'Ce mot de passe est trop long : reste sous 70 caractères.',
+      passwordTooLong: 'Ce mot de passe est trop long : raccourcis-le.',
       wrongCredentials: 'Adresse ou mot de passe incorrect.',
       notConfirmed: 'Ton adresse n’est pas encore confirmée : clique sur le lien reçu par e-mail.',
       weakPassword: 'Ce mot de passe est trop facile à deviner. Choisis-en un autre.',
-      samePassword: 'C’est déjà ton mot de passe actuel. Choisis-en un autre, ou garde l’ancien.',
+      samePassword: 'C’est déjà ton mot de passe actuel. Choisis-en un autre.',
       tooMany: 'Trop d’essais. Attends quelques minutes, puis recommence.',
       sessionOver: 'Le lien a expiré. Demande-en un nouveau.',
-      generic: 'Ça n’a pas marché. Vérifie ta connexion à Internet, puis réessaie.',
+      offline: 'Pas de réponse. Vérifie ta connexion à Internet, puis réessaie.',
+      generic: 'Ça n’a pas marché. Réessaie dans un moment.',
     },
     ageGate: {
       invalidDate: 'Cette date ne semble pas valide. Vérifie-la et réessaie.',
@@ -207,7 +209,7 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       orByEmail: 'or by email',
       emailPlaceholder: 'email@example.com',
       passwordPlaceholder: 'Password (min. 8 characters)',
-      invalidEmail: 'Invalid email',
+      invalidEmail: 'Invalid email address',
       forgotPassword: 'Forgot your password?',
       nothingReceived:
         'Nothing received? Look in your spam folder. If you already have an account with this address, no message is sent: sign in.',
@@ -221,7 +223,7 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       sentIfAccount: 'If an account exists with this address, a link has just been sent.',
       sentSameBrowser: 'Open it here, in this browser: it will not work anywhere else.',
       sentNothing:
-        'Nothing after a few minutes? Look in your spam folder. And if your account comes from GitHub or Google, go back and use that button.',
+        'Nothing after a few minutes? Look in your spam folder, or try again later. And if your account comes from GitHub or Google, go back and use that button.',
       chooseTitle: 'Choose a new password',
       chooseFor: 'For the account',
       newPassword: 'New password',
@@ -229,14 +231,14 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       show: 'Show',
       hide: 'Hide',
       save: 'Save',
-      keepOld: 'Keep the old password',
+      signOut: 'Sign out',
       savedTitle: 'Password changed',
-      saved: 'Your account is open. Next time, use the new one.',
+      saved: 'Next time, sign in with the new one.',
       savedElsewhere: 'Your other devices have been signed out.',
       continue: 'Continue',
-      noPasswordTitle: 'Your account is open',
+      noPasswordTitle: 'Welcome back',
       noPassword:
-        'This account opens with GitHub or Google: it has no password. Next time, use that button.',
+        'This account has no password: you sign in to it with GitHub or Google. Next time, use that button.',
       failedTitle: 'This link does not work here',
       failedIntro: 'There are two possible reasons:',
       failedExpired: 'it has expired, or it has already been used;',
@@ -245,14 +247,15 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
     },
     errors: {
       passwordTooShort: 'Minimum 8 characters',
-      passwordTooLong: 'This password is too long: stay under 70 characters.',
+      passwordTooLong: 'This password is too long: make it shorter.',
       wrongCredentials: 'Wrong address or password.',
       notConfirmed: 'Your address is not confirmed yet: click the link received by email.',
       weakPassword: 'This password is too easy to guess. Choose another one.',
-      samePassword: 'This is already your current password. Choose another one, or keep the old one.',
+      samePassword: 'This is already your current password. Choose another one.',
       tooMany: 'Too many attempts. Wait a few minutes, then try again.',
       sessionOver: 'The link has expired. Ask for a new one.',
-      generic: 'That did not work. Check your Internet connection, then try again.',
+      offline: 'No answer. Check your Internet connection, then try again.',
+      generic: 'That did not work. Try again in a moment.',
     },
     ageGate: {
       invalidDate: 'This date does not look valid. Check it and try again.',

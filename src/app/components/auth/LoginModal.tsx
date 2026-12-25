@@ -46,11 +46,19 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
   const [blockedUntil, setBlockedUntil] = useState<string | null>(null);
   const [gateTarget, setGateTarget] = useState<GateTarget | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
   const locale = useLocale();
   const { login: t, reset, errors } = AUTH_COPY[locale];
   const title = { login: t.titleLogin, signup: t.titleSignup, reset: reset.title }[mode];
 
   useFocusTrap(open, dialogRef);
+
+  // Changing step removes the button that had the focus: without this it falls
+  // out of the window, and a screen reader does not hear the new title.
+  useEffect(() => {
+    if (open && !dialogRef.current?.contains(document.activeElement)) titleRef.current?.focus();
+  }, [open, mode, gateTarget, success]);
 
   useEffect(() => {
     if (!open) return;
@@ -141,6 +149,7 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
 
     if (authError) {
       setError(authMessage(authError, errors));
+      passwordRef.current?.focus();
     } else if (mode === 'signup') {
       setSuccess(true);
     } else {
@@ -218,7 +227,7 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
         className="tl-accent-top bg-[var(--github-bg-tertiary)] border border-[var(--github-border-primary)] rounded-xl p-6 w-full max-w-sm mx-4 my-auto shadow-2xl"
       >
         <div className="flex justify-between items-center mb-6">
-          <h2 id="login-modal-title" className="text-lg font-semibold text-[var(--github-text-primary)] font-mono">
+          <h2 ref={titleRef} tabIndex={-1} id="login-modal-title" className="focus:outline-none text-lg font-semibold text-[var(--github-text-primary)] font-mono">
             {title}
           </h2>
           <Button
@@ -262,7 +271,7 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
               onDismiss={handleClose}
               blockedUntil={blockedUntil}
             />
-            <p className="mt-4 text-center text-xs text-[var(--github-text-secondary)] font-mono">
+            <p className="mt-2 text-center text-xs text-[var(--github-text-secondary)] font-mono">
               {gateTarget === 'signup' ? (
                 <>
                   {t.haveAccount}
@@ -271,7 +280,7 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
                     variant="link"
                     size="link-inline"
                     onClick={() => switchMode('login')}
-                    className={TEXT_LINK_CLASS}
+                    className={`min-h-11 px-1 ${TEXT_LINK_CLASS}`}
                   >
                     {t.signIn}
                   </Button>
@@ -284,7 +293,7 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
                   variant="link"
                   size="link-inline"
                   onClick={() => setGateTarget(null)}
-                  className={TEXT_LINK_CLASS}
+                  className={`min-h-11 px-1 ${TEXT_LINK_CLASS}`}
                 >
                   {t.back}
                 </Button>
@@ -301,7 +310,7 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
                 size="tl-install-cta"
                 onClick={() => requestOAuth('github')}
                 disabled={loadingOAuth !== null}
-                className="bg-[var(--github-bg)] text-[var(--github-text-primary)] hover:text-[var(--github-text-primary)] hover:border-emerald-500/50 focus-visible:border-[var(--github-border-primary)] font-mono disabled:opacity-60 disabled:cursor-not-allowed"
+                className="min-h-11 bg-[var(--github-bg)] text-[var(--github-text-primary)] hover:text-[var(--github-text-primary)] hover:border-emerald-500/50 focus-visible:border-[var(--github-border-primary)] font-mono disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {loadingOAuth === 'github' ? (
                   <span className="w-4 h-4 border-2 border-[#e6edf3]/30 border-t-[#e6edf3] rounded-full animate-spin" />
@@ -316,7 +325,7 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
                 size="tl-install-cta"
                 onClick={() => requestOAuth('google')}
                 disabled={loadingOAuth !== null}
-                className="bg-[var(--github-bg)] text-[var(--github-text-primary)] hover:text-[var(--github-text-primary)] hover:border-emerald-500/50 focus-visible:border-[var(--github-border-primary)] font-mono disabled:opacity-60 disabled:cursor-not-allowed"
+                className="min-h-11 bg-[var(--github-bg)] text-[var(--github-text-primary)] hover:text-[var(--github-text-primary)] hover:border-emerald-500/50 focus-visible:border-[var(--github-border-primary)] font-mono disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {loadingOAuth === 'google' ? (
                   <span className="w-4 h-4 border-2 border-[#e6edf3]/30 border-t-[#e6edf3] rounded-full animate-spin" />
@@ -337,7 +346,7 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
             </div>
 
             {/* Email / password form */}
-            <form onSubmit={handleEmailAuth} className="space-y-3">
+            <form onSubmit={handleEmailAuth} noValidate className="space-y-3">
               <Input
                 type="email"
                 name="email"
@@ -347,16 +356,21 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
                 autoCorrect="off"
                 spellCheck={false}
                 placeholder={t.emailPlaceholder}
+                aria-label={reset.emailLabel}
+                aria-describedby={error ? 'login-error' : undefined}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className={FIELD_CLASS}
                 required
               />
               <Input
+                ref={passwordRef}
                 type="password"
                 name="password"
                 autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                 placeholder={t.passwordPlaceholder}
+                aria-label={t.passwordPlaceholder}
+                aria-describedby={error ? 'login-error' : undefined}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className={FIELD_CLASS}
@@ -364,7 +378,7 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
               />
 
               {mode === 'login' && (
-                <p className="text-right -my-1">
+                <p className="text-right -mt-1">
                   <Button
                     type="button"
                     variant="link"
@@ -378,7 +392,7 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
               )}
 
               {error && (
-                <p role="alert" className="text-[var(--github-red)] text-xs font-mono">{error}</p>
+                <p id="login-error" role="alert" className="text-[var(--github-red)] text-xs font-mono">{error}</p>
               )}
 
               <Button
@@ -392,14 +406,14 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
               </Button>
             </form>
 
-            <p className="mt-4 text-center text-xs text-[var(--github-text-secondary)] font-mono">
+            <p className="mt-2 text-center text-xs text-[var(--github-text-secondary)] font-mono">
               {mode === 'login' ? t.noAccount : t.haveAccount}
               <Button
                 type="button"
                 variant="link"
                 size="link-inline"
                 onClick={() => switchMode(mode === 'login' ? 'signup' : 'login')}
-                className={TEXT_LINK_CLASS}
+                className={`min-h-11 px-1 ${TEXT_LINK_CLASS}`}
               >
                 {mode === 'login' ? t.createAccount : t.signIn}
               </Button>

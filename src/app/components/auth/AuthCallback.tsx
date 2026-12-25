@@ -1,21 +1,27 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router';
 import type { Session } from '@supabase/supabase-js';
 import { useNoIndex } from '@/app/hooks/useNoIndex';
 import { endRecovery, isFailedLink, isRecovering, recoveryLanguage } from '@/lib/auth/passwordRecovery';
 import { useAuth } from '../../context/AuthContext';
 import { AUTH_COPY } from '../../i18n/auth';
 import { LocaleProvider } from '../../i18n/locale';
-import { peekReturnLanguage, rememberReturnLanguage } from '../../i18n/returnLanguage';
+import { localizePath } from '../../i18n/paths';
+import { peekReturnLanguage } from '../../i18n/returnLanguage';
 import { FailedLink } from './FailedLink';
 import { NewPassword } from './NewPassword';
 import { SignInReturn, SigningIn } from './SignInReturn';
 
-type Outcome = 'waiting' | 'signed-in' | 'recovery' | 'failed-link';
+interface Arrival {
+  outcome: 'waiting' | 'signed-in' | 'signed-in-by-link' | 'recovery' | 'failed-link';
+  /** The account signed in at that moment. Another one never takes its place on the page. */
+  as: string | null;
+}
 
-function readOutcome(session: Session | null): Outcome {
-  if (session && isRecovering(session.user.id)) return 'recovery';
-  if (isFailedLink(window.location)) return 'failed-link';
-  return 'signed-in';
+function readArrival(session: Session | null): Arrival {
+  const as = session?.user.id ?? null;
+  if (as && isRecovering(as)) return { outcome: 'recovery', as };
+  return { outcome: isFailedLink(window.location) ? 'failed-link' : 'signed-in', as };
 }
 
 /**
@@ -25,12 +31,11 @@ function readOutcome(session: Session | null): Outcome {
  */
 export function AuthCallback() {
   useNoIndex();
-  const { session, initialized } = useAuth();
-  const [outcome, setOutcome] = useState<Outcome>('waiting');
+  const navigate = useNavigate();
+  const { session, initialized, signOut } = useAuth();
+  const [{ outcome, as }, setArrival] = useState<Arrival>({ outcome: 'waiting', as: null });
   const [language] = useState(recoveryLanguage);
   const [returnLanguage] = useState(peekReturnLanguage);
-  // Who was signed in when the link failed, often nobody.
-  const [failedAs, setFailedAs] = useState<string | null>(null);
   const userId = session?.user.id ?? null;
 
   useEffect(() => {
@@ -38,38 +43,45 @@ export function AuthCallback() {
     // The SDK opens the session first and says that it comes from a password
     // email in a timer of its own, set just before: ours fires after it.
     const timer = setTimeout(() => {
-      setOutcome(readOutcome(session));
-      setFailedAs(session?.user.id ?? null);
+      setArrival(readArrival(session));
+      // A code that could not be used here still works in the browser that asked
+      // for it: it must not stay on screen.
+      window.history.replaceState(window.history.state, '', window.location.pathname);
     }, 0);
     return () => clearTimeout(timer);
   }, [initialized, outcome, session]);
 
-  const goOn = useCallback(() => {
-    endRecovery();
-    rememberReturnLanguage(language);
-    setOutcome('signed-in');
-  }, [language]);
+  // Signed out, or replaced by someone else from another tab: the password being
+  // chosen here belonged to the first account, and the link has served.
+  if (outcome === 'recovery' && userId !== as) setArrival({ outcome: 'failed-link', as: null });
+  // Signed in after all, from this page or another tab.
+  if (outcome === 'failed-link' && userId && userId !== as) setArrival({ outcome: 'signed-in-by-link', as: userId });
 
-  // Signed in after all, from the window of the failed-link page or another tab.
-  useEffect(() => {
-    if (outcome === 'failed-link' && userId && userId !== failedAs) goOn();
-  }, [outcome, userId, failedAs, goOn]);
-
-  if (outcome === 'waiting') return <SigningIn text={AUTH_COPY[returnLanguage].callback.signingIn} />;
-  // Signed out from another tab while choosing: the link has served, start again.
-  if (outcome === 'failed-link' || (outcome === 'recovery' && !session)) {
-    return (
-      <LocaleProvider locale={language}>
-        <FailedLink />
-      </LocaleProvider>
-    );
+  switch (outcome) {
+    case 'waiting':
+      return <SigningIn text={AUTH_COPY[returnLanguage].callback.signingIn} />;
+    case 'failed-link':
+      return (
+        <LocaleProvider locale={language}>
+          <FailedLink />
+        </LocaleProvider>
+      );
+    case 'recovery':
+      if (!session) return null;
+      return (
+        <LocaleProvider locale={language}>
+          <NewPassword
+            user={session.user}
+            onDone={() => setArrival({ outcome: 'signed-in-by-link', as })}
+            onSignOut={() => {
+              endRecovery();
+              navigate(localizePath('/', language), { replace: true });
+              void signOut();
+            }}
+          />
+        </LocaleProvider>
+      );
+    default:
+      return <SignInReturn linkLanguage={outcome === 'signed-in-by-link' ? language : undefined} />;
   }
-  if (outcome === 'recovery' && session) {
-    return (
-      <LocaleProvider locale={language}>
-        <NewPassword user={session.user} onDone={goOn} />
-      </LocaleProvider>
-    );
-  }
-  return <SignInReturn />;
 }

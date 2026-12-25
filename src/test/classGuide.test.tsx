@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { ClassGuideContent } from '../app/components/ClassGuide';
 import { CareerPathContent } from '../app/components/paths/CareerPathPage';
 import { CAREER_PATHS, findCareerPath } from '../app/data/careerPaths';
+import { AUTH_COPY } from '../app/i18n/auth';
 import { ACCOUNT_COPY } from '../app/i18n/account';
 import { ADMIN_COPY } from '../app/i18n/admin';
 import { APP_COPY } from '../app/i18n/app';
@@ -60,7 +61,7 @@ describe("teachers' guide", () => {
       teacher.evaluation.column, teacher.classPage.exportCsv, APP_COPY[locale].dashboard.freeAccess.offAction, APP_COPY[locale].sidebar.help,
       APP_COPY[locale].sidebar.institution, school.copyMessage, school.remove, school.assign,
       ADMIN_COPY[locale].institution.approve, ADMIN_COPY[locale].institution.decline,
-      LTI_COPY[locale].link, LTI_PROFILE_COPY[locale].heading, LTI_PROFILE_COPY[locale].unlink,
+      AUTH_COPY[locale].login.forgotPassword, LTI_COPY[locale].link, LTI_PROFILE_COPY[locale].heading, LTI_PROFILE_COPY[locale].unlink,
       // Said by the class table as « dont 3 vérifiées par le serveur ».
       locale === 'fr' ? 'Vérifiée par le serveur' : 'Verified by the server',
     ];

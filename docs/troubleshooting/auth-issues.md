@@ -30,7 +30,7 @@ Parcours : « Mot de passe oublié ? » dans la fenêtre de connexion → e-mail
 | Symptôme | Cause | Solution |
 |----------|-------|----------|
 | « Ce lien ne marche pas ici » | Lien ouvert dans un autre navigateur ou sur un autre appareil (PKCE), expiré, ou déjà ouvert par l'antivirus de la messagerie | Redemander le lien et l'ouvrir au même endroit |
-| Rien ne s'affiche comme erreur, mais aucun e-mail | Compte inexistant, ou lien déjà envoyé il y a moins d'une minute : l'écran répond toujours la même chose, exprès | Vérifier l'adresse et les courriers indésirables |
+| Rien ne s'affiche comme erreur, mais aucun e-mail | Compte inexistant, lien déjà envoyé il y a moins d'une minute, ou envoi en panne : l'écran répond toujours la même chose, exprès | Vérifier l'adresse et les courriers indésirables, puis Supabase → Authentication → Logs |
 | Le lien ouvre l'accueil au lieu de la page | `https://terminallearning.dev/auth/callback` absent des URL de redirection | Supabase → Auth → URL Configuration |
-| « Ton compte est ouvert », sans champ de mot de passe | Compte GitHub ou Google, sans mot de passe | Utiliser le bouton GitHub ou Google |
+| « Te voilà de retour », sans champ de mot de passe | Compte GitHub ou Google, sans mot de passe | Utiliser le bouton GitHub ou Google |
 | Aucun e-mail pour personne | Envoi en panne | Supabase → Authentication → Logs, puis réglages SMTP |

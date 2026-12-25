@@ -12,6 +12,8 @@ import type { Locale } from '../../app/i18n/locale';
 const USER_KEY = 'auth_recovery_user';
 const LANGUAGE_KEY = 'auth_recovery_lang';
 const CALLBACK_PATH = '/auth/callback';
+/** Past this, a page left open asks for a new link instead of a new password. */
+const RECOVERY_MS = 15 * 60 * 1000;
 
 function write(storage: () => Storage, key: string, value: string | null): void {
   if (typeof window === 'undefined') return;
@@ -35,12 +37,12 @@ function read(storage: () => Storage, key: string): string | null {
 const tab = () => window.sessionStorage;
 const device = () => window.localStorage;
 
-/** Kept outside storage too, for browsers that refuse it. */
-let recoveringUser: string | null = null;
+/** `<account id> <end time>`, kept outside storage too, for browsers that refuse it. */
+let recovering: string | null = null;
 
 function setRecoveringUser(id: string | null): void {
-  recoveringUser = id;
-  write(tab, USER_KEY, id);
+  recovering = id && `${id} ${Date.now() + RECOVERY_MS}`;
+  write(tab, USER_KEY, recovering);
 }
 
 /**
@@ -59,7 +61,8 @@ export function watchPasswordRecovery(client: SupabaseClient<Database>): void {
 
 /** True while this account still has to choose the password it asked for. */
 export function isRecovering(userId: string): boolean {
-  return (recoveringUser ?? read(tab, USER_KEY)) === userId;
+  const [id, until] = (recovering ?? read(tab, USER_KEY) ?? '').split(' ');
+  return id === userId && Date.now() < Number(until);
 }
 
 export function endRecovery(): void {

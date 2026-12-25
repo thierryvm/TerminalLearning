@@ -30,12 +30,18 @@ const BY_CODE = new Map<string | undefined, keyof Messages>(Object.entries({
   reauthentication_needed: 'sessionOver',
 } satisfies Record<string, keyof Messages>));
 
+type Failure = { code?: string; name?: string; status?: number };
+
+/** No answer at all. The SDK gives the same name to a failure of the service (5xx), which has a status. */
+export const isOffline = (error: Failure): boolean => error.name === 'AuthRetryableFetchError' && !error.status;
+
 /**
  * What to tell the visitor. The service answers in technical English: its own
  * text is never shown.
  */
-export function authMessage(error: { code?: string; name?: string; status?: number }, t: Messages): string {
+export function authMessage(error: Failure, t: Messages): string {
   if (error.name === 'AuthSessionMissingError') return t.sessionOver;
+  if (isOffline(error)) return t.offline;
   const known = BY_CODE.get(error.code);
   if (known) return t[known];
   return error.status === 429 ? t.tooMany : t.generic;
