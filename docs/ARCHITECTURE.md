@@ -141,7 +141,7 @@ Content blocks, command help, and reference entries all resolve env-specific var
 
 ```sql
 -- profiles: extends auth.users
-profiles (id uuid PK, username text UNIQUE, created_at timestamptz)
+profiles (id uuid PK, username text, created_at timestamptz)
 
 -- progress: lesson completion records
 progress (user_id uuid FK, lesson_id text, completed bool,
@@ -206,7 +206,7 @@ TS = Terminal Sentinel — periodic security audit feeding Security Center (Phas
 **Phase 3 (live):**
 
 ```sql
-profiles (id uuid PK, username text UNIQUE, created_at timestamptz)
+profiles (id uuid PK, username text, created_at timestamptz)
 progress (user_id uuid FK, lesson_id text, completed bool,
           completed_at timestamptz, score int 0-100) PK: (user_id, lesson_id)
 ```
@@ -247,7 +247,7 @@ security_reports (id, run_at, score int, findings jsonb, component text)
 | 5.5 | ✅ | Terminal Sentinel — automated security audit (THI-36, PR #90) |
 | 6 | 🔮 | Terminal multi-session (tabs) |
 | 7 | 🔄 | Member space, full RBAC — student/teacher/institution/admin + RLS (THI-37, PR #92) |
-| 7c | 🔄 | LTI 1.3, Moodle first — open in production since 23 December 2026, trial on a real Moodle to come |
+| 7c | ✅ | LTI 1.3 for Moodle — open in production since 23 December 2026, launch, account link and grade tried on a real Moodle on 25 December 2026 |
 | 8 | ✅ | Ticket system — in-app reports with written replies |
 | 9 | 🔄 | Admin Panel — usage, activity, reports and Moodle registration live; Security Center planned |
 | 10 | 🔮 | Automated content scheduler (new commands every 2 weeks) |

@@ -10,6 +10,7 @@ import { ClassGuideContent } from '../app/components/ClassGuide';
 import { CareerPathContent } from '../app/components/paths/CareerPathPage';
 import { CAREER_PATHS, findCareerPath } from '../app/data/careerPaths';
 import { ACCOUNT_COPY } from '../app/i18n/account';
+import { ADMIN_COPY } from '../app/i18n/admin';
 import { APP_COPY } from '../app/i18n/app';
 import { ASSIGNMENTS_COPY } from '../app/i18n/assignments';
 import { localizeCareerPath } from '../app/i18n/careerPaths';
@@ -19,6 +20,7 @@ import { LocaleProvider, type Locale } from '../app/i18n/locale';
 import { LTI_COPY, LTI_COURSE_COPY, LTI_PROFILE_COPY } from '../app/i18n/lti';
 import { CLASS_GUIDE_MOODLE } from '../app/i18n/classGuideMoodle';
 import { hasEnglish, localizePath } from '../app/i18n/paths';
+import { SCHOOLS_COPY } from '../app/i18n/schools';
 import { TEACHER_COPY } from '../app/i18n/teacher';
 import { TEACHER_GUIDE_COPY } from '../app/i18n/teacherGuide';
 import { auditPairs, frenchLeftovers, pairsOf, skeleton, wordsOf } from './i18n/toolkit';
@@ -51,10 +53,13 @@ describe("teachers' guide", () => {
     const guide = TEACHER_GUIDE_COPY[locale];
     const teacher = TEACHER_COPY[locale];
     const devoirs = ASSIGNMENTS_COPY[locale];
+    const school = SCHOOLS_COPY[locale].staff;
     const onScreen = [
-      ACCOUNT_COPY[locale].teaching.iAmTeacher, teacher.classes.heading, teacher.classes.create, guide.stepActions[0],
+      ACCOUNT_COPY[locale].teaching.iAmTeacher, ACCOUNT_COPY[locale].teaching.teacherSpace, teacher.classes.heading, teacher.classes.create, guide.stepActions[0],
       devoirs.heading, devoirs.give, devoirs.myHeading, localizeCareerPath(PATH, locale).title, teacher.classPage.stalled,
       teacher.evaluation.column, teacher.classPage.exportCsv, APP_COPY[locale].dashboard.freeAccess.offAction, APP_COPY[locale].sidebar.help,
+      APP_COPY[locale].sidebar.institution, school.copyMessage, school.remove, school.assign,
+      ADMIN_COPY[locale].institution.approve, ADMIN_COPY[locale].institution.decline,
       LTI_COPY[locale].link, LTI_PROFILE_COPY[locale].heading, LTI_PROFILE_COPY[locale].unlink,
       // Said by the class table as « dont 3 vérifiées par le serveur ».
       locale === 'fr' ? 'Vérifiée par le serveur' : 'Verified by the server',
@@ -67,6 +72,7 @@ describe("teachers' guide", () => {
     const oidc = readFileSync('src/lib/lti/oidc.ts', 'utf-8');
     const shown = [
       ...Object.values(LTI_COPY[locale].errors),
+      ...Object.values(LTI_COURSE_COPY[locale].errors),
       ...Object.values(LTI_COURSE_COPY[locale]).filter((v): v is string => typeof v === 'string'),
     ];
     const items = CLASS_GUIDE_MOODLE[locale].problems.items;

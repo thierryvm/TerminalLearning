@@ -433,6 +433,13 @@ export const LANDING_CONTENT_EN = {
       ],
     },
     {
+      group: 'For schools',
+      items: [
+        'Launch Terminal Learning from a Moodle course, account linked, grade sent back to the gradebook',
+        'A school that manages its own teachers: invitations, requests, departures',
+      ],
+    },
+    {
       group: 'With confidence',
       items: [
         'Free, ad-free, no account required',
@@ -445,10 +452,9 @@ export const LANDING_CONTENT_EN = {
   ],
   roadmapInProgress: [
     {
-      group: 'Moodle for schools',
+      group: 'With a first school',
       items: [
-        'Launch Terminal Learning from a Moodle course, account and class linked: open, in its trial phase',
-        'Results sent back to the Moodle gradebook, also in its trial phase',
+        'A full trial with real students, a course linked to a class',
       ],
     },
     {
@@ -462,7 +468,7 @@ export const LANDING_CONTENT_EN = {
   roadmapPlanned: [
     { group: 'Even more languages', items: ['Dutch and German'] },
     {
-      group: 'For schools',
+      group: 'Other tools for schools',
       items: [
         'Other course platforms (Canvas…)',
         'Recognised skill badges',
@@ -476,7 +482,7 @@ export const LANDING_CONTENT_EN = {
   forTeachers: [
     { title: 'Today, with nothing to ask for', description: 'Your students open the site and practise right away: no account, no install. Free access opens every lesson in one click.' },
     { title: 'A teacher space, on request', description: "Ask for it from your profile. Once approved, you create a class, share an invitation code, set a career path as an assignment and follow each student's progress." },
-    { title: 'A school space', description: 'A school, university or training centre approves its own teachers and only sees its own classes. It opens on request.' },
+    { title: 'A school space', description: 'A school, university or training centre invites, approves and removes its own teachers, and only sees its own classes. It opens on request.' },
   ],
   trustBadges: ['A+ Security Rating', '100% Open Source', 'Free Forever', 'GDPR Compliant', '4,000+ tests · CI green'],
   stats: ['Modules', 'Lessons', 'Commands', 'Environments'],

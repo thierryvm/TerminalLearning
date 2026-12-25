@@ -348,7 +348,7 @@ Terminal Learning supports collaborative learning through a Role-Based Access Co
 | **student** | Default for any signed-in learner. Tracks personal progress, joins a class via invitation code, accesses the AI tutor (BYOK) on lesson pages. |
 | **teacher** | Creates classes, generates invitation codes, lists enrolled students, monitors per-student progress. Bounded to their own classes by RLS. |
 | **pending_teacher** | Self-declared teacher awaiting approval from an institution administrator before gaining `teacher` capabilities. |
-| **institution_admin** | Approves pending teachers within their institution, monitors all classes and students under their institution scope. Cross-institution data is blocked at the database layer. |
+| **institution_admin** | Gives a staff code to their teachers, approves or declines requests, removes a teacher, hands classes over; monitors all classes and students under their institution scope. Cross-institution data is blocked at the database layer. |
 | **super_admin** | Global oversight role reserved for the platform maintainer. Read-only admin panel with platform-wide metrics. |
 
 All role-based queries are enforced by **Supabase Row Level Security (RLS)** policies — UI gating is a usability convenience, not the security boundary. Cross-institution isolation is empirically validated by a dedicated audit agent (`institution-rbac-auditor`).
@@ -402,7 +402,7 @@ Yes, optionally. Sign in with email, GitHub or Google to sync progress across de
 Yes, optional and BYOK (Bring Your Own Key). For users aged 18 or over: bring your own OpenRouter or Anthropic API key — it stays on your device (localStorage, or encrypted IndexedDB with a passphrase) and never transits any Terminal Learning server. The tutor is grounded in the current lesson context and refuses requests that try to bypass that scope.
 
 **Can teachers create classrooms?**
-Yes. Approved teachers can create classes, share an invitation code, list enrolled students, and monitor per-student progress. Institutions can group multiple teachers and classes under an institution administrator. Cross-institution data is blocked at the database layer (Row Level Security).
+Yes. Approved teachers can create classes, share an invitation code, list enrolled students, and monitor per-student progress. A school can manage its own teachers and classes: its administrator invites teachers with a staff code, approves requests and removes those who leave. Moodle (LTI 1.3) is available for registered schools: launch from a course, account link, grade sent back to the gradebook. Cross-institution data is blocked at the database layer (Row Level Security).
 
 **Can I contribute?**
 Yes. The project is MIT licensed. Issues and PRs welcome at https://github.com/thierryvm/TerminalLearning.

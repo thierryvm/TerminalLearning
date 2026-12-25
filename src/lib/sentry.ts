@@ -27,6 +27,9 @@ export const SCRUB_PATTERNS = [
   // A Moodle launch ticket (ADR-011) is moved out of the URL before Sentry starts; belt and braces.
   { pattern: /(?<=ticket=)[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, label: 'lti_ticket' },
   { pattern: /sk-[a-zA-Z0-9_\-]{20,}/gi, label: 'generic_api_key' },
+  // A clicked element is described with its label, which can hold a person's name
+  // (« Retirer Camille de l'école »): the tag and the classes are enough to find it.
+  { pattern: /(?<=\[(?:aria-label|title|alt)=")[\s\S]{0,300}?(?="\](?:$|[\s.>:[]))/g, label: 'element_label' },
 ];
 
 export function createScrubString(patterns: typeof SCRUB_PATTERNS) {

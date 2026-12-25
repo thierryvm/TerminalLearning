@@ -15,7 +15,8 @@ const hook = vi.hoisted(() => ({ state: null as unknown }));
 vi.mock('@/lib/hooks/useLtiPlatforms', () => ({ useLtiPlatforms: () => hook.state }));
 const { LtiPlatformsSection } = await import('@/app/components/admin/LtiPlatformsSection');
 
-const SCHOOL = { id: 'p1', label: 'École A', issuer: 'https://moodle.a.be', clientId: 'c1', deploymentIds: ['1'], enabled: false };
+const SCHOOL = { id: 'p1', label: 'École A', issuer: 'https://moodle.a.be', clientId: 'c1', deploymentIds: ['1'], enabled: false, institutionId: 's1' };
+const SCHOOLS = [{ id: 's1', name: 'Athénée A' }, { id: 's2', name: 'Institut B' }];
 
 function renderSection(
   locale: Locale,
@@ -27,7 +28,7 @@ function renderSection(
   hook.state = { loading: false, failed: false, platforms, busy: false, add, setPlatformEnabled, remove };
   render(
     <LocaleProvider locale={locale}>
-      <LtiPlatformsSection />
+      <LtiPlatformsSection schools={SCHOOLS} />
     </LocaleProvider>,
   );
   return { add, setPlatformEnabled, remove };
@@ -50,9 +51,10 @@ describe('Moodle registration rules', () => {
     for (const bad of ['https://moodle.be/course/view.php', 'https://moodle.be/a@b', 'http://moodle.be', 'https://moodle.be:8443', 'https://10.0.0.1', 'https://moodle.local', 'https://localhost', 'https://u:p@moodle.be', 'https://moodle.be/?x=1', 'nope']) {
       expect(moodleIssuer(bad)).toBeNull();
     }
-    const built = platformFromDraft({ label: ' École A ', moodleUrl: 'https://moodle.a.be/', clientId: ' abc ', deploymentId: '3' });
+    const built = platformFromDraft({ schoolId: 's1', label: ' École A ', moodleUrl: 'https://moodle.a.be/', clientId: ' abc ', deploymentId: '3' });
     expect(built).toEqual({
       row: {
+        institution_id: 's1',
         label: 'École A',
         issuer: 'https://moodle.a.be',
         client_id: 'abc',
@@ -63,8 +65,8 @@ describe('Moodle registration rules', () => {
         enabled: false,
       },
     });
-    expect(platformFromDraft({ label: '', moodleUrl: 'http://x', clientId: 'a b', deploymentId: '' })).toEqual({
-      errors: ['label', 'moodleUrl', 'clientId', 'deploymentId'],
+    expect(platformFromDraft({ schoolId: '', label: '', moodleUrl: 'http://x', clientId: 'a b', deploymentId: '' })).toEqual({
+      errors: ['schoolId', 'label', 'moodleUrl', 'clientId', 'deploymentId'],
     });
   });
 
@@ -116,6 +118,25 @@ describe.each(['fr', 'en'] as const)('LtiPlatformsSection (%s)', (locale) => {
     expect(screen.getByRole('button', { name: t.removeLabel(SCHOOL.label) })).toHaveFocus();
   });
 
+  it('starts the displayed name from the chosen school, and leaves a name typed by hand', () => {
+    renderSection(locale);
+    const label = screen.getByLabelText(t.fields.label.label) as HTMLInputElement;
+    const choose = (id: string) => fireEvent.change(screen.getByLabelText(t.school), { target: { value: id } });
+    choose('s1');
+    expect(label.value).toBe('Athénée A');
+    choose('s2');
+    expect(label.value).toBe('Institut B');
+    fireEvent.change(label, { target: { value: 'Campus B' } });
+    choose('s1');
+    expect(label.value).toBe('Campus B');
+  });
+
+  it('shows the school of a Moodle, or that it has none', () => {
+    renderSection(locale, [SCHOOL, { ...SCHOOL, id: 'p2', institutionId: null as unknown as string }]);
+    expect(screen.getByText(t.ofSchool('Athénée A'))).toBeTruthy();
+    expect(screen.getByText(t.noSchool)).toBeTruthy();
+  });
+
   it('lists the registered Moodle and turns one on', async () => {
     const { setPlatformEnabled } = renderSection(locale);
     expect(screen.getByRole('heading', { name: t.heading })).toBeTruthy();
@@ -128,6 +149,10 @@ describe.each(['fr', 'en'] as const)('LtiPlatformsSection (%s)', (locale) => {
   it('shows what is wrong without calling the database, then registers a valid Moodle', async () => {
     const { add } = renderSection(locale, []);
     expect(screen.getByText(t.empty)).toBeTruthy();
+    fill(locale, { label: 'École B', moodleUrl: 'https://moodle.b.be', clientId: 'cB', deploymentId: '1' });
+    expect(await screen.findByText(t.errors.schoolId)).toBeTruthy();
+    expect(screen.getByLabelText(t.school)).toHaveFocus();
+    fireEvent.change(screen.getByLabelText(t.school), { target: { value: 's2' } });
     fill(locale, { label: 'École B', moodleUrl: 'http://moodle.b.be', clientId: 'cB', deploymentId: '1' });
     expect(await screen.findByText(t.errors.moodleUrl)).toBeTruthy();
     expect(screen.getByLabelText(t.fields.moodleUrl.label).getAttribute('aria-invalid')).toBe('true');
@@ -135,7 +160,7 @@ describe.each(['fr', 'en'] as const)('LtiPlatformsSection (%s)', (locale) => {
     expect(add).not.toHaveBeenCalled();
     fill(locale, { label: 'École B', moodleUrl: 'https://moodle.b.be', clientId: 'cB', deploymentId: '1' });
     await waitFor(() => expect(add).toHaveBeenCalledTimes(1));
-    expect(add).toHaveBeenCalledWith(expect.objectContaining({ issuer: 'https://moodle.b.be', client_id: 'cB', enabled: false }));
+    expect(add).toHaveBeenCalledWith(expect.objectContaining({ institution_id: 's2', issuer: 'https://moodle.b.be', client_id: 'cB', enabled: false }));
     expect(await screen.findByText(t.added('École B'))).toBeTruthy();
   });
 
@@ -148,6 +173,7 @@ describe.each(['fr', 'en'] as const)('LtiPlatformsSection (%s)', (locale) => {
 
   it('says when the database refuses a duplicate', async () => {
     renderSection(locale, [], vi.fn(async (): Promise<LtiPlatformError | null> => 'duplicate'));
+    fireEvent.change(screen.getByLabelText(t.school), { target: { value: 's1' } });
     fill(locale, { label: 'École A', moodleUrl: 'https://moodle.a.be', clientId: 'c1', deploymentId: '1' });
     expect((await screen.findByRole('alert')).textContent).toBe(t.errors.duplicate);
   });

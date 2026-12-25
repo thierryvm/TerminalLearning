@@ -33,7 +33,7 @@ exports[`sign-in and help: every text has its English > leaves every French word
     },
     "login": {
       "back": "Retour",
-      "checkInbox": "Vérifie ta boîte mail pour confirmer ton adresse.",
+      "checkInbox": "Clique sur le lien reçu par e-mail pour confirmer ton adresse, puis connecte-toi.",
       "close": "Fermer",
       "continueWith": [Function],
       "createAccount": "Créer un compte",

@@ -103,12 +103,12 @@ const fr = {
     classesTitle: 'Classes',
     classes: (
       <>
-        Si tu rejoins la classe d'un enseignant avec son code d'invitation (c'est la seule façon d'entrer dans une classe, avec le lien Moodle décrit plus haut si ton école l'utilise), cet enseignant voit ton <B>nom d'affichage</B> (celui transmis par GitHub ou Google en cas de connexion OAuth, ou celui que tu as choisi sur ta page Profil), la date à laquelle tu as rejoint la classe, et la liste des <B>leçons que tu as réussies avec leurs dates</B>, en indiquant celles dont la réussite a été vérifiée par le serveur et dans quel environnement. Si la classe dépend d'un établissement, son responsable a le même accès. Personne ne voit ton adresse e-mail. L'enseignant peut exporter ce suivi dans un fichier pour son usage pédagogique. Lorsque l'établissement utilise Terminal Learning pour ses cours, c'est lui qui décide de cet usage ; nous ne traitons ces données que pour afficher ce suivi. Tu peux quitter une classe à tout moment depuis ta page Profil : ton nom disparaît alors de son suivi, et ta progression à toi reste intacte. L'enseignant peut aussi te retirer de sa classe. Il peut enfin t'<B>évaluer</B> : un niveau (acquis, en cours, non acquis) et un commentaire facultatif, visibles par toi sur ta page Profil, par lui et par le responsable de l'établissement. Cette évaluation est effacée dès que tu quittes la classe ou supprimes ton compte.
+        Si tu rejoins la classe d'un enseignant avec son code d'invitation (c'est la seule façon d'entrer dans une classe, avec le lien Moodle décrit plus haut si ton école l'utilise), cet enseignant voit ton <B>nom d'affichage</B> (celui transmis par GitHub ou Google en cas de connexion OAuth, ou celui que tu as choisi sur ta page Profil), la date à laquelle tu as rejoint la classe, et la liste des <B>leçons que tu as réussies avec leurs dates</B>, en indiquant celles dont la réussite a été vérifiée par le serveur et dans quel environnement. Si la classe dépend d'un établissement, son responsable a le même accès. Aucun d'eux ne voit ton adresse e-mail. L'enseignant peut exporter ce suivi dans un fichier pour son usage pédagogique. Lorsque l'établissement utilise Terminal Learning pour ses cours, c'est lui qui décide de cet usage ; nous ne traitons ces données que pour afficher ce suivi. Tu peux quitter une classe à tout moment depuis ta page Profil : ton nom disparaît alors de son suivi, et ta progression à toi reste intacte. L'enseignant peut aussi te retirer de sa classe. Il peut enfin t'<B>évaluer</B> : un niveau (acquis, en cours, non acquis) et un commentaire facultatif, visibles par toi sur ta page Profil, par lui et par le responsable de l'établissement. Cette évaluation est effacée dès que tu quittes la classe ou supprimes ton compte.
       </>
     ) as ReactNode,
     teacherRequest: (
       <>
-        Si tu demandes l'accès enseignant, la <B>note que tu écris</B> (où et quoi tu enseignes, 300 caractères au plus) et ton nom d'affichage sont lus par la personne qui valide les demandes : l'équipe Terminal Learning, ou le responsable de ton établissement. La note est effacée dès que la demande est traitée (acceptée ou refusée) ou que tu la retires.
+        Si tu demandes l'accès enseignant, la <B>note que tu écris</B> (où et quoi tu enseignes, 300 caractères au plus) et ton nom d'affichage sont lus par la personne qui valide les demandes : l'équipe Terminal Learning, ou le responsable de ton établissement. La note est effacée dès que la demande est traitée (acceptée ou refusée) ou que tu la retires. Si tu donnes le <B>code de ton école</B>, ta demande part à la personne qui la gère : elle voit ton <B>adresse e-mail</B> tant que ta demande attend, pour te reconnaître, et plus ensuite. Une fois ton compte relié à l'école, elle voit ton profil (nom d'affichage, rôle, date de création), les classes que tu y donnes, leurs élèves et tes évaluations, et peut te retirer l'accès enseignant. Les classes que tu crées pour l'école lui restent si tu pars ou si tu supprimes ton compte, avec les évaluations que tu y as écrites. Si tu gères une école, l'équipe Terminal Learning voit ton adresse e-mail, la date de création de ton compte et ta façon de te connecter (Google, GitHub ou e-mail), pour vérifier que c'est bien toi. Nommer, accepter ou retirer quelqu'un laisse une trace dans un journal que seule cette équipe peut lire ; il garde l'identifiant technique du compte, sans nom ni adresse, même après sa suppression.
       </>
     ) as ReactNode,
     minorsTitle: 'Mineurs',
@@ -317,7 +317,9 @@ const fr = {
         l'accès, la rectification, l'effacement ou la portabilité de ces données. Elles sont
         conservées tant que ton compte existe. Il n'y a pas encore de bouton pour supprimer
         ton compte : demande-le-nous, et nous effaçons le compte avec tout ce qui y est rattaché
-        (progression, inscriptions aux classes, signalements et leurs captures).
+        (progression, inscriptions aux classes, signalements et leurs captures). Seules exceptions :
+        les classes d'enseignant créées pour une école, qui lui restent, et le journal des rôles
+        (voir « Classes » plus haut).
       </>
     ) as ReactNode,
     contact: (
@@ -422,12 +424,12 @@ const en: PrivacyCopy = {
     classesTitle: 'Classes',
     classes: (
       <>
-        If you join a teacher's class with their invitation code (the only way to enter a class, together with the Moodle link described above if your school uses it), that teacher sees your <B>display name</B> (the one passed on by GitHub or Google when you sign in with OAuth, or the one you chose on your Profile page), the date you joined the class, and the list of the <B>lessons you have passed, with their dates</B>, showing which passes were verified by the server and in which environment. If the class belongs to an institution, the person in charge of it has the same access. Nobody sees your email address. The teacher can export this record to a file for teaching purposes. When the institution uses Terminal Learning for its courses, it is the institution that decides on that use; we only process this data to display this record. You can leave a class at any time from your Profile page: your name then disappears from its record, and your own progress stays intact. The teacher can also remove you from their class. Finally, they can <B>assess</B> you: a level (achieved, in progress, not achieved) and an optional comment, visible to you on your Profile page, to them and to the person in charge of the institution. This assessment is erased as soon as you leave the class or delete your account.
+        If you join a teacher's class with their invitation code (the only way to enter a class, together with the Moodle link described above if your school uses it), that teacher sees your <B>display name</B> (the one passed on by GitHub or Google when you sign in with OAuth, or the one you chose on your Profile page), the date you joined the class, and the list of the <B>lessons you have passed, with their dates</B>, showing which passes were verified by the server and in which environment. If the class belongs to an institution, the person in charge of it has the same access. Neither of them sees your email address. The teacher can export this record to a file for teaching purposes. When the institution uses Terminal Learning for its courses, it is the institution that decides on that use; we only process this data to display this record. You can leave a class at any time from your Profile page: your name then disappears from its record, and your own progress stays intact. The teacher can also remove you from their class. Finally, they can <B>assess</B> you: a level (achieved, in progress, not achieved) and an optional comment, visible to you on your Profile page, to them and to the person in charge of the institution. This assessment is erased as soon as you leave the class or delete your account.
       </>
     ),
     teacherRequest: (
       <>
-        If you ask for teacher access, the <B>note you write</B> (where and what you teach, 300 characters at most) and your display name are read by whoever reviews requests: the Terminal Learning team, or the person in charge of your institution. The note is erased as soon as the request is handled (accepted or declined) or you withdraw it.
+        If you ask for teacher access, the <B>note you write</B> (where and what you teach, 300 characters at most) and your display name are read by whoever reviews requests: the Terminal Learning team, or the person in charge of your institution. The note is erased as soon as the request is handled (accepted or declined) or you withdraw it. If you give your <B>school code</B>, your request goes to the person who manages the school: they see your <B>email address</B> while your request is waiting, to recognise you, and no longer after that. Once your account is linked to the school, they see your profile (display name, role, creation date), the classes you teach there, their students and your assessments, and can remove your teacher access. The classes you create for the school stay with it if you leave or delete your account, with the assessments you wrote there. If you manage a school, the Terminal Learning team sees your email address, the date your account was created and how you sign in (Google, GitHub or email), to check that it is really you. Naming, accepting or removing someone leaves a trace in a log that only that team can read; it keeps the technical identifier of the account, without a name or an address, even after the account is deleted.
       </>
     ),
     minorsTitle: 'Minors',
@@ -636,7 +638,9 @@ const en: PrivacyCopy = {
         rectification, erasure or portability of that data. It is kept for as long as
         your account exists. There is no button to delete your account yet: ask us,
         and we erase the account with everything attached to it
-        (progress, class enrolments, reports and their screenshots).
+        (progress, class enrolments, reports and their screenshots). The only exceptions:
+        teacher classes created for a school, which stay with it, and the log of roles
+        (see “Classes” above).
       </>
     ),
     contact: (

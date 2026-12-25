@@ -1,3 +1,4 @@
+import { accountName } from '@/lib/accountName';
 import type { User } from '@supabase/supabase-js';
 import { MAX_ACCOUNT_LENGTH, isAccountName, isTakenName } from '@/app/data/commands/account';
 
@@ -46,7 +47,7 @@ export function chosenTerminalName(user: User | null): string {
  */
 export function defaultTerminalName(user: User | null): string | undefined {
   const meta = user?.user_metadata ?? {};
-  for (const value of [meta.full_name, meta.user_name, meta.preferred_username] as unknown[]) {
+  for (const value of [accountName(user), meta.user_name, meta.preferred_username] as unknown[]) {
     if (typeof value !== 'string') continue;
     const name = toAccountName(value.trim().split(/\s+/)[0] ?? '');
     if (name) return name;

@@ -92,6 +92,13 @@ export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
     ],
   },
   {
+    group: 'Pour les écoles',
+    items: [
+      'Lancer Terminal Learning depuis un cours Moodle, compte relié, note renvoyée au carnet',
+      'Une école qui gère elle-même ses enseignants : invitations, demandes, départs',
+    ],
+  },
+  {
     group: 'En confiance',
     items: [
       'Gratuit, sans publicité, sans compte obligatoire',
@@ -105,10 +112,9 @@ export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
 
 export const ROADMAP_IN_PROGRESS: readonly RoadmapGroup[] = [
   {
-    group: 'Moodle pour les écoles',
+    group: 'Avec une première école',
     items: [
-      'Lancer Terminal Learning depuis un cours Moodle, compte et classe reliés : ouvert, en phase d\'essai',
-      'Les résultats renvoyés au carnet de notes de Moodle, en phase d\'essai aussi',
+      'Un essai complet avec de vrais élèves, cours relié à une classe',
     ],
   },
   {
@@ -128,7 +134,7 @@ export const ROADMAP_PLANNED: readonly RoadmapGroup[] = [
     ],
   },
   {
-    group: 'Pour les écoles',
+    group: 'D\'autres outils pour les écoles',
     items: [
       'D\'autres plateformes de cours (Canvas…)',
       'Badges de compétences reconnus',
@@ -160,7 +166,7 @@ export const FOR_TEACHERS = [
   {
     title: 'Un espace établissement',
     soon: false,
-    description: "Une école, une université ou un centre de formation valide ses propres enseignants et ne voit que ses classes. Il s'ouvre sur demande.",
+    description: "Une école, une université ou un centre de formation invite, accepte et retire ses propres enseignants, et ne voit que ses classes. Il s'ouvre sur demande.",
   },
 ] as const;
 

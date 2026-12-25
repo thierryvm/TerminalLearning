@@ -98,6 +98,8 @@ inapplicable :
   d'un jeton est bloqué par le `nonce` lié au cookie ; un journal signé viendra avec la liaison (lot 2).
 - Limite assumée : un Moodle compromis peut signer des lancements pour ses propres utilisateurs. Il ne
   peut rien pour un autre Moodle, ni pour un compte Terminal Learning que personne n'a lié.
+- Depuis le 25 décembre 2026, un Moodle s'inscrit avec son école (`lti_platforms.institution_id`), et un
+  cours ne se relie qu'à une classe de cette école (migration 060). La colonne reste facultative en base.
 
 ## Lots
 

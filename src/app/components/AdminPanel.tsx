@@ -20,12 +20,14 @@ import { Helmet } from 'react-helmet-async';
 import { Activity, AlertCircle, BarChart3, CalendarCheck, Database, ExternalLink, ShieldCheck, Trophy, Users, type LucideIcon } from 'lucide-react';
 
 import { RequireRole } from './auth/RequireRole';
+import { InstitutionsSection } from './admin/InstitutionsSection';
 import { LtiPlatformsSection } from './admin/LtiPlatformsSection';
 import { TicketsShortcut } from './admin/TicketsShortcut';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
 import { Progress } from './ui/progress';
 import { PageHeading, TileHeading, accentStyle, type Accent } from './PageHeading';
+import { useInstitutions } from '@/lib/hooks/useInstitutions';
 import { useAdminAnalytics, type PlatformStats, type HeatmapDay } from '@/lib/hooks/useAdminAnalytics';
 import { buildHeatmapGrid, heatmapLevel, heatmapMax, HEATMAP_WEEKS } from '@/lib/admin/heatmap';
 import { ADMIN_COPY } from '../i18n/admin';
@@ -42,6 +44,7 @@ export function AdminPanel() {
 function AdminPanelContent() {
   useNoIndex();
   const { stats, heatmap, loading, error } = useAdminAnalytics();
+  const institutions = useInstitutions();
   const t = ADMIN_COPY[useLocale()].panel;
 
   return (
@@ -65,7 +68,8 @@ function AdminPanelContent() {
         <WidgetApplicationHealth />
       </div>
 
-      {import.meta.env.VITE_LTI_ENABLED === 'true' && <LtiPlatformsSection />}
+      <InstitutionsSection institutions={institutions} />
+      {import.meta.env.VITE_LTI_ENABLED === 'true' && <LtiPlatformsSection schools={institutions.schools} />}
 
       <footer className="mt-10 pt-6 border-t border-[var(--github-border-primary)]">
         <Button asChild variant="ghost-gh" className="h-auto min-h-11 max-w-full gap-2 whitespace-normal text-sm">

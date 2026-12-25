@@ -944,6 +944,14 @@ Thierry wanted everyone to know what to do, when and why. So we walked through t
 
 The audit asked the simulator and a real shell the same questions. After `chmod 000`, the real one refused everything, ours kept writing. It was a deliberate shortcut, noted in the code. It stops holding as soon as a lesson teaches you to remove a right. The review then showed the next trap: by saying no everywhere, we broke archive extraction. The answers came from `tar` and `unzip` themselves.
 
+### The teacher who left with their class (25 December 2026)
+
+“Imagine a school that uses Terminal Learning. The school adds its own teachers. Does our interface allow that?” The honest answer was no.
+
+While building these screens, we played the clever cheat. A teacher leaves one school, another accepts them: they found the students of the first one again. Nobody would have noticed. From now on, the class stays with the school and changes hands, like a room whose key is given back.
+
+Schools also had to be checked. We had planned a phone call. Thierry said no, not feeling legitimate enough yet to phone a head teacher. We found something better, a code sent to the official address of the school. It is more discreet, and safer.
+
 ### The step and the missing folder (25 December 2026)
 
 The same evening, we went back to what was left. Three exercises asked for too high a jump, so each got a first step. And the simulator, whose lessons spoke of `/etc/os-release`, answered elsewhere that `/etc` did not exist. It does now, in a small version, with a `/root` that stays shut.
