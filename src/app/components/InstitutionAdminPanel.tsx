@@ -3,16 +3,12 @@
  *
  * Route `/app/institution` gated `<RequireRole allowed={['institution_admin', 'super_admin']}>`.
  *
- * Scope v1.0 (Étape 4) — narrow on purpose :
- *   - List pending_teacher profiles in the caller's institution (RLS auto-scoped)
- *   - Approve button per row → calls approve_teacher RPC (migration 025)
- *   - Optimistic UI: row disappears on success, aria-live region announces feedback
- *
- * Out of scope (v1.1+ — deferred per Étape 4 brief) :
- *   - Reject workflow (no reject_teacher RPC yet)
- *   - Institution-wide statistics (teachers count, classes count, students count)
- *   - Recent approvals history (admin_audit_log read access via super_admin only)
- *   - Editing institution metadata (name, logo) — institution_id RLS scope
+ * What a school admin does here:
+ *   - give the staff code to their teachers (SchoolStaff, migration 060);
+ *   - approve or decline the pending requests of their school;
+ *   - remove a teacher, hand over the classes left without one.
+ * A super_admin sees the pending requests of every school; schools themselves
+ * are managed in /app/admin (InstitutionsSection).
  *
  * Authorization layers (defense in depth) :
  *   1. UI :  <RequireRole allowed={['institution_admin', 'super_admin']}>
@@ -34,8 +30,11 @@ import { Badge } from './ui/badge';
 import { Card } from './ui/card';
 import { PageHeading, TileHeading } from './PageHeading';
 import { isTestAccount } from '@/lib/testAccounts';
+import { useInstitutionStaff } from '@/lib/hooks/useInstitutionStaff';
 import { usePendingTeachers } from '@/lib/hooks/usePendingTeachers';
 import { useUserRole } from '@/lib/hooks/useUserRole';
+import { ClassesWithoutTeacher, SchoolTeachers, StaffCode } from './institution/SchoolStaff';
+import { SCHOOLS_COPY } from '../i18n/schools';
 import { ADMIN_COPY, localizeAdminError, localizeProfileName } from '../i18n/admin';
 import { useLocale } from '../i18n/locale';
 
@@ -70,7 +69,9 @@ function InstitutionAdminPanelContent() {
   //   - institution_admin → 'institution' (same-institution only)
   // Cohérent avec metadata.scope inséré par la RPC dans admin_audit_log.
   const isSuperAdmin = role === 'super_admin';
-  const scopeLabel = isSuperAdmin ? t.scopeAll : t.scopeOwn;
+  const staff = useInstitutionStaff(role === 'institution_admin');
+  const { school } = staff;
+  const scopeLabel = isSuperAdmin ? t.scopeAll : (school?.name ?? t.scopeOwn);
   const scopeDescription = isSuperAdmin ? t.scopeAllText : t.scopeOwnText;
 
   return (
@@ -91,7 +92,7 @@ function InstitutionAdminPanelContent() {
           // Sprint 2.B.2 — the scope stays visible (forensic clarity).
           <Badge
             variant={isSuperAdmin ? 'pill-emerald' : 'pill-muted'}
-            className="px-2.5 py-0.5"
+            className="max-w-full shrink whitespace-normal break-words px-2.5 py-0.5"
             aria-label={t.scopeAria(scopeLabel)}
           >
             {isSuperAdmin && <Globe size={11} aria-hidden="true" />}
@@ -99,6 +100,14 @@ function InstitutionAdminPanelContent() {
           </Badge>
         }
       />
+
+      {role === 'institution_admin' && staff.loading && (
+        <p className="mb-8 text-sm text-[var(--github-text-secondary)]">{SCHOOLS_COPY[locale].staff.loading}</p>
+      )}
+      {staff.failed && (
+        <p role="alert" className="mb-8 text-sm text-[var(--github-red)]">{SCHOOLS_COPY[locale].staff.readFailed}</p>
+      )}
+      {school && <StaffCode school={school} staff={staff} />}
 
       <section aria-labelledby="pending-teachers-heading">
         <TileHeading
@@ -188,9 +197,13 @@ function InstitutionAdminPanelContent() {
                 <li key={profile.id}>
                   <PendingTeacherCard
                     profile={profile}
+                    mustShowEmail={!isSuperAdmin}
+                    email={school?.pending.find((p) => p.id === profile.id)?.email}
                     approving={approving === profile.id}
                     declining={declining === profile.id}
-                    onApprove={() => approve(profile.id)}
+                    onApprove={async () => {
+                      if (await approve(profile.id)) void staff.refresh();
+                    }}
                     onDecline={() => decline(profile.id)}
                   />
                 </li>
@@ -199,6 +212,9 @@ function InstitutionAdminPanelContent() {
           )}
         </div>
       </section>
+
+      {school && <SchoolTeachers school={school} staff={staff} />}
+      {school && <ClassesWithoutTeacher school={school} staff={staff} />}
     </div>
   );
 }
@@ -213,19 +229,25 @@ interface PendingTeacherCardProps {
     teacher_request_note: string | null;
     created_at: string;
   };
+  /** Shown to the school admin while the request waits, to recognise the person. */
+  email?: string;
+  /** Without the address, a school admin cannot tell who is asking: no approval. */
+  mustShowEmail: boolean;
   approving: boolean;
   declining: boolean;
   onApprove: () => void;
   onDecline: () => Promise<boolean>;
 }
 
-function PendingTeacherCard({ profile, approving, declining, onApprove, onDecline }: PendingTeacherCardProps) {
+function PendingTeacherCard({ profile, email, mustShowEmail, approving, declining, onApprove, onDecline }: PendingTeacherCardProps) {
   const [confirmDecline, setConfirmDecline] = useState(false);
   const locale = useLocale();
   const t = ADMIN_COPY[locale].institution;
   const displayName = profile.display_name ?? profile.username ?? t.unnamed;
   const testAccount = isTestAccount(profile.id);
   const testHelpId = useId();
+  const noEmailId = useId();
+  const noEmail = mustShowEmail && !email && !testAccount;
   const requestedAt = profile.role_requested_at ?? profile.created_at;
   const requestedDate = new Date(requestedAt).toLocaleDateString(ADMIN_COPY[locale].dateLocale, {
     day: 'numeric',
@@ -253,6 +275,8 @@ function PendingTeacherCard({ profile, approving, declining, onApprove, onDeclin
           <p className="text-xs text-[var(--github-text-secondary)] font-mono">
             {t.requestedOn(requestedDate, profile.sector)}
           </p>
+          {email && <p className="mt-1 text-sm text-[var(--github-text-primary)] break-all"><bdi>{email}</bdi></p>}
+          {noEmail && <p id={noEmailId} className="mt-1 text-sm text-amber-400">{t.noEmail}</p>}
           {profile.teacher_request_note && (
             <p className="mt-2 text-sm text-[var(--github-text-secondary)] break-words">
               {t.quoted(profile.teacher_request_note)}
@@ -304,8 +328,8 @@ function PendingTeacherCard({ profile, approving, declining, onApprove, onDeclin
             variant="emerald-soft"
             className="min-h-11 gap-2"
             onClick={onApprove}
-            disabled={testAccount || approving || declining}
-            aria-describedby={testAccount ? testHelpId : undefined}
+            disabled={testAccount || noEmail || approving || declining}
+            aria-describedby={testAccount ? testHelpId : noEmail ? noEmailId : undefined}
             aria-label={t.approveAria(displayName)}
           >
             <UserCheck size={16} aria-hidden="true" />

@@ -2,7 +2,7 @@
 
 > **Audience** : décideurs pédagogiques, admins LMS (Smartschool / Moodle / Canvas), institutions publiques (AVIQ, Forem, Bruxelles Formation, CFA, EFP, hautes écoles, secondaires).
 
-> **Statut au 25 décembre 2026** : 🟡 **ouvert, en phase d'essai**. L'intégration Moodle (LTI 1.3) est active en production depuis le 23 décembre 2026, pour les Moodle inscrits par l'administrateur. Le 25 décembre 2026, le lancement, la liaison du compte et le retour de la note ont fonctionné sur un vrai Moodle 5.3 de démonstration. Relier un cours à une classe n'y a pas été essayé, et aucune école pilote ne s'en sert encore. Ce guide décrit ce qui existe et ce qui manque. Il remplace une version antérieure qui annonçait une V1 pour le 10 juin 2026 : cette V1 n'a pas été livrée.
+> **Statut au 25 décembre 2026** : ✅ **disponible**. L'intégration Moodle (LTI 1.3) est active en production depuis le 23 décembre 2026, pour les Moodle inscrits par l'administrateur. Le 25 décembre 2026, le lancement, la liaison du compte et le retour de la note ont fonctionné sur un vrai Moodle 5.3 de démonstration. Relier un cours à une classe n'y a pas été essayé, et aucune école pilote ne s'en sert encore. Ce guide décrit ce qui existe et ce qui manque. Il remplace une version antérieure qui annonçait une V1 pour le 10 juin 2026 : cette V1 n'a pas été livrée.
 
 ---
 
@@ -16,10 +16,10 @@ Terminal Learning est un **outil pédagogique spécialisé** (pas un LMS). Le bu
 
 | Brique | État | Détail |
 |---|---|---|
-| Connexion depuis Moodle (`/api/lti/login`, `/api/lti/launch`) | 🟡 Ouverte, en essai | Connexion OIDC, signature RS256 vérifiée avec les clés du Moodle inscrit, anti-rejeu, ticket signé à usage unique. Un Moodle non inscrit est refusé. |
-| Liaison du compte et du cours (`/app/lti`) | 🟡 Ouverte, en essai | L'élève relie une fois son compte Moodle à son compte Terminal Learning ; l'enseignant relie son cours Moodle à une de ses classes. |
-| Renvoi des notes (AGS) | 🟡 Ouvert, en essai | Après chaque leçon vérifiée par le serveur, la note « leçons vérifiées / toutes les leçons du site » part vers la colonne de l'activité dans le carnet de notes Moodle. |
-| Inscription d'un Moodle (panneau administrateur) | 🟡 Ouverte, en essai | Le super administrateur inscrit le Moodle d'une école (adresse, identifiant client, identifiant de déploiement) et l'active ; le panneau donne les valeurs à coller dans Moodle. |
+| Connexion depuis Moodle (`/api/lti/login`, `/api/lti/launch`) | ✅ Disponible | Connexion OIDC, signature RS256 vérifiée avec les clés du Moodle inscrit, anti-rejeu, ticket signé à usage unique. Un Moodle non inscrit est refusé. |
+| Liaison du compte et du cours (`/app/lti`) | ✅ Disponible | L'élève relie une fois son compte Moodle à son compte Terminal Learning ; l'enseignant relie son cours Moodle à une de ses classes (ce dernier point n'a pas encore été essayé sur un vrai Moodle). |
+| Renvoi des notes (AGS) | ✅ Disponible | Après chaque leçon vérifiée par le serveur, la note « leçons vérifiées / toutes les leçons du site » part vers la colonne de l'activité dans le carnet de notes Moodle. |
+| Inscription d'un Moodle (panneau administrateur) | ✅ Disponible | Le super administrateur crée l'école, puis inscrit son Moodle (école, adresse, identifiant client, identifiant de déploiement) et l'active ; le panneau donne les valeurs à coller dans Moodle. |
 | Liste des élèves (NRPS), Deep Linking | 🔴 Pas commencé | — |
 
 > **Pour l'enseignant** : créez **une seule** activité Terminal Learning pour tout le cours. La note porte sur tout le site, pas sur un module, et seules les deux activités ouvertes le plus récemment par l'élève la reçoivent. Elle part à la première leçon vérifiée après la liaison, puis bouge à chaque leçon vérifiée. La leçon qui exécute Python dans le navigateur ne peut pas être vérifiée par le serveur : la note n'atteint donc pas tout à fait 100 %.
@@ -41,7 +41,7 @@ Aucune date n'est promise : le projet est maintenu bénévolement par une seule 
 
 | LMS | Statut | Note |
 |---|---|---|
-| **MoodleCloud / Moodle 3.9+** | 🟡 Ouvert, en essai | Première cible, standard LTI 1.3 complet |
+| **MoodleCloud / Moodle 3.9+** | ✅ Disponible | Première cible, standard LTI 1.3 complet |
 | **Canvas Cloud** | 🔜 Ensuite | Selon la demande |
 | **Smartschool** | 🔜 À valider avec une école pilote | Le support LTI 1.3 côté Smartschool reste à confirmer |
 | **Google Classroom**, **Microsoft Teams Education** | ❌ Hors LTI 1.3 | Ces plateformes n'exposent pas LTI |
@@ -69,11 +69,22 @@ Message type :
 >
 > Nous ne demandons jamais de mot de passe ni de paiement.
 
+### Donner le code de l'école
+
+Un cours Moodle ne se relie qu'à une classe de la même école. Les enseignants entrent donc le code de l'école dans leur profil **avant** de créer la classe. Dans la réponse qui annonce l'activation du Moodle, donner ce code (panneau administrateur, « Écoles »). Une école avec un seul enseignant n'a pas besoin d'administrateur : le code suffit.
+
 ### Nommer l'administrateur d'un établissement
 
-Même preuve : un code envoyé à l'adresse officielle de l'école, qui revient par « Aide & feedback » **depuis le compte à nommer**. Le message à l'école donne le nom et l'adresse de ce compte.
+Deux codes au hasard, envoyés par e-mail, qui reviennent ensemble par « Aide & feedback » **depuis le compte à nommer** :
 
-Une adresse confirmée ne suffit pas : un élève a pu créer un compte avec l'adresse de la direction, qui aurait confirmé sans comprendre. Avant de nommer, demander donc à la personne quel jour elle a créé son compte, et comparer avec la date affichée dans le panneau. Au moindre doute, ne pas nommer.
+1. le premier à l'adresse officielle de l'école, avec le nom et l'adresse du compte à nommer : l'école est d'accord ;
+2. le second à l'adresse du compte : la personne lit bien cette boîte. Lui demander, dans ce message, de se déconnecter puis de se reconnecter avant de répondre. Le panneau montre la date de la dernière connexion : elle doit être plus récente que l'envoi du code.
+
+Une adresse confirmée ne suffit pas : un élève a pu créer un compte avec l'adresse d'un enseignant, qui aurait confirmé sans comprendre. L'élève connaît alors le mot de passe mais ne lit pas la boîte ; l'enseignant lit la boîte mais ne connaît pas le mot de passe. Le lien de confirmation n'ouvre une session que dans le navigateur qui a créé le compte (PKCE, `src/lib/supabase.ts`, depuis le 25 décembre 2026) ; la reconnexion demandée écarte les sessions plus anciennes.
+
+Une exception, refusée par le panneau et par la base : un compte qui s'ouvre de plusieurs façons (mot de passe, Google, GitHub). Chacun pourrait y entrer de son côté. Demander un compte neuf avec une autre adresse, ou l'effacement de celui-ci.
+
+Au moindre doute, ne pas nommer. Risque restant : une boîte e-mail de l'école piratée passe tous ces contrôles. La date de connexion ne dit pas non plus qui s'est connecté : elle ne protège pas une personne qui saute la reconnexion sur un ordinateur déjà ouvert par quelqu'un d'autre.
 
 Terminal Learning ne demande jamais de mot de passe, de compte administrateur ni de clé privée.
 

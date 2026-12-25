@@ -82,6 +82,20 @@ vi.mock('@/lib/hooks/usePendingTeachers', () => ({
   }),
 }));
 
+// The staff of the school has its own tests (schoolStaff.test.tsx).
+const EMPTY_SCHOOL = { id: 'inst-1', name: 'Athénée A', code: 'EC0123456789AB', teachers: [], classes_without_teacher: [] };
+/** false: the addresses could not be read. */
+const staffState = { emails: true };
+vi.mock('@/lib/hooks/useInstitutionStaff', () => ({
+  useInstitutionStaff: () => ({
+    loading: false,
+    failed: false,
+    school: staffState.emails ? { ...EMPTY_SCHOOL, pending: pendingState.pendingTeachers.map((p) => ({ id: p.id, email: `${p.id}@a.be` })) } : null,
+    busy: false,
+    refresh: vi.fn(),
+  }),
+}));
+
 import { InstitutionAdminPanel } from '../app/components/InstitutionAdminPanel';
 
 function renderPanel() {
@@ -104,6 +118,7 @@ beforeEach(() => {
   pendingState.approving = null;
   pendingState.error = null;
   pendingState.lastSuccess = null;
+  staffState.emails = true;
   approveMock.mockClear();
   approveMock.mockResolvedValue(true);
   declineMock.mockClear();
@@ -155,6 +170,17 @@ describe('InstitutionAdminPanel — institution_admin view', () => {
     pendingState.pendingTeachers = [];
     renderPanel();
     expect(screen.getByText(/aucune demande en attente/i)).toBeInTheDocument();
+  });
+
+  it('blocks the approval, not the refusal, while the address of the person is unknown', () => {
+    staffState.emails = false;
+    pendingState.pendingTeachers = [
+      { id: 'pending-1', display_name: 'Alice Pending', username: null, sector: null, institution_id: 'inst-1', role_requested_at: null, created_at: '2026-05-15T10:00:00Z' },
+    ];
+    renderPanel();
+    expect(screen.getByRole('button', { name: /approuver alice pending/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /refuser.*alice pending/i })).toBeEnabled();
+    expect(screen.getByText(/adresse e-mail n’a pas encore pu être lue/)).toBeInTheDocument();
   });
 
   it('renders one card per pending teacher with display name and approve button', () => {
@@ -303,9 +329,10 @@ describe('InstitutionAdminPanel — Sprint 2.B.2 UX feedback', () => {
   it('renders scope badge "institution" for institution_admin', () => {
     authState.user = { id: 'instadmin-123' };
     roleState.role = 'institution_admin';
+    staffState.emails = false; // the name of the school is not read yet
     renderPanel();
-    const badge = screen.getByLabelText(/périmètre : ton établissement/i);
-    expect(badge).toHaveTextContent(/ton établissement/i);
+    const badge = screen.getByLabelText(/périmètre : ton école/i);
+    expect(badge).toHaveTextContent(/ton école/i);
   });
 
   it('renders scope badge "global" for super_admin', () => {
@@ -330,7 +357,7 @@ describe('InstitutionAdminPanel — Sprint 2.B.2 UX feedback', () => {
     roleState.role = 'institution_admin';
     pendingState.lastSuccess = { displayName: 'Alice Pending' };
     renderPanel();
-    const status = screen.getByRole('status');
+    const status = screen.getAllByRole('status').find((node) => node.textContent)!;
     expect(status).toHaveTextContent(/Alice Pending/);
     expect(status).toHaveTextContent(/approuvé comme enseignant/i);
   });

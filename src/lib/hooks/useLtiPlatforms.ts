@@ -15,6 +15,7 @@ export interface LtiPlatform {
   clientId: string;
   deploymentIds: string[];
   enabled: boolean;
+  institutionId: string | null;
 }
 
 export type LtiPlatformError = 'duplicate' | 'refused';
@@ -37,7 +38,7 @@ export function useLtiPlatforms(enabled: boolean) {
       }
       const { data, error } = await supabase
         .from('lti_platforms')
-        .select('id, label, issuer, client_id, deployment_ids, enabled')
+        .select('id, label, issuer, client_id, deployment_ids, enabled, institution_id')
         .order('created_at', { ascending: true });
       if (!live) return;
       setState((prev) => ({
@@ -53,6 +54,7 @@ export function useLtiPlatforms(enabled: boolean) {
               clientId: r.client_id,
               deploymentIds: r.deployment_ids,
               enabled: r.enabled,
+              institutionId: r.institution_id,
             })),
       }));
     };

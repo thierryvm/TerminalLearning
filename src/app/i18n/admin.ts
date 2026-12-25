@@ -23,6 +23,7 @@ export interface AdminCopy {
     scopeOwn: string;
     scopeAllText: string;
     scopeOwnText: string;
+    noEmail: string;
     scopeAria: (scope: string) => string;
     pendingHeading: string;
     declined: (name: string) => string;
@@ -130,13 +131,14 @@ export const ADMIN_COPY: Record<Locale, AdminCopy> = {
     dateLocale: 'fr-FR',
     institution: {
       metaTitle: 'Mon institution — Terminal Learning',
-      metaDescription: "Traite les demandes d'accès enseignant de ton établissement sur Terminal Learning.",
+      metaDescription: "Gère les enseignants de ton établissement sur Terminal Learning.",
       heading: 'Mon institution',
       scopeAll: 'Toutes les écoles',
-      scopeOwn: 'Ton établissement',
+      scopeOwn: 'Ton école',
       scopeAllText: 'Tu administres la plateforme : tu vois et traites les demandes de toutes les écoles.',
       scopeOwnText:
-        'Tu vois et traites les demandes des enseignants de ton établissement, et seulement celles-là.',
+        'Tu invites, acceptes et retires les enseignants de ton école, et seulement les siens.',
+      noEmail: 'Son adresse e-mail n’a pas encore pu être lue. Recharge la page avant d’approuver.',
       scopeAria: (scope) => `Périmètre : ${scope}`,
       pendingHeading: 'Enseignants en attente',
       declined: (name) => `Demande de ${name} refusée.`,
@@ -252,12 +254,13 @@ export const ADMIN_COPY: Record<Locale, AdminCopy> = {
     dateLocale: 'en-GB',
     institution: {
       metaTitle: 'My institution — Terminal Learning',
-      metaDescription: "Handle your institution's teacher access requests on Terminal Learning.",
+      metaDescription: "Manage your institution's teachers on Terminal Learning.",
       heading: 'My institution',
       scopeAll: 'All schools',
-      scopeOwn: 'Your institution',
+      scopeOwn: 'Your school',
       scopeAllText: 'You administer the platform: you see and handle requests from all schools.',
-      scopeOwnText: 'You see and handle requests from teachers at your institution, and only those.',
+      scopeOwnText: 'You invite, accept and remove the teachers of your school, and only those.',
+      noEmail: 'Their email address could not be read yet. Reload the page before approving.',
       scopeAria: (scope) => `Scope: ${scope}`,
       pendingHeading: 'Teachers awaiting approval',
       declined: (name) => `Request from ${name} declined.`,

@@ -41,7 +41,7 @@ No account required. No setup. Just open it and start learning.
 - 💾 **Progress saved automatically** — locally, or synced to the cloud with a free account
 - 📖 **Contextual help** — `help <command>` returns usage and examples for your environment
 - 🧑‍🏫 **Optional AI tutor (BYOK)** — contextual help on the current lesson via your own key (OpenRouter, for Claude, GPT, Mistral and DeepSeek models, or Anthropic), for adults only because OpenRouter requires it; everything else is open from age 13; keys stay in your browser, never relayed through our servers
-- 🏫 **Multi-role classroom** — teachers create classes & share invitation codes, give career paths as assignments, follow and evaluate each student; institution admins approve their teachers — Row Level Security enforced at the database
+- 🏫 **Multi-role classroom** — teachers create classes & share invitation codes, give career paths as assignments, follow and evaluate each student; a school invites, approves and removes its own teachers — Row Level Security enforced at the database
 - 📜 **Proof of work** — lessons are replayed and verified by the server, and a signed-in learner can create a public certificate of them, with the career path levels passed
 - 🎓 **Designed for everyone** — schools, universities, self-taught developers
 - 💸 **100% free, forever** — no paywall, no ads, no catch
@@ -124,8 +124,8 @@ Full security policy and vulnerability reporting: [SECURITY.md](SECURITY.md). In
 | **Phase 5.5** | ✅ Done | Terminal Sentinel — automated security & content audit agents |
 | **Phase 7** | 🔄 In progress | Roles and member space — student / teacher / institution_admin / super_admin roles, profile, certificates and evaluations are live; stats and badges are planned |
 | **Phase 7b** | ✅ Done | AI Tutor V1 — optional BYOK contextual tutor (OpenRouter / Anthropic), client-side keys, live in production |
-| **Phase 7c** | 🔄 Trial phase | LTI 1.3 (Moodle first) — open in production since 23 December 2026: verified launch, account and course-to-class linking, grades back to the Moodle gradebook; launch, account link and grade tried on a real Moodle 5.3 on 25 December 2026, a pilot school comes next |
-| **B2B classroom** | ✅ Done | Teacher class management + invitation codes, student enrollment, career paths as assignments, progress and evaluations, institution-admin teacher approval |
+| **Phase 7c** | ✅ Done | LTI 1.3 for Moodle — open in production since 23 December 2026: verified launch, account and course-to-class linking, grades back to the Moodle gradebook; launch, account link and grade tried on a real Moodle 5.3 on 25 December 2026. Linking a course to a class is still to be tried on a real Moodle, with a pilot school |
+| **B2B classroom** | ✅ Done | Teacher class management + invitation codes, student enrollment, career paths as assignments, progress and evaluations; a school manages its own teachers (staff code, requests, departures, classes handed over) |
 | **Verified progress** | ✅ Done | Lessons replayed by the server, public certificates, with the career path levels passed |
 | **Career path exams** | ✅ Done | Three levels for each of the 8 career paths, on random data, replayed by the server |
 | **Reference** | ✅ Done | Unified command reference (`/app/reference`) — single source of truth, per-OS variants + official documentation links |
@@ -135,7 +135,7 @@ Full security policy and vulnerability reporting: [SECURITY.md](SECURITY.md). In
 | **Maintenance** | 🔄 Ongoing | Security audits (OWASP/CSP/RLS), Sentry monitoring, dependency updates |
 | **Phase 6** | 🔮 Planned | Terminal multi-session (tabs) |
 | **Phase 8** | ✅ Done | Ticket system — reports sent from the app, with written replies |
-| **Phase 9** | 🔄 In progress | Admin panel — usage figures, a year of activity, user reports and school Moodle registration are live for the maintainer; the security center is planned |
+| **Phase 9** | 🔄 In progress | Admin panel — usage figures, a year of activity, user reports, schools and their Moodle registration are live for the maintainer; the security center is planned |
 | **Phase 10** | 🔮 Planned | Automated content — new commands unlocked every 2 weeks |
 
 Full details in [docs/ROADMAP.md](docs/ROADMAP.md).

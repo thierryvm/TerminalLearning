@@ -31,10 +31,15 @@ export interface LtiAdminCopy {
   removeFailed: string;
   formHeading: string;
   formIntro: string;
+  school: string;
+  schoolChoose: string;
+  schoolHint: string;
+  ofSchool: (name: string) => string;
+  noSchool: string;
   fields: Record<'label' | 'moodleUrl' | 'clientId' | 'deploymentId', { label: string; hint: string }>;
   submit: string;
   added: (label: string) => string;
-  errors: Record<'label' | 'moodleUrl' | 'clientId' | 'deploymentId' | 'duplicate' | 'refused', string>;
+  errors: Record<'schoolId' | 'label' | 'moodleUrl' | 'clientId' | 'deploymentId' | 'duplicate' | 'refused', string>;
 }
 
 export const LTI_ADMIN_COPY: Record<Locale, LtiAdminCopy> = {
@@ -73,8 +78,13 @@ export const LTI_ADMIN_COPY: Record<Locale, LtiAdminCopy> = {
     removeFailed: 'Le retrait a été refusé.',
     formHeading: 'Inscrire un Moodle',
     formIntro: 'Moodle donne l\'identifiant client et l\'identifiant de déploiement une fois l\'outil ajouté (bouton « Détails de configuration »). Le Moodle est inscrit désactivé.',
+    school: 'École',
+    schoolChoose: 'Choisir…',
+    schoolHint: 'Elle n\'est pas dans la liste ? Crée-la d\'abord, dans « Écoles ».',
+    ofSchool: (name) => `École : ${name}`,
+    noSchool: 'Relié à aucune école. Pour en choisir une, retire-le puis inscris-le de nouveau.',
     fields: {
-      label: { label: 'Nom de l\'école', hint: 'Montré aux élèves sur la page de liaison.' },
+      label: { label: 'Nom affiché', hint: 'Montré aux élèves sur la page de liaison.' },
       moodleUrl: { label: 'Adresse du Moodle', hint: 'L\'adresse de la page d\'accueil du Moodle, par exemple https://moodle.ecole.be (pas celle d\'un cours).' },
       clientId: { label: 'Identifiant client (Client ID)', hint: '' },
       deploymentId: { label: 'Identifiant de déploiement (Deployment ID)', hint: '' },
@@ -82,6 +92,7 @@ export const LTI_ADMIN_COPY: Record<Locale, LtiAdminCopy> = {
     submit: 'Inscrire',
     added: (label) => `${label} est inscrit, désactivé. Active-le quand l'école est prête.`,
     errors: {
+      schoolId: 'Choisis l\'école de ce Moodle.',
       label: 'Donne un nom de 1 à 120 caractères.',
       moodleUrl: 'Donne l\'adresse https de la page d\'accueil du Moodle, sans port, paramètres ni page en .php.',
       clientId: 'Colle l\'identifiant client donné par Moodle.',
@@ -125,8 +136,13 @@ export const LTI_ADMIN_COPY: Record<Locale, LtiAdminCopy> = {
     removeFailed: 'The removal was refused.',
     formHeading: 'Register a Moodle',
     formIntro: 'Moodle gives the client ID and the deployment ID once the tool is added (« View configuration details » button). The Moodle is registered turned off.',
+    school: 'School',
+    schoolChoose: 'Choose…',
+    schoolHint: 'Not in the list? Create it first, in “Schools”.',
+    ofSchool: (name) => `School: ${name}`,
+    noSchool: 'Linked to no school. To choose one, remove it, then register it again.',
     fields: {
-      label: { label: 'School name', hint: 'Shown to learners on the linking page.' },
+      label: { label: 'Displayed name', hint: 'Shown to learners on the linking page.' },
       moodleUrl: { label: 'Moodle address', hint: 'The address of the Moodle home page, for example https://moodle.school.org (not a course page).' },
       clientId: { label: 'Client ID', hint: '' },
       deploymentId: { label: 'Deployment ID', hint: '' },
@@ -134,6 +150,7 @@ export const LTI_ADMIN_COPY: Record<Locale, LtiAdminCopy> = {
     submit: 'Register',
     added: (label) => `${label} is registered, turned off. Turn it on when the school is ready.`,
     errors: {
+      schoolId: 'Choose the school of this Moodle.',
       label: 'Give a name of 1 to 120 characters.',
       moodleUrl: 'Give the https address of the Moodle home page, with no port, parameters or .php page.',
       clientId: 'Paste the client ID that Moodle gave.',

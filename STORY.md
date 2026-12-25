@@ -944,6 +944,14 @@ Thierry voulait que chacun sache quoi faire, quand et pourquoi. On a donc traver
 
 L'audit a posé les mêmes questions au simulateur et à un vrai shell. Après `chmod 000`, le vrai refusait tout, le nôtre continuait d'écrire. C'était un raccourci assumé, noté dans le code. Il ne tient plus dès qu'une leçon apprend à retirer un droit. La relecture a ensuite montré le piège suivant : en disant non partout, on cassait l'extraction des archives. Les réponses sont venues de `tar` et `unzip` eux-mêmes.
 
+### Le professeur qui partait avec sa classe (25 décembre 2026)
+
+« Imaginons un établissement qui utilise Terminal Learning. C'est lui qui ajoute ses profs. Est-ce que notre interface permet ça ? » La réponse honnête était non.
+
+En construisant ces écrans, on a joué le petit malin. Un professeur quitte une école, une autre l'accepte : il retrouvait les élèves de la première. Personne n'aurait rien vu. Désormais, la classe reste à l'école et change de mains, comme une salle dont on rend la clé.
+
+Il fallait aussi vérifier les écoles. On avait prévu un appel. Thierry a dit non : il ne se sentait pas encore légitime pour téléphoner à une direction. On a trouvé mieux, un code envoyé à l'adresse officielle de l'école. C'est plus discret, et plus sûr.
+
 ---
 
 ## Épilogue ouvert

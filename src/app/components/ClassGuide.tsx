@@ -2,18 +2,36 @@
  * The teachers' guide (/guide-enseignant, /en/guide-enseignant): what to do
  * with a class, when and why. The words live in i18n/classGuide.ts.
  */
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight } from 'lucide-react';
 import { usePageSEO } from '../hooks/useLessonSEO';
 import { toolSettings } from '@/lib/lti/platformForm';
 import { CLASS_GUIDE_COPY, classGuideSeo } from '../i18n/classGuide';
 import { CLASS_GUIDE_PATH } from '../i18n/classGuideLink';
+import type { GuideRole } from '../i18n/classGuideSchool';
 import { useLocale } from '../i18n/locale';
 import { localizePath } from '../i18n/paths';
 import { useAlternates } from '../i18n/useAlternates';
 import { PathsHero, PathsShell } from './paths/CareerPathPage';
 import { WhatWhenWhy } from './paths/WhatWhenWhy';
 import { Button } from './ui/button';
+
+/** Who does what, in order; the first card takes the whole width. */
+function RoleCard({ role, wide, children }: { role: GuideRole; wide: boolean; children?: ReactNode }) {
+  return (
+    <li className={`tl-card rounded-2xl p-5 min-w-0 ${wide ? 'lg:col-span-2' : ''}`}>
+      <h3 className="tl-display text-lg font-semibold">{role.title}</h3>
+      <p className="text-xs uppercase tracking-wide text-emerald-400 mb-3">{role.when}</p>
+      <ol className="list-decimal pl-5 space-y-2 text-sm leading-relaxed text-[var(--github-text-primary)] marker:text-emerald-400 break-words">
+        {role.steps.map((step) => (
+          <li key={step} className="pl-1">{step}</li>
+        ))}
+      </ol>
+      {children}
+    </li>
+  );
+}
 
 /** The page body, without SEO hooks: also rendered at build time (scripts/prerender-entry.tsx). */
 export function ClassGuideContent() {
@@ -64,19 +82,22 @@ export function ClassGuideContent() {
         </ol>
       </section>
 
+      <section aria-labelledby="school-title" className="mb-14">
+        <h2 id="school-title" className={heading}>{t.school.title}</h2>
+        <p className={lead}>{t.school.intro}</p>
+        <ul className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {t.school.roles.map((role, i) => (
+            <RoleCard key={role.title} role={role} wide={i === 0} />
+          ))}
+        </ul>
+      </section>
+
       <section aria-labelledby="moodle-title" className="mb-14">
         <h2 id="moodle-title" className={heading}>{t.moodle.title}</h2>
         <p className={lead}>{t.moodle.intro}</p>
         <ul className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
           {t.moodle.roles.map((role, i) => (
-            <li key={role.title} className={`tl-card rounded-2xl p-5 min-w-0 ${i === 0 ? 'lg:col-span-2' : ''}`}>
-              <h3 className="tl-display text-lg font-semibold">{role.title}</h3>
-              <p className="text-xs uppercase tracking-wide text-emerald-400 mb-3">{role.when}</p>
-              <ol className="list-decimal pl-5 space-y-2 text-sm leading-relaxed text-[var(--github-text-primary)] marker:text-emerald-400 break-words">
-                {role.steps.map((step) => (
-                  <li key={step} className="pl-1">{step}</li>
-                ))}
-              </ol>
+            <RoleCard key={role.title} role={role} wide={i === 0}>
               {i === 0 && (
                 <div className="mt-4 rounded-lg border border-[var(--github-border-secondary)] bg-[var(--github-bg)]/60 px-4 py-3">
                   <h4 className="text-sm font-semibold mb-2">{t.moodle.settings.title}</h4>
@@ -90,7 +111,7 @@ export function ClassGuideContent() {
                   </dl>
                 </div>
               )}
-            </li>
+            </RoleCard>
           ))}
         </ul>
         <h3 className="tl-display text-lg font-semibold mb-1">{t.moodle.problems.title}</h3>

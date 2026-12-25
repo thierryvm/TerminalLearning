@@ -13,7 +13,7 @@ import { MemoryRouter } from 'react-router';
 const auth = vi.hoisted(() => ({ session: null as unknown, user: null as unknown, initialized: true }));
 vi.mock('../../app/context/AuthContext', () => ({ useAuth: () => auth }));
 
-const updateUser = vi.hoisted(() => vi.fn(async (_request: { data: { full_name: string } }) => ({ error: null })));
+const updateUser = vi.hoisted(() => vi.fn(async (_request: { data: { chosen_name: string } }) => ({ error: null })));
 vi.mock('../../lib/supabase', () => ({ supabase: { auth: { updateUser } } }));
 
 vi.mock('../../app/context/EnvironmentContext', async (original) => ({
@@ -61,10 +61,12 @@ function classesState(over: Partial<ClassesState> = {}): ClassesState {
     loading: false,
     loadFailed: false,
     classes: [],
-    request: { role: 'student', note: null, requestedAt: null },
+    request: { role: 'student', note: null, requestedAt: null, school: null },
     busy: false,
     error: null,
+    accountName: 'Sam',
     requestTeacher: vi.fn(async () => true),
+    joinSchool: vi.fn(async () => true),
     cancelRequest: vi.fn(async () => true),
     leaveClass: vi.fn(async () => true),
     ...over,
@@ -173,12 +175,13 @@ describe('account pages: every text has its English', () => {
     );
     const thrown = [...ticketsSource.matchAll(/new Error\('([^']+)'\)/g)].map((m) => m[1]);
     const messages = [...constants, ...inline, ...thrown];
-    expect(constants.length).toBe(2);
+    expect(constants.length).toBe(5);
     expect(inline.length).toBe(1);
     expect(thrown.length).toBe(1);
-    // Every setError of the hook is one of those: a constant, null, or the note message.
+    // Every setError of the hook is one of those: a constant, null, the note message,
+    // or explain(), which picks one of the constants.
     const calls = [...classesSource.matchAll(/setError\(([^)]*)\)/g)].map((m) => m[1]);
-    for (const call of calls) expect(call, call).toMatch(/^(null|[A-Z_]+_ERROR|`Ta note .*`)$/);
+    for (const call of calls) expect(call, call).toMatch(/^(null|[A-Z_]+_ERROR|`Ta note .*`|explain\(opError)$/);
 
     for (const message of messages) {
       const en = localizeAccountError(message, 'en');
@@ -228,11 +231,13 @@ describe('profile page: the same in both languages', () => {
 
   it('for each kind of account: request pending, teacher, head of an institution', async () => {
     const states: Partial<ClassesState>[] = [
-      { request: { role: 'pending_teacher', note: 'Computing, years 5 and 6', requestedAt: '2026-12-01T08:00:00Z' } },
-      { request: { role: 'pending_teacher', note: null, requestedAt: null } },
-      { request: { role: 'teacher', note: null, requestedAt: null } },
-      { request: { role: 'super_admin', note: null, requestedAt: null } },
-      { request: { role: 'institution_admin', note: null, requestedAt: null } },
+      { request: { role: 'pending_teacher', note: 'Computing, years 5 and 6', requestedAt: '2026-12-01T08:00:00Z', school: null } },
+      { request: { role: 'pending_teacher', note: null, requestedAt: null, school: null } },
+      { request: { role: 'teacher', note: null, requestedAt: null, school: null } },
+      { request: { role: 'pending_teacher', note: null, requestedAt: null, school: 'Campus' } },
+      { request: { role: 'teacher', note: null, requestedAt: null, school: 'Campus' } },
+      { request: { role: 'super_admin', note: null, requestedAt: null, school: null } },
+      { request: { role: 'institution_admin', note: null, requestedAt: null, school: null } },
     ];
     for (const state of states) {
       classes.state = classesState(state);
@@ -293,7 +298,7 @@ describe('profile page: the same in both languages', () => {
       fireEvent.click(screen.getByRole('button', { name: edit }));
       fireEvent.change(screen.getByLabelText(label), { target: { value: '  Sam Lee ' } });
       fireEvent.click(screen.getByRole('button', { name: save }));
-      await waitFor(() => expect(updateUser).toHaveBeenCalledWith({ data: { full_name: 'Sam Lee' } }));
+      await waitFor(() => expect(updateUser).toHaveBeenCalledWith({ data: { chosen_name: 'Sam Lee' } }));
       cleanup();
     }
   });
@@ -319,7 +324,7 @@ describe('profile page: the same in both languages', () => {
   });
 
   it('links to the pages of the language being read', () => {
-    classes.state = classesState({ request: { role: 'teacher', note: null, requestedAt: null } });
+    classes.state = classesState({ request: { role: 'teacher', note: null, requestedAt: null, school: null } });
     const hrefs = (container: HTMLElement) => Array.from(container.querySelectorAll('a')).map((a) => a.getAttribute('href'));
     expect(hrefs(profile('en').container)).toEqual(['/en/app', '/en/app/join', '/en/app/teacher', '/en/guide-enseignant', '/en/app/settings']);
     cleanup();

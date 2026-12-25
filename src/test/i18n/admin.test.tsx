@@ -67,6 +67,14 @@ vi.mock('@/lib/hooks/useTeacherClasses', () => ({
   useTeacherClasses: () => ({ classes: [], loading: false, error: null }),
 }));
 
+// Schools have their own tests (institutionsSection, schoolStaff).
+vi.mock('@/lib/hooks/useInstitutionStaff', () => ({
+  useInstitutionStaff: () => ({ loading: false, failed: false, school: null, busy: false, refresh: vi.fn() }),
+}));
+vi.mock('@/lib/hooks/useInstitutions', () => ({
+  useInstitutions: () => ({ loading: false, failed: false, schools: [], busy: false }),
+}));
+
 import { AdminPanel } from '../../app/components/AdminPanel';
 import { AdminTicketsPage } from '../../app/components/admin/AdminTicketsPage';
 import { StaffQuickActions } from '../../app/components/dashboard/StaffQuickActions';
@@ -271,12 +279,12 @@ describe('« Mon institution »: same page, other words', () => {
   it('draws the empty list for the two roles', async () => {
     role.role = 'institution_admin';
     const own = await sameInBoth('institution');
-    expect(own.frWords).toContain('Ton établissement');
+    expect(own.frWords).toContain('Ton école');
     expect(own.text).toContain('My institution');
-    expect(own.text).toContain('Your institution');
-    expect(own.text).toContain('You see and handle requests from teachers at your institution, and only those.');
+    expect(own.text).toContain('Your school');
+    expect(own.text).toContain('You invite, accept and remove the teachers of your school, and only those.');
     expect(own.text).toContain('No pending requests.');
-    expect(own.words).toContain('Scope: Your institution');
+    expect(own.words).toContain('Scope: Your school');
     cleanup();
     role.role = 'super_admin';
     const all = await sameInBoth('institution');

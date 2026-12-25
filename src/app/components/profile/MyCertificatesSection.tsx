@@ -16,6 +16,7 @@ import { CERTIFICATES_COPY } from '@/app/i18n/certificates';
 import { useLocale } from '@/app/i18n/locale';
 import { localizePath } from '@/app/i18n/paths';
 import { certificateDate } from '@/lib/certificates';
+import { accountName } from '@/lib/accountName';
 import { useMyCertificates, type IssueError } from '@/lib/hooks/useMyCertificates';
 
 export function MyCertificatesSection() {
@@ -29,9 +30,7 @@ export function MyCertificatesSection() {
   const [removeFailed, setRemoveFailed] = useState(false);
   const { user } = useAuth();
   // The profile's name as a starting point; the learner decides what is public.
-  const profileName =
-    (user?.user_metadata?.full_name as string | undefined) ?? (user?.user_metadata?.user_name as string | undefined) ?? '';
-  const [name, setName] = useState(profileName);
+  const [name, setName] = useState(accountName(user));
   const nameId = useId();
   const hintId = useId();
   const createRef = useRef<HTMLButtonElement>(null);

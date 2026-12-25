@@ -361,3 +361,15 @@ describe('certificate links (migration 044)', () => {
     expect(out.startsWith('https://terminallearning.dev/en/attestation/')).toBe(true);
   });
 });
+
+describe('names in the description of a clicked element', () => {
+  const scrubString = createScrubString(SCRUB_PATTERNS);
+
+  it('drops the label of a clicked element, which can hold a name', () => {
+    expect(scrubString('li > button.min-h-11[aria-label="Retirer "Camille" de l’école"][type="button"]')).toBe(
+      'li > button.min-h-11[aria-label="[REDACTED:element_label]"][type="button"]',
+    );
+    expect(scrubString('a[title="Classe 5TQ"] > img[alt="Camille"]')).not.toMatch(/5TQ|Camille/);
+    expect(scrubString('button[type="submit"]')).toBe('button[type="submit"]');
+  });
+});

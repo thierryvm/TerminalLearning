@@ -9,6 +9,7 @@ insert into auth.users(id,email,raw_user_meta_data,email_confirmed_at) values
  ('00000000-0000-0000-0000-0000000000a1','prof@ecole-a.be','{"name":"Prof A"}',now()),
  ('00000000-0000-0000-0000-0000000000a2','ancien@ecole-a.be','{"name":"Prof solo"}',now()),
  ('00000000-0000-0000-0000-0000000000c1','eleve@ecole-a.be','{"name":"Petit malin"}',now());
+insert into auth.identities(user_id, provider) select id, 'email' from auth.users;
 alter table profiles disable trigger prevent_role_escalation_trigger;
 update profiles set role='super_admin' where id='00000000-0000-0000-0000-0000000000f1';
 update profiles set role='teacher' where id='00000000-0000-0000-0000-0000000000a2';
@@ -35,6 +36,9 @@ begin
   if why = 'no row' and n = 0 then return; end if;
   raise exception 'FAIL: % should be refused', label using errcode = 'TLF01';
 end $$;
+-- As the panel does: look at the account, then name that one (062).
+create function pg_temp.name_admin(inst uuid, mail text) returns uuid language sql as
+$$ select name_institution_admin(inst, mail, (preview_institution_admin(inst, mail)->>'id')::uuid) $$;
 create table public.t_ctx(k text primary key, v text);
 grant all on public.t_ctx to authenticated;
 grant execute on all functions in schema pg_temp to authenticated, anon;
@@ -53,17 +57,17 @@ insert into t_ctx values ('A', create_institution(E'  École\u200B   A ')::text)
 select pg_temp.check((select name from institutions where id=(select v::uuid from t_ctx where k='A')) = 'École A', 'the name is cleaned');
 select pg_temp.fails('00000000-0000-0000-0000-0000000000f1', $q$select create_institution('école a')$q$, 'DUPLICATE_NAME', 'the same name twice');
 select pg_temp.fails('00000000-0000-0000-0000-0000000000f1', $q$select create_institution(' x ')$q$, 'INVALID_NAME', 'a name of one letter');
-select pg_temp.fails('00000000-0000-0000-0000-0000000000f1', $q$select name_institution_admin((select v::uuid from t_ctx where k='A'),'pas-confirme@ecole-a.be')$q$, 'NOT_FOUND', 'an unconfirmed address');
-select pg_temp.fails('00000000-0000-0000-0000-0000000000f1', $q$select name_institution_admin((select v::uuid from t_ctx where k='A'),'boss@tl')$q$, 'INVALID_STATE', 'a super_admin demoted by mistake');
-select pg_temp.fails('00000000-0000-0000-0000-0000000000a1', $q$select name_institution_admin((select v::uuid from t_ctx where k='A'),'prof@ecole-a.be')$q$, 'PERMISSION_DENIED', 'someone naming themself');
+select pg_temp.fails('00000000-0000-0000-0000-0000000000f1', $q$select pg_temp.name_admin((select v::uuid from t_ctx where k='A'),'pas-confirme@ecole-a.be')$q$, 'NOT_FOUND', 'an unconfirmed address');
+select pg_temp.fails('00000000-0000-0000-0000-0000000000f1', $q$select pg_temp.name_admin((select v::uuid from t_ctx where k='A'),'boss@tl')$q$, 'INVALID_STATE', 'a super_admin demoted by mistake');
+select pg_temp.fails('00000000-0000-0000-0000-0000000000a1', $q$select pg_temp.name_admin((select v::uuid from t_ctx where k='A'),'prof@ecole-a.be')$q$, 'PERMISSION_DENIED', 'someone naming themself');
 select pg_temp.fails('00000000-0000-0000-0000-0000000000a1', $q$select preview_institution_admin((select v::uuid from t_ctx where k='A'),'boss@tl')$q$, 'PERMISSION_DENIED', 'looking up an address');
 select pg_temp.fails('00000000-0000-0000-0000-0000000000f1', $q$select institution_admin_candidate((select v::uuid from t_ctx where k='A'),'boss@tl')$q$, 'permission denied', 'the shared check is not for clients');
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000f1');
 select pg_temp.check((select x->>'email' = 'Direction@Ecole-A.be' and x->>'role' = 'student' and x ? 'account_created_at' and x ? 'providers' from preview_institution_admin((select v::uuid from t_ctx where k='A'), 'direction@ecole-a.be') x), 'what to compare before naming');
 select pg_temp.check((select role from profiles where id='00000000-0000-0000-0000-0000000000a3') = 'student', 'looking names nobody');
-select name_institution_admin((select v::uuid from t_ctx where k='A'), ' direction@ecole-a.BE ');
-select name_institution_admin((select v::uuid from t_ctx where k='B'), 'admin@ecole-b.be');
-select pg_temp.fails('00000000-0000-0000-0000-0000000000f1', $q$select name_institution_admin((select v::uuid from t_ctx where k='B'),'direction@ecole-a.be')$q$, 'INVALID_STATE', 'an admin of A named in B');
+select pg_temp.name_admin((select v::uuid from t_ctx where k='A'), ' direction@ecole-a.BE ');
+select pg_temp.name_admin((select v::uuid from t_ctx where k='B'), 'admin@ecole-b.be');
+select pg_temp.fails('00000000-0000-0000-0000-0000000000f1', $q$select pg_temp.name_admin((select v::uuid from t_ctx where k='B'),'direction@ecole-a.be')$q$, 'INVALID_STATE', 'an admin of A named in B');
 
 -- The staff code: the school's admin only.
 select pg_temp.fails('00000000-0000-0000-0000-0000000000a3', $q$select * from institution_staff_codes$q$, 'permission denied', 'reading the codes table');
@@ -232,7 +236,7 @@ select pg_temp.gone('demoted by PATCH, then approved by B');
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000b3');
 select remove_institution_teacher('00000000-0000-0000-0000-0000000000a1');
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000f1');
-select name_institution_admin((select v::uuid from t_ctx where k='A'), 'prof@ecole-a.be');
+select pg_temp.name_admin((select v::uuid from t_ctx where k='A'), 'prof@ecole-a.be');
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
 select pg_temp.fails('00000000-0000-0000-0000-0000000000a1', $q$select assign_institution_class('cccccccc-0000-0000-0000-00000000000a', auth.uid())$q$, 'NOT_FOUND', 'an admin gives no homework: a class goes to a teacher');
 insert into classes(id,name,teacher_id) values ('cccccccc-0000-0000-0000-00000000000c','Classe de l''admin',auth.uid());

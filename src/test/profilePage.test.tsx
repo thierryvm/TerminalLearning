@@ -193,7 +193,7 @@ describe('ProfilePage — display name edit', () => {
     fireEvent.change(screen.getByRole('textbox', { name: /nom affiché/i }), { target: { value: 'New Name' } });
     fireEvent.click(screen.getByRole('button', { name: /^enregistrer$/i }));
     await waitFor(() =>
-      expect(mockUpdateUser).toHaveBeenCalledWith({ data: { full_name: 'New Name' } }),
+      expect(mockUpdateUser).toHaveBeenCalledWith({ data: { chosen_name: 'New Name' } }),
     );
     await waitFor(() => expect(screen.queryByRole('textbox', { name: /nom affiché/i })).not.toBeInTheDocument());
   });
@@ -204,7 +204,7 @@ describe('ProfilePage — display name edit', () => {
     fireEvent.change(screen.getByRole('textbox', { name: /nom affiché/i }), { target: { value: '  Spaced  ' } });
     fireEvent.click(screen.getByRole('button', { name: /^enregistrer$/i }));
     await waitFor(() =>
-      expect(mockUpdateUser).toHaveBeenCalledWith({ data: { full_name: 'Spaced' } }),
+      expect(mockUpdateUser).toHaveBeenCalledWith({ data: { chosen_name: 'Spaced' } }),
     );
   });
 
