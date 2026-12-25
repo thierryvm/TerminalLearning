@@ -49,7 +49,7 @@ export function HelpButtons({ help, panels, short = false }: { help: HelpContent
         size="tl-nav-inline-xs"
         onClick={() => panels.toggle('hint')}
         aria-expanded={panels.shows('hint')}
-        aria-controls={`${panels.id}-hint`}
+        aria-controls={panels.shows('hint') ? `${panels.id}-hint` : undefined}
         className="gap-1.5 rounded-lg"
       >
         <Lightbulb className="size-3.5" aria-hidden="true" />
@@ -61,8 +61,10 @@ export function HelpButtons({ help, panels, short = false }: { help: HelpContent
           variant="emerald-soft"
           size="tl-nav-inline-xs"
           onClick={() => panels.toggle('answer')}
+          // On a computer both copies are on screen: the visible words first, then which one it is.
+          aria-label={short ? t.byTerminal(panels.shows('answer') ? t.hideAnswer : t.showAnswer) : undefined}
           aria-expanded={panels.shows('answer')}
-          aria-controls={`${panels.id}-answer`}
+          aria-controls={panels.shows('answer') ? `${panels.id}-answer` : undefined}
           className="gap-1.5 rounded-lg"
         >
           <KeyRound className="size-3.5" aria-hidden="true" />
@@ -75,7 +77,7 @@ export function HelpButtons({ help, panels, short = false }: { help: HelpContent
 
 const CODE = 'block font-mono text-emerald-400 break-words whitespace-pre-wrap';
 
-export function HelpPanels({ help, panels }: { help: HelpContent; panels: Panels }) {
+export function HelpPanels({ help, panels, short = false }: { help: HelpContent; panels: Panels; short?: boolean }) {
   const t = APP_COPY[useLocale()].lesson;
   const { recovery } = help;
   return (
@@ -84,7 +86,7 @@ export function HelpPanels({ help, panels }: { help: HelpContent; panels: Panels
         <p
           id={`${panels.id}-hint`}
           role="region"
-          aria-label={t.hint}
+          aria-label={short ? t.byTerminal(t.hint) : t.hint}
           className="mt-2 text-amber-400 text-sm bg-amber-500/5 border border-amber-500/20 rounded px-3 py-2"
         >
           <span aria-hidden="true">💡 </span>{renderInlineMarkdown(help.hint)}
@@ -94,7 +96,7 @@ export function HelpPanels({ help, panels }: { help: HelpContent; panels: Panels
         <div
           id={`${panels.id}-answer`}
           role="region"
-          aria-label={t.answer}
+          aria-label={short ? t.byTerminal(t.answer) : t.answer}
           className="mt-2 text-sm border border-[var(--github-border-primary)] rounded px-3 py-2 space-y-1.5"
         >
           {recovery !== null && recovery !== 'reset' && (

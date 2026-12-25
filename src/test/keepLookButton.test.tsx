@@ -8,7 +8,7 @@ import { LOOK_KEY, forgetLooks } from '../app/lib/terminalLook';
 
 let completed = false;
 vi.mock('../app/context/ProgressContext', () => ({ useProgress: () => ({ completeLesson: vi.fn(), isLessonCompleted: () => completed, isModuleUnlocked: () => true }) }));
-vi.mock('../app/context/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
+vi.mock('../app/context/AuthContext', () => ({ useAuth: () => ({ user: null, initialized: true }) }));
 let env: 'linux' | 'macos' | 'windows' = 'linux';
 vi.mock('../app/context/EnvironmentContext', () => ({ useEnvironment: () => ({ selectedEnv: env }) }));
 vi.mock('../app/hooks/useLessonSEO', () => ({ useLessonSEO: () => undefined }));
@@ -55,6 +55,7 @@ describe('« Garder ce look »', () => {
     expect(prompt()).toMatch(/^(?:user@terminal-lab|PS C:)/);
     workshop.unmount();
     // The lesson where the look was made comes back as it was left, look included.
+    completed = true;
     const back = open('/app/learn/personnaliser/invite');
     expect(prompt()).toContain(' > ');
     expect(screen.getByText(/C'est gardé/)).toBeTruthy();

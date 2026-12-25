@@ -38,7 +38,7 @@ function type(...commands: string[]) {
 }
 // The help shows under the instruction and above the terminal: these tests read the second, next to where the learner types.
 const terminal = () => within(screen.getByRole('region', { name: 'Terminal interactif' }));
-const answerButton = () => terminal().queryByRole('button', { name: 'Voir la réponse' });
+const answerButton = () => terminal().queryByRole('button', { name: /^(?:Voir|Masquer) la réponse, au-dessus du terminal$/ });
 
 beforeEach(() => completeLesson.mockClear());
 
@@ -46,7 +46,7 @@ describe('lesson exercise — progressive help', () => {
   it('keeps the answer locked, and says when it unlocks', () => {
     open('/app/learn/fichiers/cp');
     expect(answerButton()).toBeNull();
-    expect(screen.getByText(/^La réponse se débloque après 3 essais\. Explorer/)).toBeInTheDocument();
+    expect(screen.getByText(/^La réponse se débloque après 3 essais\. Entre-temps, explorez/)).toBeInTheDocument();
     expect(document.body.textContent).not.toContain('cp Documents/notes.txt Documents/notes-copy.txt');
   });
 
@@ -60,9 +60,9 @@ describe('lesson exercise — progressive help', () => {
     type('cp');
     expect(screen.getByText(/^🔓 La réponse est débloquée/)).toBeInTheDocument();
     // Unlocked, not shown: opening it stays the learner's choice.
-    expect(terminal().queryByRole('region', { name: 'Réponse' })).toBeNull();
+    expect(terminal().queryByRole('region', { name: /^Réponse/ })).toBeNull();
     fireEvent.click(answerButton()!);
-    expect(within(terminal().getByRole('region', { name: 'Réponse' })).getByText('cp Documents/notes.txt Documents/notes-copy.txt')).toBeInTheDocument();
+    expect(within(terminal().getByRole('region', { name: /^Réponse/ })).getByText('cp Documents/notes.txt Documents/notes-copy.txt')).toBeInTheDocument();
   });
 
   it('does not count looking for help as a try', () => {
@@ -75,9 +75,9 @@ describe('lesson exercise — progressive help', () => {
     open('/app/learn/variables/scripts');
     type('cat projets', './deploy', './deploy.sh', './script.sh');
     fireEvent.click(answerButton()!);
-    expect(terminal().getByRole('region', { name: 'Réponse' })).toBeInTheDocument();
+    expect(terminal().getByRole('region', { name: /^Réponse/ })).toBeInTheDocument();
     type('cd projets');
-    expect(terminal().queryByRole('region', { name: 'Réponse' })).toBeNull();
+    expect(terminal().queryByRole('region', { name: /^Réponse/ })).toBeNull();
     expect(answerButton()).toBeNull();
   });
 
@@ -119,13 +119,13 @@ describe('lesson exercise — looking around', () => {
     expect(terminal().getByText('Vous êtes dans un autre dossier. Tapez d\'abord :')).toBeInTheDocument();
     type('cd ~');
     expect(terminal().queryByText('Vous êtes dans un autre dossier. Tapez d\'abord :')).toBeNull();
-    expect(terminal().getByRole('region', { name: 'Réponse' })).toBeInTheDocument();
+    expect(terminal().getByRole('region', { name: /^Réponse/ })).toBeInTheDocument();
   });
 
   it('offers the hint next to the terminal from the start', () => {
     open('/app/learn/fichiers/cp');
     fireEvent.click(terminal().getByRole('button', { name: 'Indice' }));
-    expect(terminal().getByRole('region', { name: 'Indice' })).toBeInTheDocument();
+    expect(terminal().getByRole('region', { name: /^Indice/ })).toBeInTheDocument();
   });
 });
 
@@ -153,6 +153,8 @@ describe('exerciseHelp', () => {
 
   it('lets the learner see a result on screen before writing it in a file', () => {
     expect(kind('uptime', 'uptime > fiche.txt')).toBe('look');
+    expect(kind('whoami', 'whoami >> test.log')).toBe('look');
+    expect(kind('cat Documents/notes.txt', 'cat Documents/notes.txt > copie.txt')).toBe('look');
     expect(kind('Get-Uptime', 'Get-Uptime > fiche.txt', 'windows')).toBe('look');
   });
 

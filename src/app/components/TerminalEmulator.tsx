@@ -108,7 +108,9 @@ interface TerminalEmulatorProps {
   onTyped?: (command: string) => void;
   welcomeMessage?: string[];
   /** The screen the learner left, instead of the welcome message. Read once, on mount, like its state in `initialState`. */
-  leftScreen?: { lines: TerminalLine[]; draft: string } | null;
+  leftLines?: TerminalLine[] | null;
+  /** The line that was being typed. Read once, on mount. */
+  leftDraft?: string;
   /** Called with what the terminal shows and holds, each time it changes. */
   onScreen?: (screen: { state: TerminalState; lines: TerminalLine[]; draft: string }) => void;
   className?: string;
@@ -174,14 +176,14 @@ function useCoarsePointer(): boolean {
   return coarse;
 }
 
-export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftScreen, onScreen, className = '', environment = 'linux', initialState, localize, look, reserveKeyBarEnd = false }: TerminalEmulatorProps) {
+export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines, leftDraft = '', onScreen, className = '', environment = 'linux', initialState, localize, look, reserveKeyBarEnd = false }: TerminalEmulatorProps) {
   const [termState, setTermState] = useState<TerminalState>(initialState ?? (() => createInitialState(environment)));
   const [lines, setLines] = useState<TerminalLine[]>(() => {
-    if (leftScreen) return leftScreen.lines.map((line) => ({ ...line, id: nextId() }));
+    if (leftLines) return leftLines.map((line) => ({ ...line, id: nextId() }));
     const welcome = welcomeMessage ?? ENV_MOTD[environment];
     return welcome.map((text) => ({ id: nextId(), type: 'info' as const, text }));
   });
-  const [input, setInput] = useState(leftScreen?.draft ?? '');
+  const [input, setInput] = useState(leftDraft);
   const [historyIndex, setHistoryIndex] = useState(-1);
   // A command waiting on its questions (`ssh-keygen`, `sudo apt install`): the next lines typed are answers.
   const [dialog, setDialog] = useState<{ line: string; ask: Question } | null>(null);

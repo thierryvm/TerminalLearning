@@ -221,9 +221,15 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
   };
   const lessonKey = `${moduleId}/${lessonId}`;
   const owner = user?.id ?? null;
+  const stepCount = lesson.exercise ? exerciseSteps(lesson.exercise).length : 0;
   // The terminal, and what was left in it before a visit to another page.
-  const { session, account, saved, working, typed, startOver: startTerminalOver } =
-    useLessonTerminal(lessonKey, { env: selectedEnv, account: accountName, owner, known: initialized });
+  const { session, account, saved, draft, working, typed, startOver: startTerminalOver } = useLessonTerminal(lessonKey, {
+    env: selectedEnv,
+    account: accountName,
+    owner,
+    // The lesson was started over in another tab or on another device: its finished terminal is of no use.
+    isUsable: (work) => stepCount === 0 || work.step < stepCount || isLessonCompleted(moduleId, lessonId),
+  });
   const startedOver = restarted ?? saved?.startedOver ?? false;
   const mine = (text: string) => showAccount(text, account);
   // The exercise starts over with each session: progress belongs to the one it was made in.
@@ -314,6 +320,8 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
   const draftKept = useRef(false);
   const keepScreen = useCallback(
     (screen: TerminalScreen) => {
+      // Until who is here is known, nothing is written over the work of a learner about to be recognised.
+      if (!initialized) return;
       if (!working && !screen.draft) {
         if (draftKept.current) forgetLessonWork(lessonKey, selectedEnv);
         draftKept.current = false;
@@ -323,7 +331,7 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
       const commands = transcript.current.session === session ? transcript.current.commands : (saved?.commands ?? []);
       writeLessonWork(lessonKey, selectedEnv, { ...screen, owner, step, help: stepHelp, startedOver, commands });
     },
-    [working, session, saved, lessonKey, selectedEnv, owner, step, stepHelp, startedOver],
+    [initialized, working, session, saved, lessonKey, selectedEnv, owner, step, stepHelp, startedOver],
   );
 
   const startOver = () => {
@@ -371,8 +379,9 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
       ]
     : [`📚 ${lesson.title}`, ``, t.freeTerminal, ``];
   // Read once per terminal mount (lesson or environment change, « Réinitialiser »).
-  const leftScreen = useMemo(
-    () => saved && { draft: saved.draft, lines: [...saved.lines.filter((l) => l.text !== t.restored), { id: 0, type: 'info' as const, text: t.restored }] },
+  const leftLines = useMemo(
+    // Said once, in the language of today: the last visit may have been in the other one.
+    () => saved && [...saved.lines.filter((l) => l.text !== APP_COPY.fr.lesson.restored && l.text !== APP_COPY.en.lesson.restored), { id: 0, type: 'info' as const, text: t.restored }],
     [saved, t],
   );
   const buildInitialState = useCallback(
@@ -536,7 +545,8 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
             onTyped={handleTyped}
             onScreen={keepScreen}
             welcomeMessage={welcomeMessage}
-            leftScreen={leftScreen}
+            leftLines={leftLines}
+            leftDraft={draft}
             className={`flex-1 min-h-0${finished ? ' tl-app-terminal-done' : ''}`}
             environment={selectedEnv}
             initialState={buildInitialState}

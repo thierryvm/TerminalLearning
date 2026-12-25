@@ -7,28 +7,36 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, within, cleanup } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router';
 import { LessonPage } from '../app/components/LessonPage';
+import { useLessonWorkOwner } from '../app/hooks/useLessonWorkOwner';
 import { curriculum, type EnvId } from '../app/data/curriculum';
 import { exerciseSteps } from '../app/data/exerciseSteps';
 import { stepAnswer } from '../app/data/lessonSolutions';
 import { createInitialState, processCommand } from '../app/data/terminalEngine';
 import { forgetAllLessonWork, readLessonWork, writeLessonWork, type LessonWork } from '../app/lib/lessonWork';
 
-const completeLesson = vi.fn();
+const completed = new Set<string>();
+const completeLesson = vi.fn((moduleId: string, lessonId: string) => { completed.add(`${moduleId}/${lessonId}`); });
+let initialized = true;
 let env: EnvId = 'macos';
 let user: { id: string; user_metadata: Record<string, string> } | null = null;
 vi.mock('../app/context/ProgressContext', () => ({
-  useProgress: () => ({ completeLesson, isLessonCompleted: () => false, isModuleUnlocked: () => true }),
+  useProgress: () => ({ completeLesson, isLessonCompleted: (m: string, l: string) => completed.has(`${m}/${l}`), isModuleUnlocked: () => true }),
 }));
-vi.mock('../app/context/AuthContext', () => ({ useAuth: () => ({ user, session: null, initialized: true }) }));
+vi.mock('../app/context/AuthContext', () => ({ useAuth: () => ({ user, session: null, initialized }) }));
 vi.mock('../app/context/EnvironmentContext', () => ({ useEnvironment: () => ({ selectedEnv: env }) }));
 vi.mock('../app/hooks/useLessonSEO', () => ({ useLessonSEO: () => undefined }));
 vi.mock('@/lib/hooks/useUserRole', () => ({ useUserRole: () => ({ role: 'student' }) }));
 vi.mock('../app/components/ai/AiTutorPanel', () => ({ AiTutorPanel: () => null, isAiTutorEnabled: () => false }));
 
 const LESSON = '/app/learn/depannage/fiche-du-poste';
+/** The app around the lesson (Layout). */
+function App({ path }: { path: string }) {
+  useLessonWorkOwner();
+  return <Routes><Route path="/app/learn/:moduleId/:lessonId" element={path ? <LessonPage /> : null} /></Routes>;
+}
 const page = (path = LESSON) => (
   <MemoryRouter initialEntries={[path]}>
-    <Routes><Route path="/app/learn/:moduleId/:lessonId" element={<LessonPage />} /></Routes>
+    <App path={path} />
   </MemoryRouter>
 );
 const input = () => screen.getByLabelText('Commande terminal') as HTMLInputElement;
@@ -46,6 +54,8 @@ const RESTORED = /Votre terminal est comme vous l'avez laissé/;
 
 beforeEach(() => {
   completeLesson.mockClear();
+  completed.clear();
+  initialized = true;
   env = 'macos';
   user = null;
 });
@@ -76,7 +86,7 @@ describe('leaving a lesson and coming back', () => {
       cleanup();
       render(page('/app/learn/fichiers/cp'));
     }
-    expect(within(screen.getByRole('region', { name: 'Terminal interactif' })).getByRole('button', { name: 'Voir la réponse' })).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Terminal interactif' })).getByRole('button', { name: /^Voir la réponse/ })).toBeInTheDocument();
     expect(screen.getAllByText(RESTORED)).toHaveLength(1);
   });
 
@@ -113,6 +123,22 @@ describe('leaving a lesson and coming back', () => {
     render(page('/app/learn/navigation/pwd'));
     expect(screen.getByText('Exercice complété !')).toBeInTheDocument();
     expect(screen.getByText(/^✓ Exercice réussi/)).toBeInTheDocument();
+    // Started over from another tab: the lesson is to be done again, on a new terminal.
+    cleanup();
+    completed.clear();
+    render(page('/app/learn/navigation/pwd'));
+    expect(screen.getByText('Exercice pratique')).toBeInTheDocument();
+    type('pwd');
+    expect(completeLesson).toHaveBeenCalledTimes(2);
+  });
+
+  it('brings back a line that was being typed, without calling it a terminal left behind', () => {
+    render(page());
+    fireEvent.change(input(), { target: { value: 'uptim' } });
+    cleanup();
+    render(page());
+    expect(input().value).toBe('uptim');
+    expect(log()).not.toMatch(RESTORED);
   });
 });
 
@@ -128,6 +154,35 @@ describe('whose work it is', () => {
     cleanup();
     render(page());
     expect(log()).toContain('MARQUE');
+  });
+
+  it('waits to know who is there before writing over anything', () => {
+    user = lea;
+    render(page());
+    type('echo MARQUE');
+    cleanup();
+    // The page is reloaded: a letter is typed before the session is back.
+    user = null;
+    initialized = false;
+    const { rerender } = render(page());
+    fireEvent.change(input(), { target: { value: 'u' } });
+    user = lea;
+    initialized = true;
+    rerender(page());
+    expect(log()).toContain('MARQUE');
+    expect(log()).toContain('lea@');
+  });
+
+  it('done as a guest, belongs to the first who signs in, whatever the lesson open', () => {
+    render(page('/app/learn/navigation/pwd'));
+    type('echo SECRET_DE_LEA');
+    cleanup();
+    user = lea;
+    render(page());
+    cleanup();
+    user = { id: 'u-tom', user_metadata: {} };
+    render(page('/app/learn/navigation/pwd'));
+    expect(log()).not.toContain('SECRET_DE_LEA');
   });
 
   it('is never shown to someone else, on the page or on the way back', () => {

@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import type { EnvId } from '../data/curriculum';
-import { forgetLessonWork, forgetOthersLessonWork, readLessonWork, type LessonWork } from '../lib/lessonWork';
+import { forgetLessonWork, readLessonWork, type LessonWork } from '../lib/lessonWork';
 
 interface Session {
   env: EnvId;
@@ -14,6 +14,8 @@ interface Session {
   session: number;
   /** What was left here earlier in this tab: the terminal, the steps and the help take off from it. */
   saved: LessonWork | null;
+  /** A line that was being typed there. */
+  draft: string;
 }
 
 interface Learner {
@@ -22,15 +24,17 @@ interface Learner {
   account: string | undefined;
   /** The signed-in user, null for a guest. */
   owner: string | null;
-  /** Who is signed in is known. */
-  known: boolean;
+  /** Can this work be taken up again? A finished exercise cannot, once its lesson is to be done again. */
+  isUsable: (work: LessonWork) => boolean;
 }
 
 /** Which terminal a lesson shows: a fresh one, or the one the learner left (lib/lessonWork.ts). */
-export function useLessonTerminal(lesson: string, { env, account, owner, known }: Learner) {
+export function useLessonTerminal(lesson: string, { env, account, owner, isUsable }: Learner) {
   const openSession = (session: number): Session => {
-    const saved = readLessonWork(lesson, env, owner);
-    return { env, owner, session, saved, account: saved ? saved.state.account : account };
+    const work = readLessonWork(lesson, env, owner);
+    // A terminal where no command ran is a new one, with the line being typed.
+    const saved = work && work.commands.length > 0 && isUsable(work) ? work : null;
+    return { env, owner, session, saved, draft: work?.draft ?? '', account: saved ? saved.state.account : account };
   };
   const [terminal, setTerminal] = useState<Session>(() => openSession(0));
   // The last session a command was typed in. A new name (nickname saved in another
@@ -46,15 +50,11 @@ export function useLessonTerminal(lesson: string, { env, account, owner, known }
     setTerminal({ ...terminal, owner });
   }
 
-  useEffect(() => {
-    if (known) forgetOthersLessonWork(owner);
-  }, [known, owner]);
-
   const { session } = terminal;
   const typed = useCallback(() => setTypedIn(session), [session]);
   const startOver = () => {
     forgetLessonWork(lesson, env);
-    setTerminal({ env, account, owner, session: session + 1, saved: null });
+    setTerminal({ env, account, owner, session: session + 1, saved: null, draft: '' });
   };
   return { ...terminal, working, typed, startOver };
 }

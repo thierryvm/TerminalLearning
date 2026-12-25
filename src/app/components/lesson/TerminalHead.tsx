@@ -21,7 +21,7 @@ export function TerminalHead({ help, onReset, children }: { help: HelpContent | 
           </span>
           {help && <HelpButtons help={help} panels={panels} short />}
         </div>
-        <div className="flex items-center gap-1 -mr-2">
+        <div className="flex items-center gap-1 ml-auto -mr-2">
           {children}
           <Button type="button" variant="nav-link" size="tl-nav-inline-xs" onClick={onReset} aria-label={t.resetAria} className="gap-1.5">
             <RotateCcw className="size-3" aria-hidden="true" />
@@ -30,7 +30,7 @@ export function TerminalHead({ help, onReset, children }: { help: HelpContent | 
         </div>
       </div>
       {/* A long answer scrolls here rather than push the terminal off a small screen. */}
-      {help && <div className="max-h-[35vh] overflow-y-auto"><HelpPanels help={help} panels={panels} /></div>}
+      {help && <div className="tl-lesson-help max-h-[35vh] overflow-y-auto"><HelpPanels help={help} panels={panels} short /></div>}
     </div>
   );
 }

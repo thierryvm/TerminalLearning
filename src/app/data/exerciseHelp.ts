@@ -83,7 +83,8 @@ export function attemptKind({ command, answer, env, prevState, state, lines }: A
   const distinctive = wanted.some((p) => !LOOKING.has(p)) ? wanted.filter((p) => !LOOKING.has(p)) : wanted;
   const usesAnswer = ran.some((p) => distinctive.includes(p));
 
-  if (ran.every((p) => LOOKING.has(p))) return usesAnswer ? 'try' : 'look';
+  const looksOnly = ran.every((p) => LOOKING.has(p));
+  if (looksOnly && !usesAnswer) return 'look';
   if (lines.some((l) => l.type === 'error')) return ran.every((p) => ELSEWHERE.has(p.toLowerCase())) ? 'look' : 'try';
   if (!usesAnswer) return 'look';
   return answer && answerWrites(answer, env, prevState) ? 'look' : 'try';

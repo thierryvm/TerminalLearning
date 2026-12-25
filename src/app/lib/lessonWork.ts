@@ -80,7 +80,8 @@ function parse(raw: string): LessonWork | null {
 
 function stored(key: string): string | null {
   try {
-    return window.sessionStorage.getItem(key) ?? memory.get(key) ?? null;
+    // In memory: newer than what is stored, the storage refused it.
+    return memory.get(key) ?? window.sessionStorage.getItem(key);
   } catch {
     return memory.get(key) ?? null;
   }
@@ -123,15 +124,29 @@ export function forgetAllLessonWork(moduleId?: string): void {
   } catch { /* nothing was stored */ }
 }
 
-/** On a shared computer, what another account left in this tab goes as soon as someone else is there. */
-export function forgetOthersLessonWork(owner: string | null): void {
-  const isOthers = (raw: string | null | undefined): boolean => {
-    const work = raw ? parse(raw) : null;
-    return work !== null && work.owner !== null && work.owner !== owner;
+/**
+ * Someone signed in or out: what another account left in this tab goes (shared
+ * computer), and what was done as a guest now belongs to the account.
+ */
+export function handOverLessonWork(owner: string | null): void {
+  const next = (raw: string): string | null => {
+    const work = parse(raw);
+    if (!work || (work.owner !== null && work.owner !== owner)) return null;
+    return work.owner === owner ? raw : JSON.stringify({ v: VERSION, ...work, owner });
   };
-  for (const [key, raw] of [...memory]) if (isOthers(raw)) memory.delete(key);
+  for (const [key, raw] of [...memory]) {
+    const kept = next(raw);
+    if (kept === null) memory.delete(key);
+    else memory.set(key, kept);
+  }
   try {
     const keys = Array.from({ length: window.sessionStorage.length }, (_, i) => window.sessionStorage.key(i));
-    for (const key of keys) if (key?.startsWith(PREFIX) && isOthers(window.sessionStorage.getItem(key))) window.sessionStorage.removeItem(key);
+    for (const key of keys) {
+      const raw = key?.startsWith(PREFIX) ? window.sessionStorage.getItem(key) : null;
+      if (!key || raw === null) continue;
+      const kept = next(raw);
+      if (kept === null) window.sessionStorage.removeItem(key);
+      else if (kept !== raw) window.sessionStorage.setItem(key, kept);
+    }
   } catch { /* nothing was stored */ }
 }

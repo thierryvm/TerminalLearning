@@ -4,7 +4,7 @@
  * finding the right tool alone is what it trains, the help stays one tap away.
  */
 import type { ReactNode } from 'react';
-import { History } from 'lucide-react';
+import { ChevronRight, History } from 'lucide-react';
 import { Link } from 'react-router';
 import { getLessonById, type EnvId } from '../../data/curriculum';
 import { showAccount } from '../../data/commands/account';
@@ -15,7 +15,7 @@ import { useLocale } from '../../i18n/locale';
 import { localizePath } from '../../i18n/paths';
 import { renderInlineMarkdown } from '@/lib/renderInlineMarkdown';
 
-const LINK = 'inline-flex items-center min-h-11 md:min-h-0 text-xs text-emerald-400 underline hover:text-emerald-300 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50';
+const LINK = 'inline-flex items-center min-h-11 md:pointer-fine:min-h-0 text-xs text-emerald-400 underline hover:text-emerald-300 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50';
 
 function Item({ reminder, account }: { reminder: Reminder; account?: string }) {
   const locale = useLocale();
@@ -46,10 +46,11 @@ export function Reminders({ moduleId, lessonId, env, account }: { moduleId: stri
   const box = 'tl-callout tl-callout-info mt-4 rounded-lg py-3 pl-4 pr-3';
   if (lessonId.startsWith('mission')) {
     return (
-      <details className={box}>
-        <summary className="cursor-pointer min-h-11 md:min-h-0 flex items-center gap-2 text-sm text-[var(--github-text-primary)] rounded outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60">
+      <details className={`group ${box}`}>
+        <summary className="cursor-pointer min-h-11 md:pointer-fine:min-h-0 flex items-center gap-2 text-sm text-[var(--github-text-primary)] rounded outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60">
           <History className="size-4 shrink-0" aria-hidden="true" />
           {t.remindersFolded(reminders.length)}
+          <ChevronRight className="size-4 shrink-0 ml-auto transition-transform group-open:rotate-90" aria-hidden="true" />
         </summary>
         {list}
       </details>
