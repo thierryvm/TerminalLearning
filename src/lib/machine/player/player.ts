@@ -2,8 +2,8 @@
  * The virtual machine of /app/machine: a real Debian in v86, and its screen.
  *
  * Runs in a frame of its own (`sandbox="allow-scripts"`, own policy in
- * vercel.json): no access to the site's storage, cookies or pages, and no
- * request outside this site. The page and the frame only exchange the messages
+ * vercel.json): no access to the site's storage, cookies or pages, and no web
+ * request outside this site (WebRTC is not covered by a policy). The page and the frame only exchange the messages
  * of src/lib/machine/messages.ts. Bundled by scripts/build-machine.mjs.
  */
 import { FitAddon } from '@xterm/addon-fit';
@@ -32,6 +32,8 @@ const fit = new FitAddon();
 term.loadAddon(fit);
 term.open(document.getElementById('screen')!);
 fit.fit();
+// Scroll, insert, delete, repeat, tab: xterm obeys a count up to 2^31, one by one, and freezes the tab.
+for (const final of 'LMSTbIZ') term.parser.registerCsiHandler({ final }, ([count]) => Number(count) > 9999);
 
 let machine: V86 | null = null;
 const waiting = new Map<string, (text: string) => void>();

@@ -55,14 +55,21 @@ export function useMachine(outage: OutageId, onLeave: () => void) {
     const state = readState(download.signal, setPercent);
     state.catch(fail);
     let silent = setTimeout(fail, FRAME_MS);
+    let started = false;
     const listen = ({ source, data }: MessageEvent<unknown>) => {
       if (!source || source !== frame.current?.contentWindow || !isFromMachine(data)) return;
       if (data.type === 'loaded') {
         clearTimeout(silent);
+        // The frame was loaded again: its machine is lost, and the saved one was given away.
+        if (started) return fail();
+        started = true;
         // A failed download is already told by `fail`.
         void state.then((bytes) => post({ type: 'start', script: OUTAGES[outage].setup, state: bytes }, [bytes]), () => undefined);
-      } else if (data.type === 'leave') leave.current();
+      } else if (data.type === 'leave') {
+        if (document.activeElement === frame.current) leave.current();
+      }
       else if (data.type === 'preparing') {
+        clearTimeout(silent);
         setStatus('preparing');
         silent = setTimeout(fail, START_MS);
       } else if (data.type !== 'answer') {

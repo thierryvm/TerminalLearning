@@ -92,6 +92,22 @@ describe('MachinePage', () => {
     expect(document.querySelector('iframe')).not.toBeNull();
   });
 
+  it('survives a frame that repeats itself', async () => {
+    const { frame, post, say } = start();
+    await say({ type: 'loaded' });
+    await waitFor(() => expect(post).toHaveBeenCalledOnce());
+    vi.useFakeTimers();
+    for (let i = 0; i < 3; i += 1) await say({ type: 'preparing' });
+    await say({ type: 'ready' });
+    act(() => { vi.advanceTimersByTime(200_000); });
+    vi.useRealTimers();
+    expect(document.querySelector('iframe')).toBe(frame);
+    // Loaded again: its machine is gone.
+    await say({ type: 'loaded' });
+    expect(post).toHaveBeenCalledOnce();
+    expect(await screen.findByRole('alert')).toBeTruthy();
+  });
+
   it('says so when the machine cannot be downloaded', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: 404 })));
     start();
