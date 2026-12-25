@@ -67,8 +67,10 @@ export { CONSENT_KEY };
  *
  * Version 2 (December 2026): the text of the open lesson travels with each
  * question, which the first disclosure did not say.
+ *
+ * Version 3 (December 2026): the learner also confirms being 18 or older.
  */
-export const CONSENT_VERSION = 2;
+export const CONSENT_VERSION = 3;
 
 /**
  * GDPR-aligned re-consent window. One year is consistent with common
@@ -166,6 +168,7 @@ export type UseAiTutorErrorCode =
   | 'rate_limited'
   | 'quota_exceeded'
   | 'model_unavailable'
+  | 'blocked'
   | 'network'
   | 'server_error'
   | 'no_answer'
@@ -418,6 +421,8 @@ function safeMessageFor(code: UseAiTutorErrorCode): string {
       return 'Crédit ou quota épuisé sur cette clé. Recharge ton compte chez le fournisseur (pour OpenRouter : openrouter.ai/credits), ou essaie un autre fournisseur.';
     case 'model_unavailable':
       return 'Ce modèle n’est pas disponible. Choisis-en un autre dans les réglages du tuteur.';
+    case 'blocked':
+      return 'Le filtre de sécurité du fournisseur a bloqué cette question. Reformule-la, ou choisis un autre modèle dans les réglages du tuteur.';
     case 'network':
       return 'Impossible de joindre le fournisseur. Vérifie ta connexion.';
     case 'server_error':

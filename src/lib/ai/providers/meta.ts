@@ -20,6 +20,17 @@
  */
 import type { Provider } from '../keyManager';
 
+/**
+ * Providers a learner can choose. Left out on purpose:
+ *  - OpenAI: its API refuses calls made from a browser (CORS); GPT models are
+ *    reached through OpenRouter.
+ *  - Gemini: Google forbids its API on a site likely to be visited by people
+ *    under 18, and accounts are open here from 13
+ *    (https://ai.google.dev/gemini-api/terms).
+ * A key saved earlier for either can still be deleted from the settings page.
+ */
+export const OFFERED_PROVIDERS: readonly Provider[] = ['openrouter', 'anthropic'];
+
 export const PROVIDER_LABELS: Readonly<Record<Provider, string>> = {
   openrouter: 'OpenRouter',
   anthropic: 'Anthropic',

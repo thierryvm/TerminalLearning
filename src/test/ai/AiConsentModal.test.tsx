@@ -60,15 +60,27 @@ describe('AiConsentModal — accept gate', () => {
     expect(button).toBeDisabled();
   });
 
-  it('enables the accept button after the checkbox is ticked', async () => {
+  it('enables the accept button only once both boxes are ticked, in any order', async () => {
     const user = userEvent.setup();
     renderModal();
-    const checkbox = screen.getByRole('checkbox');
-    await user.click(checkbox);
+    const read = screen.getByRole('checkbox', { name: /J'ai lu et compris/ });
+    const adult = screen.getByRole('checkbox', { name: /J'ai 18 ans ou plus/ });
     const button = screen.getByRole('button', {
       name: /Accepter et utiliser/i,
     });
+    await user.click(read);
+    expect(button).toBeDisabled();
+    await user.click(adult);
     expect(button).toBeEnabled();
+    await user.click(read);
+    expect(button).toBeDisabled();
+  });
+
+  it('tells a younger learner that everything but the tutor is open to them', () => {
+    renderModal();
+    expect(screen.getByRole('checkbox', { name: /18 ans/ })).toHaveAccessibleDescription(
+      /les leçons, les exercices et le terminal te sont ouverts en entier/,
+    );
   });
 
   it('does NOT call onAccept while the checkbox is unticked even if the button is forced', async () => {
@@ -76,7 +88,7 @@ describe('AiConsentModal — accept gate', () => {
     // `fireEvent.click` bypasses the userEvent disabled-check, simulating
     // an adversarial path (devtools removing `disabled`, automation, etc).
     // The in-component `handleAccept` must still refuse to fire onAccept
-    // because `checked` is `false`. Sourcery review on PR #228.
+    // because nothing is ticked. Sourcery review on PR #228.
     const { onAccept } = renderModal();
     const button = screen.getByRole('button', {
       name: /Accepter et utiliser/i,
@@ -86,10 +98,10 @@ describe('AiConsentModal — accept gate', () => {
     expect(onAccept).not.toHaveBeenCalled();
   });
 
-  it('calls onAccept exactly once when the checkbox is ticked then the button is clicked', async () => {
+  it('calls onAccept exactly once when both boxes are ticked then the button is clicked', async () => {
     const user = userEvent.setup();
     const { onAccept } = renderModal();
-    await user.click(screen.getByRole('checkbox'));
+    for (const box of screen.getAllByRole('checkbox')) await user.click(box);
     await user.click(
       screen.getByRole('button', { name: /Accepter et utiliser/i }),
     );

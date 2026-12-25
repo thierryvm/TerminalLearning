@@ -112,6 +112,7 @@ const MODEL_LABELS: ReadonlyArray<readonly [string, string]> = [
   ['sonnet-4.5', 'Sonnet 4.5'],
   ['haiku-4.5', 'Haiku 4.5'],
   // OpenAI frontier 2025-2026 (more specific first)
+  ['gpt-6.2-sol', 'GPT-6.2 Sol'],
   ['gpt-5.5', 'GPT-5.5'],
   ['gpt-5-mini', 'GPT-5 mini'],
   ['gpt-5-nano', 'GPT-5 nano'],
@@ -124,7 +125,9 @@ const MODEL_LABELS: ReadonlyArray<readonly [string, string]> = [
   ['gemini-2.5-flash-lite', 'Gemini 2.5 Flash Lite'],
   ['gemini-2.5-flash', 'Gemini 2.5 Flash'],
   ['gemini-2.5-pro', 'Gemini 2.5 Pro'],
-  // Qwen + DeepSeek frontier
+  // Mistral, Qwen + DeepSeek frontier
+  ['mistral-5-flash', 'Mistral 5 Flash'],
+  ['deepseek-v4.1-flash', 'DeepSeek V4.1 Flash'],
   ['qwen3.7-max', 'Qwen 3.7 Max'],
   ['qwen3.5-plus', 'Qwen 3.5 Plus'],
   ['deepseek-v3.2', 'DeepSeek V3.2'],

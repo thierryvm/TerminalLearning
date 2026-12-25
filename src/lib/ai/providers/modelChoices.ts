@@ -17,7 +17,9 @@
  * `MODEL_KEY_PREFIX + provider`, and `clearAiSessionData()` removes it at
  * signout like the selected provider.
  *
- * Model ids and prices were checked on 21 December 2026:
+ * Model ids and prices were checked on 21 December 2026, and on 25 December
+ * for the OpenAI, Mistral and DeepSeek models of OpenRouter, chosen after a
+ * comparison (docs/strategy/2026-12-25-modeles-du-tuteur.md):
  *  - Gemini: https://ai.google.dev/gemini-api/docs/models and
  *    https://ai.google.dev/gemini-api/docs/pricing
  *  - Anthropic: https://platform.claude.com/docs/en/about-claude/models/overview
@@ -40,13 +42,21 @@ export interface ModelChoice {
 const SONNET_HINT = 'Rapide et précis · choix par défaut';
 const HAIKU_HINT = 'Le plus économique · environ 20 fois moins cher, suffisant pour les questions simples';
 const OPUS_HINT = 'Réponses plus poussées · bien plus cher : tarif doublé, et il réfléchit davantage';
+const GPT_HINT = 'OpenAI · réponses claires et courtes';
+const MISTRAL_HINT = 'Mistral AI, entreprise française · très bon marché, réponses plus sèches';
+const DEEPSEEK_HINT =
+  'Entreprise chinoise, hébergeurs américains · très bon marché, indices parfois proches de la solution';
 
 export const MODEL_CHOICES: Readonly<Partial<Record<Provider, readonly ModelChoice[]>>> = {
   // Per million tokens (input / output): Sonnet 5.6 $2 / $10, Haiku 5.5
-  // $0.10 / $0.50, Opus 5.6 $4 / $20.
+  // $0.10 / $0.50, Opus 5.6 $4 / $20, GPT-6.2 Sol $2 / $10, Mistral 5 Flash
+  // $0.084 / $0.24 (half-price offer). DeepSeek depends on the host.
   openrouter: [
     { id: OPENROUTER_DEFAULT_MODEL, label: 'Claude Sonnet 5.6', hint: SONNET_HINT },
     { id: 'anthropic/claude-haiku-5.5', label: 'Claude Haiku 5.5', hint: HAIKU_HINT },
+    { id: 'openai/gpt-6.2-sol', label: 'GPT-6.2 Sol', hint: GPT_HINT },
+    { id: 'mistralai/mistral-5-flash', label: 'Mistral 5 Flash', hint: MISTRAL_HINT },
+    { id: 'deepseek/deepseek-v4.1-flash-1214', label: 'DeepSeek V4.1 Flash', hint: DEEPSEEK_HINT },
     { id: 'anthropic/claude-opus-5.6', label: 'Claude Opus 5.6', hint: OPUS_HINT },
   ],
   anthropic: [
@@ -54,6 +64,8 @@ export const MODEL_CHOICES: Readonly<Partial<Record<Provider, readonly ModelChoi
     { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5', hint: HAIKU_HINT },
     { id: 'claude-opus-5-6', label: 'Claude Opus 5.6', hint: OPUS_HINT },
   ],
+  // Gemini is no longer offered (see OFFERED_PROVIDERS in meta.ts); the list
+  // stays so that the module keeps working if Google's rules change.
   // Flash-Lite: $0.30 / $2.50 per million tokens. 3.8 Flash: $0.75 / $3.75
   // until 31 December 2026, then $1.50 / $7.50.
   gemini: [

@@ -179,6 +179,12 @@ describe('getModelLabel — short human-friendly labels', () => {
     expect(getModelLabel('openai/gpt-4o')).toBe('GPT-4o');
   });
 
+  it('names the models added after the December 2026 comparison', () => {
+    expect(getModelLabel('openai/gpt-6.2-sol')).toBe('GPT-6.2 Sol');
+    expect(getModelLabel('mistralai/mistral-5-flash')).toBe('Mistral 5 Flash');
+    expect(getModelLabel('deepseek/deepseek-v4.1-flash-1214')).toBe('DeepSeek V4.1 Flash');
+  });
+
   it('normalises Gemini variants', () => {
     expect(getModelLabel('gemini-2.0-flash')).toBe('Gemini 2.0 Flash');
     expect(getModelLabel('google/gemini-1.5-pro')).toBe('Gemini 1.5 Pro');
