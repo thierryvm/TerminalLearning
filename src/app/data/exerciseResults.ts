@@ -75,10 +75,14 @@ export const countsReportLines: Reached = (ctx) => {
   if (!content || typedItself(ctx.command) || !/\brapport\.md\b/i.test(ctx.command)) return false;
   if (!/\bwc\s+(?:-l|--lines)\b|\.(?:count|length|lines)\b|\|\s*measure(?:-object)?\b/i.test(ctx.command)) return false;
   const all = linesOf(content);
-  // Measure-Object -Line skips blank lines, as in PowerShell: the lesson teaches it, so its count is right too.
-  const right = ctx.env === 'windows' ? [all.length, all.filter(Boolean).length] : [all.length];
-  return right.some((n) => new RegExp(`\\b${n}\\b`).test(printed(ctx.lines)));
+  return new RegExp(`\\b${all.length}\\b`).test(printed(ctx.lines));
 };
+
+/** PowerShell's `Measure-Object -Line` skips blank lines: its count is not the number of lines of the file. */
+export const skipsBlankLines = ({ command, env, lines }: ExerciseCheckContext): string | undefined =>
+  env === 'windows' && /\|\s*measure(?:-object)?\b[^|]*-l(?:i(?:n(?:e)?)?)?\b/i.test(command) && /\brapport\.md\b/i.test(command) && !printedError(lines)
+    ? '`Measure-Object -Line` saute les lignes vides : ce nombre en oublie. Comptez toutes les lignes avec la propriété `.Count`.'
+    : undefined;
 
 /** The number of visible items of the current directory, counted at the end of a pipe or with PowerShell's `.Count`. */
 export const countsCurrentDirectory: Reached = (ctx) => {
@@ -153,3 +157,28 @@ export const showsPathVariable: Reached = (ctx) => {
 /** The startup file of the learner's own shell. */
 export const showsShellConfig: Reached = (ctx) =>
   ctx.env !== 'windows' && showsWholeFile(ctx.env === 'macos' ? '.zshrc' : '.bashrc')(ctx);
+
+/** command-anatomy, step 2: ~/Documents listed by size, or by name only under PowerShell. */
+export const listsDocumentsAsAsked = ({ command, env, state, lines }: ExerciseCheckContext): boolean => {
+  if (printedError(lines) || /[|;&<>]/.test(command)) return false;
+  const [program, ...args] = command.trim().split(/\s+/);
+  // The folder written from home, from here or in full.
+  const documents = /^(?:(?:~|\.|\$home|(?:c:)?\/(?:home|users)\/[^/]+)\/)?documents\/?$/i;
+  const operands = args.filter((a) => !a.startsWith('-')).map((a) => a.replace(/["']/g, '').replace(/\\/g, '/'));
+  const named = operands.some((a) => documents.test(a));
+  const elsewhere = operands.some((a) => !documents.test(a));
+  if (elsewhere || !(named || state.cwd.join('/').endsWith('/Documents'))) return false;
+  if (env === 'windows') return /^(get-childitem|gci|dir|ls)$/i.test(program) && args.some((a) => /^-n(a(me?)?)?$/i.test(a));
+  return program === 'ls' && args.some((a) => /^-[a-zA-Z]*S[a-zA-Z]*$/.test(a) || a === '--sort=size');
+};
+
+/** ls-la: the full listing has to be of the colleague's folder, not of wherever one stands. */
+export const listsAnotherFolder = ({ command, state }: ExerciseCheckContext): string | undefined => {
+  const [program, ...args] = command.trim().split(/\s+/);
+  if (!/^(ls|dir|gci|get-childitem)$/i.test(program)) return undefined;
+  const target = args.find((a) => !a.startsWith('-'));
+  const folder = target ? target.replace(/[\\/]+$/, '').split(/[\\/]/).pop() : state.cwd[state.cwd.length - 1];
+  const here = !target || /^\.$/.test(target.replace(/[\\/]+$/, ''));
+  if ((here ? state.cwd[state.cwd.length - 1] : folder)?.toLowerCase() === 'projets') return undefined;
+  return 'Ce n\'est pas le dossier à vérifier : celui que votre collègue vous a transmis s\'appelle `projets`.';
+};

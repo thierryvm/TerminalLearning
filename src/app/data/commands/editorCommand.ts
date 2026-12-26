@@ -12,7 +12,8 @@ export function editorKind(command: string, state: TerminalState, env: TerminalE
     case 'pico': return env === 'macos' ? 'pico' : env === 'linux' ? 'nano' : null;
     case 'vi': return env === 'windows' ? null : 'vim';
     case 'vim': return env !== 'windows' || added('vim.vim') ? 'vim' : null;
-    case 'edit': case 'edit.exe': return env === 'windows' ? 'edit' : null;
+    // Windows Notepad opens a window of its own: here the file opens in the terminal's editor.
+    case 'edit': case 'edit.exe': case 'notepad': case 'notepad.exe': return env === 'windows' ? 'edit' : null;
     default: return null;
   }
 }

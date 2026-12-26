@@ -202,6 +202,7 @@ const fr = {
   },
   terminal: {
     input: 'Commande terminal',
+    firstCommand: 'tapez ici ↵',
     output: 'Sortie du terminal',
     leaveHint: 'Tab complète la commande. Pour quitter le terminal au clavier : Échap puis Tab.',
     python: {
@@ -470,6 +471,7 @@ const en: AppCopy = {
   },
   terminal: {
     input: 'Terminal command',
+    firstCommand: 'type here ↵',
     output: 'Terminal output',
     leaveHint: 'Tab completes the command. To leave the terminal with the keyboard: Escape, then Tab.',
     python: {

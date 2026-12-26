@@ -606,8 +606,9 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
             onChange={(e) => setInput(sanitiseInput(e.target.value))}
             maxLength={MAX_INPUT_LENGTH}
             onKeyDown={handleKeyDown}
-            className={`flex-1 bg-transparent text-[var(--github-text-primary)] font-mono text-base md:pointer-fine:text-sm outline-none min-w-[12ch] ${environment === 'windows' ? 'caret-[#56b6c2]' : environment === 'macos' ? 'caret-[#58a6ff]' : 'caret-[#3fb950]'}`}
+            className={`flex-1 bg-transparent text-[var(--github-text-primary)] font-mono text-base md:pointer-fine:text-sm outline-none min-w-[12ch] placeholder:text-[var(--github-text-secondary)] ${environment === 'windows' ? 'caret-[#56b6c2]' : environment === 'macos' ? 'caret-[#58a6ff]' : 'caret-[#3fb950]'}`}
             aria-label={inputLabel}
+            placeholder={termState.commandHistory.length === 0 && !dialog ? termCopy.firstCommand : undefined}
             aria-describedby={`${hintId}-leave`}
             autoComplete="off"
             autoCorrect="off"

@@ -552,3 +552,9 @@ export const forgottenSecrets: LessonSetup = {
   note: 'Le site web du client est dans /var/www/site : à auditer.',
   noteByEnv: { windows: 'Le site web du client est dans le dossier site : à auditer.' },
 };
+
+/** navigation/ls-la: ~/projets as a colleague hands it over, with the hidden `.git` folder in it. */
+export const colleagueFolder: LessonSetup = {
+  apply: (state, env = 'linux') => ({ ...state, root: withNode(state.root, [...PROJECT_DIR, '.git'], dotGit(env)) }),
+  note: 'Le dossier projets contient le travail qu\'un collègue vous a transmis.',
+};

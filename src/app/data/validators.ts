@@ -38,7 +38,7 @@ export const validateLsLa: ValidateFn = (cmd, env) => {
     const c = cmd.trim().toLowerCase();
     if (env === 'windows') return /^(get-childitem|gci|dir|ls)\s(.*\s)?-force(\s|$)/.test(c);
     // `-l` and `-a` in any order, together or apart, with other display options (`-lha`).
-    const options = /^ls((?:\s+-[a-z]+)+)(\s+[.~]\/?)?$/.exec(c)?.[1] ?? '';
+    const options = /^ls((?:\s+-[a-z]+)+)(\s+[\w.~/-]+)?$/.exec(c)?.[1] ?? '';
     return options.includes('l') && options.includes('a');
   };
 
