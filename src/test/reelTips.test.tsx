@@ -22,6 +22,11 @@ const TAUGHT: Record<ReelTipId, string> = {
   sudo: 'sudo', alias: 'alias ', cd: 'cd -',
   disk: 'sort -h', grep: 'grep ', rename: 'for f in', replace: "sed 's/", backup: 'tar -czf',
   restore: 'git restore', stash: 'git stash pop',
+  find: 'find . -name', mkdir: 'mkdir -p', ask: 'rm -i',
+  append: '>> ', diff: 'diff ', total: 'END {',
+  undo: 'reset --soft', secret: '.gitignore',
+  script: 'chmod +x', background: 'jobs', errors: '2>/dev/null',
+  follow: 'tail -f',
   count: 'uniq -c', kill: 'kill ',
 };
 
