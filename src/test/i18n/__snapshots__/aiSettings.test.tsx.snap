@@ -15,6 +15,7 @@ exports[`AI settings: every text has its English > leaves every French word as i
     "(1 jours restants).",
     "(364 jours restants).",
   ],
+  "deviceNote": "Une clé reste sur l’appareil où tu l’ajoutes : ajoute-la aussi sur ton téléphone ou ton ordinateur. La déconnexion efface une clé non chiffrée.",
   "edit": "Changer la clé",
   "encrypted": "chiffrée (AES-GCM)",
   "expiresOn": "expire le",

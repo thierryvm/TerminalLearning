@@ -17,6 +17,7 @@
 
 - L’écran de l’âge ne dit plus « demandée une seule fois » : la date peut être redemandée dans un nouvel onglet.
 - Panneau administrateur : les deux cartes pas encore branchées le disent en clair.
+- Paramètres IA : tant qu’aucune clé n’est enregistrée, une phrase dit qu’elle se pose sur chaque appareil.
 
 ## 🔑 25 décembre 2026 — Mot de passe oublié
 

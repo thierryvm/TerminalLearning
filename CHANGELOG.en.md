@@ -17,6 +17,7 @@
 
 - The age screen no longer says "asked only once": the date may be asked again in a new tab.
 - Administrator panel: the two cards not wired yet now say so in plain words.
+- AI settings: while no key is saved, a line says that it has to be added on each device.
 
 ## 🔑 25 December 2026 — Forgotten password
 

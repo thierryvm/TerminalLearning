@@ -271,3 +271,17 @@ describe('AI settings: the English address', () => {
     expect(Array.from(consent('fr').container.querySelectorAll('code')).map((c) => c.textContent)).toContain('/app/settings');
   });
 });
+
+describe('the note about one key per device', () => {
+  it.each(['fr', 'en'] as const)('shows while no key is saved, and goes once one is (%s)', async (locale) => {
+    const note = AI_SETTINGS_COPY[locale].deviceNote;
+    settings(locale);
+    await drawn();
+    expect(screen.getByText(note)).toBeTruthy();
+    cleanup();
+    await saveKey('openrouter', FAKE_KEY);
+    settings(locale);
+    await screen.findByText(AI_SETTINGS_COPY[locale].configured);
+    expect(screen.queryByText(note)).toBeNull();
+  });
+});

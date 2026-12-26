@@ -257,6 +257,9 @@ export function AiSettings() {
 
         <section ref={keysSectionRef} tabIndex={-1} aria-labelledby="ai-settings-keys" className="mb-10 outline-none">
           <TileHeading id="ai-settings-keys" icon={KeyRound} accent="emerald" title={t.keysTitle} />
+          {statuses.length > 0 && statuses.every((s) => !s.configured) && (
+            <p className="mb-3 text-sm text-[var(--github-text-secondary)]">{t.deviceNote}</p>
+          )}
           <ul className="space-y-3">
             {shown.map((s) => (
               <li
