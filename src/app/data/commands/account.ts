@@ -72,7 +72,7 @@ export function runAs<T>(name: string, run: () => T): T {
 
 /**
  * `from` → `to` wherever the text names the account of this machine: its home
- * folder on the three systems, `user@terminal-lab`, its /etc/passwd line. Never
+ * folder on the three systems, where Linux mounts its USB keys (`/media/user`), `user@terminal-lab`, its /etc/passwd line. Never
  * the word elsewhere (`user.name`, `1 user`), nor an account of another machine
  * (`user@serveur:/home/user/`, `github.com/user`).
  */
@@ -80,7 +80,7 @@ export function renameInText(text: string, from: string, to: string, flags = 'g'
   if (!text.toLowerCase().includes(from)) return text;
   const end = '(?![\\w-])';
   return text
-    .replace(new RegExp(`(@[\\w.-]+:)?([/\\\\](?:home|Users)[/\\\\]+)${from}${end}`, flags), (whole, remote: string | undefined, root: string) =>
+    .replace(new RegExp(`(@[\\w.-]+:)?([/\\\\](?:home|Users|media)[/\\\\]+)${from}${end}`, flags), (whole, remote: string | undefined, root: string) =>
       remote && remote !== `@${HOST}:` ? whole : `${remote ?? ''}${root}${to}`)
     .replace(new RegExp(`(^|[^\\w.-])(?:${from} <)?${from}@${HOST}${end}`, flags), (whole, before: string) =>
       `${before}${whole.includes(' <') ? `${to} <` : ''}${to}@${HOST}`)
@@ -202,11 +202,13 @@ function renamePeople({ users, groups }: LocalAccounts, from: string, to: string
 function renameState(state: TerminalState, base: string, from: string, to: string): TerminalState {
   // An exchange: a folder the learner makes under the other name is not mixed up with the home.
   const other = (name: string) => (name === from ? to : name === to ? from : name);
-  const path = (p: string[]) => (p[0] === base && p.length > 1 ? [base, other(p[1]), ...p.slice(2)] : p);
+  // Linux mounts a USB key in a folder named after the account: `/media/user/CLE-USB`.
+  const personal = (folder: string) => folder === base || folder === 'media';
+  const path = (p: string[]) => (personal(p[0]) && p.length > 1 ? [p[0], other(p[1]), ...p.slice(2)] : p);
   const text = (vars: Record<string, string>) => renameDeep(vars, from, to, renameInText);
   const children = renameChildren(state.root.children, (node, name) => {
     const renamed = renameNode(node, from, to);
-    if (name !== base || renamed.type !== 'directory') return renamed;
+    if (!personal(name) || renamed.type !== 'directory') return renamed;
     return { ...renamed, children: renameChildren(renamed.children, (child) => child, other) };
   });
   const { previousCwd, git, otherRepos, activity, gitConfig, shellVars, envVars, localAccounts, passwords } = state;

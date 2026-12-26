@@ -222,7 +222,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       { moduleId: 'reseau', lessons: ['dns', 'ssh'], why: 'Comprendre les connexions et les clés SSH.' },
       { moduleId: 'securite-offensive', lessons: ['reconnaissance', 'chasse-aux-secrets', 'encoder-hacher-chiffrer', 'durcir-une-machine'], why: 'Voir une machine avec les yeux d’un attaquant, puis fermer ce qu’il aurait trouvé.' },
       { moduleId: 'journaux', lessons: ['lire-un-journal', 'connexions', 'force-brute', 'journal-web', 'mission-enquete'], why: 'Le cœur du métier : lire les journaux, repérer l’intrusion, reconstituer les faits et sceller les preuves.' },
-      { moduleId: 'securite-reseau', lessons: ['adresses-reseau', 'ports-exposes', 'dns-domaines-trompeurs', 'empreinte-serveur', 'pare-feu', 'mission-reseau'], why: 'Savoir ce que ta machine montre au réseau, vérifier à qui tu parles et fermer le reste.' },
+      { moduleId: 'securite-reseau', lessons: ['adresses-reseau', 'ports-exposes', 'dns-domaines-trompeurs', 'empreinte-serveur', 'pare-feu', 'mission-reseau', 'pc-pirate'], why: 'Savoir ce que ta machine montre au réseau, vérifier à qui tu parles et fermer le reste. Puis reprendre la main sur un PC piraté.' },
     ],
     upcoming: ['Hygiène et sécurité du poste'],
     mission: {
@@ -262,7 +262,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       { moduleId: 'git', lessons: ['git-add-commit', 'git-status-log', 'git-diff-gitignore', 'git-history'], why: 'Retrouver un mot de passe oublié dans l’historique d’un dépôt.' },
       { moduleId: 'securite-offensive', lessons: ['methode-pentest', 'reconnaissance', 'chasse-aux-secrets', 'encoder-hacher-chiffrer', 'elevation-privileges', 'web-ligne-de-commande', 'durcir-une-machine', 'rapport-pentest'], why: 'Un test complet, du mandat au rapport : reconnaissance, mots de passe oubliés, élévation de privilèges, site web, durcissement. Chaque faille trouvée est aussi corrigée.' },
       { moduleId: 'journaux', lessons: ['lire-un-journal', 'connexions', 'force-brute', 'journal-web', 'mission-enquete'], why: 'Voir l’attaque depuis l’autre côté : les traces que tu laisses, et comment un défenseur te retrouve.' },
-      { moduleId: 'securite-reseau', lessons: ['adresses-reseau', 'ports-exposes', 'dns-domaines-trompeurs', 'empreinte-serveur', 'pare-feu', 'mission-reseau'], why: 'Lire une machine depuis le réseau, démasquer un faux expéditeur ou un faux serveur, puis refermer les portes.' },
+      { moduleId: 'securite-reseau', lessons: ['adresses-reseau', 'ports-exposes', 'dns-domaines-trompeurs', 'empreinte-serveur', 'pare-feu', 'mission-reseau', 'pc-pirate'], why: 'Lire une machine depuis le réseau, démasquer un faux expéditeur ou un faux serveur, puis refermer les portes. Et vivre un piratage du côté de la victime.' },
     ],
     upcoming: [],
     mission: {

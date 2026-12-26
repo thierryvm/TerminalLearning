@@ -5,6 +5,18 @@
 
 ---
 
+## 🚨 26 December 2026 — My PC has been hacked, what do I do?
+
+*Network security · new mission · 135 lessons · French and English*
+
+**The challenge:** the app taught how to attack, read the traces, close the doors. But not what to do on the day the mouse moves on its own. Yet that is when people lose their photos, their accounts and their calm.
+
+**The decision:** a mission plays the scene on Linux, macOS and Windows, in the order the authorities advise: cut the network without switching off, note the intruder and the time, stop it, set the evidence aside, save your data on a USB key. The theory gives the rest, which happens outside the terminal: warn the bank and the police from another device, change your passwords, reinstall. It ends the Cybersecurity and Ethical hacking paths: the victim in one, the attacker in the other.
+
+**The impact:** the terminal can now cut the network and turn it back on (`nmcli`, `networksetup`, `Disable-NetAdapter`), and nothing leaves once it is cut. It also reads a USB key, `E:` included. The Reference page goes up to 110 commands. Everywhere, when an advice already says how to repair a step, the terminal no longer suggests starting all over.
+
+**The limit:** the lesson says it clearly, the terminal does not prove that a PC is clean again. Only a reinstall makes it as new.
+
 ## 🪜 26 December 2026 — Lower steps, and an /etc that exists
 
 *Lessons and terminal · following the full audit*

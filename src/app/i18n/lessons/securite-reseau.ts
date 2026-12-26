@@ -1,9 +1,10 @@
 /** Module « Sécurité réseau » in English. Guarded by src/test/i18n/lessons.test.ts. */
 import { SECURITE_RESEAU_2_EN } from './securite-reseau-2';
+import { SECURITE_RESEAU_3_EN } from './securite-reseau-3';
 import type { ModuleBody } from './types';
 
 export const SECURITE_RESEAU_EN: ModuleBody = {
-  description: 'What a machine shows to the network: addresses, open ports, deceptive domains, server fingerprints and firewall, on made-up machines',
+  description: 'What a machine shows to the network: addresses, open ports, deceptive domains, server fingerprints, firewall, and what to do when a PC is hacked, on made-up machines',
   lessons: {
     'adresses-reseau': {
       description: 'Read the addresses of a machine, recognise a private address, and find which way it goes to reach the Internet',
@@ -164,5 +165,6 @@ export const SECURITE_RESEAU_EN: ModuleBody = {
       },
     },
     ...SECURITE_RESEAU_2_EN,
+    ...SECURITE_RESEAU_3_EN,
   },
 };

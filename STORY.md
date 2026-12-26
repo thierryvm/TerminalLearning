@@ -992,6 +992,12 @@ On les compte donc, sans noter qui ni quoi. Et comme Thierry ne lit pas les trac
 
 Le même soir, on a repris les restes. Trois exercices demandaient de sauter trop haut : ils ont reçu une première marche. Et le simulateur, qui parlait de `/etc/os-release` dans ses leçons, répondait ailleurs que `/etc` n'existait pas. Il existe maintenant, en petit, avec un `/root` qui ne s'ouvre pas.
 
+### Le jour où ça arrive (26 décembre 2026)
+
+« On a une leçon pour savoir quoi faire si on est hacké ? » Non. On avait appris à attaquer, à enquêter, à verrouiller. Personne n'avait pensé à celui qui regarde sa souris bouger toute seule.
+
+On a commencé par lire ceux qui répondent à ces appels, en Belgique, en France et au Royaume-Uni. Leur premier conseil nous a surpris : couper le réseau, mais ne pas éteindre. Et leur dernier est moins drôle : on réinstalle. Le terminal aide à garder la tête froide. Il ne promet pas un PC propre, alors la leçon ne le promet pas non plus.
+
 ---
 
 ## Épilogue ouvert

@@ -12,8 +12,8 @@ import type { SelectedEnvironment } from '../context/EnvironmentContext';
 // landing page only needs the totals, not the full data. A drift test in
 // `src/test/landingTotals.test.ts` re-imports both and fails if these
 // constants get out of sync with the actual catalogue/curriculum.
-export const TOTAL_LESSONS = 134;
-export const TOTAL_COMMANDS = 109;
+export const TOTAL_LESSONS = 135;
+export const TOTAL_COMMANDS = 110;
 /** Count of environments with `status: 'active'` in `types/curriculum.ts`. */
 export const ACTIVE_ENVIRONMENTS_COUNT = 3;
 
@@ -75,7 +75,7 @@ export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
       'Trier, compter, découper et comparer du texte, avec de vraies questions',
       'Dans chaque module, une mission sans commande donnée ou un projet complet',
       'Ton terminal à ton goût : raccourcis, invite, et un thème à tes couleurs',
-      'La sécurité des deux côtés : attaquer, détecter, protéger un réseau',
+      'La sécurité des deux côtés : attaquer, détecter, réagir à un piratage',
       `Une référence de ${TOTAL_COMMANDS}+ commandes, chaque exemple essayable`,
       'Linux, macOS et Windows : chaque leçon s\'adapte à ton système',
     ],
@@ -227,7 +227,7 @@ export const MODULE_PREVIEWS: ModulePreview[] = [
   { id: 'ia-dev', title: "L'IA comme outil dev", description: "Maîtrise l'IA comme amplificateur de tes compétences — du prompt au déploiement", iconName: 'Bot', color: '#a78bfa', level: 5, firstLessonId: 'ia-dev-intro', lessonCount: 12 },
   { id: 'securite-offensive', title: 'Sécurité offensive', description: 'Attaquer pour mieux défendre : chercher, prouver, corriger, durcir, écrire le rapport, sur des machines fictives', iconName: 'Crosshair', color: '#f43f5e', level: 5, firstLessonId: 'methode-pentest', lessonCount: 8 },
   { id: 'journaux', title: 'Journaux et détection', description: "Le côté du défenseur : lire un journal, repérer une intrusion, suivre l'attaquant et mener l'enquête, sur des machines fictives", iconName: 'ScrollText', color: '#0ea5e9', level: 5, firstLessonId: 'lire-un-journal', lessonCount: 5 },
-  { id: 'securite-reseau', title: 'Sécurité réseau', description: "Ce qu'une machine montre au réseau : adresses, ports ouverts, domaines trompeurs, empreintes de serveurs et pare-feu, sur des machines fictives", iconName: 'Network', color: '#14b8a6', level: 5, firstLessonId: 'adresses-reseau', lessonCount: 6 },
+  { id: 'securite-reseau', title: 'Sécurité réseau', description: "Ce qu'une machine montre au réseau : adresses, ports ouverts, domaines trompeurs, empreintes de serveurs, pare-feu, et que faire quand un PC est piraté, sur des machines fictives", iconName: 'Network', color: '#14b8a6', level: 5, firstLessonId: 'adresses-reseau', lessonCount: 7 },
 ];
 
 // ── Stats bar ─────────────────────────────────────────────────────────────────

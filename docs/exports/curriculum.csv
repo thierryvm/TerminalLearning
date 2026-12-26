@@ -133,3 +133,4 @@ securite-reseau,Sécurité réseau,dns-domaines-trompeurs,DNS et domaines trompe
 securite-reseau,Sécurité réseau,empreinte-serveur,L'empreinte d'un serveur — Est-ce bien lui ?,"Vérifier la clé d'un serveur avant de lui confier un mot de passe, et repérer celui qui se fait pass",yes,steps
 securite-reseau,Sécurité réseau,pare-feu,Le pare-feu — Fermer par défaut,"Choisir ce que l'extérieur peut atteindre, sans se couper soi-même l'accès",yes,steps
 securite-reseau,Sécurité réseau,mission-reseau,Mission — L'audit de la librairie,"Sans commande donnée : trois failles à trouver, une à réparer, et un rapport que le client peut lire",yes,steps
+securite-reseau,Sécurité réseau,pc-pirate,"Mission — Mon PC est piraté, je fais quoi ?","La souris bouge toute seule : couper le réseau, garder la preuve, arrêter l'intrus et sauver ses don",yes,steps

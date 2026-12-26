@@ -32,6 +32,7 @@ import type { OptionSpec, ReadText } from './commands/textTools';
 import { runSshd } from './commands/sshd';
 import { runLsof, runSs } from './commands/sockets';
 import { ownAddresses, runIfconfig, runIp, runIpconfig, runResolvectl, runRoute, runScutil } from './commands/interfaces';
+import { pipedNetAdapter, runIfconfigSet, runIpLinkSet, runNetworksetup, runNmcli } from './commands/networkSwitch';
 import { runMacFirewall, SOCKET_FILTER } from './commands/macFirewall';
 import { runUfw } from './commands/ufw';
 import { runLast, runWho } from './commands/logins';
@@ -231,20 +232,28 @@ let homePath = HOME_PATH;
 /**
  * PowerShell accepts `\` as a separator and drive paths:
  * `Documents\notes.txt`, `.\script.ps1`, `C:\Users\user\projets` (= /home/user/projets).
+ * Another drive (a USB key, `E:\photos`) is kept at the root of the tree under its letter, `E:`.
  */
 function fromWindowsPath(input: string): string {
   const path = input.replace(/\\/g, '/');
-  const drive = path.match(/^[A-Za-z]:(\/.*)?$/);
-  return drive ? drive[1] ?? '/' : path;
+  const drive = path.match(/^([A-Za-z]:)(\/.*)?$/);
+  if (!drive) return path;
+  return /^c:$/i.test(drive[1]) ? drive[2] ?? '/' : `/${drive[1].toUpperCase()}${drive[2] ?? ''}`;
 }
+const DRIVE = /^[A-Z]:$/;
 
 /** The simulated /home is shown as C:\Users on Windows (see displayPathForEnv). */
 function windowsName(parentPath: string[], name: string, windows: boolean): string {
   return windows && parentPath.length === 0 && name === 'home' ? 'Users' : name;
 }
 
+/** `E:` is beside `C:`, not in it. */
+const isOtherDrive = (parentPath: string[], name: string): boolean => parentPath.length === 0 && DRIVE.test(name);
+
 function resolvePath(state: TerminalState, rawInput: string): string[] {
   const path = resolveSegments(state, windowsPaths ? fromWindowsPath(rawInput) : rawInput);
+  // From `E:\`, `..` stays on the key and `\photos` is `E:\photos`: only `C:\` leads back to the main disk.
+  if (windowsPaths && DRIVE.test(state.cwd[0] ?? '') && path[0] !== state.cwd[0] && !/^[a-z]:|^~|^\/home\//i.test(rawInput)) path.unshift(state.cwd[0]);
   // `C:\Users`, `\Users` or `Users` from `C:\` all mean the simulated /home.
   if (windowsPaths && path[0]?.toLowerCase() === 'users') path[0] = 'home';
   return ignoresCase() ? existingCase(state.root, path) : path;
@@ -312,6 +321,7 @@ function displayPath(cwd: string[], env: TerminalEnv = 'linux'): string {
 export function displayPathForEnv(cwd: string[], env: TerminalEnv = 'linux'): string {
   if (env === 'windows') {
     // The simulated /home is C:\Users on Windows (so /home/user is C:\Users\user).
+    if (DRIVE.test(cwd[0] ?? '')) return `${cwd[0]}\\${cwd.slice(1).join('\\')}`;
     const parts = cwd[0] === 'home' ? ['Users', ...cwd.slice(1)] : cwd;
     return 'C:\\' + parts.join('\\');
   }
@@ -481,8 +491,8 @@ const COMPLETION_COMMANDS = [
 ];
 /** Programs only one system has. */
 const COMPLETION_BY_ENV: Record<TerminalEnv, readonly string[]> = {
-  linux: ['python3', 'apt', 'adduser', 'usermod', 'addgroup', 'deluser', 'getent'],
-  macos: ['python3', 'brew', 'sysadminctl', 'dseditgroup', 'dscl', 'launchctl'],
+  linux: ['python3', 'nmcli', 'apt', 'adduser', 'usermod', 'addgroup', 'deluser', 'getent'],
+  macos: ['python3', 'networksetup', 'brew', 'sysadminctl', 'dseditgroup', 'dscl', 'launchctl'],
   windows: ['python', 'winget', 'edit'],
 };
 
@@ -965,6 +975,7 @@ function listDirectory(node: DirectoryNode, targetPath: string[], opts: Set<stri
 
   // One alphabetical list, no directories-first.
   const entries = Object.entries(node.children)
+    .filter(([name]) => !isOtherDrive(targetPath, name))
     .map(([name, child]): [string, FSNode] => [windowsName(targetPath, name, windowsPaths), child])
     .filter(([name]) => showHidden || !name.startsWith('.'))
     .sort(([a], [b]) => compareNames(a, b));
@@ -1116,6 +1127,7 @@ function childItemsAt(state: TerminalState, parsed: ReturnType<typeof parsePsArg
     const entries = Object.entries(dir.children);
     visit(entries.length);
     const children = entries
+      .filter(([key]) => !isOtherDrive(path, key))
       .map(([key, node]): ChildItem => ({ key, name: windowsName(path, key, true), node, hidden: key === '.git' }))
       .sort((a, b) => (a.node.type === b.node.type ? byName(a.name, b.name) : a.node.type === 'directory' ? -1 : 1));
     groups.push({ path, items: children.filter((c) => shown(c.name, c.node, c.hidden)) });
@@ -3618,6 +3630,13 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
       return same(lines, after);
     }
 
+    case 'disable-netadapter':
+    case 'enable-netadapter': {
+      if (env !== 'windows') return runSimple(state, text, env);
+      const { lines, state: after } = pipedNetAdapter(state, cmd, args, input);
+      return same(lines, after);
+    }
+
     case 'ssh-keygen': {
       // `ssh-keyscan … | ssh-keygen -lf -`: the keys come through the pipe.
       const parsed = keygenOptions(args);
@@ -4609,6 +4628,20 @@ const CMD_HELP: Record<string, CmdHelp> = {
       linux: ['ip -br a', 'ip route'],
     },
   },
+  nmcli: {
+    synopsis: 'nmcli networking on|off',
+    description: 'Dit si le réseau est allumé, le coupe ou le rétablit.',
+    examples: {
+      linux: ['nmcli networking', 'nmcli networking off', 'nmcli device'],
+    },
+  },
+  networksetup: {
+    synopsis: 'networksetup -option carte',
+    description: 'Les réglages du réseau d\'un Mac. Coupe ou rallume le Wi-Fi.',
+    examples: {
+      macos: ['networksetup -listallhardwareports', 'networksetup -setairportpower en0 off'],
+    },
+  },
   ufw: {
     synopsis: 'ufw status | allow 8080',
     description: 'Le pare-feu d\'Ubuntu : choisit les ports visibles de l\'extérieur.',
@@ -5199,7 +5232,7 @@ function packageMissing(typed: string, name: string, state: TerminalState, env: 
 /** What `which` can find. */
 const KNOWN_PROGRAMS = new Set([
   'python3',
-  ...COMPLETION_COMMANDS, ...ACCOUNT_TOOLS, 'apt', 'apt-get', 'apt-cache', 'getent', 'sort', 'uniq', 'cut', 'diff', 'find', 'xargs', 'curl', 'wget', 'ssh', 'ssh-keygen', 'scp', 'ping', 'dig', 'nslookup',
+  ...COMPLETION_COMMANDS, ...ACCOUNT_TOOLS, 'apt', 'apt-get', 'apt-cache', 'getent', 'sort', 'uniq', 'cut', 'diff', 'find', 'xargs', 'nmcli', 'networksetup', 'curl', 'wget', 'ssh', 'ssh-keygen', 'scp', 'ping', 'dig', 'nslookup',
   'tree', 'cowsay', 'sl', 'nginx', 'nano', 'vim', 'vi', 'sh', 'bash', 'pgrep', 'pkill', 'killall', 'umask', 'less', 'which', 'test', '[', 'true', 'false', 'cron', 'sshd', 'rsync',
 ]);
 
@@ -5671,6 +5704,13 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
 
   // Under PowerShell these names are aliases of cmdlets: same parameters, same messages.
   if (env === 'windows') {
+    // `E:` goes to the key; `C:` comes back to the folder left on the main disk.
+    if (DRIVE.test(parts[0].toUpperCase())) {
+      const { previousCwd } = newState;
+      const back = previousCwd && !DRIVE.test(previousCwd[0] ?? '') ? displayPathForEnv(previousCwd, env) : '~';
+      const moved = cmd !== 'c:' ? cmd : DRIVE.test(newState.cwd[0] ?? '') ? back : '.';
+      return handleWindows('set-location', [moved], newState, env, winDeps) ?? commandNotFound(parts[0], newState);
+    }
     const cmdlet = PS_ALIASES[cmd];
     if (cmdlet) {
       const result = handleWindows(cmdlet, args, newState, env, winDeps);
@@ -5874,7 +5914,10 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
         const instead = cmd === 'ip' ? 'ifconfig' : `${SOCKET_FILTER} --getglobalstate`;
         return { ...missing, lines: [...missing.lines, { text: `${cmd} n'existe que sous Linux. L'équivalent sur macOS : ${instead}`, type: 'info' }] };
       }
-      if (cmd === 'ip') return { ...runIp(newState, args), newState };
+      if (cmd === 'ip') {
+        const switched = runIpLinkSet(newState, args, runningAsRoot);
+        return switched ? withState(switched) : { ...runIp(newState, args), newState };
+      }
       const { state: after, ...result } = runUfw(newState, args, runningAsRoot);
       return { ...result, newState: after };
     }
@@ -5882,8 +5925,19 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
     case 'ifconfig':
     case 'route':
       if (env === 'windows' && cmd === 'route') return { lines: [{ text: 'route print n\'est pas simulé ici. La passerelle est aussi dans : ipconfig', type: 'info' }], newState, status: 0 };
-      if (env === 'macos') return { ...(cmd === 'route' ? runRoute : runIfconfig)(newState, args), newState };
+      if (env === 'macos') {
+        const switched = cmd === 'ifconfig' ? runIfconfigSet(newState, args, runningAsRoot) : undefined;
+        return switched ? withState(switched) : { ...(cmd === 'route' ? runRoute : runIfconfig)(newState, args), newState };
+      }
       return { ...commandNotFound(parts[0], newState), lines: [...commandNotFound(parts[0], newState).lines, { text: `${cmd} n'est plus installé d'office sous Linux. L'équivalent : ${cmd === 'route' ? 'ip route' : 'ip a'}`, type: 'info' }] };
+
+    case 'nmcli':
+    case 'networksetup': {
+      if (env === (cmd === 'nmcli' ? 'linux' : 'macos')) return withState((cmd === 'nmcli' ? runNmcli : runNetworksetup)(newState, args));
+      const missing = commandNotFound(parts[0], newState);
+      const text = env === 'macos' ? "nmcli n'existe que sous Linux. L'équivalent sur macOS : networksetup -listallhardwareports" : "networksetup n'existe que sous macOS. L'équivalent sous Linux : nmcli device";
+      return { ...missing, lines: [...missing.lines, { text, type: 'info' }] };
+    }
 
     case 'ipconfig':
       return env === 'linux' ? commandNotFound(parts[0], newState) : { ...runIpconfig(newState, args, env), newState };

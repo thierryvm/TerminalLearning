@@ -1,6 +1,6 @@
 import { isIPv4, isIPv6, publicAddress } from './publicNames';
 import type { OutputLine, TerminalEnv, TerminalState } from './types';
-import { activityOf, type DnsRecordType } from './activity';
+import { activityOf, isOffline, type DnsRecordType } from './activity';
 import type { TextToolResult } from './textTools';
 
 /**
@@ -14,6 +14,7 @@ export const resolverOf = (state: TerminalState): string => activityOf(state).dn
 /** Nobody answers the questions about names. Another server (`nslookup nom 1.1.1.1`) helps when only the usual one is silent. */
 export const namesAreCut = (state: TerminalState, server?: string): boolean => {
   const { cut } = activityOf(state);
+  if (isOffline(state)) return true;
   if (cut !== 'names') return cut !== undefined;
   // On the local network, only the box may answer in place of the usual server.
   return server === undefined || server === resolverOf(state) || (/^(?:10|192\.168|172\.(?:1[6-9]|2\d|3[01]))\./.test(server) && server !== '192.168.1.1');

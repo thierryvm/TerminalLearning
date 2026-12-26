@@ -21,6 +21,8 @@ export const UNIX_ONLY: ReadonlyMap<string, string> = new Map([
   ['lsof', 'Get-NetTCPConnection -LocalPort 3000'],
   ['ip', 'ipconfig'],
   ['ifconfig', 'ipconfig'],
+  ['nmcli', 'Get-NetAdapter'],
+  ['networksetup', 'Get-NetAdapter'],
   ['ufw', 'Get-NetFirewallRule'],
   ['who', 'query user'],
   ['last', 'Get-WinEvent -FilterHashtable @{ LogName=\'Security\'; Id=4624 }'],

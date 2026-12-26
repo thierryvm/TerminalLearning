@@ -9,15 +9,15 @@ import { processesOf } from './commands/processes';
 import type { TerminalEnv, TerminalState } from './commands/types';
 import { withOwnFiles, type LessonSetup } from './lessonSetup';
 
-const at = (day: number, hour: number, minute: number): number => new Date(2026, 11, day, hour, minute).getTime();
-const machine = (extra: Partial<MachineActivity>): MachineActivity => ({ boot: at(1, 0, 0), now: at(18, 9, 0), kernel: '6.8.0-49-generic', logins: [], sockets: [], journal: [], events: [], ...extra });
+export const at = (day: number, hour: number, minute: number): number => new Date(2026, 11, day, hour, minute).getTime();
+export const machine = (extra: Partial<MachineActivity>): MachineActivity => ({ boot: at(1, 0, 0), now: at(18, 9, 0), kernel: '6.8.0-49-generic', logins: [], sockets: [], journal: [], events: [], ...extra });
 
 /** The programs behind the ports are in the process table too: `Get-Process -Id` names them. */
 function running(state: TerminalState, sockets: OpenSocket[]): TerminalState {
   const known = processesOf(state);
   return { ...state, processes: [...known, ...sockets.map(({ pid, program, owner }) => ({ pid, name: program, owner: 'root' as const, account: owner }))] };
 }
-const listen = (localPort: number, program: string, pid: number, owner: string, localAddress = '0.0.0.0'): OpenSocket => ({ protocol: 'tcp', localAddress, localPort, pid, program, owner });
+export const listen = (localPort: number, program: string, pid: number, owner: string, localAddress = '0.0.0.0'): OpenSocket => ({ protocol: 'tcp', localAddress, localPort, pid, program, owner });
 
 // ── adresses-reseau ────────────────────────────────────────────────────────
 

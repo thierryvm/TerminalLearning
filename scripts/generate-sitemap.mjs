@@ -209,6 +209,7 @@ const SITEMAP_URLS = [
   { path: '/app/learn/securite-reseau/empreinte-serveur',             changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/securite-reseau/pare-feu',                      changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/securite-reseau/mission-reseau',                changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/securite-reseau/pc-pirate',                     changefreq: 'monthly', priority: '0.8' },
 ];
 
 function renderUrl({ path, changefreq, priority, isLanding }) {

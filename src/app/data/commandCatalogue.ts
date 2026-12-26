@@ -1729,6 +1729,26 @@ const baseCatalogue: BaseCategory[] = [
           'macOS n’a pas ufw : son pare-feu se règle dans Réglages Système > Réseau > Coupe-feu.',
         ],
       },
+      {
+        id: 'nmcli',
+        name: 'nmcli / Disable-NetAdapter',
+        category: 'reseau',
+        level: 5,
+        recommendedFor: ['linux', 'macos', 'windows'],
+        variants: [
+          { environment: 'linux', command: 'nmcli networking off' },
+          { environment: 'macos', command: 'networksetup -setairportpower en0 off' },
+          { environment: 'windows', command: 'Disable-NetAdapter -Name "Ethernet"', shell: 'PowerShell' },
+        ],
+        compatibility: ['linux', 'macos', 'windows'],
+        syntax: 'nmcli networking on|off | device',
+        summary: 'Couper le réseau de sa machine, ou le rallumer',
+        commonErrors: [
+          'Couper le réseau d’un serveur distant : tu perds la main, et il faut aller le rallumer sur place.',
+          'Couper le Wi-Fi en oubliant le câble : la machine reste reliée. nmcli networking off coupe les deux.',
+          'Croire que c’est suffisant après un piratage : l’intrus est toujours dans la machine, il attend le retour du réseau.',
+        ],
+      },
     ],
   },
 
@@ -1914,6 +1934,10 @@ const OFFICIAL_DOCS: Record<string, OfficialDoc[]> = {
   ufw: [
     { label: 'Debian — ufw (Linux)', url: `${DEB}ufw` },
     { label: 'Microsoft Learn — New-NetFirewallRule (Windows)', url: `${PS}netsecurity/new-netfirewallrule` },
+  ],
+  nmcli: [
+    { label: 'Debian — nmcli (Linux)', url: `${DEB}nmcli` },
+    { label: 'Microsoft Learn — Disable-NetAdapter (Windows)', url: `${PS}netadapter/disable-netadapter` },
   ],
   ss: [
     { label: 'man7.org — ss (Linux)', url: `${M8}ss.8.html` },

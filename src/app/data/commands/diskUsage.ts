@@ -1,3 +1,4 @@
+import { currentAccount } from './account';
 import type { DirectoryNode, FSNode, OutputLine, TerminalEnv } from './types';
 import { fileBytes } from './fileBytes';
 import { humanSize } from './lsOptions';
@@ -115,9 +116,21 @@ const DISKS: Record<TerminalEnv, { total: number; system: number }> = {
   windows: { total: 237.3 * GIB, system: 142.6 * GIB },
 };
 
+/** What is plugged in: `/media/user/CLE-USB`, `/Volumes/CLE-USB`, `E:\\`. A key of 32 GB, formatted for every system. */
+const KEY_TOTAL = 28.9 * GIB;
+interface PluggedKey { path: string[]; node: DirectoryNode; used: number }
+function pluggedKeys(root: DirectoryNode, env: TerminalEnv): PluggedKey[] {
+  const at = env === 'linux' ? ['media', currentAccount()] : env === 'macos' ? ['Volumes'] : [];
+  let folder: FSNode | undefined = root;
+  for (const name of at) folder = folder?.type === 'directory' ? folder.children[name] : undefined;
+  if (folder?.type !== 'directory') return [];
+  return Object.entries(folder.children).flatMap(([name, node]) =>
+    (node.type === 'directory' && (env !== 'windows' || /^[A-Z]:$/.test(name)) ? [{ path: [...at, name], node, used: treeBytes(node, env) }] : []));
+}
+
 function diskOf(root: DirectoryNode, env: TerminalEnv): { total: number; used: number; free: number } {
   const { total, system } = DISKS[env];
-  const used = Math.min(total, system + treeBytes(root, env));
+  const used = Math.min(total, system + treeBytes(root, env) - pluggedKeys(root, env).reduce((sum, k) => sum + k.used, 0));
   return { total, used, free: total - used };
 }
 
@@ -144,12 +157,17 @@ export function runDf(args: string[], deps: DiskDeps): TextToolResult {
     ? [{ source: '/dev/disk3s1s1', type: 'apfs', total: disk.total, used: 10.2 * GIB, free: disk.free, at: '/' }, main]
     : [memory('/run', 400_996 * 1024, 1_108 * 1024), main, memory('/dev/shm', 2_004_976 * 1024, 0)];
 
+  const keys = pluggedKeys(deps.root, env).map((k, i): Mount & { path: string[] } => (
+    { source: env === 'macos' ? `/dev/disk${4 + i}s1` : `/dev/sd${'bcdefg'[i] ?? 'h'}1`, type: 'exfat', total: KEY_TOTAL, used: k.used, free: KEY_TOTAL - k.used, at: `/${k.path.join('/')}`, path: k.path }));
+  all.push(...keys);
+
   const errors: OutputLine[] = [];
   let rows = all;
   if (parsed.operands.length) {
     rows = [];
     for (const typed of parsed.operands) {
-      if (deps.find(typed)) rows.push(main);
+      const found = deps.find(typed);
+      if (found) rows.push(keys.find((k) => k.path.every((name, i) => found.path[i] === name)) ?? main);
       else errors.push(err(env === 'macos' ? `df: ${typed}: No such file or directory` : `df: ${typed}: No such file or directory`));
     }
     if (!rows.length) return { lines: errors, status: 1 };
@@ -193,7 +211,8 @@ export function runGetPsDrive(root: DirectoryNode, args: string[]): TextToolResu
   const named = args.filter((a, i) => !a.startsWith('-') && !/^-(psp|scope)/i.test(args[i - 1] ?? ''));
   const option = args.find((a) => a.startsWith('-') && !/^-(n(a(me?)?)?|psp\w*)$/i.test(a));
   if (option) return notSimulated('Get-PSDrive', option);
-  const wrong = named.find((n) => !/^c:?$/i.test(n));
+  const keys = pluggedKeys(root, 'windows').map((k) => ({ letter: k.path[0][0], used: k.used, free: KEY_TOTAL - k.used }));
+  const wrong = named.find((n) => !/^c:?$/i.test(n) && !keys.some((k) => k.letter === n[0].toUpperCase() && /^.:?$/.test(n)));
   // A drive is named without its colon: `C`, not `C:`.
   const missing = wrong ?? named.find((n) => n.includes(':'));
   if (missing) {
@@ -206,7 +225,8 @@ export function runGetPsDrive(root: DirectoryNode, args: string[]): TextToolResu
       '',
       'Name           Used (GB)     Free (GB) Provider      Root',
       '----           ---------     --------- --------      ----',
-      `C          ${gb(used)} ${gb(free)} FileSystem    C:\\`,
+      ...[{ letter: 'C', used, free }, ...keys].filter((d) => !named.length || named.some((n) => n.toUpperCase() === d.letter))
+        .map((d) => `${d.letter}          ${gb(d.used)} ${gb(d.free)} FileSystem    ${d.letter}:\\`),
       '',
     ].map(out),
     status: 0,

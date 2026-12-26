@@ -10,6 +10,7 @@ import { shownLines } from './journauxChecks';
 import { mentions, misplaced, noteOf, PASTED, pasted, WIPED } from './reseauChecks';
 import { empreinteServeur, pareFeu } from './securiteReseauDefense';
 import { missionReseau } from './securiteReseauMission';
+import { missionPiratage } from './securiteReseauPiratage';
 
 const NETWORK_NOTE = 'reseau.txt';
 const COLLEAGUE = '192.168.1.44';
@@ -263,11 +264,11 @@ const dnsTrompeurs: Lesson = {
 export const securiteReseau: Module = {
   id: 'securite-reseau',
   title: 'Sécurité réseau',
-  description: 'Ce qu\'une machine montre au réseau : adresses, ports ouverts, domaines trompeurs, empreintes de serveurs et pare-feu, sur des machines fictives',
+  description: 'Ce qu\'une machine montre au réseau : adresses, ports ouverts, domaines trompeurs, empreintes de serveurs, pare-feu, et que faire quand un PC est piraté, sur des machines fictives',
   iconName: 'Network',
   color: '#14b8a6',
   level: 5,
   prerequisites: ['permissions', 'redirection', 'reseau'],
   unlocks: [],
-  lessons: [adressesReseau, portsExposes, dnsTrompeurs, empreinteServeur, pareFeu, missionReseau],
+  lessons: [adressesReseau, portsExposes, dnsTrompeurs, empreinteServeur, pareFeu, missionReseau, missionPiratage],
 };

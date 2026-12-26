@@ -233,7 +233,7 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
       'Understand connections and SSH keys.',
       'See a machine through the eyes of an attacker, then close what they would have found.',
       'The heart of the job: read the logs, spot the intrusion, piece the facts together and seal the evidence.',
-      'Know what your machine shows to the network, check who you are talking to and close the rest.',
+      'Know what your machine shows to the network, check who you are talking to and close the rest. Then take back control of a hacked PC.',
     ],
     upcoming: ['Workstation hygiene and security'],
     mission: {
@@ -264,7 +264,7 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
       'Find a password forgotten in the history of a repository.',
       'A complete test, from mandate to report: reconnaissance, forgotten passwords, privilege escalation, web site, hardening. Every flaw found is fixed too.',
       'See the attack from the other side: the traces you leave, and how a defender finds you.',
-      'Read a machine from the network, unmask a fake sender or a fake server, then close the doors.',
+      'Read a machine from the network, unmask a fake sender or a fake server, then close the doors. And live a break-in from the victim\'s side.',
     ],
     upcoming: [],
     mission: {
