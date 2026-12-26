@@ -135,6 +135,13 @@ describe('sign-in window: the same in both languages', () => {
       },
       (container, t) => {
         fireEvent.change(container.querySelector('input[type=email]')!, { target: { value: 'a@example.test' } });
+        fireEvent.submit(container.querySelector('form')!);
+        expect(container.textContent).toContain(t.errors.passwordMissing);
+      },
+      (container, t) => {
+        markAgeVerified();
+        fireEvent.click(screen.getByRole('button', { name: t.login.createAccount }));
+        fireEvent.change(container.querySelector('input[type=email]')!, { target: { value: 'a@example.test' } });
         fireEvent.change(container.querySelector('input[type=password]')!, { target: { value: 'short' } });
         fireEvent.submit(container.querySelector('form')!);
         expect(container.textContent).toContain(t.errors.passwordTooShort);
@@ -161,7 +168,7 @@ describe('sign-in window: the same in both languages', () => {
     const { container } = draw('fr');
     expect(screen.getByRole('heading', { name: 'Connexion' })).toBeInTheDocument();
     expect(container.textContent).toContain('Continuer avec GitHub');
-    expect(container.querySelector('input[type=password]')?.getAttribute('placeholder')).toBe('Mot de passe (8 car. min.)');
+    expect(container.querySelector('input[type=password]')?.getAttribute('placeholder')).toBe('Mot de passe');
   });
 
   it('remembers the language of the page when leaving for GitHub or Google', async () => {
@@ -201,7 +208,9 @@ describe('date-of-birth step', () => {
 
   it('answers an impossible date in the language of the page', () => {
     const { container } = inLocale('en', <AgeGateStep onVerified={() => {}} onDismiss={() => {}} />);
-    fireEvent.change(container.querySelector('input[type=date]')!, { target: { value: '2999-01-01' } });
+    fireEvent.change(screen.getByLabelText('Day'), { target: { value: '1' } });
+    fireEvent.change(screen.getByLabelText('Month'), { target: { value: '1' } });
+    fireEvent.change(screen.getByLabelText('Year'), { target: { value: '2999' } });
     fireEvent.submit(container.querySelector('form')!);
     expect(screen.getByRole('alert').textContent).toBe(AUTH_COPY.en.ageGate.invalidDate);
   });

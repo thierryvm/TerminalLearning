@@ -63,6 +63,7 @@ export interface AuthCopy {
     continueAs: (address: string) => string;
   };
   errors: {
+    passwordMissing: string;
     passwordTooShort: string;
     passwordTooLong: string;
     wrongCredentials: string;
@@ -84,6 +85,11 @@ export interface AuthCopy {
     continueWithout: string;
     whyLimit: string;
     birthDate: string;
+    day: string;
+    month: string;
+    year: string;
+    /** Greyed out in the boxes: shows the order and the four digits of the year. */
+    example: { day: string; month: string; year: string };
     help: string;
     next: string;
   };
@@ -119,7 +125,7 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       continueWith: (provider) => `Continuer avec ${provider}`,
       orByEmail: 'ou par e-mail',
       emailPlaceholder: 'email@exemple.com',
-      passwordPlaceholder: 'Mot de passe (8 car. min.)',
+      passwordPlaceholder: 'Mot de passe',
       invalidEmail: 'Adresse e-mail invalide',
       forgotPassword: 'Mot de passe oublié ?',
       nothingReceived:
@@ -157,7 +163,7 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       },
       account: 'Compte :',
       replaces: (address) => `Un compte est déjà ouvert ici (${address}). Il laissera la place à celui de l’e-mail.`,
-      rule: 'Au moins 8 caractères. Prends-en un que tu n’utilises nulle part ailleurs.',
+      rule: 'Au moins 16 caractères, avec ou sans symboles. Le plus simple à retenir : quatre mots au hasard, que tu n’utilises nulle part ailleurs.',
       show: 'Afficher',
       hide: 'Masquer',
       savedElsewhere: 'Tes autres appareils ont été déconnectés.',
@@ -174,11 +180,12 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       continueAs: (address) => `Continuer avec ${address}`,
     },
     errors: {
-      passwordTooShort: 'Minimum 8 caractères',
+      passwordMissing: 'Écris ton mot de passe.',
+      passwordTooShort: 'Il faut au moins 16 caractères : ajoute un mot, tout simplement.',
       passwordTooLong: 'Ce mot de passe est trop long : raccourcis-le.',
       wrongCredentials: 'Adresse ou mot de passe incorrect.',
       notConfirmed: 'Ton adresse n’est pas encore confirmée : clique sur le lien reçu par e-mail.',
-      weakPassword: 'Ce mot de passe est trop facile à deviner. Choisis-en un autre.',
+      weakPassword: 'Ce mot de passe est trop facile à deviner. Prends plutôt quatre mots au hasard.',
       samePassword: 'C’est déjà ton mot de passe actuel. Choisis-en un autre.',
       tooMany: 'Trop d’essais. Attends quelques minutes, puis recommence.',
       sessionOver: 'Le lien a expiré. Demande-en un nouveau.',
@@ -186,7 +193,7 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       generic: 'Ça n’a pas marché. Réessaie dans un moment.',
     },
     ageGate: {
-      invalidDate: 'Cette date ne semble pas valide. Vérifie-la et réessaie.',
+      invalidDate: 'Cette date ne semble pas valide. Vérifie-la : le jour, le mois, puis l’année avec ses quatre chiffres.',
       canLearn: 'Tu peux apprendre sans compte.',
       whyNot:
         "La création d'un compte n'est pas possible avant 13 ans — c'est l'âge du consentement numérique en Belgique.",
@@ -197,6 +204,10 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       continueWithout: 'Continuer sans compte',
       whyLimit: 'Pourquoi cette limite ?',
       birthDate: 'Ta date de naissance',
+      day: 'Jour',
+      month: 'Mois',
+      year: 'Année',
+      example: { day: 'JJ', month: 'MM', year: 'AAAA' },
       help: "Elle sert à savoir si un compte peut être créé et n'est jamais envoyée à nos serveurs. Elle peut t'être redemandée dans un nouvel onglet.",
       next: 'Continuer',
     },
@@ -230,7 +241,7 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       continueWith: (provider) => `Continue with ${provider}`,
       orByEmail: 'or by email',
       emailPlaceholder: 'email@example.com',
-      passwordPlaceholder: 'Password (min. 8 characters)',
+      passwordPlaceholder: 'Password',
       invalidEmail: 'Invalid email address',
       forgotPassword: 'Forgot your password?',
       nothingReceived:
@@ -268,7 +279,7 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       },
       account: 'Account:',
       replaces: (address) => `An account is already open here (${address}). It will give way to the one from the email.`,
-      rule: 'At least 8 characters. Pick one you do not use anywhere else.',
+      rule: 'At least 16 characters, with or without symbols. The easiest to remember: four random words that you do not use anywhere else.',
       show: 'Show',
       hide: 'Hide',
       savedElsewhere: 'Your other devices have been signed out.',
@@ -285,11 +296,12 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       continueAs: (address) => `Continue with ${address}`,
     },
     errors: {
-      passwordTooShort: 'Minimum 8 characters',
+      passwordMissing: 'Type your password.',
+      passwordTooShort: 'It takes at least 16 characters: just add a word.',
       passwordTooLong: 'This password is too long: make it shorter.',
       wrongCredentials: 'Wrong address or password.',
       notConfirmed: 'Your address is not confirmed yet: click the link received by email.',
-      weakPassword: 'This password is too easy to guess. Choose another one.',
+      weakPassword: 'This password is too easy to guess. Take four random words instead.',
       samePassword: 'This is already your current password. Choose another one.',
       tooMany: 'Too many attempts. Wait a few minutes, then try again.',
       sessionOver: 'The link has expired. Ask for a new one.',
@@ -297,7 +309,7 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       generic: 'That did not work. Try again in a moment.',
     },
     ageGate: {
-      invalidDate: 'This date does not look valid. Check it and try again.',
+      invalidDate: 'This date does not look valid. Check it: the day, the month, then the year with its four digits.',
       canLearn: 'You can learn without an account.',
       whyNot:
         'Creating an account is not possible before the age of 13 — that is the age of digital consent in Belgium.',
@@ -308,6 +320,10 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       continueWithout: 'Continue without an account',
       whyLimit: 'Why this limit?',
       birthDate: 'Your date of birth',
+      day: 'Day',
+      month: 'Month',
+      year: 'Year',
+      example: { day: 'DD', month: 'MM', year: 'YYYY' },
       help: 'It tells us whether an account can be created and is never sent to our servers. You may be asked again in a new tab.',
       next: 'Continue',
     },

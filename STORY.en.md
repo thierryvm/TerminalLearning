@@ -992,6 +992,14 @@ So we count them, without noting who or what. And as Thierry does not read error
 
 The same evening, we went back to what was left. Three exercises asked for too high a jump, so each got a first step. And the simulator, whose lessons spoke of `/etc/os-release`, answered elsewhere that `/etc` did not exist. It does now, in a small version, with a `/root` that stays shut.
 
+### Signing up live (26 December 2026)
+
+The emails were ready, tested on a real server. They still had to be tried for good. Thierry opened a private window, and created an account like a stranger.
+
+The email arrived within a second. Everything else got stuck: his birth date to be found in a 2026 calendar, a password refused for no reason, then the window closing while he was erasing it. “I have to start all over again.” Three defects, on the screen everyone goes through first, and that our tests filled in without ever making a mistake.
+
+We fixed them all in the same go. The password rule led to a real discussion: without a required symbol, is it still solid? Yes, if it is long. Four random words are worth more than a short twisted one that ends up written on a piece of paper.
+
 ---
 
 ## Open epilogue

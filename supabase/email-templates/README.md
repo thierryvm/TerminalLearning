@@ -6,6 +6,10 @@ The emails Supabase Auth sends for Terminal Learning. This folder is the source:
 |---|---|---|
 | `confirmation.html` | Confirm sign up | `Confirme ton adresse · Confirm your address` |
 | `recovery.html` | Reset password | `Choisis un nouveau mot de passe · Choose a new password` |
+| `password_changed.html` | Security → Password changed | `Ton mot de passe est enregistré · Your password is saved` |
+| `account_changed.html` | Security → every other alert | `La connexion à ton compte a changé · How you sign in has changed` |
+
+The password alert also leaves after a sign-up, when the first password is saved: it must never sound like an attack.
 
 French first, then English, in one message: Supabase keeps one template per email, and an account has no language.
 
@@ -26,7 +30,7 @@ Migration 064 closes the last gap: confirming the address erases the password gi
 3. Paste the file into Supabase → Authentication → Emails → Templates, and check the preview.
 4. Create a real account and ask for a new password, with a real mailbox.
 
-The other templates (magic link, email change, invitation, reauthentication) are not used by the site, but anyone can trigger a magic link, and anyone signed in can ask for an email change. Keep them short, in both languages, without `{{ .ConfirmationURL }}`, `{{ .Token }}` or `{{ .TokenHash }}`. Migration 064 refuses the change of address even if a link gets out.
+The other templates (magic link, email change, invitation, reauthentication) are not used by the site. Magic links are turned off (Sign In / Providers → Email), but anyone signed in can ask for an email change. Keep them short, in both languages, without `{{ .ConfirmationURL }}`, `{{ .Token }}` or `{{ .TokenHash }}`. Migration 064 refuses the change of address even if a link gets out.
 
 Never use `{{ .Data }}`: it holds what the person typed when signing up, so anyone could write their own message into an email sent in our name.
 
@@ -49,6 +53,7 @@ Supabase → Authentication → Emails → SMTP Settings. Its built-in sender is
 - Authentication → Multi-Factor: enrolment off while the site does not offer it. Someone who got into an account could otherwise lock its owner out with a second factor.
 - Authentication → Rate Limits, verifications: a school shares one IP address, so at least 50 per 5 minutes.
 - Authentication → Sign In / Providers → Email: OTP expiration 1800 seconds (30 minutes). On a shared computer, a link opened and not used stays in the browser's history until it expires.
+- Same page: minimum password length 16, no required characters. Length protects better than a mix, and four random words are easy to remember. The site says the same number (`MIN_PASSWORD_LENGTH` in `src/lib/auth/authMessages.ts`) and refuses long but obvious ones (`aaaa…`). To lower the number or drop a requirement, change Supabase first, then the site; to ask for more, the site first. Otherwise the site advises a password that the server refuses.
 - Same page: manual linking off, secure email change on.
 - Authentication → URL Configuration: exact addresses only, never a wildcard. A sign-in code sent to an address we do not own gives the account away.
 - In Resend, leave click and open tracking off: tracking rewrites the link and records who opened it.

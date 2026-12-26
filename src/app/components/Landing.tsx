@@ -43,6 +43,7 @@ import { CLASS_GUIDE_LINK, CLASS_GUIDE_PATH } from '../i18n/classGuideLink';
 import { localizePath } from '../i18n/paths';
 import { localizeCareerPath } from '../i18n/careerPaths';
 import { useCareerPath } from '../lib/careerPathChoice';
+import { APP_COPY } from '../i18n/app';
 import { LANDING_COPY, getLandingContent, getCareerPaths } from '../i18n/landing';
 import { usePageSEO } from '../hooks/useLessonSEO';
 import { PAGE_SEO } from '../data/pageSeo';
@@ -94,6 +95,16 @@ function HomeHead({ locale }: { locale: Locale }) {
 /** The English home page at "/en": the same page, in English. */
 export function EnglishLanding() {
   return <Landing locale="en" />;
+}
+
+/** Shown at once on a slow computer, where the sign-in window takes a moment to arrive. The page stays usable. */
+function OpeningWindow({ label }: { label: string }) {
+  return (
+    <div role="status" className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+      <div className="w-8 h-8 border-2 border-emerald-500/30 border-t-emerald-400 rounded-full animate-spin motion-reduce:animate-none" />
+      <span className="sr-only">{label}</span>
+    </div>
+  );
 }
 
 /** Landing page — public entry point at "/" ("/en" in English) */
@@ -177,7 +188,7 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
       {/* Mount LoginModal only after the user opens it — keeps the lazy
           chunk out of the landing critical path (THI-118). */}
       {loginOpen && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<OpeningWindow label={APP_COPY[locale].loading} />}>
           <LoginModal open={loginOpen} onClose={() => setLoginOpen(false)} />
         </Suspense>
       )}

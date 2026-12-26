@@ -992,6 +992,14 @@ On les compte donc, sans noter qui ni quoi. Et comme Thierry ne lit pas les trac
 
 Le même soir, on a repris les restes. Trois exercices demandaient de sauter trop haut : ils ont reçu une première marche. Et le simulateur, qui parlait de `/etc/os-release` dans ses leçons, répondait ailleurs que `/etc` n'existait pas. Il existe maintenant, en petit, avec un `/root` qui ne s'ouvre pas.
 
+### L'inscription en direct (26 décembre 2026)
+
+Les e-mails étaient prêts, testés sur un vrai serveur. Il restait à les essayer pour de bon. Thierry a ouvert une fenêtre privée, et créé un compte comme un inconnu.
+
+L'e-mail est arrivé en une seconde. C'est tout le reste qui a coincé : sa date de naissance à chercher dans un calendrier de 2026, un mot de passe refusé sans raison, puis la fenêtre qui se ferme pendant qu'il l'efface. « Je dois tout recommencer. » Trois défauts, sur l'écran que tout le monde traverse en premier, et que nos tests remplissaient sans jamais se tromper.
+
+On a tout corrigé dans la foulée. La règle du mot de passe a donné lieu à une vraie discussion : sans symbole obligatoire, est-ce encore solide ? Oui, si c'est long. Quatre mots au hasard valent mieux qu'un petit mot tordu qu'on finit par écrire sur un papier.
+
 ---
 
 ## Épilogue ouvert

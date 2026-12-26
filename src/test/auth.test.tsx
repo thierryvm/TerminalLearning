@@ -188,12 +188,12 @@ describe('LoginModal — validation', () => {
     await waitFor(() => expect(screen.getByText(/e-mail invalide/i)).toBeInTheDocument());
   });
 
-  it('rejects a password shorter than 8 characters', async () => {
+  it('asks for the password when it is missing', async () => {
     renderLoginModal();
     fireEvent.change(screen.getByPlaceholderText(/email/i), { target: { value: 'user@test.com' } });
-    fireEvent.change(screen.getByPlaceholderText(/mot de passe/i), { target: { value: 'short' } });
+    fireEvent.change(screen.getByPlaceholderText(/mot de passe/i), { target: { value: '' } });
     fireEvent.submit(screen.getByRole('button', { name: /se connecter/i }));
-    await waitFor(() => expect(screen.getByText(/minimum 8/i)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/écris ton mot de passe/i)).toBeInTheDocument());
   });
 
   it('does not submit when supabase is null (no-op guard)', async () => {
@@ -205,10 +205,24 @@ describe('LoginModal — validation', () => {
     await waitFor(() => expect(screen.queryByText(/erreur/i)).not.toBeInTheDocument());
   });
 
-  it('closes on backdrop click', () => {
+  it('closes with its button', () => {
     const onClose = vi.fn();
     render(<MemoryRouter><LoginModal open={true} onClose={onClose} /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: /fermer/i }));
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('closes on a press outside, not on a selection that ends outside', () => {
+    const onClose = vi.fn();
+    render(<MemoryRouter><LoginModal open={true} onClose={onClose} /></MemoryRouter>);
+    const outside = screen.getByRole('dialog').parentElement!;
+
+    fireEvent.pointerDown(screen.getByPlaceholderText(/mot de passe/i));
+    fireEvent.click(outside);
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.pointerDown(outside);
+    fireEvent.click(outside);
     expect(onClose).toHaveBeenCalledOnce();
   });
 });

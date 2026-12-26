@@ -104,7 +104,7 @@ export function NewPassword({ link, opened, signedInAs, onDone, onRefused, onLea
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!supabase || saving) return;
-    const problem = passwordProblem(password, errors, true);
+    const problem = passwordProblem(password, errors, true, user?.email);
     if (problem) {
       refuse(problem);
       return;
@@ -122,6 +122,12 @@ export function NewPassword({ link, opened, signedInAs, onDone, onRefused, onLea
     const here = await whoIsHere();
     if (here !== account.id) {
       onRefused(here);
+      return;
+    }
+    // The address is only known now: the password must not be made of it.
+    const tooClose = passwordProblem(password, errors, true, account.email);
+    if (tooClose && hasPassword(account)) {
+      refuse(tooClose);
       return;
     }
     if (!hasPassword(account)) {
