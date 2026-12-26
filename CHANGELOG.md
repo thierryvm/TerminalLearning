@@ -5,6 +5,26 @@
 
 ---
 
+## 🎲 26 décembre 2026 — « Propose-moi un mot de passe »
+
+*Comptes · à l'inscription et au changement de mot de passe*
+
+**Le défi :** seize caractères, c'est solide, mais il faut encore avoir une idée. Beaucoup finissent par reprendre un mot de passe qui sert déjà ailleurs.
+
+**La décision :** un bouton tire cinq mots au hasard, les met dans la case et les montre en clair, à copier ou à noter. Le tirage se fait dans le navigateur : rien n'est envoyé ni gardé.
+
+**L'impact :** un mot de passe unique en un clic, plus facile à recopier qu'une suite de signes.
+
+## 🔑 26 décembre 2026 — S'inscrire sans se fâcher
+
+*Comptes · ordinateur et téléphone · français et anglais*
+
+**Le défi :** on a créé un compte en direct, avec un vrai e-mail. La date de naissance s'ouvrait sur un calendrier de 2026, à remonter mois par mois. Le site demandait 8 caractères, puis refusait le mot de passe sans dire qu'il en fallait 16. Et sélectionner ce mot de passe à la souris fermait la fenêtre.
+
+**La décision :** la date s'écrit dans trois cases, jour, mois, année. La règle du mot de passe est affichée avant d'écrire : 16 caractères, avec ou sans symboles, et une astuce, quatre mots au hasard. Les suites évidentes sont refusées, même longues. La fenêtre ne se ferme plus par accident, et un signe montre qu'elle arrive quand l'ordinateur est lent.
+
+**L'impact :** l'e-mail qui confirme un nouveau mot de passe arrive en français puis en anglais. Il dit quoi faire si ce n'est pas toi.
+
 ## 🪜 26 décembre 2026 — Des marches moins hautes, et un /etc qui existe
 
 *Leçons et terminal · suite de l'audit complet*
