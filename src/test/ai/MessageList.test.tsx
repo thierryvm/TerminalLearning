@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 
 import { MessageList } from '@/app/components/ai/parts/MessageList';
+import { sanitizeModelChunk } from '@/lib/ai/sanitizer';
 
 describe('MessageList — no remote content', () => {
   it('drops markdown images from both roles and keeps the text', () => {
@@ -37,5 +38,18 @@ describe('MessageList — no remote content', () => {
       />,
     );
     expect(container.querySelector('a')).toBeNull();
+  });
+
+  // sanitizeModelChunk leaves code alone, and a line that only looks like code
+  // to it reaches this component untouched: nothing here may load or click.
+  it.each([
+    'texte ``` [x](javascript:alert(1)) ![y](https://evil.example/y.png) <img src=x onerror=alert(1)>',
+    '```\ncode\n``` [x](https://evil.example/) <https://evil.example/> <iframe src="https://evil.example/">',
+    '\\`[x](https://evil.example/)\\` ![y](https://evil.example/y.png)',
+  ])('renders %j without a link nor an element of its own', (text) => {
+    const { container } = render(
+      <MessageList isStreaming messages={[{ role: 'assistant', content: sanitizeModelChunk(text) }]} />,
+    );
+    expect(container.querySelector('a, img, iframe, script, [onerror], [href], [src]')).toBeNull();
   });
 });

@@ -1,4 +1,6 @@
-import { Outlet, ScrollRestoration, type Location } from 'react-router';
+import { useLayoutEffect } from 'react';
+import { Outlet, ScrollRestoration, useLocation, useNavigationType, type Location } from 'react-router';
+import { recordVisit } from '../lib/visitTrail';
 
 /**
  * The first page a tab loads always has the key « default »: two pages opened one
@@ -16,6 +18,10 @@ function positionKey(location: Location): string {
  * of paths landed mid-page (report from Thierry, 19/12/2026).
  */
 export function RootLayout() {
+  const location = useLocation();
+  const navigationType = useNavigationType();
+  // Every page of the site passes here: « Retour » (BackLink) reads this trail.
+  useLayoutEffect(() => recordVisit(location.pathname, navigationType === 'REPLACE'), [location, navigationType]);
   return (
     <>
       <Outlet />

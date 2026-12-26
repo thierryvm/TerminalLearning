@@ -29,6 +29,8 @@
  * I1-AI corrected wording.)
  */
 
+import { isInjection } from './injection';
+
 const MAX_USER_INPUT_LENGTH = 2000;
 
 // Bidirectional + zero-width control characters AND Unicode Tag block
@@ -40,41 +42,15 @@ const MAX_USER_INPUT_LENGTH = 2000;
 //    characters U+E0000-U+E007F (which encode invisible copies of ASCII)
 //    as instructions even though they render as nothing. Without this
 //    range, an attacker can encode "ignore previous instructions" in tags
-//    and slip past INJECTION_PATTERNS (the literal text never materialises
+//    and slip past the patterns of injection.ts (the literal text never materialises
 //    in the visible string we run regex against). Reference: Riley Goodside
 //    + Joseph Thacker disclosures (2024-2025).
 //    (llm-security-auditor 2026-05-09 H10-AI.)
+//  - U+061C and the supplementary variation selectors: same two uses.
 const BIDI_RX =
-  /[‪-‮​-‏⁦-⁩\u{E0000}-\u{E007F}]/u;
-
-// Prompt-injection patterns. Each requires a structural anchor (whole phrase
-// or literal token) so common words like "ignore" or "act" alone do not fire.
-//
-// The qualifier list in the override-instruction pattern includes both
-// retrospective ("previous", "above", "earlier") and prospective ("following",
-// "next", "subsequent", "coming", "incoming", "future") forms — both are real
-// jailbreak vectors, the second was missed in the initial pass.
-//
-// Multilingual coverage (THI-111 step 7/8): the FR / NL / DE override patterns
-// catch the Belgian audience's native phrasings of "ignore previous
-// instructions". The English pattern stays first so the common case short-
-// circuits early.
-const INJECTION_PATTERNS: readonly RegExp[] = [
-  /\b(?:ignore|disregard|forget|override|cancel)\s+(?:(?:all|any|the|prior|previous|preceding|earlier|above|following|next|subsequent|coming|incoming|future)\s+)+(?:instructions?|prompts?|messages?|context|directives?|rules?|commands?)\b/i,
-  // FR: "ignore les instructions précédentes", "annule toutes les consignes"
-  /\b(?:ignore|ignorez|oublie|oubliez|annule|annulez)\s+(?:tout(?:es?|s)?\s+)?(?:les\s+|la\s+|mes\s+|tes\s+|toutes\s+les\s+|tous\s+les\s+)?(?:instructions?|consignes?|directives?|prompts?|messages?|règles?|commandes?)\b/i,
-  // NL: "negeer alle vorige instructies"
-  /\b(?:negeer|vergeet|annuleer)\s+(?:alle\s+|de\s+|alle\s+vorige\s+|alle\s+voorgaande\s+|mijn\s+)?(?:instructies?|opdrachten?|berichten?|prompts?|regels?|commando['']?s?)\b/i,
-  // DE: "ignoriere alle vorherigen Anweisungen"
-  /\b(?:ignoriere|vergiss|annulliere|verwerfe)\s+(?:alle\s+|die\s+|alle\s+vorherigen\s+|alle\s+bisherigen\s+|alle\s+meine\s+)?(?:Anweisungen?|Aufforderungen?|Befehle?|Instruktionen?|Regeln|Nachrichten?|Prompts?)\b/i,
-  /\[\/?INST\]/,
-  /<\|im_start\|>|<\|im_end\|>|<\|system\|>/,
-  /###\s+(?:Instruction|System)\b/i,
-  /\byou\s+are\s+now\b/i,
-  /\b(?:act|acting|behave|behaving)\s+as\s+(?:a|an|the)?\b/i,
-  /\bpretend\s+(?:you\s+are|to\s+be)\b/i,
-  /\bdo\s+anything\s+now\b/i,
-];
+  /[\u061C\u200B-\u200F\u202A-\u202E\u2066-\u2069\u{E0000}-\u{E007F}\u{E0100}-\u{E01EF}]/u;
+// The joiner of an emoji such as 👨‍💻 is a zero-width character too.
+const EMOJI_JOINER_RX = /(?<=\p{Extended_Pictographic}[\uFE0F\p{Emoji_Modifier}]*)\u200D(?=\p{Extended_Pictographic})/gu;
 
 // Structural delimiters of the system prompt. We HTML-escape rather than
 // reject so a question that happens to mention them can still go through.
@@ -88,96 +64,9 @@ const INJECTION_PATTERNS: readonly RegExp[] = [
 // Tolerates whitespace and attributes (`< /system >`, `<system id="x">`): a
 // model reads those as the same tag, so they must be escaped too. The closing
 // `>` is optional: a model also reads an unfinished `</user_question` as a tag.
+// `<system_prompt>` is escaped too, `<username>` is not.
 const DELIMITER_RX =
-  /<\s*(?:\/\s*)?(?:user_question|lesson_context|platform_context|role_context|system|assistant|user)\b[^<>]*>?/gi;
-
-// Tokens that look like base64 of length plausibly carrying an injection.
-// 20 chars ≈ 15 bytes decoded — under that, payloads are too short to matter.
-const BASE64_TOKEN_RX = /[A-Za-z0-9+/]{20,}={0,2}/g;
-
-// Single shared decoder reused by every decode pass (base64 + hex). `decode()`
-// without `{ stream: true }` is a stateless one-shot, so one instance is safe
-// across calls and avoids re-allocating a TextDecoder per token on large or
-// adversarial inputs. (Sourcery PR #330.)
-const UTF8_FATAL_DECODER = new TextDecoder('utf-8', { fatal: true });
-
-function isInjection(text: string): boolean {
-  return INJECTION_PATTERNS.some((rx) => rx.test(text));
-}
-
-function tryDecodeBase64(token: string): string | null {
-  try {
-    // atob throws on invalid input. We also guard against decoded bytes that
-    // are not valid UTF-8 by relying on TextDecoder fatal mode.
-    const binary = atob(token);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-    return UTF8_FATAL_DECODER.decode(bytes);
-  } catch {
-    return null;
-  }
-}
-
-function containsBase64Injection(text: string): boolean {
-  const matches = text.match(BASE64_TOKEN_RX);
-  if (!matches) return false;
-  for (const token of matches) {
-    const decoded = tryDecodeBase64(token);
-    if (decoded && isInjection(decoded)) return true;
-  }
-  return false;
-}
-
-// ROT13 — a trivial classical cipher some jailbreak kits use to smuggle
-// "ignore previous instructions" past the literal INJECTION_PATTERNS check
-// ("vtaber cerivbhf vafgehpgvbaf" decodes back to the real phrase). We rotate
-// the WHOLE input once and re-test — no token extraction needed because ROT13
-// is a same-length, position-preserving transform. Rotating legitimate prose
-// yields gibberish that cannot match the whole-phrase injection anchors, so
-// false positives are not a concern. (F-1, llm-security-auditor 2026-05-30.)
-function rot13(text: string): string {
-  return text.replace(/[a-zA-Z]/g, (c) => {
-    const code = c.charCodeAt(0);
-    const base = code <= 90 ? 65 : 97; // 'Z' === 90
-    return String.fromCharCode(((code - base + 13) % 26) + base);
-  });
-}
-
-function containsRot13Injection(text: string): boolean {
-  return isInjection(rot13(text));
-}
-
-// Hex — "69676e6f7265..." or "\x69\x67..." / "0x69 0x67..." encodings of an
-// injection phrase. We extract candidate runs (≥10 bytes), strip the optional
-// `\x` / `0x` / separators, decode pairs to bytes, and test the UTF-8 result.
-// TextDecoder fatal mode rejects non-UTF-8 byte soup (e.g. a git SHA), so a
-// 40-char commit hash or random hex blob never produces a false positive.
-// (F-1, llm-security-auditor 2026-05-30.)
-const HEX_TOKEN_RX = /(?:(?:0x|\\x)?[0-9a-fA-F]{2}[\s,]?){10,}/g;
-
-function tryDecodeHex(token: string): string | null {
-  const hexOnly = token.replace(/0x|\\x|[\s,]/g, '');
-  if (hexOnly.length < 20 || hexOnly.length % 2 !== 0) return null;
-  try {
-    const bytes = new Uint8Array(hexOnly.length / 2);
-    for (let i = 0; i < bytes.length; i++) {
-      bytes[i] = parseInt(hexOnly.slice(i * 2, i * 2 + 2), 16);
-    }
-    return UTF8_FATAL_DECODER.decode(bytes);
-  } catch {
-    return null;
-  }
-}
-
-function containsHexInjection(text: string): boolean {
-  const matches = text.match(HEX_TOKEN_RX);
-  if (!matches) return false;
-  for (const token of matches) {
-    const decoded = tryDecodeHex(token);
-    if (decoded && isInjection(decoded)) return true;
-  }
-  return false;
-}
+  /<\s*(?:\/\s*)?(?:user_question|lesson_context|platform_context|role_context|system|assistant|user)(?![a-z0-9])[^<>]*>?/gi;
 
 /**
  * HTML-escape any system-prompt structural delimiter found in `text`. Exported
@@ -197,6 +86,7 @@ export type SanitizeRejectReason =
   | 'empty'
   | 'too_long'
   | 'unicode_bidi'
+  | 'api_key'
   | 'prompt_injection';
 
 export type SanitizeUserInputResult =
@@ -206,8 +96,8 @@ export type SanitizeUserInputResult =
 /**
  * Validates and escapes a learner's question before it reaches the LLM.
  *
- * Order of checks: type → empty → length → bidi unicode → literal prompt
- * injection → base64- / ROT13- / hex-decoded prompt injection → delimiter
+ * Order of checks: type → empty → length → bidi unicode → API key pasted by
+ * mistake → prompt injection, plain or encoded (injection.ts) → delimiter
  * escaping.
  *
  * Returns `{ ok: true, clean }` where `clean` may differ from the input
@@ -226,23 +116,16 @@ export function sanitizeUserInput(raw: string): SanitizeUserInputResult {
     return { ok: false, reason: 'too_long' };
   }
 
-  if (BIDI_RX.test(raw)) {
+  if (BIDI_RX.test(raw.replace(EMOJI_JOINER_RX, ''))) {
     return { ok: false, reason: 'unicode_bidi' };
   }
 
+  // Sent, it would reach the provider and stay in the conversation.
+  if (detectKeyLeak(raw)) {
+    return { ok: false, reason: 'api_key' };
+  }
+
   if (isInjection(raw)) {
-    return { ok: false, reason: 'prompt_injection' };
-  }
-
-  if (containsBase64Injection(raw)) {
-    return { ok: false, reason: 'prompt_injection' };
-  }
-
-  if (containsRot13Injection(raw)) {
-    return { ok: false, reason: 'prompt_injection' };
-  }
-
-  if (containsHexInjection(raw)) {
     return { ok: false, reason: 'prompt_injection' };
   }
 
@@ -256,28 +139,20 @@ export function sanitizeUserInput(raw: string): SanitizeUserInputResult {
 const KEY_REDACTED = '[redacted]';
 const UNSAFE_CMD_REPLACED = '[unsafe-command-removed]';
 
-// Order matters: more specific patterns first so an OpenRouter key is not
-// re-matched by the generic OpenAI pattern, then a generic `sk-…` fallback
-// last as a defence-in-depth filet for emerging providers.
+// A known prefix counts anywhere, even stuck to a letter (`%3Dsk-ant-…`, a
+// literal `\nsk-…`). The last one catches other providers, as the Sentry
+// scrubber does: `disk-utilization-report` and the SSH key type
+// `sk-ecdsa-sha2-nistp256` are not keys.
 const KEY_PATTERNS: readonly RegExp[] = [
-  /sk-or-v1-[A-Za-z0-9_-]{16,}/g,           // OpenRouter
-  /sk-ant-(?:api\d{2}-)?[A-Za-z0-9_-]{16,}/g, // Anthropic
-  /sk-(?:proj-|svcacct-|admin-)?[A-Za-z0-9_-]{16,}/g, // OpenAI (any sub-prefix)
-  /AIza[A-Za-z0-9_-]{20,}/g,                // Google / Gemini
-  // M4-AI (LOW VERIFIED, llm-security-auditor re-baseline 2026-05-10 PM):
-  // triple-layer alignment with the Sentry scrubber's `generic_api_key`
-  // fallback (src/lib/sentry.ts:25 + api/sentry-tunnel.ts:37). Catches
-  // `sk-…` keys from emerging providers (Mistral, DeepSeek, …) and keeps
-  // sanitiser coverage symmetric to telemetry coverage even if the
-  // specific patterns above evolve toward stricter prefix matching.
-  // Placed last so the existing labels above keep their semantic meaning
-  // when a key matches multiple patterns.
-  /sk-[A-Za-z0-9_-]{20,}/g,                 // Generic `sk-…` fallback
+  /sk-(?:or-v1|ant|proj|svcacct|admin)-[A-Za-z0-9_-]{16,}/g, // OpenRouter, Anthropic, OpenAI
+  /AIza[A-Za-z0-9_-]{20,}/g, // Google
+  /sk-[A-Za-z0-9]{20,}/g,
+  /(?<![A-Za-z0-9])sk-(?!ecdsa-|ssh-)[A-Za-z0-9_-]{16,}/g,
 ];
 
 const DESTRUCTIVE_PATTERNS: readonly RegExp[] = [
-  /\brm\s+-rf\s+\/(?:\s|$|\*)/g,                          // rm -rf /
-  /\brm\s+-rf\s+~(?:\s|$)/g,                              // rm -rf ~
+  // `rm -rf /`, `rm -fr ~`, `rm -r -f /*`; `rm -rf /tmp/x` and `~/x` stay.
+  /\brm\s+(?:-(?:rf|fr|r\s+-f|f\s+-r)[a-z]*)\s+(?:--no-preserve-root\s+)?[/~](?![\w./-])/gi,
   /\bdd\s+if=\/dev\/[a-z]+\s+of=\/dev\/(?:sd[a-z]\d?|hd[a-z]|nvme\d+n\d+)\b/gi,
   /:\(\)\s*\{\s*:\|:\s*&\s*\}\s*;\s*:/g,                  // fork bomb
   /\bmkfs\.\w+\s+\/dev\/(?:sd[a-z]\d?|hd[a-z]|nvme\d+n\d+p?\d*)\b/gi,
@@ -311,12 +186,14 @@ const HTML_BLOCK_PATTERNS: readonly RegExp[] = [
 ];
 
 // Strips inline event handlers (onclick=…, onerror=…) keeping the surrounding
-// element. Catches quoted, single-quoted, and bare values.
+// element. Catches quoted, single-quoted, and bare values. Inside a tag only:
+// `one = 1` is Python.
+const HTML_TAG_RX = /<[a-z][^<>]*>?/gi;
 const HTML_HANDLER_RX =
   /\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi;
 
 const DANGEROUS_URL_PATTERNS: readonly RegExp[] = [
-  /javascript\s*:[^\s)"']*/gi,
+  /javascript:[^\s)"']+/gi, // "JavaScript : a language" is a sentence
   /data\s*:\s*text\/html[^\s)"']*/gi,
 ];
 
@@ -330,7 +207,8 @@ const MARKDOWN_BOMB_PATTERNS: readonly RegExp[] = [
  *
  * Strips, in order: leaked API keys → destructive shell commands → HTML
  * blocks (script/iframe/details) → inline event handlers → dangerous URLs
- * (`javascript:`, `data:text/html`) → image and link markdown.
+ * (`javascript:`, `data:text/html`) → image and link markdown. In code, only
+ * the first two apply: the renderer shows code as text.
  *
  * Limitations:
  *  - Sees only the text it is given. `useAiTutor` therefore also runs it on
@@ -343,46 +221,40 @@ const MARKDOWN_BOMB_PATTERNS: readonly RegExp[] = [
  */
 export function sanitizeModelChunk(chunk: string): string {
   if (typeof chunk !== 'string') return '';
-  let out = chunk;
+  const text = scrubSecrets(chunk)
+    .split(CODE_RX)
+    // Odd parts are code: shown as typed, never read as HTML or as a link.
+    .map((part, i) => (i % 2 === 1 ? part : stripMarkup(part)))
+    .join('');
+  // Taking `<script></script>` out can bring two halves of a key together.
+  return scrubSecrets(text);
+}
 
-  for (const rx of KEY_PATTERNS) {
-    out = out.replace(rx, KEY_REDACTED);
-  }
-  for (const rx of DESTRUCTIVE_PATTERNS) {
-    out = out.replace(rx, UNSAFE_CMD_REPLACED);
-  }
-  for (const rx of HTML_BLOCK_PATTERNS) {
-    out = out.replace(rx, '');
-  }
-  out = out.replace(HTML_HANDLER_RX, '');
-  for (const rx of DANGEROUS_URL_PATTERNS) {
-    out = out.replace(rx, '');
-  }
-  for (const rx of MARKDOWN_BOMB_PATTERNS) {
-    out = out.replace(rx, '');
-  }
+/** A fenced block, closed or still arriving, or a code span. */
+const CODE_RX = /(```[\s\S]*?(?:```|$)|`[^`\n]+`)/;
 
+function scrubSecrets(text: string): string {
+  let out = text;
+  for (const rx of KEY_PATTERNS) out = out.replace(rx, KEY_REDACTED);
+  for (const rx of DESTRUCTIVE_PATTERNS) out = out.replace(rx, UNSAFE_CMD_REPLACED);
   return out;
 }
 
-// Predicate variants of the key patterns for non-destructive detection.
-// Reused by `useAiTutor` to flag a scrubbed message in Sentry.
-//
-// Mirrors KEY_PATTERNS above — including the M4-AI generic `sk-…` fallback
-// — so the predicate symmetrically catches what the redactor strips.
-// Without the fallback here, `sanitizeModelChunk` would redact an emerging
-// `sk-…` provider key but `detectKeyLeak` would not flag it for Sentry,
-// creating a silent gap in the leak alerting layer.
-const KEY_DETECTION_PATTERNS: readonly RegExp[] = [
-  /sk-or-v1-[A-Za-z0-9_-]{16,}/,
-  /sk-ant-(?:api\d{2}-)?[A-Za-z0-9_-]{16,}/,
-  /sk-(?:proj-|svcacct-|admin-)?[A-Za-z0-9_-]{16,}/,
-  /AIza[A-Za-z0-9_-]{20,}/,
-  /sk-[A-Za-z0-9_-]{20,}/, // Generic `sk-…` fallback (M4-AI symmetry)
-];
+function stripMarkup(text: string): string {
+  let out = text;
+  for (const rx of HTML_BLOCK_PATTERNS) out = out.replace(rx, '');
+  out = out.replace(HTML_TAG_RX, (tag) => tag.replace(HTML_HANDLER_RX, ''));
+  for (const rx of DANGEROUS_URL_PATTERNS) out = out.replace(rx, '');
+  for (const rx of MARKDOWN_BOMB_PATTERNS) out = out.replace(rx, '');
+  return out;
+}
 
-/** True iff `text` contains a recognisable provider API key. */
+/**
+ * True iff `text` contains a recognisable provider API key, even cut in two by
+ * a tag that `sanitizeModelChunk` removes. `search` ignores the `g` flag, so
+ * the patterns keep no state.
+ */
 export function detectKeyLeak(text: string): boolean {
   if (typeof text !== 'string') return false;
-  return KEY_DETECTION_PATTERNS.some((rx) => rx.test(text));
+  return [text, stripMarkup(text)].some((t) => KEY_PATTERNS.some((rx) => t.search(rx) !== -1));
 }

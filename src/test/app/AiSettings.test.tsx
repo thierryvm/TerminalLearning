@@ -27,7 +27,7 @@ const FAKE_ANTHROPIC = 'sk-ant-FAKE_TEST_KEY_DO_NOT_USE_0123';
 
 function renderSettings() {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={['/app/settings']}>
       <AiSettings />
     </MemoryRouter>,
   );
@@ -203,9 +203,9 @@ describe('AiSettings — privacy link', () => {
 });
 
 describe('AiSettings — back link', () => {
-  it('links the back arrow to the dashboard route /app', () => {
+  it('opens the dashboard when there is no page before', () => {
     renderSettings();
-    const back = screen.getByRole('link', { name: /Retour au tableau de bord/i });
+    const back = screen.getByRole('link', { name: 'Retour' });
     expect(back).toHaveAttribute('href', '/app');
   });
 });

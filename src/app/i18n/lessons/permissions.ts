@@ -32,7 +32,7 @@ export const PERMISSIONS_EN: ModuleBody = {
         },
         {
           content:
-            'The first character: `-` = file, `d` = directory. Then: 3 groups of 3 characters for the owner, the group, and the others. r=read, w=write, x=execute.',
+            'The first character: `-` = file, `d` = directory. Then: 3 groups of 3 characters for the owner, the group, and the others. r=read, w=write, x=execute. On a directory, `x` lets you enter it.',
           contentByEnv: {
             windows: 'Each line gives an account or a group, then its rights: `(F)` full control, `(M)` modify, `(RX)` read and execute, `(R)` read only. `(I)` marks a right inherited from the parent folder.',
           },

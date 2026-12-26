@@ -101,6 +101,18 @@ describe('useAiTutor — send guards', () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
+  it('never sends a question that holds an API key, and says why', async () => {
+    localStorage.setItem('ai_key_openrouter', FAKE_KEY);
+    const { result } = renderHook(() => useAiTutor(baseOpts));
+    act(() => result.current.giveConsent());
+    await act(async () => {
+      await result.current.send(`ma clé ${FAKE_KEY} ne marche pas`);
+    });
+    expect(result.current.error?.code).toBe('key_in_question');
+    expect(result.current.messages).toEqual([]);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
   it('rejects send when input fails the sanitizer', async () => {
     localStorage.setItem('ai_key_openrouter', FAKE_KEY);
     const { result } = renderHook(() => useAiTutor(baseOpts));

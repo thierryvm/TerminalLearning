@@ -1,0 +1,14 @@
+[Unit]
+Description=Terminal Learning, link with the page
+After=multi-user.target
+
+[Service]
+ExecStart=/usr/local/sbin/atelier-agent
+StandardInput=tty
+StandardOutput=tty
+TTYPath=/dev/ttyS1
+Restart=always
+IgnoreSIGPIPE=no
+
+[Install]
+WantedBy=multi-user.target
