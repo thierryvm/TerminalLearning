@@ -173,6 +173,7 @@ const fr: MachineCopy = {
       lessons: [
         { to: '/app/learn/permissions/comprendre-permissions', label: 'Comprendre les permissions' },
         { to: '/app/learn/permissions/chmod', label: 'Changer les droits avec chmod' },
+        { to: '/app/learn/permissions/droits-dossiers', label: 'Les droits sur un dossier' },
       ],
     },
     disk: {
@@ -327,6 +328,7 @@ const en: MachineCopy = {
       lessons: [
         { to: '/app/learn/permissions/comprendre-permissions', label: 'Understand permissions' },
         { to: '/app/learn/permissions/chmod', label: 'Change permissions with chmod' },
+        { to: '/app/learn/permissions/droits-dossiers', label: 'Permissions on a folder' },
       ],
     },
     disk: {

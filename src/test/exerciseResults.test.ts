@@ -88,7 +88,7 @@ describe('one-command exercises: other ways of reaching the result', () => {
     ['permissions/comprendre-permissions', 'linux', ['ls -l $HOME']],
     ['permissions/suid-sgid-sticky', 'windows', ['icacls .\\Documents\\notes.txt', 'Get-Acl "Documents\\notes.txt"', 'whoami']],
     ['permissions/suid-sgid-sticky', 'windows', ['cd Documents', 'icacls notes.txt', 'Get-Acl -Path notes.txt', 'whoami']],
-    ['permissions/security-permissions', 'windows', ['ls $HOME\\.ssh', 'Get-Acl "$HOME\\.ssh\\id_ed25519"']],
+    ['permissions/security-permissions', 'windows', ['ls $HOME\\.ssh', 'Get-Acl "$HOME\\.ssh\\id_ed25519"', 'icacls "$HOME\\.ssh\\id_ed25519" /remove:g Users']],
     ['processus/top', 'windows', ['Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 5 Name,CPU,WorkingSet']],
     ['processus/top', 'windows', ['Get-Process | Sort-Object -Descending WorkingSet | Select-Object -First 5']],
     ['processus/top', 'linux', ['ps -aux --sort=-%mem | head -5']],
