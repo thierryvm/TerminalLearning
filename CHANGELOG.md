@@ -5,6 +5,16 @@
 
 ---
 
+## 🛡️ 26 décembre 2026 — Le filtre du tuteur laisse passer les vraies questions
+
+*Tuteur IA · sécurité · français et anglais*
+
+**Le défi :** des IA ont attaqué le tuteur comme elles avaient attaqué la machine. Les réponses affichées sont restées sûres. Mais le filtre placé devant lui se trompait dans les deux sens : il refusait « Comment on annule la commande en cours ? », et laissait passer des ordres cachés derrière une autre tournure, une autre langue ou un codage.
+
+**La décision :** le filtre cherche maintenant une phrase entière, en français, en anglais, en néerlandais et en allemand, même masquée par des lettres jumelles ou des caractères invisibles. Une question qui contient une clé d'accès n'est plus envoyée : la page dit de retirer la clé. Le code affiché dans les réponses n'est plus abîmé.
+
+**La limite :** aucun filtre n'arrête tout. Ce sont d'abord les consignes du tuteur qui le font refuser, et il ne peut rien faire dans le compte d'un élève.
+
 ## 🩹 26 décembre 2026 — Les pannes remontent toutes seules
 
 *Python · espace admin · vie privée · français et anglais*

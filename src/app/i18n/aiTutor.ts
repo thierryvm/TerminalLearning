@@ -337,6 +337,7 @@ export const AI_TUTOR_ERRORS_EN: Readonly<Record<UseAiTutorErrorCode, string>> =
   wrong_passphrase: 'This passphrase does not open your key. Try again.',
   rate_limited_local: 'Too many questions in a short time. Wait a few minutes.',
   invalid_input: 'Your question was blocked by the safety filter. Rephrase it.',
+  key_in_question: 'Your question contains an API key: it was not sent. Remove the key, then send your question again.',
   invalid_key: 'The provider refused your key. Check it, or save a new one.',
   rate_limited: 'The provider is getting too many requests. Try again in a moment.',
   quota_exceeded:

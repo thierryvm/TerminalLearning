@@ -5,6 +5,16 @@
 
 ---
 
+## 🛡️ 26 December 2026 — The tutor's filter lets real questions through
+
+*AI tutor · security · French and English*
+
+**The challenge:** AIs attacked the tutor the way they had attacked the machine. The answers on screen stayed safe. But the filter in front of it was wrong both ways: it refused “How do I cancel the previous command?”, and let through orders hidden behind another wording, another language or an encoding.
+
+**The decision:** the filter now looks for a whole phrase, in French, English, Dutch and German, even when look-alike letters or invisible characters disguise it. A question that contains an access key is no longer sent: the page says to remove the key. Code shown in the answers is no longer damaged.
+
+**The limit:** no filter stops everything. The tutor's own instructions come first in making it refuse, and it can do nothing in a student's account.
+
 ## 🩹 26 December 2026 — Failures report themselves
 
 *Python · admin panel · privacy · French and English*
