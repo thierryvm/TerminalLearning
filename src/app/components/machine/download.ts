@@ -22,6 +22,17 @@ interface Received { parts: Uint8Array<ArrayBuffer>[]; size: number }
 /** What an interrupted download left. One download at a time owns it. */
 let left: Received | null = null;
 
+/** Waits, or less if the learner leaves. */
+const pause = (ms: number, signal: AbortSignal) => new Promise<void>((resolve) => {
+  const over = () => {
+    clearTimeout(timer);
+    signal.removeEventListener('abort', over);
+    resolve();
+  };
+  const timer = setTimeout(over, ms);
+  signal.addEventListener('abort', over);
+});
+
 /** Reads up to the end, or throws: refused, cut, silent for too long, or left by the learner. */
 async function readOn(received: Received, signal: AbortSignal, onSize: () => void) {
   const attempt = new AbortController();
@@ -68,8 +79,8 @@ export async function readState(signal: AbortSignal, onPercent: (percent: number
       const over = signal.aborted || error instanceof TooManyDownloads || error instanceof Refused || tries >= TRIES;
       if (!over) {
         // A connection that comes back needs a moment.
-        await new Promise((resolve) => { setTimeout(resolve, 1000 * (tries + 1)); });
-        continue;
+        await pause(1000 * (tries + 1), signal);
+        if (!signal.aborted) continue;
       }
       // Refused: what was received may be of no use.
       if (received.size && !(error instanceof Refused)) left = received;

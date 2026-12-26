@@ -51,7 +51,7 @@ export function OutageRun({ id, variant, visible, onRestart, onLeave }: OutageRu
     const reason = Object.entries(outage.reasons).find(([word]) => word === answer)?.[1];
     setResult({ fixed: false, text: answer === null ? t.silent : reason ?? t.unknown });
   };
-  useEffect(() => { if (result) verdict.current?.scrollIntoView?.({ block: 'nearest' }); }, [result]);
+  useEffect(() => { if (result && visible) verdict.current?.scrollIntoView?.({ block: 'nearest' }); }, [result, visible]);
   // The machine and its repairs are lost: asked once, unless there is nothing to lose.
   const atStake = status === 'ready' && !result?.fixed;
   const drop = (then: () => void) => {

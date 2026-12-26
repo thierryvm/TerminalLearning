@@ -35,7 +35,10 @@ export function Layout() {
   const { selectedEnv, lendEnvironment } = useEnvironment();
   // The machine opens its lessons in their Linux version: the learner's own system comes back after them.
   const inLesson = /^\/app\/learn\//.test(frenchPath(pathname));
-  useEffect(() => { if (!inLesson) lendEnvironment(null); }, [inLesson, lendEnvironment]);
+  useEffect(() => {
+    if (!inLesson) return lendEnvironment(null);
+    return () => lendEnvironment(null); // Also when the lesson leads out of the app.
+  }, [inLesson, lendEnvironment]);
   // A page with its own top bar (the lesson) takes the menu button into it on a phone.
   const [ownTopBar, setOwnTopBar] = useState(false);
   const chrome = useMemo<LayoutChrome>(() => ({ openMenu: () => setSidebarOpen(true), news, setOwnTopBar }), [news]);

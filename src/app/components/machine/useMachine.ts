@@ -59,6 +59,7 @@ export function useMachine(outage: OutageId, variant: number, locale: Locale, on
     const begin = async () => {
       try {
         const bytes = await readState(download.signal, setPercent);
+        if (download.signal.aborted) return;
         reached = 'start';
         silent = setTimeout(late, FRAME_MS);
         post({ type: 'start', script: QUIET + (locale === 'en' ? ENGLISH_MANUALS : '') + OUTAGES[outage].setups[variant], state: bytes }, [bytes]);
@@ -105,16 +106,25 @@ export function useMachine(outage: OutageId, variant: number, locale: Locale, on
     asked.current += 1;
     const id = asked.current;
     return new Promise<string | null>((resolve) => {
-      const timer = setTimeout(() => {
-        reportFailure('machine', 'check_failed');
-        finish(null);
-      }, CHECK_MS);
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      // In another tab the browser stops the machine: that time does not count.
+      const count = () => {
+        clearTimeout(timer);
+        if (document.hidden) return;
+        timer = setTimeout(() => {
+          reportFailure('machine', 'check_failed');
+          finish(null);
+        }, CHECK_MS);
+      };
       const finish = (answer: string | null) => {
         clearTimeout(timer);
+        document.removeEventListener('visibilitychange', count);
         pending.current = null;
         resolve(answer);
       };
       pending.current = { id, done: finish };
+      document.addEventListener('visibilitychange', count);
+      count();
       post({ type: 'run', id, script: OUTAGES[outage].check });
     });
   }, [outage, post]);

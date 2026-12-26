@@ -11,7 +11,6 @@ import { Link, useLocation } from 'react-router';
 import { CheckCircle2, Lock, Server } from 'lucide-react';
 import { MACHINE_COPY } from '@/app/i18n/machine';
 import { useLocale } from '@/app/i18n/locale';
-import { useEnvironment } from '@/app/context/EnvironmentContext';
 import { localizePath } from '@/app/i18n/paths';
 import { useProgress } from '@/app/context/ProgressContext';
 import { setFreeAccess } from '@/app/lib/freeAccess';
@@ -22,6 +21,7 @@ import { linkFocus } from '../nextStepsShared';
 import { PageHeading } from '../PageHeading';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
+import { LessonLink } from './OutageBrief';
 import { OutageRun } from './OutageRun';
 import { useOutageAccess } from './useOutageAccess';
 
@@ -32,7 +32,6 @@ export function MachineHost({ visible, onRun }: { visible: boolean; onRun: (runn
   const locale = useLocale();
   const t = MACHINE_COPY[locale];
   const [run, setRun] = useState<{ id: OutageId; n: number; variant: number } | null>(null);
-  const { lendEnvironment } = useEnvironment();
   const running = run !== null;
   useEffect(() => { onRun(running); }, [running, onRun]);
   const { isLessonEarned } = useProgress();
@@ -96,7 +95,7 @@ export function MachineHost({ visible, onRun }: { visible: boolean; onRun: (runn
                               {isLessonEarned(moduleId, lessonId)
                                 ? <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-emerald-400" aria-label={t.done} />
                                 : <span className="mt-1 size-3 shrink-0 rounded-full border border-[var(--github-text-secondary)]" aria-hidden="true" />}
-                              <Link to={localizePath(lesson.to, locale)} onClick={() => lendEnvironment('linux')} className={`text-emerald-400 underline underline-offset-2 ${linkFocus}`}>{lesson.label}</Link>
+                              <LessonLink lesson={lesson} locale={locale} />
                             </li>
                           );
                         })}

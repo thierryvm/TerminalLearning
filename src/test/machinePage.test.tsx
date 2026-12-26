@@ -182,6 +182,45 @@ describe('MachinePage', () => {
     expect(report).not.toHaveBeenCalled();
   });
 
+  it('stops a download left between two tries, and gives the bytes to the next machine', async () => {
+    vi.useFakeTimers();
+    const asked: (string | null)[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (_: string, { headers }: { headers: HeadersInit }) => {
+      asked.push(new Headers(headers).get('Range'));
+      if (asked.length > 1) return new Response(new Uint8Array(2), { status: 206 });
+      let sent = false;
+      return new Response(new ReadableStream({ pull(control) { if (sent) control.error(new TypeError('cut')); else control.enqueue(new Uint8Array(3)); sent = true; } }));
+    }));
+    const { say } = start();
+    await say({ type: 'loaded' });
+    await act(async () => { await vi.advanceTimersByTimeAsync(100); });
+    fireEvent.click(screen.getByRole('button', { name: 'Recommencer cette panne' }));
+    await act(async () => { await vi.advanceTimersByTimeAsync(10_000); });
+    expect(asked).toEqual([null]);
+    const frame = screen.getByTitle<HTMLIFrameElement>('Terminal de la machine virtuelle');
+    const post = vi.spyOn(frame.contentWindow!, 'postMessage').mockImplementation(() => undefined);
+    await say({ type: 'loaded' }, frame.contentWindow);
+    vi.useRealTimers();
+    await waitFor(() => expect(post).toHaveBeenCalledOnce());
+    expect(asked).toEqual([null, 'bytes=3-']);
+  });
+
+  it('does not count the time spent in another tab against a check', async () => {
+    const { say } = start();
+    await say({ type: 'ready' });
+    vi.useFakeTimers();
+    fireEvent.click(screen.getByRole('button', { name: 'Vérifier la réparation' }));
+    const tab = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(300_000); });
+    expect(report).not.toHaveBeenCalled();
+    tab.mockReturnValue(false);
+    act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+    vi.useRealTimers();
+    expect(report.mock.calls).toEqual([['machine', 'check_failed']]);
+  });
+
   it('opens the manuals in the language of the site', async () => {
     open('en');
     fireEvent.click(screen.getByRole('button', { name: /^Start the machine \(Access denied/ }));

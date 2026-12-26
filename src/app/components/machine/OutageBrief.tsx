@@ -1,5 +1,5 @@
 /** What the learner reads beside the machine: the message, the goal, the help. */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Link } from 'react-router';
 import type { MachineCopy, OutageCopy } from '@/app/i18n/machine';
 import type { Locale } from '@/app/i18n/locale';
@@ -13,17 +13,24 @@ import { Card } from '../ui/card';
 const quiet = 'text-sm leading-relaxed text-[var(--github-text-secondary)]';
 const label = 'text-sm font-semibold text-[var(--github-text-primary)]';
 
+/** The machine is a Linux: the Windows or macOS version of a lesson would teach other commands. */
+export function LessonLink({ lesson, locale }: { lesson: OutageCopy['lessons'][number]; locale: Locale }) {
+  const { lendEnvironment } = useEnvironment();
+  // Opened in another tab, the lesson is not here: nothing to lend to this one.
+  const lend = (event: MouseEvent) => { if (!(event.ctrlKey || event.metaKey || event.shiftKey)) lendEnvironment('linux'); };
+  return <Link to={localizePath(lesson.to, locale)} onClick={lend} className={`text-emerald-400 underline underline-offset-2 ${linkFocus}`}>{lesson.label}</Link>;
+}
+
 /** The lessons that teach what the outage asks: named before the start, one click away during it. */
 export function OutageLessons({ t, outage, locale }: { t: MachineCopy; outage: OutageCopy; locale: Locale }) {
-  const { selectedEnv, lendEnvironment } = useEnvironment();
+  const { selectedEnv } = useEnvironment();
   return (
     <Card variant="tl-surface" className="p-4 space-y-2 min-w-0">
       <h3 className={label}>{t.read}</h3>
       <ul className={`${quiet} list-disc pl-5 space-y-1`}>
         {outage.lessons.map((lesson) => (
           <li key={lesson.to}>
-            {/* The machine is a Linux: the Windows or macOS version of a lesson would teach other commands. */}
-            <Link to={localizePath(lesson.to, locale)} onClick={() => lendEnvironment('linux')} className={`text-emerald-400 underline underline-offset-2 ${linkFocus}`}>{lesson.label}</Link>
+            <LessonLink lesson={lesson} locale={locale} />
           </li>
         ))}
       </ul>
