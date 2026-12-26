@@ -17,8 +17,9 @@ import { useNoIndex } from '@/app/hooks/useNoIndex';
 import { useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useParams } from 'react-router';
-import { ArrowLeft, Download, Info, RefreshCw, ShieldCheck, UserMinus, Users } from 'lucide-react';
+import { Download, Info, RefreshCw, ShieldCheck, UserMinus, Users } from 'lucide-react';
 
+import { BackLink } from '../BackLink';
 import { RequireRole } from '../auth/RequireRole';
 import { ClassAssignmentsSection } from './ClassAssignmentsSection';
 import { ClassManagementPanel } from './ClassManagementPanel';
@@ -103,12 +104,7 @@ function TeacherClassContent() {
         <title>{t.metaTitle(classInfo ? classInfo.name : null)}</title>
       </Helmet>
 
-      <Button asChild variant="nav-link" className="mb-4 -ml-2 min-h-11 gap-2">
-        <Link to={localizePath('/app/teacher', locale)}>
-          <ArrowLeft size={16} aria-hidden="true" />
-          {t.back}
-        </Link>
-      </Button>
+      <BackLink look="page" />
 
       {status === 'loading' && (
         <p className="text-sm text-[var(--github-text-secondary)] font-mono py-8 text-center" aria-busy="true">

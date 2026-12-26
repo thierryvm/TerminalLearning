@@ -12,7 +12,6 @@ import { localizePath } from './paths';
 
 const fr = {
   navAria: 'Navigation des parcours',
-  home: 'Accueil',
   allPaths: 'Tous les parcours',
   indexTitle: 'Parcours par métier',
   indexIntro:
@@ -60,7 +59,6 @@ export type PathsCopy = typeof fr;
 
 const en: PathsCopy = {
   navAria: 'Career paths navigation',
-  home: 'Home',
   allPaths: 'All paths',
   indexTitle: 'Career paths',
   indexIntro:

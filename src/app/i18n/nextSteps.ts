@@ -15,7 +15,6 @@ export type OsId = 'windows' | 'macos' | 'linux';
 export interface NextStepsCopy {
   seo: { title: string; description: string };
   navAria: string;
-  back: string;
   eyebrow: string;
   title: string;
   intro: string;
@@ -52,7 +51,6 @@ const fr: NextStepsCopy = {
       "Tu as pratiqué dans le simulateur : voici comment ouvrir le vrai terminal de ton ordinateur (Windows, macOS, Linux), tes cinq premières minutes sans risque, les différences qui comptent et où continuer gratuitement.",
   },
   navAria: 'Navigation de la page Et après',
-  back: 'Retour aux leçons',
   eyebrow: 'Et après ?',
   title: 'Passer au vrai terminal, sans stress',
   intro:
@@ -186,7 +184,6 @@ const en: NextStepsCopy = {
       'You have practised in the simulator: here is how to open the real terminal on your computer (Windows, macOS, Linux), your first five risk-free minutes, the differences that matter and where to carry on for free.',
   },
   navAria: 'What next page navigation',
-  back: 'Back to the lessons',
   eyebrow: 'What next?',
   title: 'Moving to the real terminal, stress-free',
   intro:
