@@ -80,17 +80,18 @@ describe('calculer', () => {
   const ID = 'calculer';
   const TOTAL = "awk -F';' '{ s += $4 } END { print s }' ventes.csv";
   const MEAN = "awk -F';' 'NR > 1 { s += $4 } END { print s / (NR - 1) }' ventes.csv";
+  const LINA = "awk -F';' '$2 == \"Lina\" { s += $4 } END { print s }' ventes.csv";
   it.each(UNIX)('accepts labels, printf and other names [%s]', (env) => {
-    expect(play(ID, env, ["cut -d';' -f4 ventes.csv | awk '{ s += $1 } END { print \"Total :\", s, \"euros\" }'", "awk -F';' 'NR > 1 { s += $4; n += 1 } END { printf \"%.2f\\n\", s / n }' ventes.csv", "tail -n +2 ventes.csv | awk -F';' '{ v[$2] = v[$2] + $4 } END { for (x in v) printf \"%s : %d\\n\", x, v[x] }'"]).index).toBe(3);
+    expect(play(ID, env, ["cut -d';' -f4 ventes.csv | awk '{ s += $1 } END { print \"Total :\", s, \"euros\" }'", LINA, "awk -F';' 'NR > 1 { s += $4; n += 1 } END { printf \"%.2f\\n\", s / n }' ventes.csv", "tail -n +2 ventes.csv | awk -F';' '{ v[$2] = v[$2] + $4 } END { for (x in v) printf \"%s : %d\\n\", x, v[x] }'"]).index).toBe(4);
   });
   it('accepts foreach and the whole Measure-Object in PowerShell', () => {
-    expect(play(ID, 'windows', ["Import-Csv ventes.csv -Delimiter ';' | Measure-Object montant -Sum", "Import-Csv ventes.csv -Delimiter ';' | measure montant -Average", "$v = Import-Csv ventes.csv -Delimiter ';'", 'foreach ($g in $v | Group-Object vendeur) { "$($g.Name) : $(($g.Group | Measure-Object montant -Sum).Sum)" }']).index).toBe(3);
+    expect(play(ID, 'windows', ["Import-Csv ventes.csv -Delimiter ';' | Measure-Object montant -Sum", "Import-Csv ventes.csv -Delimiter ';' | Where-Object vendeur -eq 'Lina' | Measure-Object montant -Sum", "Import-Csv ventes.csv -Delimiter ';' | measure montant -Average", "$v = Import-Csv ventes.csv -Delimiter ';'", 'foreach ($g in $v | Group-Object vendeur) { "$($g.Name) : $(($g.Group | Measure-Object montant -Sum).Sum)" }']).index).toBe(4);
   });
   it('refuses a typed figure, and explains the heading counted', () => {
     expect(play(ID, 'linux', ['echo 500']).index).toBe(0);
-    expect(play(ID, 'linux', [TOTAL, "awk -F';' '{ s += $4; n++ } END { print s / n }' ventes.csv"]).warn).toContain('6 au lieu de 5');
-    expect(play(ID, 'linux', [TOTAL, MEAN, "awk -F';' '{ v[$2] += $4 } END { for (x in v) print x, v[x] }' ventes.csv"]).warn).toContain('sautez la ligne de titre');
-    expect(play(ID, 'linux', [TOTAL, MEAN, "awk -F';' 'NR > 1 { v[$2]++ } END { for (x in v) print x, v[x] }' ventes.csv"]).warn).toContain('nombre de ventes');
+    expect(play(ID, 'linux', [TOTAL, LINA, "awk -F';' '{ s += $4; n++ } END { print s / n }' ventes.csv"]).warn).toContain('6 au lieu de 5');
+    expect(play(ID, 'linux', [TOTAL, LINA, MEAN, "awk -F';' '{ v[$2] += $4 } END { for (x in v) print x, v[x] }' ventes.csv"]).warn).toContain('sautez la ligne de titre');
+    expect(play(ID, 'linux', [TOTAL, LINA, MEAN, "awk -F';' 'NR > 1 { v[$2]++ } END { for (x in v) print x, v[x] }' ventes.csv"]).warn).toContain('nombre de ventes');
   });
 });
 

@@ -988,6 +988,10 @@ Alors on a installé le vrai serveur de connexion dans un coin, pour lire nos pr
 
 On les compte donc, sans noter qui ni quoi. Et comme Thierry ne lit pas les traces d'erreur, la page lui parle en français. Le jargon, lui, tient derrière un bouton « Copier pour Claude ».
 
+### La marche et le dossier manquant (26 décembre 2026)
+
+Le même soir, on a repris les restes. Trois exercices demandaient de sauter trop haut : ils ont reçu une première marche. Et le simulateur, qui parlait de `/etc/os-release` dans ses leçons, répondait ailleurs que `/etc` n'existait pas. Il existe maintenant, en petit, avec un `/root` qui ne s'ouvre pas.
+
 ---
 
 ## Épilogue ouvert
@@ -1003,4 +1007,4 @@ Ce journal continuera d'être écrit tant que le projet continue d'être constru
 ---
 
 *Terminal Learning est un projet open source, construit bénévolement en Belgique.*
-*Dernière mise à jour : 25 décembre 2026.*
+*Dernière mise à jour : 26 décembre 2026.*

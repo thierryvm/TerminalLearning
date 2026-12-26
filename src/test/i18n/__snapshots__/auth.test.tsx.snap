@@ -7,7 +7,7 @@ exports[`sign-in and help: every text has its English > leaves every French word
       "birthDate": "Ta date de naissance",
       "canLearn": "Tu peux apprendre sans compte.",
       "continueWithout": "Continuer sans compte",
-      "help": "Demandée une seule fois, pour savoir si un compte peut être créé. Elle n'est jamais envoyée à nos serveurs.",
+      "help": "Elle sert à savoir si un compte peut être créé et n'est jamais envoyée à nos serveurs. Elle peut t'être redemandée dans un nouvel onglet.",
       "invalidDate": "Cette date ne semble pas valide. Vérifie-la et réessaie.",
       "next": "Continuer",
       "nothingLostAfter": " — les leçons, le terminal, les exercices. Le compte ne sert qu'à retrouver ta progression sur un autre appareil.",

@@ -5,6 +5,20 @@
 
 ---
 
+## 🪜 26 December 2026 — Lower steps, and an /etc that exists
+
+*Lessons and terminal · following the full audit*
+
+**The challenge:** three exercises jumped straight from the theory to the hardest command. And `ls /etc` answered that the folder did not exist.
+
+**The decision:** conditions, calculations and special rights now open with a simpler first step. The Linux terminal shows a few real system files and keeps `/root` closed. The Mac only has its `hosts` file.
+
+**The impact:** you can look around before searching for the right command, as on a real machine.
+
+- The age screen no longer says "asked only once": the date may be asked again in a new tab.
+- Administrator panel: the two cards not wired yet now say so in plain words.
+- AI settings: while no key is saved, a line says that it has to be added on each device.
+
 ## ✉️ 26 December 2026 — Emails in our own name
 
 *Accounts · French and English*

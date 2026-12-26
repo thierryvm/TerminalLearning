@@ -988,6 +988,10 @@ So we set up the real sign-in server in a corner, to read our own emails. The li
 
 So we count them, without noting who or what. And as Thierry does not read error traces, the page speaks to him in French. The jargon stays behind a “Copy for Claude” button.
 
+### The step and the missing folder (26 December 2026)
+
+The same evening, we went back to what was left. Three exercises asked for too high a jump, so each got a first step. And the simulator, whose lessons spoke of `/etc/os-release`, answered elsewhere that `/etc` did not exist. It does now, in a small version, with a `/root` that stays shut.
+
 ---
 
 ## Open epilogue
@@ -1003,4 +1007,4 @@ This journal will keep being written as long as the project keeps being built. T
 ---
 
 *Terminal Learning is an open source project, built by volunteers in Belgium.*
-*Last updated: 25 December 2026.*
+*Last updated: 26 December 2026.*

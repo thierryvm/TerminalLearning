@@ -99,8 +99,8 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
   'permissions/chown': { all: ['ls -l Documents', 'sudo chown user Documents/rapport.txt'], windows: ['Get-ChildItem Documents', 'Get-Acl Documents/rapport.md'] },
   'permissions/sudo': { all: ['sudo whoami'], windows: ['whoami'] },
   'permissions/suid-sgid-sticky': {
-    all: ['find /usr -perm -4000', 'sudo chmod u-s /usr/local/bin/sauvegarde', 'find /usr -perm -4000'],
-    windows: ['icacls Documents/notes.txt', 'Get-Acl Documents/notes.txt', 'whoami'],
+    all: ['ls -l /usr/bin/sudo', 'find /usr -perm -4000', 'sudo chmod u-s /usr/local/bin/sauvegarde', 'find /usr -perm -4000'],
+    windows: ['Get-Service', 'icacls Documents/notes.txt', 'Get-Acl Documents/notes.txt', 'whoami'],
   },
   'permissions/security-permissions': {
     all: ['ls -la ~/.ssh', 'chmod 600 ~/.ssh/id_ed25519'],
@@ -147,8 +147,8 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
   'variables/path-variable': { all: ['echo $PATH'], windows: ['echo $env:PATH'] },
   'variables/shell-config': { linux: ['cat ~/.bashrc'], macos: ['cat ~/.zshrc'], windows: ['cat $PROFILE'] },
   'scripts/conditions': {
-    all: ["echo 'if [ -f sauvegarde.zip ]; then echo \"OK\"; else echo \"ABSENT\"; fi' > verifier.sh", 'bash verifier.sh', 'touch sauvegarde.zip', 'bash verifier.sh'],
-    windows: ["Set-Content verifier.ps1 'if (Test-Path sauvegarde.zip) { \"OK\" } else { \"ABSENT\" }'", '.\\verifier.ps1', 'New-Item sauvegarde.zip', '.\\verifier.ps1'],
+    all: ['if [ -f sauvegarde.zip ]; then echo "OK"; else echo "ABSENT"; fi', "echo 'if [ -f sauvegarde.zip ]; then echo \"OK\"; else echo \"ABSENT\"; fi' > verifier.sh", 'bash verifier.sh', 'touch sauvegarde.zip', 'bash verifier.sh'],
+    windows: ['if (Test-Path sauvegarde.zip) { "OK" } else { "ABSENT" }', "Set-Content verifier.ps1 'if (Test-Path sauvegarde.zip) { \"OK\" } else { \"ABSENT\" }'", '.\\verifier.ps1', 'New-Item sauvegarde.zip', '.\\verifier.ps1'],
   },
   'scripts/boucles': {
     all: ['for f in *.conf; do echo "Backup $f"; done', 'for f in *.conf; do cp "$f" "$f.bak"; done', 'for i in {1..4}; do mkdir "semaine-$i"; done'],
@@ -235,11 +235,13 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
   'donnees/calculer': {
     all: [
       "awk -F';' '{ total += $4 } END { print total }' ventes.csv",
+      "awk -F';' '$2 == \"Lina\" { total += $4 } END { print total }' ventes.csv",
       "awk -F';' 'NR > 1 { total += $4; n++ } END { print total / n }' ventes.csv",
       "awk -F';' 'NR > 1 { t[$2] += $4 } END { for (nom in t) print nom, t[nom] }' ventes.csv | sort",
     ],
     windows: [
       "$ventes = Import-Csv ventes.csv -Delimiter ';'; ($ventes | Measure-Object montant -Sum).Sum",
+      "($ventes | Where-Object vendeur -eq 'Lina' | Measure-Object montant -Sum).Sum",
       '($ventes | Measure-Object montant -Average).Average',
       '$ventes | Group-Object vendeur | ForEach-Object { "$($_.Name) $(($_.Group | Measure-Object montant -Sum).Sum)" }',
     ],
