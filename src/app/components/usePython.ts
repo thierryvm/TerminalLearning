@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { createPythonRunner, type PythonRunner } from '@/lib/python/runner';
+import { errorName } from '@/lib/failures/errorName';
+import { reportFailure } from '@/lib/failures/report';
+import { createPythonRunner, type PythonRunner, type PythonTrouble } from '@/lib/python/runner';
 import type { PythonResult } from '@/lib/python/types';
 import { processCommand, type CommandOutput, type TerminalEnv, type TerminalState } from '../data/terminalEngine';
 
 /** A line that starts Python again and again: `for i in …; do python3 x.py; done`. */
 const MAX_PROGRAMS = 30;
+
+const tell = (trouble: PythonTrouble, detail?: string) => reportFailure('python', trouble, detail);
 
 /** Runs a line that stopped at a Python program: the program, then the line again with what it gave. */
 export function usePython(env: TerminalEnv, onDone: (line: string, result: CommandOutput) => void) {
@@ -23,7 +27,7 @@ export function usePython(env: TerminalEnv, onDone: (line: string, result: Comma
   const start = useCallback(async (line: string, state: TerminalState, first: CommandOutput) => {
     const me = Symbol(line);
     current.current = me;
-    runner.current ??= createPythonRunner();
+    runner.current ??= createPythonRunner(tell);
     const programs: PythonResult[] = [];
     let result = first;
     while (result.python && programs.length < MAX_PROGRAMS) {
@@ -33,7 +37,8 @@ export function usePython(env: TerminalEnv, onDone: (line: string, result: Comma
       programs.push(given);
       try {
         result = processCommand(state, line, env, programs);
-      } catch {
+      } catch (error) {
+        tell('not_resumed', errorName(error));
         // Whatever the program left behind, the learner gets the prompt back.
         result = { newState: state, status: 1, lines: [{ text: 'Ce que ce programme a laissé n\'a pas pu être repris dans le terminal : vos fichiers n\'ont pas changé.', type: 'info' }] };
         break;

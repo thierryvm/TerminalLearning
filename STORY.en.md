@@ -978,6 +978,12 @@ Thierry kept saying that a teacher should manage without writing to us. We had t
 
 The page was simple. The rest was less so: a link that reopens an account also interests someone who is not its owner. So it only opens where it was asked for, and it explains why when it refuses.
 
+### The silent failures (25 December 2026)
+
+“When there is an error, it comes up, simply.” Thierry was talking about Python, still brand new, and about the Linux machine that is coming. We looked: the terminal caught its own failures so politely that nobody else knew anything about them.
+
+So we count them, without noting who or what. And as Thierry does not read error traces, the page speaks to him in French. The jargon stays behind a “Copy for Claude” button.
+
 ---
 
 ## Open epilogue

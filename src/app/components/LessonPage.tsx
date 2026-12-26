@@ -33,6 +33,7 @@ import { TerminalHead } from './lesson/TerminalHead';
 import { useLessonTerminal } from '../hooks/useLessonTerminal';
 import { forgetLessonWork, writeLessonWork, type StepHelp, type TerminalScreen } from '../lib/lessonWork';
 import { TerminalEmulator, type CommandDetail } from './TerminalEmulator';
+import { BackLink } from './BackLink';
 import { Button } from './ui/button';
 import { AiTutorPanel, isAiTutorEnabled } from './ai/AiTutorPanel';
 import { buildLessonContent } from '../data/lessonContext';
@@ -121,8 +122,8 @@ function LessonNav({
   );
 }
 
-// The bar above every lesson, open or in preview: the way back to the dashboard,
-// where the lesson sits, and its rank in the module. `children` holds the extras
+// The bar above every lesson, open or in preview: the way back to the page before,
+// the dashboard, where the lesson sits, and its rank in the module. `children` holds the extras
 // (done mark, mobile Contenu/Terminal toggle).
 function LessonTopBar({ mod, lesson, lessonIndex, children }: {
   mod: Module;
@@ -144,19 +145,20 @@ function LessonTopBar({ mod, lesson, lessonIndex, children }: {
   return (
     <div className="shrink-0 min-h-14 border-b border-[var(--github-border-primary)] bg-[var(--github-border-secondary)] px-3 sm:px-4 py-2 lg:py-3 flex items-center gap-2 sm:gap-3">
       {chrome && <MenuButton onClick={chrome.openMenu} news={chrome.news} />}
+      <BackLink look="lesson" />
+      <div className="text-[var(--github-border-primary)] max-lg:hidden" aria-hidden="true">|</div>
       <Button
         type="button"
         variant="nav-link"
         size="tl-nav-inline"
         onClick={() => navigate(to('/app'))}
         aria-label={t.dashboardAria}
-        className={chrome ? 'max-lg:hidden -ml-2' : '-ml-2'}
+        className={chrome ? 'max-lg:hidden' : 'max-sm:hidden'}
       >
-        <ChevronLeft className="size-4" aria-hidden="true" />
-        <span className="hidden sm:inline">{t.dashboard}</span>
+        <span>{t.dashboard}</span>
       </Button>
 
-      {/* Hidden on a phone, where the back arrow stands alone. */}
+      {/* Hidden on a phone, where the back arrow and the title stand alone. */}
       <div className="text-[var(--github-border-primary)] hidden sm:block">/</div>
       <span className="text-[var(--github-text-secondary)] text-sm hidden sm:inline">{mod.title}</span>
       <div className="text-[var(--github-border-primary)] hidden sm:block">/</div>

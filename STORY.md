@@ -978,6 +978,12 @@ Thierry répétait qu'un professeur devait s'en sortir sans lui écrire. On avai
 
 La page était simple. Le reste l'était moins : un lien qui rouvre un compte intéresse aussi celui qui n'en est pas le propriétaire. Il ne s'ouvre donc que là où on l'a demandé, et il l'explique quand il refuse.
 
+### Les pannes muettes (25 décembre 2026)
+
+« Quand il y a une erreur, elle remonte, tout simplement. » Thierry parlait de Python, encore tout neuf, et de la machine Linux qui arrive. On a regardé : le terminal rattrapait si poliment ses pannes que personne d'autre n'en savait rien.
+
+On les compte donc, sans noter qui ni quoi. Et comme Thierry ne lit pas les traces d'erreur, la page lui parle en français. Le jargon, lui, tient derrière un bouton « Copier pour Claude ».
+
 ---
 
 ## Épilogue ouvert

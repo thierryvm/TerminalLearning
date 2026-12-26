@@ -12,7 +12,6 @@ export const REELS_PATH = '/reels';
 export interface ReelsCopy {
   seo: { title: string; description: string };
   navAria: string;
-  back: string;
   eyebrow: string;
   title: string;
   intro: string;
@@ -35,7 +34,6 @@ const fr: ReelsCopy = {
       'Les astuces de terminal vues sur Instagram, chacune avec sa leçon et un terminal pour l’essayer dans le navigateur. Gratuit, sans inscription.',
   },
   navAria: 'Navigation de la page des reels',
-  back: 'Accueil',
   eyebrow: 'Tu viens d’Instagram ?',
   title: 'L’astuce du reel, à toi de la taper',
   intro: 'Un terminal t’attend dans ton navigateur. C’est une simulation : tu peux te tromper, ton ordinateur ne risque rien.',
@@ -88,7 +86,6 @@ const en: ReelsCopy = {
       'The terminal tips seen on Instagram, each with its lesson and a terminal to try it in your browser. Free, no sign-up.',
   },
   navAria: 'Reels page navigation',
-  back: 'Home',
   eyebrow: 'Coming from Instagram?',
   title: 'The tip from the reel, now type it yourself',
   intro: 'A terminal is waiting in your browser. It is a simulation: you can make mistakes, your computer is safe.',

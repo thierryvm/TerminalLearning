@@ -15,6 +15,26 @@
 
 **La limite :** aucun filtre n'arrête tout. Ce sont d'abord les consignes du tuteur qui le font refuser, et il ne peut rien faire dans le compte d'un élève.
 
+## 🩹 26 décembre 2026 — Les pannes remontent toutes seules
+
+*Python · espace admin · vie privée · français et anglais*
+
+**Le défi :** Python tourne dans le navigateur de chacun. Quand il ne se chargeait pas, l'élève voyait un message, et nous, rien. Personne n'écrit pour signaler une panne : on relance, ou on s'en va.
+
+**La décision :** la page compte maintenant ces pannes elle-même, pour tout le monde, avec ou sans compte. Elle note le jour, la page, le navigateur, le système et le type d'erreur. Jamais qui, ni ce qui a été tapé. L'espace admin les affiche en mots simples : ce qui a cassé, si c'est grave, où, combien de fois.
+
+**L'impact :** un bouton copie le détail technique, prêt à servir pour la correction. Le même journal est prêt pour la machine Linux, à relier ensuite. La page de confidentialité dit ce qui est compté. En l'essayant, on a trouvé un premier défaut : quand le téléchargement de Python échouait, l'élève attendait 90 secondes avant de le savoir. Il est prévenu tout de suite.
+
+## ↩️ 25 décembre 2026 — « Retour » ramène à la page d'avant
+
+*Navigation · ordinateur et téléphone · français et anglais*
+
+**Le défi :** « Mes signalements » n'avait aucun bouton pour revenir en arrière. Ailleurs, « Retour » menait au tableau de bord ou à l'accueil, même quand on venait d'une autre page.
+
+**La décision :** un seul « Retour », le même partout. Il ramène à la page qu'on vient de quitter, d'un seul pas, à l'endroit où on l'avait laissée. Sur téléphone, il reste en haut de l'écran, à côté du menu. Si la page a été ouverte directement, depuis un e-mail par exemple, il mène à la page juste au-dessus. Et le menu du téléphone se referme quand on y choisit une page.
+
+**L'impact :** plus de page sans issue. Un test lit la liste des pages et refuse celle qui n'a pas son « Retour ».
+
 ## 🔧 25 décembre 2026 — Trois pannes à réparer sur un vrai Linux
 
 *La machine · administration système · français et anglais*
