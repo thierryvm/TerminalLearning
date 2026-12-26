@@ -17,6 +17,20 @@
 
 **La limite :** la leçon le dit clairement, le terminal ne prouve pas qu'un PC est redevenu propre. Seule une réinstallation le remet à neuf.
 
+## 🪜 26 décembre 2026 — Des marches moins hautes, et un /etc qui existe
+
+*Leçons et terminal · suite de l'audit complet*
+
+**Le défi :** trois exercices passaient d'un coup de la théorie à la commande la plus difficile. Et `ls /etc` répondait que le dossier n'existait pas.
+
+**La décision :** les conditions, les calculs et les droits spéciaux commencent par une première étape plus simple. Le terminal Linux montre quelques vrais fichiers système et garde `/root` fermé. Le Mac n'a que son fichier `hosts`.
+
+**L'impact :** on peut regarder autour de soi avant de chercher la bonne commande, comme sur une vraie machine.
+
+- L’écran de l’âge ne dit plus « demandée une seule fois » : la date peut être redemandée dans un nouvel onglet.
+- Panneau administrateur : les deux cartes pas encore branchées le disent en clair.
+- Paramètres IA : tant qu’aucune clé n’est enregistrée, une phrase dit qu’elle se pose sur chaque appareil.
+
 ## ✉️ 26 décembre 2026 — Des e-mails à notre nom
 
 *Comptes · français et anglais*

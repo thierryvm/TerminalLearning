@@ -2512,6 +2512,10 @@ const STEP_FEEDBACK: Entry[] = [
     '`-d` looks for a folder. For a file, the theory gives another letter.',
   ],
   [
+    'Les deux réponses sont inversées : `OK` quand le fichier existe, `ABSENT` quand il n\'existe pas.',
+    'The two answers are swapped: `OK` when the file exists, `ABSENT` when it does not.',
+  ],
+  [
     'Le chemin entier s\'affiche. Dans un texte, le nom seul demande une écriture spéciale : `$($f.Name)`.',
     'The whole path shows. Inside a text, the name alone needs a special form: `$($f.Name)`.',
   ],

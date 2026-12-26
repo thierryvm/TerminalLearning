@@ -988,6 +988,10 @@ Alors on a installé le vrai serveur de connexion dans un coin, pour lire nos pr
 
 On les compte donc, sans noter qui ni quoi. Et comme Thierry ne lit pas les traces d'erreur, la page lui parle en français. Le jargon, lui, tient derrière un bouton « Copier pour Claude ».
 
+### La marche et le dossier manquant (26 décembre 2026)
+
+Le même soir, on a repris les restes. Trois exercices demandaient de sauter trop haut : ils ont reçu une première marche. Et le simulateur, qui parlait de `/etc/os-release` dans ses leçons, répondait ailleurs que `/etc` n'existait pas. Il existe maintenant, en petit, avec un `/root` qui ne s'ouvre pas.
+
 ### Le jour où ça arrive (26 décembre 2026)
 
 « On a une leçon pour savoir quoi faire si on est hacké ? » Non. On avait appris à attaquer, à enquêter, à verrouiller. Personne n'avait pensé à celui qui regarde sa souris bouger toute seule.

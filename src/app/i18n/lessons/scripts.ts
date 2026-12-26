@@ -72,9 +72,14 @@ export const SCRIPTS_EN: ModuleBody = {
         hint: 'The theory writes and tests an almost identical script, for a folder. Yours looks for a file.',
         steps: [
           {
+            instruction: 'First ask the terminal the question, with no file: it shows `OK` if `sauvegarde.zip` exists, `ABSENT` otherwise.',
+            hint: 'The question between square brackets, the one that looks for a file, then the two answers. It all fits on one line.',
+            hintByEnv: { windows: 'The question between parentheses, then each answer between curly braces. It all fits on one line.' },
+          },
+          {
             instruction: 'Write the script `verifier.sh`. If the file `sauvegarde.zip` exists, it shows `OK`. Otherwise, it shows `ABSENT`.',
             instructionByEnv: { windows: 'Write the script `verifier.ps1`. If the file `sauvegarde.zip` exists, it shows `OK`. Otherwise, it shows `ABSENT`.' },
-            hint: 'A single line is enough: the question, the yes answer, the no answer. Put it between single quotes, and send it to the file.',
+            hint: 'The line you just tried, or nearly: put it between single quotes, and send it to the file.',
           },
           {
             instruction: 'Run your script. The backup is not there: it must answer `ABSENT`.',

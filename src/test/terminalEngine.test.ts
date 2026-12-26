@@ -1961,7 +1961,7 @@ describe('mv', () => {
 
 describe('Windows paths in PowerShell', () => {
   const run = (env: 'linux' | 'windows', ...cmds: string[]) => {
-    let state = createInitialState();
+    let state = createInitialState(env);
     let lines: string[] = [];
     for (const c of cmds) {
       const r = processCommand(state, c, env);
@@ -2007,7 +2007,7 @@ describe('Windows paths in PowerShell', () => {
     expect(run('windows', 'ls -Name C:\\')).toEqual(['tmp', 'Users']);
     expect(run('windows', 'cd \\', 'cd users', 'pwd')).toEqual(['C:\\Users']);
     expect(getTabCompletions('cd C:\\U', createInitialState(), 'windows')).toEqual(['cd C:\\Users\\']);
-    expect(run('linux', 'ls /')).toEqual(['home  tmp']);
+    expect(run('linux', 'ls /')).toEqual(['etc  home  root  tmp']);
   });
 
   it('Copy-Item and Move-Item read -Path / -Destination in any order', () => {

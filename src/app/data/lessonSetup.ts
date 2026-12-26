@@ -13,6 +13,7 @@
  * A setup is a pure function of the initial state, plus a one-line note shown
  * in the terminal welcome message so the learner knows what is already there.
  */
+import { OS_RELEASE } from './commands/baseSystem';
 import type { DirectoryNode, FSNode, GitCommit, GitState, TerminalEnv, TerminalState } from './commands/types';
 import { dotGit, syncGit } from './commands/git';
 import { processesOf } from './commands/processes';
@@ -488,21 +489,6 @@ export const PASSWD_LINES = [
   'user:x:1000:1000:user:/home/user:/bin/bash',
   'alice:x:1001:1001:Alice:/home/alice:/bin/bash',
   'deploy:x:1002:1002::/home/deploy:/bin/bash',
-];
-const OS_RELEASE = [
-  'PRETTY_NAME="Ubuntu 24.04.5 LTS"',
-  'NAME="Ubuntu"',
-  'VERSION_ID="24.04"',
-  'VERSION="24.04.5 LTS (Noble Numbat)"',
-  'VERSION_CODENAME=noble',
-  'ID=ubuntu',
-  'ID_LIKE=debian',
-  'HOME_URL="https://www.ubuntu.com/"',
-  'SUPPORT_URL="https://help.ubuntu.com/"',
-  'BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"',
-  'PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"',
-  'UBUNTU_CODENAME=noble',
-  'LOGO=ubuntu-logo',
 ];
 
 /** /etc/os-release, which says which Linux this is. */
