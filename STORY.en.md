@@ -1010,6 +1010,12 @@ The first reflex would have been to add help on the page. The real answer was el
 
 That left cheating. “It has to be earned.” So each outage has three versions, drawn at random. The machine had to go through forty repairs, good and bad, before we were sure that it judges fairly. A clever learner will always find the outages in the code of the page. If they can read it, they may have already won.
 
+### The sentence that was too good (26 December 2026)
+
+“No personal data is collected.” We liked that sentence. Thierry asked for solid texts, and suggested checking them with Publiable, a tool of Thierry's own making. The tool answered that a site always receives the IP address of its visitors.
+
+It was right and we were wrong. We corrected the sentence, and took the “GDPR Compliant” badge off the home page: we can say what we do, not give ourselves the grade.
+
 ---
 
 ## Open epilogue

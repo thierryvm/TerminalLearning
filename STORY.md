@@ -1010,6 +1010,12 @@ Le premier réflexe aurait été d'ajouter de l'aide sur la page. La vraie répo
 
 Restait la triche. « Ça doit se mériter. » Chaque panne a donc trois versions, tirées au hasard. La machine a dû en réparer quarante, bien ou mal, pour qu'on soit sûrs qu'elle juge juste. Un élève malin trouvera toujours les pannes dans le code de la page. S'il sait le lire, il a peut-être déjà gagné.
 
+### La phrase trop belle (26 décembre 2026)
+
+« Aucune donnée personnelle n'est collectée. » On aimait bien cette phrase. Thierry a demandé des textes solides, et proposé de les contrôler avec Publiable, un outil de sa création. L'outil a répondu qu'un site reçoit toujours l'adresse IP de ses visiteurs.
+
+Il avait raison contre nous. On a corrigé la phrase, et retiré de l'accueil le badge « Conforme RGPD » : on peut dire ce qu'on fait, pas se donner la note.
+
 ---
 
 ## Épilogue ouvert

@@ -396,7 +396,7 @@ Absolute beginners. No prior terminal experience required. The curriculum starts
 Yes. The app is fully responsive and works on phones and tablets.
 
 **Is cloud sync available?**
-Yes, optionally. Sign in with email, GitHub or Google to sync progress across devices. Fully GDPR compliant.
+Yes, optionally. Sign in with email, GitHub or Google to sync progress across devices. How your data is used: https://terminallearning.dev/en/privacy
 
 **Is there an AI tutor?**
 Yes, optional and BYOK (Bring Your Own Key). For users aged 18 or over: bring your own OpenRouter or Anthropic API key — it stays on your device (localStorage, or encrypted IndexedDB with a passphrase) and never transits any Terminal Learning server. The tutor is grounded in the current lesson context and refuses requests that try to bypass that scope.
