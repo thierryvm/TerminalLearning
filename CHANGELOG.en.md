@@ -11,7 +11,7 @@
 
 **The challenge:** the Linux machine stays open while you read a lesson. If its screen ever gave in to an attack, it could take the keyboard for a few seconds. Nobody has managed it, but an access key deserves better than “nobody has managed it”.
 
-**The decision:** while the machine runs, the tutor's key and its passphrase cannot be typed. The site says why and offers to close the machine.
+**The decision:** while the machine runs, the tutor's key and its passphrase cannot be typed. The site says why and offers to close the machine. The page of the machine also warns you before the start.
 
 **The impact:** your key is never typed while the machine is open. Nothing closes without you. The password of the account was already typed on a page where the machine is closed.
 
