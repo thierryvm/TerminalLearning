@@ -1,5 +1,5 @@
 import { stripComment } from '@/app/data/commands/shellSyntax';
-import { useState, useCallback, useLayoutEffect, useMemo, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useState, useCallback, useEffect, useLayoutEffect, useMemo, useRef, type CSSProperties, type ReactNode } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import {
   ChevronLeft, ChevronRight, CheckCircle2, Terminal,
@@ -15,6 +15,7 @@ import { useEnvironment } from '../context/EnvironmentContext';
 import { useLessonSEO } from '../hooks/useLessonSEO';
 import { setFreeAccess } from '../lib/freeAccess';
 import { terminalAccount } from '../../lib/username';
+import { rememberReels } from '../../lib/signUpSource';
 import { showAccount, withAccount } from '../data/commands/account';
 import { useLessonLook } from '../hooks/useLessonLook';
 import { KeepLook } from './lesson/KeepLook';
@@ -703,6 +704,9 @@ export function LessonPage() {
     [frenchLesson, language, moduleId],
   );
 
+  const fromReel = opensFromReel(moduleId, lessonId, search);
+  useEffect(() => { if (fromReel) rememberReels(); }, [fromReel]);
+
   const movedTo = currentLessonKey(`${moduleId}/${lessonId}`);
   if (movedTo !== `${moduleId}/${lessonId}`) return <Navigate to={to(`/app/learn/${movedTo}`)} replace />;
 
@@ -729,7 +733,7 @@ export function LessonPage() {
   // The English lesson is loaded on demand: wait for it rather than flash the French one.
   if (!mod || !lesson) return <PageLoader />;
 
-  if (!isModuleUnlocked(moduleId) && !opensFromReel(moduleId, lessonId, search)) {
+  if (!isModuleUnlocked(moduleId) && !fromReel) {
     return <LockedLessonPreview mod={mod} lesson={lesson} moduleId={moduleId} lessonId={lessonId} />;
   }
 

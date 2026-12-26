@@ -9,6 +9,7 @@ import { MemoryRouter, Routes, Route, useLocation } from 'react-router';
 import { LessonPage } from '../app/components/LessonPage';
 import { FREE_ACCESS_KEY, setFreeAccess, useFreeAccess } from '../app/lib/freeAccess';
 import { getLessonById } from '../app/data/curriculum';
+import { forgetReels, returnSearch } from '../lib/signUpSource';
 
 let unlocked = (id: string) => id === 'navigation';
 
@@ -77,8 +78,12 @@ describe('locked lesson preview', () => {
     expect(screen.getAllByLabelText('Commande terminal').length).toBeGreaterThan(0);
     expect(localStorage.getItem(FREE_ACCESS_KEY)).toBeNull();
     tip.unmount();
+    // Counted if the visitor then signs up from another page.
+    expect(returnSearch('')).toBe('?from=reels');
+    forgetReels();
     open('/app/learn/lecture/cat?from=reels');
     expect(screen.getByText('Tu lis cette leçon en aperçu.')).toBeInTheDocument();
+    expect(returnSearch('')).toBe('');
   });
 
   it('resumes the guided path at the first lesson not done in an open module', () => {

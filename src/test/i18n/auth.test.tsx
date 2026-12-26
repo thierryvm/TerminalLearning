@@ -23,7 +23,7 @@ vi.mock('../../lib/supabase', () => ({
 const auth = vi.hoisted(() => ({ session: null as unknown, user: null as unknown, initialized: true }));
 vi.mock('../../app/context/AuthContext', () => ({ useAuth: () => auth }));
 const countProviderSignUp = vi.hoisted(() => vi.fn());
-vi.mock('@/lib/signUpSource', () => ({ countProviderSignUp, countEmailSignUp: vi.fn() }));
+vi.mock('@/lib/signUpSource', async (original) => ({ ...(await original<object>()), countProviderSignUp }));
 vi.mock('@/lib/hooks/useUserRole', () => ({ useUserRole: () => ({ role: 'student', loading: false }) }));
 const submitTicket = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/support/submitTicket', async (original) => ({
@@ -241,6 +241,11 @@ describe('return from GitHub or Google', () => {
     callback();
     expect(await landed()).toBe('/app/learn/lecture/grep?from=reels');
     expect(countProviderSignUp).toHaveBeenCalledExactlyOnceWith(user, '/app/learn/lecture/grep?from=reels');
+    cleanup();
+    // Elsewhere the mark was only for the count: it leaves the address.
+    setReturnTo('/app/profile?from=reels');
+    callback();
+    expect(await landed()).toBe('/app/profile');
     cleanup();
     countProviderSignUp.mockClear();
     render(<MemoryRouter><SignInReturn linkLanguage="fr" /></MemoryRouter>);

@@ -14,6 +14,7 @@ import { localizePath } from '../../i18n/paths';
 import { consumeReturnTo } from '../../../lib/auth/returnToStorage';
 import { authMessage, emailSchema, passwordProblem } from '../../../lib/auth/authMessages';
 import { rememberEmailReturn } from '../../../lib/auth/emailReturn';
+import { withoutReelMark } from '../../data/reelTips';
 import { countEmailSignUp } from '../../../lib/signUpSource';
 
 interface LoginModalProps {
@@ -164,7 +165,7 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
       const back = consumeReturnTo();
       const language = consumeReturnLanguage();
       handleClose();
-      if (back) window.location.assign(localizePath(back, language));
+      if (back) window.location.assign(localizePath(withoutReelMark(back), language));
     }
   };
 

@@ -6,6 +6,7 @@ import { defaultRouteForRole } from '@/lib/auth/defaultRouteForRole';
 import { isAgeVerified } from '@/lib/auth/ageGate';
 import { stampAgeConfirmation } from '@/lib/auth/stampAgeConfirmation';
 import { countProviderSignUp } from '@/lib/signUpSource';
+import { withoutReelMark } from '../../data/reelTips';
 import type { UserRole } from '../../types/database';
 import { AUTH_COPY } from '../../i18n/auth';
 import type { Locale } from '../../i18n/locale';
@@ -120,7 +121,7 @@ export function SignInReturn({ linkLanguage }: { linkLanguage?: Locale }) {
 
         // 1. Explicit returnTo (user came from a gated route) takes priority.
         if (stored !== null) {
-          safeNavigate(stored);
+          safeNavigate(withoutReelMark(stored));
           return;
         }
 

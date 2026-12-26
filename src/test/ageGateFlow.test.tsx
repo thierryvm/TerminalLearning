@@ -16,7 +16,7 @@ const mockSignUp = vi.fn().mockResolvedValue({ error: null });
 const mockSignInWithPassword = vi.fn().mockResolvedValue({ error: null });
 const mockSignInWithOAuth = vi.fn().mockResolvedValue({ error: null });
 const countEmailSignUp = vi.hoisted(() => vi.fn());
-vi.mock('../lib/signUpSource', () => ({ countEmailSignUp }));
+vi.mock('../lib/signUpSource', async (original) => ({ ...(await original<object>()), countEmailSignUp }));
 
 vi.mock('../lib/supabase', () => ({
   supabase: {

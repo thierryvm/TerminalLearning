@@ -14,6 +14,6 @@
 
 **Limites :**
 
-- C'est un minimum : quelqu'un qui voit une vidéo et revient plus tard par Google n'est pas compté, ni une connexion Google ou GitHub lancée depuis l'accueil plutôt que depuis une leçon.
+- C'est un minimum : quelqu'un qui voit une vidéo et revient plus tard par Google n'est pas compté, ni une connexion Google ou GitHub lancée depuis l'accueil plutôt que depuis l'application.
 - Une inscription par e-mail est comptée à l'envoi du formulaire, avant la confirmation de l'adresse.
 - N'importe qui peut appeler la fonction et gonfler le nombre. Il est indicatif, et l'affichage ne dépasse jamais le nombre de comptes créés dans la semaine.

@@ -17,10 +17,13 @@ export function rememberReels(): void {
   cameFromReels = true;
 }
 
+/** The next learner of this tab did not come from there. */
+export function forgetReels(): void {
+  cameFromReels = false;
+}
+
 /** The query of the page to come back to after signing in. */
 export function returnSearch(search: string): string {
-  // The lesson of a tip opened or reloaded on its own.
-  if (search === MARK) cameFromReels = true;
   return search || (cameFromReels && !isAnalyticsOff() ? MARK : '');
 }
 

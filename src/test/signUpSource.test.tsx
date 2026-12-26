@@ -71,9 +71,12 @@ describe('sign-up by e-mail', () => {
 describe('sign-up with Google or GitHub', () => {
   it('takes the origin along in the page to come back to, and keeps another query as it is', () => {
     expect(source.returnSearch('')).toBe('');
-    expect(source.returnSearch('?from=reels')).toBe('?from=reels');
+    source.rememberReels();
     expect(source.returnSearch('')).toBe('?from=reels');
     expect(source.returnSearch('?code=0a1b2c3d4e5f')).toBe('?code=0a1b2c3d4e5f');
+    // Signed out: the next learner of this tab starts afresh.
+    source.forgetReels();
+    expect(source.returnSearch('')).toBe('');
   });
 
   it('leaves no mark when the measurement is refused, nor in what waits for a confirmation email', async () => {

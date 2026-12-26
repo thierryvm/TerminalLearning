@@ -29,6 +29,7 @@ import { requestExamPass, type ExamPassOutcome } from '@/lib/verify/requestExamP
 import { replayRun, startOf } from '@/lib/verify/replayExam';
 import { REPLAY_LIMITS } from '@/lib/verify/replayExercise';
 import { setReturnTo } from '@/lib/auth/returnToStorage';
+import { returnSearch } from '@/lib/signUpSource';
 import { rememberReturnLanguage } from '@/app/i18n/returnLanguage';
 import { EXAM_COPY } from '@/app/i18n/exams';
 import { useLocale } from '@/app/i18n/locale';
@@ -230,7 +231,7 @@ function LevelExam({ exam }: { exam: Exam }) {
   };
 
   const signIn = () => {
-    setReturnTo(frenchPath(location.pathname));
+    setReturnTo(frenchPath(location.pathname) + returnSearch(''));
     rememberReturnLanguage(locale);
     navigate(`${localizePath('/', locale)}?login=open`);
   };

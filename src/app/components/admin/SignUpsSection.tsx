@@ -22,7 +22,7 @@ export function SignUpsSection() {
         <p role={failed ? 'alert' : undefined} className="text-sm text-[var(--github-text-secondary)]">{failed ? t.failed : t.loading}</p>
       ) : (
         <>
-          <Table scrollLabel={t.title}>
+          <Table scrollLabel={t.table}>
             <TableHeader>
               <TableRow>
                 <TableHead scope="col">{t.week}</TableHead>
@@ -33,10 +33,10 @@ export function SignUpsSection() {
             <TableBody>
               {weeks.map(({ week, accounts, from_reels }, index) => (
                 <TableRow key={week}>
-                  <TableCell className="whitespace-normal">
+                  <TableHead scope="row" className="text-sm font-normal whitespace-normal text-[var(--github-text-primary)]">
                     {t.weekOf(day(week))}
                     {index === 0 && <span className="text-[var(--github-text-secondary)]"> ({t.thisWeek})</span>}
-                  </TableCell>
+                  </TableHead>
                   <TableCell className="text-right font-mono">{accounts}</TableCell>
                   <TableCell className="text-right whitespace-normal">
                     {from_reels === null

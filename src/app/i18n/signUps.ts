@@ -6,6 +6,8 @@ export interface SignUpsCopy {
   intro: string;
   loading: string;
   failed: string;
+  /** Name of the table for a screen reader. */
+  table: string;
   week: string;
   /** `date`: the Monday. */
   weekOf: (date: string) => string;
@@ -22,6 +24,7 @@ export const SIGN_UPS_COPY: Record<Locale, SignUpsCopy> = {
     intro: 'Comptes créés chaque semaine, et combien viennent de la page du lien Instagram (/reels).',
     loading: 'Chargement…',
     failed: 'Les inscriptions n\'ont pas pu être lues. Réessaie dans un instant.',
+    table: 'Inscriptions par semaine',
     week: 'Semaine',
     weekOf: (date) => `Du ${date}`,
     thisWeek: 'en cours',
@@ -35,6 +38,7 @@ export const SIGN_UPS_COPY: Record<Locale, SignUpsCopy> = {
     intro: 'Accounts created each week, and how many came from the page behind the Instagram link (/reels).',
     loading: 'Loading…',
     failed: 'The sign-ups could not be read. Try again in a moment.',
+    table: 'Sign-ups per week',
     week: 'Week',
     weekOf: (date) => `From ${date}`,
     thisWeek: 'in progress',

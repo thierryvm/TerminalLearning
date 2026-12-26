@@ -30,6 +30,7 @@ vi.mock('../lib/supabase', () => ({
 import { AuthProvider } from '../app/context/AuthContext';
 import { CAREER_PATH_KEY } from '../app/lib/careerPathChoice';
 import { LOOK_KEY, keepLook } from '../app/lib/terminalLook';
+import { rememberReels, returnSearch } from '../lib/signUpSource';
 
 beforeEach(() => {
   clearAi.mockClear();
@@ -67,6 +68,13 @@ describe('AuthContext — SIGNED_OUT from the auth listener', () => {
     keepLook('linux', { vars: { PS1: 'moi > ' } });
     listener('SIGNED_OUT', null);
     await waitFor(() => expect(localStorage.getItem(LOOK_KEY)).toBeNull());
+  });
+
+  it('forgets that the previous learner came from the Instagram tips', async () => {
+    const listener = await mountAndGetListener();
+    rememberReels();
+    listener('SIGNED_OUT', null);
+    await waitFor(() => expect(returnSearch('')).toBe(''));
   });
 
   it('leaves the AI data alone on other events', async () => {
