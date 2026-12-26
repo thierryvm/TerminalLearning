@@ -90,19 +90,12 @@ describe('locked lesson preview', () => {
     expect(screen.getByTestId('where').textContent).toBe('/app/learn/navigation/orientation');
   });
 
-  it('resumes at a lesson that opens something, before one added to a finished module', () => {
+  it('resumes after a finished module, even if a lesson was added to it', () => {
     navigationEarned = true;
-    const resume = () => {
-      const view = open('/app/learn/lecture/cat');
-      fireEvent.click(screen.getByRole('button', { name: 'Reprendre le parcours guidé' }));
-      const where = screen.getByTestId('where').textContent;
-      view.unmount();
-      return where;
-    };
-    // Nothing else is open: the added lesson, rather than nowhere.
-    expect(resume()).toBe('/app/learn/navigation/orientation');
     unlocked = (id: string) => id === 'navigation' || id === 'fichiers';
-    expect(resume()).toBe('/app/learn/fichiers/mkdir');
+    open('/app/learn/lecture/cat');
+    fireEvent.click(screen.getByRole('button', { name: 'Reprendre le parcours guidé' }));
+    expect(screen.getByTestId('where').textContent).toBe('/app/learn/fichiers/mkdir');
   });
 
   it('turns free access on', () => {

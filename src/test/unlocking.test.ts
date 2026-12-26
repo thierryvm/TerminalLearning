@@ -176,9 +176,9 @@ describe('unlocking logic', () => {
 
   // @thierry, 21 December 2026: what was open once stays open.
   describe('a lesson added to a finished module', () => {
-    // Every module as it was released (26 December 2026 for the first ones). A
-    // new module is added there; one already there never changes: it is what
-    // learners had done to open the next modules.
+    // What learners had done to open the next modules: the modules as they were
+    // on 26 December 2026, then each new one as released. An entry can still
+    // change while no module online asks for it: nobody opened one through it.
     const released: Record<string, { prerequisites: string[]; lessons: string[] }> = releasedModules;
 
     it.each(curriculum.filter((m) => m.id in released).map((m) => [m.id]))(

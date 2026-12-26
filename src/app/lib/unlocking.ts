@@ -14,9 +14,9 @@ import type { Module } from '../data/curriculum';
  * prerequisite module later gains a new lesson and drops below 100%. Without
  * this, inserting a lesson into an early module (e.g. `command-anatomy` added
  * to Navigation) retroactively re-locks every downstream module for existing
- * users who had already progressed — a trust-breaking regression. The strict
- * 100%-of-prerequisites gate is preserved for modules the learner has NOT yet
- * touched, so the pedagogical sequence still holds for newcomers.
+ * users who had already progressed — a trust-breaking regression. For modules
+ * the learner has NOT yet touched, every prerequisite must still satisfy
+ * `isModuleEarned`, so the pedagogical sequence holds for newcomers.
  *
  * This module is stateless — it takes completed/started module IDs as input
  * and returns unlock status. The actual progress state lives in

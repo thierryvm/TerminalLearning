@@ -419,7 +419,7 @@ describe('a lesson added to a module already finished', () => {
   const stored = () => JSON.parse(localStorage.getItem('terminal-master-progress')!);
   const lessons = permissions.lessons;
   const add = (mark: { addedLater?: true }) => {
-    permissions.lessons = [lessons[0], { ...lessons[1], id: 'added-lesson', ...mark }, ...lessons.slice(1)];
+    permissions.lessons = [lessons[0], { ...lessons[0], id: 'added-lesson', ...mark }, ...lessons.slice(1)];
   };
   beforeEach(() => add({ addedLater: true }));
   afterEach(() => { permissions.lessons = lessons; });

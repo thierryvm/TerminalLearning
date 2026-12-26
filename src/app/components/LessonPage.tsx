@@ -599,14 +599,13 @@ function LockedLessonPreview({ mod, lesson, moduleId, lessonId }: {
     return required ? moduleTitle(required, locale) : id;
   });
 
-  // Where the guided path resumes: the first lesson never done in an open
-  // module, one that still opens something if there is any. After a restart,
-  // or with a lesson added to a finished module, others open nothing.
-  const neverDone = curriculum
-    .filter((m) => isModuleUnlocked(m.id))
+  // Where the guided path resumes: the first lesson never done of an open
+  // module not finished yet. A lesson added to a finished one opens nothing.
+  const isFinished = (id: string) => unlockTree.find((u) => u.moduleId === id)?.earned;
+  const resume = curriculum
+    .filter((m) => isModuleUnlocked(m.id) && !isFinished(m.id))
     .flatMap((m) => m.lessons.map((l) => ({ moduleId: m.id, lessonId: l.id })))
-    .filter((t) => !isLessonEarned(t.moduleId, t.lessonId));
-  const resume = neverDone.find((t) => !unlockTree.find((u) => u.moduleId === t.moduleId)?.earned) ?? neverDone[0];
+    .find((t) => !isLessonEarned(t.moduleId, t.lessonId));
 
   const lessonIndex = mod.lessons.findIndex((l) => l.id === lessonId);
   const prevLesson = getPrevLesson(moduleId, lessonId);
