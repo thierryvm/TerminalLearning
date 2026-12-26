@@ -104,7 +104,7 @@ export function NewPassword({ link, opened, signedInAs, onDone, onRefused, onLea
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!supabase || saving) return;
-    const problem = passwordProblem(password, errors, true);
+    const problem = passwordProblem(password, errors, true, user?.email);
     if (problem) {
       refuse(problem);
       return;

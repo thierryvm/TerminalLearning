@@ -49,6 +49,7 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
   const dialogRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const answerRef = useRef<HTMLDivElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const pressedOutside = useRef(false);
   const locale = useLocale();
@@ -120,7 +121,7 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
   const validate = (): string | null => {
     const emailResult = emailSchema.safeParse(email);
     if (!emailResult.success) return t.invalidEmail;
-    return passwordProblem(password, errors, mode === 'signup');
+    return passwordProblem(password, errors, mode === 'signup', email);
   };
 
   const handleEmailAuth = async (e: React.FormEvent) => {
@@ -128,7 +129,11 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
     if (!supabase) return;
 
     const validationError = validate();
-    if (validationError) { setError(validationError); return; }
+    if (validationError) {
+      setError(validationError);
+      (validationError === t.invalidEmail ? emailRef : passwordRef).current?.focus();
+      return;
+    }
 
     setLoading(true);
     setError(null);
@@ -355,6 +360,7 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
             {/* Email / password form */}
             <form onSubmit={handleEmailAuth} noValidate className="space-y-3">
               <Input
+                ref={emailRef}
                 type="email"
                 name="email"
                 autoComplete="email"

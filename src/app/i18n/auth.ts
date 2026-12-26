@@ -181,7 +181,7 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
     },
     errors: {
       passwordMissing: 'Écris ton mot de passe.',
-      passwordTooShort: 'Il faut au moins 16 caractères : quatre mots au hasard suffisent.',
+      passwordTooShort: 'Il faut au moins 16 caractères : ajoute un mot, tout simplement.',
       passwordTooLong: 'Ce mot de passe est trop long : raccourcis-le.',
       wrongCredentials: 'Adresse ou mot de passe incorrect.',
       notConfirmed: 'Ton adresse n’est pas encore confirmée : clique sur le lien reçu par e-mail.',
@@ -297,7 +297,7 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
     },
     errors: {
       passwordMissing: 'Type your password.',
-      passwordTooShort: 'It takes at least 16 characters: four random words are enough.',
+      passwordTooShort: 'It takes at least 16 characters: just add a word.',
       passwordTooLong: 'This password is too long: make it shorter.',
       wrongCredentials: 'Wrong address or password.',
       notConfirmed: 'Your address is not confirmed yet: click the link received by email.',

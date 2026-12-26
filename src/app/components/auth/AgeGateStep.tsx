@@ -45,11 +45,21 @@ const PARTS = [
   { name: 'year', digits: 4, width: 'w-24' },
 ] as const;
 
+type Birth = Record<(typeof PARTS)[number]['name'], string>;
+
+/** Where to put the cursor back: the first box that cannot be right, else the day. */
+function boxToFix({ day, month, year }: Birth): string {
+  const within = (value: string, max: number) => Number(value) >= 1 && Number(value) <= max;
+  if (!within(day, 31)) return 'age-gate-day';
+  if (!within(month, 12)) return 'age-gate-month';
+  return year.length === 4 && Number(year) <= new Date().getFullYear() ? 'age-gate-day' : 'age-gate-year';
+}
+
 export function AgeGateStep({ onVerified, onDismiss, blockedUntil = null }: AgeGateStepProps) {
   const navigate = useNavigate();
   const locale = useLocale();
   const t = AUTH_COPY[locale].ageGate;
-  const [birth, setBirth] = useState({ day: '', month: '', year: '' });
+  const [birth, setBirth] = useState<Birth>({ day: '', month: '', year: '' });
   const [error, setError] = useState<string | null>(null);
   const [blocked, setBlocked] = useState<boolean>(blockedUntil !== null);
 
@@ -58,7 +68,6 @@ export function AgeGateStep({ onVerified, onDismiss, blockedUntil = null }: AgeG
   // (ui-auditor H1). Only on that transition — a visitor who opens the modal
   // already blocked keeps the dialog's default focus.
   const refusalRef = useRef<HTMLParagraphElement>(null);
-  const firstField = useRef<HTMLInputElement>(null);
   const announceRefusal = useRef(false);
   useEffect(() => {
     if (blocked && announceRefusal.current) {
@@ -87,7 +96,7 @@ export function AgeGateStep({ onVerified, onDismiss, blockedUntil = null }: AgeG
     // persist nothing.
     if (!verdict.eligibleAt) {
       setError(t.invalidDate);
-      firstField.current?.focus();
+      document.getElementById(boxToFix(birth))?.focus();
       return;
     }
 
@@ -140,16 +149,15 @@ export function AgeGateStep({ onVerified, onDismiss, blockedUntil = null }: AgeG
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
-      <fieldset className="space-y-2" aria-describedby={error ? 'age-gate-help age-gate-error' : 'age-gate-help'}>
+      <fieldset className="space-y-2" aria-describedby="age-gate-help">
         <legend className="mb-2 text-sm text-[var(--github-text-primary)]">{t.birthDate}</legend>
-        <div className="flex gap-3">
-          {PARTS.map(({ name, digits, width }, index) => (
+        <div className="flex gap-2 sm:gap-3">
+          {PARTS.map(({ name, digits, width }) => (
             <div key={name} className="space-y-1">
               <label htmlFor={`age-gate-${name}`} className="block text-xs text-[var(--github-text-secondary)]">
                 {t[name]}
               </label>
               <Input
-                ref={index === 0 ? firstField : undefined}
                 id={`age-gate-${name}`}
                 type="text"
                 inputMode="numeric"
@@ -162,6 +170,8 @@ export function AgeGateStep({ onVerified, onDismiss, blockedUntil = null }: AgeG
                 onChange={(e) => {
                   const typed = e.target.value.replace(/\D/g, '');
                   setBirth((current) => ({ ...current, [name]: typed }));
+                  // Cleared, so that the same refusal is announced again.
+                  setError(null);
                 }}
                 aria-invalid={error ? true : undefined}
                 aria-describedby={error ? 'age-gate-error' : undefined}

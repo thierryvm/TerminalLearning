@@ -271,7 +271,7 @@ describe('age gate accessibility (ui-auditor H1)', () => {
   it('announces an unusable date and ties the message to the field', () => {
     renderModal();
     goToSignup();
-    const field = screen.getByLabelText('Jour');
+    const field = screen.getByLabelText('Année');
     // A date in the future is "not usable", not a refusal.
     answerGate('2999-01-01');
     const alert = screen.getByRole('alert');

@@ -100,16 +100,17 @@ export function EnglishLanding() {
   return <Landing locale="en" />;
 }
 
-/** Landing page — public entry point at "/" ("/en" in English) */
 /** Shown at once on a slow computer, where the sign-in window takes a moment to arrive. */
 function OpeningWindow({ label }: { label: string }) {
   return (
-    <div role="status" aria-label={label} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-      <div className="w-8 h-8 border-2 border-emerald-500/30 border-t-emerald-400 rounded-full animate-spin" />
+    <div role="status" className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+      <div className="w-8 h-8 border-2 border-emerald-500/30 border-t-emerald-400 rounded-full animate-spin motion-reduce:animate-none" />
+      <span className="sr-only">{label}</span>
     </div>
   );
 }
 
+/** Landing page — public entry point at "/" ("/en" in English) */
 export function Landing({ locale = 'fr' }: { locale?: Locale }) {
   const t = LANDING_COPY[locale];
   const followedPath = useCareerPath();

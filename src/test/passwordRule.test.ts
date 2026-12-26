@@ -18,12 +18,19 @@ describe('the rule for a new password', () => {
     }
   });
 
-  it.each(['aaaaaaaaaaaaaaaa', 'abababababababab', 'Motdepassemotdepasse', 'azertyazertyazerty', '1234567890123456', 'abcdefghijklmnop'])(
+  it.each(['aaaaaaaaaaaaaaaa', 'abababababababab', 'Motdepassemotdepasse', 'azertyazertyazerty', '1234567890123456', 'abcdefghijklmnop', 'motdepasse123456', 'passwordpassword1', 'azertyuiopqsdfgh', '0123456789abcdef', 'Terminal-Learning-2026'])(
     'refuses %s, long but guessed at once',
     (password) => {
       expect(passwordProblem(password, T, true)).toBe(T.weakPassword);
     },
   );
+
+  it('refuses the address of the account, but not a word it shares with it', () => {
+    expect(passwordProblem('camille.durand@example.test', T, true, 'camille.durand@example.test')).toBe(T.weakPassword);
+    expect(passwordProblem('camille.durand2026', T, true, 'camille.durand@example.test')).toBe(T.weakPassword);
+    expect(passwordProblem('durand girafe nuage tasse', T, true, 'durand@example.test')).toBeNull();
+    expect(passwordProblem('velo password girafe nuage', T, true)).toBeNull();
+  });
 
   it('stops where the stored password would be cut', () => {
     expect(passwordProblem('girafe nuage tasse velo '.repeat(4), T, true)).toBe(T.passwordTooLong);

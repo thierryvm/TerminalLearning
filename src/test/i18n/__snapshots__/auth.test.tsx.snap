@@ -33,7 +33,7 @@ exports[`sign-in and help: every text has its English > leaves every French word
       "offline": "Pas de réponse. Vérifie ta connexion à Internet, puis réessaie.",
       "passwordMissing": "Écris ton mot de passe.",
       "passwordTooLong": "Ce mot de passe est trop long : raccourcis-le.",
-      "passwordTooShort": "Il faut au moins 16 caractères : quatre mots au hasard suffisent.",
+      "passwordTooShort": "Il faut au moins 16 caractères : ajoute un mot, tout simplement.",
       "samePassword": "C’est déjà ton mot de passe actuel. Choisis-en un autre.",
       "sessionOver": "Le lien a expiré. Demande-en un nouveau.",
       "tooMany": "Trop d’essais. Attends quelques minutes, puis recommence.",
