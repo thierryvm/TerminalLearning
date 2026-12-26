@@ -41,7 +41,7 @@
 
 **The challenge:** our reels show a command, then the link of the account opened the home page. Someone who came for that command had to look for it themselves among all the modules.
 
-**The decision:** a separate page, `/reels`. At the top, a button to type your first command, without signing up. Below, the tips of the account, sorted by need, and each one opens the lesson that explains it, terminal included, even if its module is still locked. In the terminal, `Ctrl+A` and `Ctrl+E` go to the start and the end of the line, as in bash.
+**The decision:** a separate page, `/reels`. At the top, a button to type your first command, without signing up. Below, the tips of the account, sorted by need (those of January are already there), and each one opens the lesson that explains it, terminal included, even if its module is still locked. In the terminal, `Ctrl+A` and `Ctrl+E` go to the start and the end of the line, as in bash. The link of the Instagram profile lands straight on this page; the home page does not change for other visitors.
 
 **The impact:** from the phone to the right lesson, a single tap. A test checks that every lesson announced exists and does talk about the command of the reel.
 

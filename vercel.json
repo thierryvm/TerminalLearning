@@ -29,6 +29,15 @@
     }
   },
   "redirects": [
+    {
+      "source": "/",
+      "has": [
+        { "type": "query", "key": "utm_source", "value": "ig" },
+        { "type": "query", "key": "utm_content", "value": "link_in_bio" }
+      ],
+      "destination": "/reels",
+      "permanent": false
+    },
     { "source": "/app/learn/variables/raccourcis", "destination": "/app/learn/personnaliser/raccourcis", "permanent": true },
     { "source": "/app/learn/variables/invite", "destination": "/app/learn/personnaliser/invite", "permanent": true },
     { "source": "/app/learn/variables/themes", "destination": "/app/learn/personnaliser/themes", "permanent": true },
