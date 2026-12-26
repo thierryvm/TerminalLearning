@@ -7,6 +7,10 @@ import {
   getMissingPrerequisites,
   getModuleUnlockTree,
 } from '../app/lib/unlocking';
+import { isModuleEarned } from '../app/lib/progressSync';
+import { curriculum } from '../app/data/curriculum';
+import { currentLessonKey } from '../app/data/movedLessons';
+import lessonsBefore from './fixtures/lessons-2026-12-26.json';
 
 describe('unlocking logic', () => {
   describe('isModuleUnlocked', () => {
@@ -167,6 +171,28 @@ describe('unlocking logic', () => {
       expect(fichiers?.unlocked).toBe(true);
       expect(fichiers?.missingPrerequisites).toEqual([]);
       expect(fichiers?.missingPrerequisiteLabels).toEqual([]);
+    });
+  });
+
+  // @thierry, 21 December 2026: what was open once stays open.
+  describe('a lesson added to a finished module', () => {
+    // A learner who had done, on that day, every lesson of the modules asked
+    // for, and had not entered the next one yet.
+    const before: Record<string, string[]> = lessonsBefore;
+    it.each(curriculum.filter((m) => m.id in before && m.prerequisites?.length).map((m) => [m.id, m.prerequisites!] as const))(
+      'does not lock %s for who had opened it on 26 December 2026 (else mark the new lesson `addedLater`)',
+      (moduleId, prerequisites) => {
+        const earned = Object.fromEntries(
+          prerequisites.flatMap((id) => (before[id] ?? []).map((l) => [currentLessonKey(`${id}/${l}`), true])),
+        );
+        const done = new Set(curriculum.filter((m) => m.id in before && isModuleEarned(m, earned)).map((m) => m.id));
+        expect(getMissingPrerequisites(moduleId, done)).toEqual([]);
+        expect(isModuleUnlocked(moduleId, done)).toBe(true);
+      },
+    );
+
+    it('leaves at least one lesson to do in every module', () => {
+      for (const mod of curriculum) expect(isModuleEarned(mod, {}), mod.id).toBe(false);
     });
   });
 

@@ -3,7 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '../types/database';
 import type { Module } from '../data/curriculum';
 import {
-  completeState, earnedLessons, EVERY_MODULE, getDelta, isRestarted, mergeProgress, restartState, settleLessons, settleRestarts,
+  completeState, earnedLessons, EVERY_MODULE, getDelta, isModuleEarned, isRestarted, mergeProgress, restartState, settleLessons, settleRestarts,
   type ProgressState, type Restart,
 } from '../lib/progressSync';
 
@@ -708,8 +708,9 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
   // Derive the module ID sets from lesson-level progress in a single pass:
   //  • completedModuleIds — ALL lessons done in the current run: what is shown as done.
-  //  • earnedModuleIds    — ALL lessons done at least once; satisfies downstream
-  //    prerequisites, so « Recommencer à zéro » locks nothing again.
+  //  • earnedModuleIds    — ALL lessons done at least once, except those added
+  //    later (isModuleEarned); satisfies downstream prerequisites, so neither
+  //    « Recommencer à zéro » nor a new lesson locks anything again.
   //  • startedModuleIds   — ≥1 lesson done at least once; stays unlocked even if a prerequisite
   //    later drops below 100% (sticky access, THI-309) — prevents the retroactive
   //    re-lock when a new lesson is inserted into an early module. The strict gate
@@ -721,7 +722,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     for (const mod of currBundle?.curriculum ?? []) {
       const keys = mod.lessons.map((l) => `${mod.id}/${l.id}`);
       if (keys.every((k) => progress.completedLessons[k])) completed.add(mod.id);
-      if (keys.every((k) => earned[k])) everDone.add(mod.id);
+      if (isModuleEarned(mod, earned)) everDone.add(mod.id);
       if (keys.some((k) => earned[k])) started.add(mod.id);
     }
     return { completedModuleIds: completed, earnedModuleIds: everDone, startedModuleIds: started };

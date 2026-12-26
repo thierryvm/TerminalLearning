@@ -103,7 +103,7 @@ export interface ModuleUnlockStatus {
   iconName: string;
   unlocked: boolean;
   completed: boolean;
-  /** Finished at least once, even if the learner restarted the lessons since. */
+  /** Finished at least once, even if lessons were restarted or added since. */
   earned: boolean;
   missingPrerequisites: string[];
   /** Human-readable names of missing prerequisites */
