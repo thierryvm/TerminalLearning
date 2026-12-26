@@ -11,7 +11,7 @@
 
 **Le défi :** seize caractères cachés derrière des points, c'est facile à rater. En essayant l'inscription, Thierry a cherché l'œil, et il n'y en avait pas.
 
-**La décision :** le même œil dans les trois cases. Il montre ou cache aussi les mots proposés, et se referme tout seul à l'envoi, pour que le navigateur ne garde pas le mot de passe parmi les réponses ordinaires.
+**La décision :** le même œil dans les trois cases. Il montre ou cache aussi les mots proposés, et se referme pendant l'envoi, pour que le navigateur ne garde pas le mot de passe parmi les réponses ordinaires.
 
 **L'impact :** on vérifie avant d'envoyer, au lieu de deviner après un refus.
 

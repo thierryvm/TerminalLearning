@@ -1002,7 +1002,7 @@ On a tout corrigé dans la foulée. La règle du mot de passe a donné lieu à u
 
 Encore faut-il les trouver, ces mots. Thierry a proposé que le site s'en charge : un bouton en tire cinq au hasard. On en a compté cinq et pas quatre, parce que la liste est publique et qu'il faut tenir même face à quelqu'un qui la connaît.
 
-À peine en ligne, il l'a essayé et a renvoyé une capture, avec une flèche sur la case : « Il manquerait pas un œil pour voir le mot de passe ? » Si, il manquait. On demandait seize caractères sans laisser les relire.
+À peine en ligne, il l'a essayé et a renvoyé une capture, avec une flèche sur la case : « Il manquerait pas un œil pour voir le mot de passe ? » Si, il manquait. À l'inscription, on demandait seize caractères sans laisser les relire.
 
 ---
 

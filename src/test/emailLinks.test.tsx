@@ -112,6 +112,9 @@ describe('the link of our emails', () => {
     expect(await screen.findByRole('heading', { name: T.password[kind].title })).toHaveFocus();
     await type(kind, 'court');
     expect(screen.getByRole('alert')).toHaveTextContent(T.errors.passwordTooShort);
+    const field = screen.getByLabelText(T.password[kind].label);
+    expect(field).toHaveFocus();
+    expect(field).toHaveAccessibleDescription(`${T.password.rule} ${T.errors.passwordTooShort}`);
     // 40 letters, 80 bytes: the limit is counted in bytes.
     await type(kind, 'é'.repeat(40));
     expect(screen.getByRole('alert')).toHaveTextContent(T.errors.passwordTooLong);

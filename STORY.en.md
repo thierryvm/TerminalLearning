@@ -1002,7 +1002,7 @@ We fixed them all in the same go. The password rule led to a real discussion: wi
 
 You still have to find those words. Thierry suggested that the site do it: a button draws five at random. Five and not four, because the list is public, and the password has to hold even against someone who knows it.
 
-It was barely online when he tried it and sent back a screenshot, with an arrow on the box: "Isn't there an eye missing, to see the password?" There was. We were asking for sixteen characters without letting anyone read them back.
+It was barely online when he tried it and sent back a screenshot, with an arrow on the box: "Isn't there an eye missing, to see the password?" There was. At sign-up, we were asking for sixteen characters without letting anyone read them back.
 
 ---
 

@@ -22,6 +22,7 @@ interface PasswordFieldProps
   errorId?: string;
   /** Offers to suggest a password, and receives it. */
   onSuggest?: (password: string) => void;
+  /** The form is being sent. */
   disabled?: boolean;
 }
 
@@ -32,15 +33,20 @@ type Shown = 'no' | 'asked' | 'suggested';
 export function PasswordField({ ref, id, value, onType, rule, errorId, onSuggest, disabled, ...input }: PasswordFieldProps) {
   const { password: t } = AUTH_COPY[useLocale()];
   const [shown, setShown] = useState<Shown>('no');
+  const [leaving, setLeaving] = useState(false);
   const field = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => field.current!, []);
-  const visible = shown !== 'no';
+  const visible = shown !== 'no' && !leaving && !disabled;
 
   // Sent as plain text, the browser could keep it with the ordinary answers,
-  // and offer it to the next person on a shared computer.
+  // and offer it to the next person on a shared computer. Refused at once, the
+  // form gives it back as it was: it may not have been written down yet.
   useEffect(() => {
     const form = field.current?.form;
-    const hide = () => setShown('no');
+    const hide = () => {
+      setLeaving(true);
+      setTimeout(() => setLeaving(false));
+    };
     form?.addEventListener('submit', hide);
     return () => form?.removeEventListener('submit', hide);
   }, []);
@@ -80,10 +86,11 @@ export function PasswordField({ ref, id, value, onType, rule, errorId, onSuggest
           type="button"
           variant="tl-icon-ghost"
           size="icon-lg"
+          disabled={disabled}
           onClick={() => setShown(visible ? 'no' : 'asked')}
           aria-label={visible ? t.hide : t.show}
           aria-controls={id}
-          className="absolute right-0 top-0 focus-visible:ring-inset"
+          className="absolute right-0 top-0 rounded-lg focus-visible:ring-inset"
         >
           {visible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
         </Button>

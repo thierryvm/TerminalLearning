@@ -6,11 +6,11 @@ import { AUTH_COPY } from '@/app/i18n/auth';
 
 const { suggest: T, password: EYE } = AUTH_COPY.fr;
 
-function Field() {
+function Field({ sending }: { sending?: boolean }) {
   const [value, setValue] = useState('');
   return (
     <form onSubmit={(e) => e.preventDefault()}>
-      <PasswordField id="pw" aria-label="field" autoComplete="new-password" value={value} onType={setValue} onSuggest={setValue} />
+      <PasswordField id="pw" aria-label="field" autoComplete="new-password" value={value} onType={setValue} onSuggest={setValue} disabled={sending} />
       <button type="submit">send</button>
     </form>
   );
@@ -46,13 +46,25 @@ describe('the eye of a password field', () => {
     expect(field()).toHaveAttribute('autocapitalize', 'none');
   });
 
-  it('closes when the form is sent', () => {
+  it('is closed when the form leaves, and open again if it was refused at once', async () => {
     render(<Field />);
     press(T.ask);
-    expect(field()).toHaveAttribute('type', 'text');
+    const password = field().value;
     fireEvent.click(screen.getByText('send'));
     expect(field()).toHaveAttribute('type', 'password');
-    expect(field().value.split('-')).toHaveLength(5);
+    expect(await screen.findByText(password)).toBeInTheDocument();
+    expect(field()).toHaveAttribute('type', 'text');
+  });
+
+  it('stays closed, and cannot be opened, while the form is being sent', () => {
+    const { rerender } = render(<Field />);
+    press(T.ask);
+    rerender(<Field sending />);
+    expect(field()).toHaveAttribute('type', 'password');
+    expect(screen.queryByText(field().value)).not.toBeInTheDocument();
+    expect(button(EYE.show)).toBeDisabled();
+    rerender(<Field />);
+    expect(screen.getByText(field().value)).toBeInTheDocument();
   });
 
   it('closes on a password typed in place of the suggested one, unless it was opened on purpose', () => {
