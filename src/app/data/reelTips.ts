@@ -6,11 +6,13 @@
  */
 export type ReelTipId =
   | 'sudo' | 'alias' | 'cd'
-  | 'grep' | 'disk' | 'rename' | 'replace' | 'backup'
-  | 'restore' | 'stash'
-  | 'count' | 'kill';
+  | 'disk' | 'grep' | 'find' | 'mkdir' | 'rename' | 'backup' | 'ask'
+  | 'append' | 'replace' | 'diff' | 'total'
+  | 'restore' | 'stash' | 'undo' | 'secret'
+  | 'script' | 'background' | 'errors'
+  | 'count' | 'kill' | 'follow';
 
-export type ReelGroupId = 'type' | 'files' | 'git' | 'server';
+export type ReelGroupId = 'type' | 'files' | 'text' | 'git' | 'run' | 'server';
 
 export interface ReelTip {
   id: ReelTipId;
@@ -34,9 +36,20 @@ export const REEL_GROUPS: readonly { id: ReelGroupId; tips: readonly ReelTip[] }
     tips: [
       { id: 'disk', command: 'du -sh * | sort -h', moduleId: 'fichiers', lessonId: 'espace-disque' },
       { id: 'grep', command: 'grep -rn "important" .', moduleId: 'lecture', lessonId: 'grep' },
+      { id: 'find', command: 'find . -name "facture*"', moduleId: 'fichiers', lessonId: 'find' },
+      { id: 'mkdir', command: 'mkdir -p photos/2027/janvier', moduleId: 'fichiers', lessonId: 'mkdir' },
       { id: 'rename', command: 'for f in IMG_*.jpg; do echo mv "$f" "noel-$f"; done', moduleId: 'scripts', lessonId: 'renommer' },
-      { id: 'replace', command: "sed 's/2026/2027/g' *.html", moduleId: 'donnees', lessonId: 'remplacer' },
       { id: 'backup', command: 'tar -czf docs.tar.gz Documents', moduleId: 'fichiers', lessonId: 'tar' },
+      { id: 'ask', command: 'rm -i *.jpg', moduleId: 'fichiers', lessonId: 'rm' },
+    ],
+  },
+  {
+    id: 'text',
+    tips: [
+      { id: 'append', command: 'echo "lait" >> courses.txt', moduleId: 'redirection', lessonId: 'redirection-sortie' },
+      { id: 'replace', command: "sed 's/2026/2027/g' *.html", moduleId: 'donnees', lessonId: 'remplacer' },
+      { id: 'diff', command: 'diff avant.conf apres.conf', moduleId: 'lecture', lessonId: 'diff' },
+      { id: 'total', command: "awk -F, '{t += $2} END {print t}' budget.csv", moduleId: 'donnees', lessonId: 'calculer' },
     ],
   },
   {
@@ -44,6 +57,16 @@ export const REEL_GROUPS: readonly { id: ReelGroupId; tips: readonly ReelTip[] }
     tips: [
       { id: 'restore', command: 'git restore index.html', moduleId: 'git', lessonId: 'git-undo' },
       { id: 'stash', command: 'git stash', moduleId: 'git', lessonId: 'git-stash' },
+      { id: 'undo', command: 'git reset --soft HEAD~1', moduleId: 'git', lessonId: 'git-undo' },
+      { id: 'secret', command: "echo '.env' >> .gitignore", moduleId: 'git', lessonId: 'git-diff-gitignore' },
+    ],
+  },
+  {
+    id: 'run',
+    tips: [
+      { id: 'script', command: 'chmod +x sauve.sh && ./sauve.sh', moduleId: 'variables', lessonId: 'scripts' },
+      { id: 'background', command: 'sleep 300 &', moduleId: 'processus', lessonId: 'background' },
+      { id: 'errors', command: 'find / -name hosts 2>/dev/null', moduleId: 'redirection', lessonId: 'stderr' },
     ],
   },
   {
@@ -51,6 +74,7 @@ export const REEL_GROUPS: readonly { id: ReelGroupId; tips: readonly ReelTip[] }
     tips: [
       { id: 'count', command: 'sort ips.txt | uniq -c | sort -rn', moduleId: 'lecture', lessonId: 'uniq' },
       { id: 'kill', command: 'kill 3107', moduleId: 'processus', lessonId: 'kill' },
+      { id: 'follow', command: 'tail -f serveur.log', moduleId: 'lecture', lessonId: 'head-tail' },
     ],
   },
 ];
