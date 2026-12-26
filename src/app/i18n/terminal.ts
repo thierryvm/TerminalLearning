@@ -584,6 +584,7 @@ const ENGINE: Entry[] = [
   ['tr travaille octet par octet : avec une lettre accentuée, il abîme le texte. Pour remplacer un accent, prenez sed.', 'tr works byte by byte: with an accented letter, it damages the text. To replace an accent, use sed.'],
   ["tr attend du texte : donnez-lui la sortie d'une autre commande (cat notes.txt | tr ';' ',') ou un fichier (tr ';' ',' < notes.txt).", "tr waits for text: give it the output of another command (cat notes.txt | tr ';' ',') or a file (tr ';' ',' < notes.txt)."],
   ["Cette écriture de tr n'est pas simulée dans ce terminal d'entraînement.", 'This form of tr is not simulated in this training terminal.'],
+  ["New-Item: les liens (-ItemType {0}) ne sont pas simulés dans ce terminal d'entraînement.", 'New-Item: links (-ItemType {0}) are not simulated in this training terminal.'],
   ["Ce motif de {0} n'est pas simulé dans ce terminal d'entraînement.", 'This pattern of {0} is not simulated in this training terminal.'],
   ["Cette option de {0} n'est pas simulée dans ce terminal d'entraînement.", 'This option of {0} is not simulated in this training terminal.'],
   ["Cette colonne de ps n'est pas simulée dans ce terminal d'entraînement.", 'This column of ps is not simulated in this training terminal.'],
@@ -601,6 +602,8 @@ const ENGINE: Entry[] = [
   ['uname: commande non disponible. Utilisez \'Get-ComputerInfo\' sous PowerShell.', 'uname: command not available. Use \'Get-ComputerInfo\' in PowerShell.'],
   ['help: pas d\'aide disponible pour \'{0}\'', 'help: no help available for \'{0}\''],
   ['man: quelle commande voulez-vous ?', 'man: which command do you want?'],
+  ['Manuel complet, avec toutes les options : man {0}', 'Full manual, with every option: man {0}'],
+  ["man: la section {0} du manuel n'est pas simulée dans ce terminal d'entraînement, seulement les commandes (section 1).", 'man: section {0} of the manual is not simulated in this training terminal, only the commands (section 1).'],
   ['man: pas de page de manuel pour \'{0}\'', 'man: no manual entry for \'{0}\''],
   ['Aide abrégée du simulateur. Pour des exemples, tapez « Get-Help {0} -Examples ».', 'Short help from the simulator. For examples, type "Get-Help {0} -Examples".'],
   [
@@ -906,13 +909,8 @@ const HELP: Entry[] = [
   ['tee [-a] fichier...', 'tee [-a] file...'],
   ['export [NOM[=VALEUR]]', 'export [NAME[=VALUE]]'],
   ['printenv [NOM...]', 'printenv [NAME...]'],
-  ['source fichier  ou  . fichier', 'source file  or  . file'],
-  // This syntax line is longer than its column: `help` prints the description right against it.
-  [
-    'source fichier  ou  . fichierExécute un fichier de configuration dans le shell courant (recharge .bashrc, .zshrc, etc.).',
-    'source file  or  . fileRuns a configuration file in the current shell (reloads .bashrc, .zshrc, etc.).',
-  ],
-  ['SOURCE — source fichier  ou  . fichier', 'SOURCE — source file  or  . file'],
+  ['source fichier ou . fichier', 'source file or . file'],
+  ['SOURCE — source fichier ou . fichier', 'SOURCE — source file or . file'],
 
   // Descriptions
   ['Affiche le chemin absolu du répertoire courant.', 'Prints the absolute path of the current directory.'],
@@ -3400,10 +3398,6 @@ const STEP_FEEDBACK: Entry[] = [
   [
     'Rien trouvé : sans l\'option qui convient, `grep` cherche la barre elle-même, pas l\'un ou l\'autre mot. La théorie montre cette option.',
     'Nothing found: without the right option, `grep` looks for the bar itself, not for one word or the other. The theory shows that option.',
-  ],
-  [
-    'Le simulateur ne connaît pas la liste avec une virgule : mettez les deux mots entre les mêmes guillemets, séparés par une barre verticale.',
-    'The simulator does not know the list with a comma: put both words in the same quotes, separated by a vertical bar.',
   ],
   [
     'Un commit est déjà parti, avant la fin de votre contrôle. Cliquez sur « Réinitialiser » pour retrouver le travail de l\'agent.',

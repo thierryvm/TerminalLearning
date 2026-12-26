@@ -26,7 +26,7 @@ export function editorArguments(kind: EditorKind, args: string[]): { at: OpenAt 
   const orders: string[] = [];
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
-    if (/^(?:--version|-V)$/.test(arg) && kind !== 'edit') return { print: VERSION[kind], status: 0 };
+    if ((arg === '--version' || (arg === '-V' && kind !== 'vim')) && kind !== 'edit') return { print: VERSION[kind], status: 0 };
     if (/^\+\d*$/.test(arg) && kind !== 'edit') row = arg === '+' ? Infinity : Number(arg.slice(1)) - 1;
     else if (kind === 'vim' && arg === '-c') orders.push(args[++i] ?? '');
     else if (kind === 'vim' && /^\+./.test(arg)) orders.push(arg.slice(1));

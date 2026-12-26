@@ -31,7 +31,7 @@ export const validateLs: ValidateFn = (cmd, env) => {
     const c = cmd.trim().toLowerCase();
     if (env === 'windows') return /^(get-childitem|gci|dir|ls)(\s+-[a-z]+)*(\s+[.~]\/?)?$/.test(c);
     // The current directory: `ls projets` lists another one.
-    return /^ls(\s+-[\w-]+)*(\s+[.~]\/?)?$/.test(c);
+    return /^ls(\s+-[\w-]+)*(\s+[.~]\/?)?$/.test(c) && !/--help/.test(c); // `ls --help` lists nothing.
   };
 
 export const validateLsLa: ValidateFn = (cmd, env) => {

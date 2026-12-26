@@ -400,7 +400,7 @@ export const curriculum: Module[] = [
             },
             contentByEnv: {
               windows:
-                'PS> help\nCommandes disponibles — PowerShell / Windows:\n  Get-Location   Set-Location   Get-ChildItem ...\n\nPS> help Get-ChildItem\nGet-ChildItem\nListe le contenu d\'un répertoire.',
+                'PS> help\nCommandes disponibles — PowerShell / Windows:\n  Get-Location   Set-Location   Get-ChildItem ...\n\nPS> help Get-ChildItem\nNAME\n    Get-ChildItem\n\nSYNOPSIS\n    Liste ce que contient un dossier.',
               macos:
                 '% help\nCommandes disponibles — macOS / zsh:\n  pwd   ls   cd   mkdir ...\n\n% help ls\nLS — ls [-la] [chemin]\nListe le contenu d\'un répertoire.',
             },
@@ -410,6 +410,8 @@ export const curriculum: Module[] = [
             content:
               'Dans un **vrai terminal Linux/macOS**, les outils d\'aide natifs sont :\n- `man <commande>` — manuel complet (q pour quitter)\n- `<commande> --help` — aide rapide\n- `whatis <commande>` — description en une ligne\n- `apropos <mot-clé>` — trouver une commande par description',
             contentByEnv: {
+              macos:
+                'Dans un **vrai terminal macOS**, les outils d\'aide natifs sont :\n- `man <commande>` — manuel complet (q pour quitter)\n- `<commande> --help` — souvent la syntaxe seulement : pour le détail, prenez `man`\n- `whatis <commande>` — description en une ligne\n- `apropos <mot-clé>` — trouver une commande par description',
               windows:
                 'Dans un **vrai PowerShell**, les outils d\'aide natifs sont :\n- `Get-Help <commande>` — aide complète\n- `<commande> -?` — aide rapide\n- `Get-Command` — lister toutes les commandes disponibles\n- `Get-Member` — explorer les propriétés d\'un objet',
             },
@@ -667,6 +669,7 @@ export const curriculum: Module[] = [
             content:
               'Pour découvrir les options d\'un outil, deux réflexes : `man <commande>` (le manuel complet) ou `<commande> --help` (l\'aide rapide) — comme vu dans la leçon « Comment demander de l\'aide ».',
             contentByEnv: {
+              macos: 'Pour découvrir les options d\'un outil sur un Mac, le réflexe est `man <commande>` (le manuel complet), comme vu dans la leçon « Comment demander de l\'aide ». `<commande> --help` n\'y donne souvent que la syntaxe.',
               windows: 'En PowerShell, le réflexe est `Get-Help <commande>` (ex. `Get-Help Get-ChildItem`). L\'équivalent rapide est `<commande> -?`.',
             },
           },

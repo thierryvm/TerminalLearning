@@ -22,11 +22,20 @@ const settle = (s: Session): Session => (s.vim.mode === 'normal' ? { ...s, col: 
 
 export function pressVim(before: Session, key: string): Session {
   const s = before.vim.greeting ? vimWith(before, { greeting: false }) : before;
+  if (s.help !== null) return inHelp(s, key);
   if (s.prompt) return settle(typeLine(s, key));
+  if (key === 'F1') return { ...s, help: '' };
   switch (s.vim.mode) {
     case 'insert': case 'replace': return typing(s, key);
     default: return settle(normal(s, key));
   }
+}
+
+/** The help window: only the ways out change something here, the page moves through the text itself. */
+function inHelp(s: Session, key: string): Session {
+  if (s.prompt) return typeLine(s, key);
+  if (key === ':') return { ...s, prompt: { id: 'line', label: ':', value: '' } };
+  return s.vim.pending === 'Z' && (key === 'Z' || key === 'Q') ? vimWith({ ...s, help: null }, { pending: '' }) : vimWith(s, { pending: key === 'Z' ? key : '' });
 }
 
 function typeLine(s: Session, key: string): Session {
