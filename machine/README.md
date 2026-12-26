@@ -6,7 +6,7 @@ A real Debian 12 that runs in the learner's browser ([v86](https://github.com/co
 |---|---|
 | `machine/image/` | The disk: `Dockerfile`, the agent that runs the page's scripts, the two services of the exercises |
 | `machine/state.mjs` | Starts the machine once and saves it awake |
-| `machine/check-outages.mjs` | Opens the manuals in French and in English, tries 27 good and bad repairs in the image, and compares the verdicts |
+| `machine/check-outages.mjs` | Opens the manuals in French and in English, tries 40 good and bad repairs in the image, on every variant of each outage, and compares the verdicts |
 | `machine/build.sh` | Does all three and packs the result |
 | `src/lib/machine/image.json` | Version, address and SHA-256 of the published image |
 | `src/lib/machine/outages.ts` | What breaks the machine and what checks the repair |

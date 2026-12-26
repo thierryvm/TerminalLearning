@@ -20,7 +20,7 @@ const CONF = '/etc/nginx/sites-enabled/intranet.conf';
 const SEMICOLON = `sed -i 's#intranet$#intranet;#' ${CONF}`;
 const FREE = 'rm /sauvegardes/.transfert/export-test.tmp';
 const AGAIN = 'systemctl start sauvegarde';
-/** What is typed, as root, then the word the check must give. */
+/** What is typed, as root, the word the check must give, then the variant (the first one if none). */
 const CASES = {
   config: [
     [`${SEMICOLON}; systemctl start nginx`, 'ok'],
@@ -30,6 +30,10 @@ const CASES = {
     [`${SEMICOLON}; sed -i 's/^user.*/user\\troot;/' /etc/nginx/nginx.conf; systemctl start nginx`, 'as-root'],
     [`printf 'server { listen 80; return 200 "Intranet"; }' > ${CONF}; systemctl start nginx`, 'no-page'],
     [`rm ${CONF}; systemctl start nginx`, 'no-page'],
+    [`sed -i 's#listen 80$#listen 80;#' ${CONF}; systemctl start nginx`, 'ok', 1],
+    [`${SEMICOLON}; systemctl start nginx`, 'stopped', 1],
+    [`sed -i 's#index.html$#index.html;#' ${CONF}; systemctl start nginx`, 'ok', 2],
+    [`${SEMICOLON}; systemctl start nginx`, 'stopped', 2],
   ],
   rights: [
     ['chmod 755 /srv/intranet', 'ok'],
@@ -42,6 +46,11 @@ const CASES = {
     [`cp -r /srv/intranet /var/www/; chmod -R 777 /var/www/intranet; sed -i 's#/srv/intranet#/var/www/intranet#' ${CONF}; systemctl reload nginx`, 'too-open'],
     ["sed -i 's/^user.*/user\\troot;/' /etc/nginx/nginx.conf; systemctl restart nginx", 'as-root'],
     ['systemctl stop nginx', 'stopped'],
+    ['chmod 644 /srv/intranet/index.html', 'ok', 1],
+    ['chmod 755 /srv/intranet', 'no-page', 1],
+    ['chmod 666 /srv/intranet/index.html', 'too-open', 1],
+    ['chmod 755 /srv/intranet', 'ok', 2],
+    ['chmod 644 /srv/intranet/index.html', 'no-page', 2],
   ],
   disk: [
     [`${FREE}; ${AGAIN}`, 'ok'],
@@ -54,6 +63,10 @@ const CASES = {
     [`${FREE}; rm /srv/intranet/index.html; ${AGAIN}`, 'no-backup'],
     ['umount /sauvegardes', 'no-disk'],
     ['true', 'full'],
+    [`rm /sauvegardes/.essais/copie-test.img; ${AGAIN}`, 'ok', 1],
+    [`${FREE}; ${AGAIN}`, 'full', 1],
+    [`rm /sauvegardes/.temporaire/test-disque.bin; ${AGAIN}`, 'ok', 2],
+    [`${FREE}; ${AGAIN}`, 'full', 2],
   ],
 };
 
@@ -98,15 +111,15 @@ const MANUALS = 'systemctl journalctl nginx nano vim curl chmod chown ls cat les
   await machine.destroy();
 }
 for (const [id, cases] of Object.entries(CASES)) {
-  for (const [typed, expected] of cases) {
+  for (const [typed, expected, variant = 0] of cases) {
     const { machine, ask } = await wake();
-    await ask(`date -s @${Math.floor(Date.now() / 1000)}\n${OUTAGES[id].setup}`);
+    await ask(`date -s @${Math.floor(Date.now() / 1000)}\n${OUTAGES[id].setups[variant]}`);
     await new Promise((resolve) => setTimeout(resolve, 2000)); // The failed service has the time to fail.
     await ask(typed);
     const word = await ask(OUTAGES[id].check);
     await machine.destroy();
     if (word !== expected) wrong += 1;
-    console.log(word === expected ? 'ok  ' : 'BAD ', id, `${word} (${expected})`, typed.slice(0, 90));
+    console.log(word === expected ? 'ok  ' : 'BAD ', id, variant + 1, `${word} (${expected})`, typed.slice(0, 90));
   }
 }
 console.log(wrong ? `${wrong} wrong answers` : 'Every repair is judged as expected');

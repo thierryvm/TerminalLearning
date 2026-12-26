@@ -60,7 +60,7 @@ export function OutageBrief({ t, outage }: { t: MachineCopy; outage: OutageCopy 
 }
 
 /** Three hints, then the whole repair: one more step at each click. */
-export function OutageHelp({ t, outage }: { t: MachineCopy; outage: OutageCopy }) {
+export function OutageHelp({ t, outage, variant }: { t: MachineCopy; outage: OutageCopy; variant: number }) {
   const [step, setStep] = useState(0);
   const solved = step > outage.hints.length;
   const solution = useRef<HTMLDivElement>(null);
@@ -77,7 +77,7 @@ export function OutageHelp({ t, outage }: { t: MachineCopy; outage: OutageCopy }
         ))}
         {solved && (
           <div ref={solution} tabIndex={-1} className="outline-none">
-            <CommandList label={t.solution} prompt="$" items={outage.solution} />
+            <CommandList label={t.solution} prompt="$" items={outage.solution(variant)} />
           </div>
         )}
       </div>

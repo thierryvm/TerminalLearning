@@ -5,6 +5,18 @@
 
 ---
 
+## 🎲 26 December 2026 — The outage changes at each start
+
+*The machine · French and English*
+
+**The challenge:** “it has to be earned”, says Thierry. With a single version of each outage, a classmate's answer was enough.
+
+**The decision:** each outage has three variants of the same difficulty, drawn at random. The mistake changes lines, the wrong permission changes places, the big file changes folders. Starting over always gives another one, and the solution shown is the right one.
+
+**The impact:** a classmate's answer no longer works every time: you have to look. The method stays the same.
+
+---
+
 ## 🧭 26 December 2026 — The Linux machine has to be earned
 
 *System administration path, the machine and two lessons · French and English*

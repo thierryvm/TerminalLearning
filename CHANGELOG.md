@@ -5,6 +5,18 @@
 
 ---
 
+## 🎲 26 décembre 2026 — La panne change à chaque démarrage
+
+*La machine · français et anglais*
+
+**Le défi :** « ça doit se mériter », dit Thierry. Avec une seule version de chaque panne, la réponse d'un camarade suffisait.
+
+**La décision :** chaque panne a trois variantes de même difficulté, tirées au hasard. L'oubli change de ligne, le mauvais droit change de place, le gros fichier change de dossier. Recommencer en donne toujours une autre, et la solution affichée est la bonne.
+
+**L'impact :** la réponse d'un camarade ne marche plus à tous les coups : il faut chercher. La méthode, elle, reste la même.
+
+---
+
 ## 🧭 26 décembre 2026 — La machine Linux se mérite
 
 *Parcours Admin système, la machine et deux leçons · français et anglais*

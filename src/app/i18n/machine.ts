@@ -16,7 +16,8 @@ export interface OutageCopy {
   know: string[];
   first: string;
   hints: [string, string, string];
-  solution: { cmd: string; why: string }[];
+  /** For the variant of this start (OUTAGES[id].setups). */
+  solution: (variant: number) => { cmd: string; why: string }[];
   /** The words a check can print, besides `ok`. */
   reasons: Record<string, string>;
   after: string;
@@ -70,6 +71,10 @@ export interface MachineCopy {
   confirm: string;
   outages: Record<OutageId, OutageCopy>;
 }
+
+/** What the variants change, in the order of OUTAGES[id].setups. */
+const SETTINGS = ['/srv/intranet', 'listen 80', 'index.html'];
+const BIG_FILES = ['.transfert/export-test.tmp', '.essais/copie-test.img', '.temporaire/test-disque.bin'];
 
 const fr: MachineCopy = {
   metaTitle: 'La machine : réparer un vrai Linux',
@@ -144,9 +149,9 @@ const fr: MachineCopy = {
         'Le journal du service donne un nom de fichier et un numéro de ligne. L’oubli se trouve souvent une ou deux lignes plus haut.',
         'Dans ce fichier, compare la fin de chaque ligne : l’une d’elles n’est pas terminée comme les autres. Corrige-la avec sudo nano, puis redémarre le service.',
       ],
-      solution: [
+      solution: (variant) => [
         { cmd: 'systemctl status nginx', why: 'Le service est en échec, et la raison est affichée.' },
-        { cmd: 'sudo nano /etc/nginx/sites-enabled/intranet.conf', why: 'Ajoute le point-virgule oublié après /srv/intranet. Ctrl+O et Entrée enregistrent, Ctrl+X quitte.' },
+        { cmd: 'sudo nano /etc/nginx/sites-enabled/intranet.conf', why: `Ajoute le point-virgule oublié après ${SETTINGS[variant]}. Ctrl+O et Entrée enregistrent, Ctrl+X quitte.` },
         { cmd: 'sudo nginx -t', why: 'Contrôle les réglages sans toucher au service.' },
         { cmd: 'sudo systemctl start nginx', why: 'Relance le service.' },
         { cmd: 'curl localhost', why: 'Prouve que le site répond.' },
@@ -176,13 +181,16 @@ const fr: MachineCopy = {
       first: 'Vois la panne de tes yeux : tape curl localhost, puis Entrée. curl demande la page de l’intranet, comme le ferait un navigateur. Cherche ensuite la raison du refus dans les erreurs du serveur.',
       hints: [
         'Le service tourne : le problème est ailleurs. Lis la fin de son journal d’erreurs.',
-        'Regarde les droits du dossier de l’intranet lui-même, pas seulement ceux des fichiers qu’il contient.',
+        'Regarde les droits du dossier de l’intranet lui-même, avec ls -ld, puis ceux du fichier qu’il contient.',
         'Pour lire une page, www-data doit pouvoir entrer dans le dossier et lire le fichier. Sur un dossier, c’est le droit x qui permet d’entrer. Il n’a pas besoin d’écrire.',
       ],
-      solution: [
+      solution: (variant) => [
         { cmd: 'sudo tail /var/log/nginx/error.log', why: 'Permission denied : nginx n’a pas le droit d’ouvrir la page.' },
-        { cmd: 'ls -ld /srv/intranet', why: 'Seul root peut entrer dans le dossier.' },
-        { cmd: 'sudo chmod 755 /srv/intranet', why: 'Tout le monde peut entrer et lire, seul root peut écrire.' },
+        ...[
+          [{ cmd: 'ls -ld /srv/intranet', why: 'Seul root peut entrer dans le dossier.' }, { cmd: 'sudo chmod 755 /srv/intranet', why: 'Tout le monde peut entrer et lire, seul root peut écrire.' }],
+          [{ cmd: 'ls -l /srv/intranet', why: 'On peut entrer dans le dossier, mais seul root peut lire la page.' }, { cmd: 'sudo chmod 644 /srv/intranet/index.html', why: 'Tout le monde peut lire la page, seul root peut la modifier.' }],
+          [{ cmd: 'ls -ld /srv/intranet', why: 'Les autres comptes ont le droit r, mais pas le x : ils ne peuvent pas entrer.' }, { cmd: 'sudo chmod 755 /srv/intranet', why: 'Tout le monde peut entrer et lire, seul root peut écrire.' }],
+        ][variant],
         { cmd: 'curl localhost', why: 'Prouve que le site répond.' },
       ],
       reasons: {
@@ -215,11 +223,11 @@ const fr: MachineCopy = {
         'Mesure la place qui reste sur ce disque, puis cherche ce qui la prend. Un simple ls ne montre pas tout.',
         'Un dossier caché contient un gros fichier de test oublié là. Ce n’est pas une sauvegarde. Une fois la place libérée, relance le service.',
       ],
-      solution: [
+      solution: (variant) => [
         { cmd: 'journalctl -u sauvegarde', why: 'No space left on device : le disque est plein. Tape q pour quitter.' },
         { cmd: 'df -h /sauvegardes', why: 'Confirme : 100 % utilisés.' },
         { cmd: 'sudo du -ah /sauvegardes', why: 'Montre la taille de chaque fichier, dossiers cachés compris.' },
-        { cmd: 'sudo rm /sauvegardes/.transfert/export-test.tmp', why: 'Supprime le fichier de test, et rien d’autre.' },
+        { cmd: `sudo rm /sauvegardes/${BIG_FILES[variant]}`, why: 'Supprime le fichier de test, et rien d’autre.' },
         { cmd: 'sudo systemctl start sauvegarde', why: 'Refait la sauvegarde.' },
         { cmd: 'ls -l /sauvegardes', why: 'La sauvegarde du jour est là, et elle n’est pas vide.' },
       ],
@@ -313,9 +321,9 @@ const en: MachineCopy = {
         'The service log gives a file name and a line number. What is missing is often one or two lines higher.',
         'In that file, compare the end of each line: one of them does not finish like the others. Fix it with sudo nano, then start the service again.',
       ],
-      solution: [
+      solution: (variant) => [
         { cmd: 'systemctl status nginx', why: 'The service has failed, and the reason is shown.' },
-        { cmd: 'sudo nano /etc/nginx/sites-enabled/intranet.conf', why: 'Add the missing semicolon after /srv/intranet. Ctrl+O then Enter saves, Ctrl+X quits.' },
+        { cmd: 'sudo nano /etc/nginx/sites-enabled/intranet.conf', why: `Add the missing semicolon after ${SETTINGS[variant]}. Ctrl+O then Enter saves, Ctrl+X quits.` },
         { cmd: 'sudo nginx -t', why: 'Checks the settings without touching the service.' },
         { cmd: 'sudo systemctl start nginx', why: 'Starts the service again.' },
         { cmd: 'curl localhost', why: 'Proves that the site answers.' },
@@ -345,13 +353,16 @@ const en: MachineCopy = {
       first: 'See the outage for yourself: type curl localhost, then Enter. curl asks for the page of the intranet, as a browser would. Then look for the reason in the errors of the server.',
       hints: [
         'The service is running: the problem is elsewhere. Read the end of its error log.',
-        'Look at the permissions of the intranet folder itself, not only those of the files inside.',
+        'Look at the permissions of the intranet folder itself, with ls -ld, then those of the file inside.',
         'To read a page, www-data must be able to enter the folder and read the file. On a folder, the x permission is what lets an account in. It does not need to write.',
       ],
-      solution: [
+      solution: (variant) => [
         { cmd: 'sudo tail /var/log/nginx/error.log', why: 'Permission denied: nginx may not open the page.' },
-        { cmd: 'ls -ld /srv/intranet', why: 'Only root can enter the folder.' },
-        { cmd: 'sudo chmod 755 /srv/intranet', why: 'Everyone can enter and read, only root can write.' },
+        ...[
+          [{ cmd: 'ls -ld /srv/intranet', why: 'Only root can enter the folder.' }, { cmd: 'sudo chmod 755 /srv/intranet', why: 'Everyone can enter and read, only root can write.' }],
+          [{ cmd: 'ls -l /srv/intranet', why: 'Anyone can enter the folder, but only root can read the page.' }, { cmd: 'sudo chmod 644 /srv/intranet/index.html', why: 'Everyone can read the page, only root can change it.' }],
+          [{ cmd: 'ls -ld /srv/intranet', why: 'The other accounts have the r permission, but not the x: they cannot enter.' }, { cmd: 'sudo chmod 755 /srv/intranet', why: 'Everyone can enter and read, only root can write.' }],
+        ][variant],
         { cmd: 'curl localhost', why: 'Proves that the site answers.' },
       ],
       reasons: {
@@ -384,11 +395,11 @@ const en: MachineCopy = {
         'Measure the space left on that disk, then look for what takes it. A plain ls does not show everything.',
         'A hidden folder holds a big test file someone left there. It is not a backup. Once there is space, start the service again.',
       ],
-      solution: [
+      solution: (variant) => [
         { cmd: 'journalctl -u sauvegarde', why: 'No space left on device: the disk is full. Type q to quit.' },
         { cmd: 'df -h /sauvegardes', why: 'Confirms it: 100% used.' },
         { cmd: 'sudo du -ah /sauvegardes', why: 'Shows the size of every file, hidden folders included.' },
-        { cmd: 'sudo rm /sauvegardes/.transfert/export-test.tmp', why: 'Deletes the test file, and nothing else.' },
+        { cmd: `sudo rm /sauvegardes/${BIG_FILES[variant]}`, why: 'Deletes the test file, and nothing else.' },
         { cmd: 'sudo systemctl start sauvegarde', why: 'Makes the backup again.' },
         { cmd: 'ls -l /sauvegardes', why: 'Today’s backup is there, and it is not empty.' },
       ],

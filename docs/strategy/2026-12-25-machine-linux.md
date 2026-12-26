@@ -90,4 +90,12 @@ Thierry a aussi trouvé qu'on arrivait « face à un terminal qui attend que je 
 - **Une panne s'ouvre quand ses leçons sont faites**, avec les règles des modules : une leçon faite une fois compte pour toujours, et l'accès libre ouvre tout. Avant, la page montre les leçons qui manquent.
 - **Tout est enseigné avant** : `curl localhost` dans la leçon sur les services, `nginx -t` dans celle sur nano.
 
-À faire ensuite : des variantes de chaque panne, tirées au hasard à chaque démarrage, pour qu'une réponse copiée ne serve plus (Thierry : « ça doit se mériter »). Les pannes ne sont pas dans l'image publiée : la page les envoie au démarrage. Le serveur ne peut pas vérifier une réparation faite dans le navigateur : la machine ne donne donc toujours pas d'attestation.
+Puis, parce que « ça doit se mériter » (Thierry), **trois variantes par panne** (`setups`, `outages.ts`), de même difficulté et tirées au hasard à chaque démarrage :
+
+| Panne | Ce qui change |
+|---|---|
+| Le site ne démarre plus | la ligne sans point-virgule : `root`, `listen` ou `index` |
+| Accès refusé | le dossier fermé (`700`), la page fermée (`600`), ou le dossier sans le droit `x` (`744`) |
+| La sauvegarde a échoué | le dossier caché et le nom du gros fichier |
+
+Les indices valent pour les trois, la solution affichée suit la variante, et le contrôle reste le même. `check-outages.mjs` rejoue 40 réparations, dont la réponse d'une autre variante. Limites connues : pour « Accès refusé », deux variantes sur trois se réparent avec la même commande, et le code de la page contient les pannes, pour qui sait le lire. Le serveur ne peut pas vérifier une réparation faite dans le navigateur : la machine ne donne donc toujours pas d'attestation.

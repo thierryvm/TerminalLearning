@@ -49,6 +49,7 @@ function start() {
 
 describe('MachinePage', () => {
   beforeEach(() => {
+    vi.spyOn(Math, 'random').mockReturnValue(0); // The first variant.
     ready.MACHINE_READY = true;
     progress.isLessonEarned = () => true;
     act(() => setFreeAccess(false));
@@ -98,7 +99,7 @@ describe('MachinePage', () => {
     await say({ type: 'loaded' });
     await waitFor(() => expect(post).toHaveBeenCalledOnce());
     const [message, , transfer] = post.mock.calls[0] as unknown as [{ state: ArrayBuffer }, string, ArrayBuffer[]];
-    expect(message).toMatchObject({ type: 'start', script: QUIET + OUTAGES.config.setup });
+    expect(message).toMatchObject({ type: 'start', script: QUIET + OUTAGES.config.setups[0] });
     expect(message.state.byteLength).toBe(4);
     expect(transfer).toEqual([message.state]);
     expect(button).toHaveProperty('disabled', true);
@@ -309,6 +310,19 @@ describe('MachinePage', () => {
     confirm.mockReturnValue(true);
     await act(() => router.navigate('/en/app'));
     expect(router.state.location.pathname).toBe('/en/app');
+  });
+
+  it('starts over with another variant, and the solution that goes with it', async () => {
+    const { say } = start();
+    await say({ type: 'ready' });
+    const solution = () => {
+      for (let i = 0; i < 4; i++) fireEvent.click(screen.getByRole('button', { name: /^(Afficher l’indice|Voir une réparation)/ }));
+      return screen.getByText(/point-virgule oublié après/).textContent;
+    };
+    expect(solution()).toContain('/srv/intranet');
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Recommencer cette panne' }));
+    expect(solution()).toContain('listen 80');
   });
 
   it('asks before throwing a machine away', async () => {

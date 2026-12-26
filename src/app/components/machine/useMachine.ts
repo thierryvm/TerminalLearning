@@ -23,7 +23,7 @@ export type MachineFailure = 'download' | 'busy' | 'start' | 'stopped';
 const KIND = { download: 'load_failed', start: 'start_failed', stopped: 'crashed' } as const;
 
 /** Drives the frame of the virtual machine: break it, then ask it whether it is repaired. */
-export function useMachine(outage: OutageId, locale: Locale, onLeave: () => void) {
+export function useMachine(outage: OutageId, variant: number, locale: Locale, onLeave: () => void) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [status, setStatus] = useState<MachineStatus>('loading');
   const [failure, setFailure] = useState<MachineFailure>('start');
@@ -61,7 +61,7 @@ export function useMachine(outage: OutageId, locale: Locale, onLeave: () => void
         const bytes = await readState(download.signal, setPercent);
         reached = 'start';
         silent = setTimeout(late, FRAME_MS);
-        post({ type: 'start', script: QUIET + (locale === 'en' ? ENGLISH_MANUALS : '') + OUTAGES[outage].setup, state: bytes }, [bytes]);
+        post({ type: 'start', script: QUIET + (locale === 'en' ? ENGLISH_MANUALS : '') + OUTAGES[outage].setups[variant], state: bytes }, [bytes]);
       } catch (error) {
         fail(error);
       }
@@ -98,7 +98,7 @@ export function useMachine(outage: OutageId, locale: Locale, onLeave: () => void
       window.removeEventListener('message', listen);
       pending.current?.done(null);
     };
-  }, [outage, locale, post]);
+  }, [outage, variant, locale, post]);
 
   /** One word (outages.ts), or null when the machine stays silent. */
   const check = useCallback(() => {

@@ -13,12 +13,14 @@ import { MACHINE_URL, useMachine } from './useMachine';
 
 interface OutageRunProps {
   id: OutageId;
+  /** Which of the setups of this outage breaks the machine. */
+  variant: number;
   visible: boolean;
   onRestart: () => void;
   onLeave: () => void;
 }
 
-export function OutageRun({ id, visible, onRestart, onLeave }: OutageRunProps) {
+export function OutageRun({ id, variant, visible, onRestart, onLeave }: OutageRunProps) {
   const locale = useLocale();
   const t = MACHINE_COPY[locale];
   const outage = t.outages[id];
@@ -26,7 +28,7 @@ export function OutageRun({ id, visible, onRestart, onLeave }: OutageRunProps) {
   const title = useRef<HTMLHeadingElement>(null);
   // The button that led here is gone: the reading starts again from the title.
   useEffect(() => title.current?.focus(), []);
-  const { frame, status, failure, percent, slow, check, sleep } = useMachine(id, locale, useCallback(() => checkButton.current?.focus(), []));
+  const { frame, status, failure, percent, slow, check, sleep } = useMachine(id, variant, locale, useCallback(() => checkButton.current?.focus(), []));
   const [checking, setChecking] = useState(false);
   // Not during the start, nor before the answer to a check.
   const asleep = !visible && !checking;
@@ -124,7 +126,7 @@ export function OutageRun({ id, visible, onRestart, onLeave }: OutageRunProps) {
         <div className="min-w-0 space-y-4">
           <div className="hidden lg:block"><OutageBrief t={t} outage={outage} /></div>
           <div className="hidden lg:block"><OutageLessons t={t} outage={outage} locale={locale} /></div>
-          <OutageHelp t={t} outage={outage} />
+          <OutageHelp t={t} outage={outage} variant={variant} />
         </div>
       </div>
     </section>

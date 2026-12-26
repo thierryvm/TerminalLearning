@@ -17,7 +17,7 @@ import { useProgress } from '@/app/context/ProgressContext';
 import { setFreeAccess } from '@/app/lib/freeAccess';
 import { OUTAGE_LESSONS } from '@/lib/machine/outageLessons';
 import { MACHINE_READY, ON_PREVIEW } from '@/lib/machine/ready';
-import { OUTAGE_IDS, type OutageId } from '@/lib/machine/outages';
+import { drawVariant, OUTAGE_IDS, type OutageId } from '@/lib/machine/outages';
 import { linkFocus } from '../nextStepsShared';
 import { PageHeading } from '../PageHeading';
 import { Button } from '../ui/button';
@@ -31,7 +31,7 @@ const DOWNLOAD_MB = 30;
 export function MachineHost({ visible, onRun }: { visible: boolean; onRun: (running: boolean) => void }) {
   const locale = useLocale();
   const t = MACHINE_COPY[locale];
-  const [run, setRun] = useState<{ id: OutageId; n: number } | null>(null);
+  const [run, setRun] = useState<{ id: OutageId; n: number; variant: number } | null>(null);
   const { lendEnvironment } = useEnvironment();
   const running = run !== null;
   useEffect(() => { onRun(running); }, [running, onRun]);
@@ -61,8 +61,9 @@ export function MachineHost({ visible, onRun }: { visible: boolean; onRun: (runn
           <OutageRun
             key={`${run.id}-${run.n}`}
             id={run.id}
+            variant={run.variant}
             visible={visible}
-            onRestart={() => setRun({ id: run.id, n: run.n + 1 })}
+            onRestart={() => setRun({ id: run.id, n: run.n + 1, variant: drawVariant(run.id, run.variant) })}
             onLeave={() => setRun(null)}
           />
         ) : (
@@ -107,7 +108,7 @@ export function MachineHost({ visible, onRun }: { visible: boolean; onRun: (runn
                         {t.missing(missing(id))}
                       </p>
                     ) : (
-                      <Button variant="emerald-soft" size="tl-nav-cta" className="mt-2 self-start" aria-label={`${t.start} (${t.outages[id].name})`} onClick={() => setRun({ id, n: 0 })}>
+                      <Button variant="emerald-soft" size="tl-nav-cta" className="mt-2 self-start" aria-label={`${t.start} (${t.outages[id].name})`} onClick={() => setRun({ id, n: 0, variant: drawVariant(id) })}>
                         {t.start}
                       </Button>
                     )}
