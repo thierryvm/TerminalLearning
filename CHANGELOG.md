@@ -18,6 +18,16 @@
 - Le terminal suit : un dossier sans `x` refuse tout ce qu'il contient, `umask` existe, et un fichier Windows reçoit les droits donnés à son dossier. Résultats relevés dans un vrai bash et sur un vrai Windows 11.
 - Sous Windows, `icacls` se comporte comme le vrai : un dossier personnel est fermé aux autres comptes, `/grant` ajoute sans jamais enlever, `/deny` refuse. L'exercice de la clé SSH se termine par une réparation, plus par un simple constat.
 
+## ⚖️ 26 décembre 2026 — Les règles du site, en mots simples
+
+*Pages légales · élèves, parents et écoles · français et anglais*
+
+**Le défi :** la politique de confidentialité ne disait ni qui est responsable, ni pourquoi chaque donnée est gardée. Le site n'avait ni mentions légales ni conditions d'utilisation.
+
+**La décision :** deux nouvelles pages, `/mentions-legales` et `/conditions`, écrites pour être comprises dès 13 ans. La politique de confidentialité nomme son responsable et donne, pour chaque usage, la raison et la durée. Elle a été contrôlée avec Publiable, un autre outil de l'auteur du projet.
+
+**L'impact :** une phrase fausse a disparu. Sans compte, nous disions ne rien collecter, alors que l'hébergeur reçoit l'adresse IP, comme pour tout site. L'accueil n'affiche plus « Conforme RGPD », une promesse que seul un juriste pourrait confirmer. Une école sait qu'il faut un accord écrit avant de commencer.
+
 ## 🎲 26 décembre 2026 — « Propose-moi un mot de passe »
 
 *Comptes · à l'inscription et au changement de mot de passe*
