@@ -760,8 +760,8 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
 
       {/* ── FOOTER ──────────────────────────────────────────────── */}
       <footer className="border-t border-[var(--github-border-secondary)] px-6 py-8 pb-[max(2rem,env(safe-area-inset-bottom))] md:pb-24 min-[1300px]:pb-8">
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-[var(--github-text-secondary)] text-sm font-mono">
+        <div className="max-w-6xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2 text-[var(--github-text-secondary)] text-sm font-mono whitespace-nowrap">
             <BrandLogo size={18} />
             Terminal Learning · MIT License
           </div>
@@ -788,7 +788,7 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
               <Link to={t.footer.switchTo.to} hrefLang={t.footer.switchTo.lang} lang={t.footer.switchTo.lang}>{t.footer.switchTo.label}</Link>
             </Button>
           </nav>
-          <p className="text-[var(--github-text-secondary)] text-xs flex items-center gap-1">
+          <p className="text-[var(--github-text-secondary)] text-xs flex items-center gap-1 whitespace-nowrap">
             {t.footer.madeWith} <Heart size={10} className="text-pink-400" aria-hidden="true" /><span className="sr-only">{t.footer.love}</span> {t.footer.inBelgium}
           </p>
         </div>
