@@ -41,7 +41,7 @@ professionals who leverage AI as a tool, not a replacement.
 
 ## Phase 2 — Observability ✅
 
-- [x] Vercel Analytics (cookieless, GDPR-compliant)
+- [x] Vercel Analytics (cookieless)
 - [x] Sentry error tracking (frontend) — EU endpoint (ingest.de.sentry.io)
 
 ## Phase 3 — User Accounts ✅

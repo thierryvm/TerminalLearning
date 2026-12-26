@@ -23,6 +23,9 @@ Exporter en JSON les lignes de la personne, dans l'éditeur SQL de Supabase, tab
 | `class_enrollments`, `class_evaluations` | `student_id` |
 | `classes`, `class_evaluations` | `teacher_id` |
 | `lti_account_links`, `lti_course_grants`, `lti_course_enrolments` | `user_id` |
+| `lti_ags_targets` | `platform_id` et `lti_sub`, lus dans `lti_account_links` |
+| `lti_link_takeovers` | `previous_user_id`, `new_user_id` |
+| `admin_audit_log` | `actor_id`, `target_id` |
 
 Ajouter l'e-mail et les dates du compte (`auth.users`, jamais le mot de passe haché) et les captures du bucket `support_screenshots`, dossier `<uuid>/`.
 
@@ -35,11 +38,12 @@ Ajouter l'e-mail et les dates du compte (`auth.users`, jamais le mot de passe ha
 Proposer une copie avant. L'action est définitive.
 
 1. Supabase, Storage, `support_screenshots` : supprimer le dossier `<uuid>/`. À faire en premier, car Supabase refuse de supprimer un compte qui possède encore des fichiers.
-2. Supabase, Authentication, Users : supprimer le compte. Les lignes liées partent en cascade. Une classe d'école est conservée pour l'école, sans son enseignant.
-3. Boîte e-mail de l'administrateur : supprimer les signalements reçus de cette personne.
-4. Vérifier que `profiles` ne contient plus l'identifiant, puis répondre à la personne.
+2. Dans l'éditeur SQL, avant de supprimer le compte (après, plus rien ne relie ces lignes à la personne) : effacer les lignes de `lti_link_takeovers` où `previous_user_id` ou `new_user_id` est son identifiant. Elles gardent son identifiant Moodle.
+3. Supabase, Authentication, Users : supprimer le compte. Les lignes liées partent en cascade. Une classe d'école est conservée pour l'école, sans son enseignant.
+4. Boîte e-mail de l'administrateur : supprimer les signalements reçus de cette personne.
+5. Vérifier que `profiles` ne contient plus l'identifiant, puis répondre à la personne.
 
-Le journal des rôles (`admin_audit_log`) reste, sans lien vers le compte de l'auteur de l'action. Resend garde ses e-mails 30 jours, Sentry ses rapports 30 jours.
+Le journal des rôles (`admin_audit_log`) reste, sans nom ni adresse. Il garde l'identifiant (UUID) du compte concerné, qui ne mène plus à personne une fois le compte supprimé. Resend garde ses e-mails 30 jours, Sentry ses rapports 30 jours.
 
 ## 4. Violation de données (articles 33 et 34)
 

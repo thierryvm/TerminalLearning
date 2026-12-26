@@ -25,6 +25,10 @@
 4. Logger l'action dans `audit_log` avec la raison
 5. Envoyer un email explicatif si suspension légitime (pas spam/abus)
 
+### Signalement réglé
+
+Effacer de la boîte e-mail le message reçu pour ce signalement : `/privacy` le promet. La réponse écrite reste dans l'application.
+
 ### Rollback de contenu
 
 1. Identifier le commit problématique : `git log --oneline`
