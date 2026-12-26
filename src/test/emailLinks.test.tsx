@@ -2,7 +2,7 @@
  * Our emails, from the request to the account opened with the right password.
  * The sign-in service is played by `fetch`; the client is the real SDK.
  */
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AUTH_COPY } from '@/app/i18n/auth';
@@ -112,6 +112,9 @@ describe('the link of our emails', () => {
     expect(await screen.findByRole('heading', { name: T.password[kind].title })).toHaveFocus();
     await type(kind, 'court');
     expect(screen.getByRole('alert')).toHaveTextContent(T.errors.passwordTooShort);
+    const field = screen.getByLabelText(T.password[kind].label);
+    expect(field).toHaveFocus();
+    expect(field).toHaveAccessibleDescription(`${T.password.rule} ${T.errors.passwordTooShort}`);
     // 40 letters, 80 bytes: the limit is counted in bytes.
     await type(kind, 'é'.repeat(40));
     expect(screen.getByRole('alert')).toHaveTextContent(T.errors.passwordTooLong);
@@ -133,6 +136,24 @@ describe('the link of our emails', () => {
     fireEvent.click(screen.getByRole('button', { name: T.password.recovery.button }));
     await screen.findByRole('heading', { name: T.password.recovery.savedTitle });
     expect(changes().map((call) => call.body)).toEqual([expect.objectContaining({ password: shown })]);
+  });
+
+  it('keeps the password closed for the whole request', async () => {
+    await open(link('recovery'));
+    let answer = () => {};
+    answers['/user'] = () => new Promise((resolve) => { answer = () => resolve(json(user())); });
+    fireEvent.click(await screen.findByRole('button', { name: T.suggest.ask }));
+    const field = screen.getByLabelText(T.password.recovery.label);
+    expect(field.closest('form')).toHaveAttribute('method', 'post');
+    expect(field).toHaveAttribute('type', 'text');
+    fireEvent.click(screen.getByRole('button', { name: T.password.recovery.button }));
+    await waitFor(() => expect(changes()).toHaveLength(1));
+    // Past the moment when a form refused at once gives the password back.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+    expect(field).toHaveAttribute('type', 'password');
+    expect(screen.getByRole('button', { name: T.password.show })).toBeDisabled();
+    answer();
+    await screen.findByRole('heading', { name: T.password.recovery.savedTitle });
   });
 
   it('refuses the address of the account, known once the link has served, without using the link again', async () => {
