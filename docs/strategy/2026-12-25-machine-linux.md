@@ -82,4 +82,6 @@ Le même jour, il l'a essayée sur son ordinateur, avec une connexion lente et l
 - **Coller** : Ctrl+V ne colle pas dans un terminal Linux, et c'est gardé. La page donne Ctrl+Maj+V.
 - **Version d'essai du site** : la machine ne démarre pas sur un aperçu Vercel. La page le dit et donne le lien du vrai site.
 
-À faire dans les PR suivantes : les pages de `man`, absentes de l'image `2026-12-25` ; une étape du parcours Admin système qui mène à chaque panne après ses leçons, et l'ouverture des pannes selon les leçons faites.
+L'image `2026-12-26` ajoute les pages de `man`, que l'image Debian « slim » retire. Elles s'ouvrent en français quand Debian les a traduites (`ls`, `chmod`, `nano`…), en anglais sinon (`systemctl`, `nginx`, `curl`) et toujours en anglais sur le site anglais. Mesuré : 1,3 Mo de plus au démarrage, 2 à 5 secondes et moins de 100 Ko par page ouverte. `machine/check-outages.mjs` vérifie qu'aucune ne manque.
+
+À faire dans la PR suivante : une étape du parcours Admin système qui mène à chaque panne après ses leçons, et l'ouverture des pannes selon les leçons faites.

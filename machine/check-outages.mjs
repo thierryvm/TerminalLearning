@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { fixClosedFiles } from '../scripts/v86-closed-files.mjs';
-import { OUTAGES } from '../src/lib/machine/outages.ts';
+import { ENGLISH_MANUALS, OUTAGES } from '../src/lib/machine/outages.ts';
 import { createAnswerReader, encodeRequest } from '../src/lib/machine/player/serial.ts';
 
 const image = path.resolve(process.argv[2]);
@@ -82,6 +82,21 @@ async function wake() {
 }
 
 let wrong = 0;
+/** The manuals a learner may open during a repair: a slim image comes without them (26/12/2026). */
+const MANUALS = 'systemctl journalctl nginx nano vim curl chmod chown ls cat less tail head grep df du rm cp mv mkdir find stat sudo ps kill id man';
+{
+  const { machine, ask } = await wake();
+  const missing = await ask(`for c in ${MANUALS}; do man -w $c >/dev/null 2>&1 || echo $c; done`);
+  if (missing) wrong += 1;
+  console.log(missing ? `BAD  no manual for: ${missing.replaceAll('\n', ' ')}` : 'ok   manuals');
+  for (const [language, before, expected] of [['French', 'true', '1'], ['English', ENGLISH_MANUALS, '0']]) {
+    await ask(before);
+    const seen = await ask('man -P cat -L fr chmod 2>/dev/null | grep -c "Modifier les bits"');
+    if (seen !== expected) wrong += 1;
+    console.log(seen === expected ? 'ok  ' : 'BAD ', language, 'manuals');
+  }
+  await machine.destroy();
+}
 for (const [id, cases] of Object.entries(CASES)) {
   for (const [typed, expected] of cases) {
     const { machine, ask } = await wake();

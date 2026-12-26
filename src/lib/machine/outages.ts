@@ -25,6 +25,10 @@ echo 0 > /proc/sys/kernel/watchdog
 echo 1 > /sys/module/rcupdate/parameters/rcu_cpu_stall_suppress
 dmesg -n 1`;
 
+/** The manuals open in French (MANOPT, in the image): without them, `man` shows the English ones. */
+export const ENGLISH_MANUALS = `
+[ -d /usr/share/man/fr ] && mv /usr/share/man/fr /usr/share/man/.fr`;
+
 export const OUTAGES = {
   config: {
     setup: `

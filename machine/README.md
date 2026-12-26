@@ -6,7 +6,7 @@ A real Debian 12 that runs in the learner's browser ([v86](https://github.com/co
 |---|---|
 | `machine/image/` | The disk: `Dockerfile`, the agent that runs the page's scripts, the two services of the exercises |
 | `machine/state.mjs` | Starts the machine once and saves it awake |
-| `machine/check-outages.mjs` | Tries 27 good and bad repairs in the image, and compares the verdicts |
+| `machine/check-outages.mjs` | Opens the manuals in French and in English, tries 27 good and bad repairs in the image, and compares the verdicts |
 | `machine/build.sh` | Does all three and packs the result |
 | `src/lib/machine/image.json` | Version, address and SHA-256 of the published image |
 | `src/lib/machine/outages.ts` | What breaks the machine and what checks the repair |
@@ -33,7 +33,7 @@ SOURCES=yes bash machine/build.sh # also packs the source code of the Debian pac
 
 If GitHub Releases is down and a fix must go online, set `published` to `false`: the site builds without the machine.
 
-The Vercel firewall allows 40 downloads of `state.bin.zst` per address and per 10 minutes (28 MB each, 100 GB a month on Hobby): [`docs/vercel-firewall.md`](../docs/vercel-firewall.md). Keep that file name, the rule looks for it.
+The Vercel firewall allows 40 downloads of `state.bin.zst` per address and per 10 minutes (29 MB each, 100 GB a month on Hobby): [`docs/vercel-firewall.md`](../docs/vercel-firewall.md). Keep that file name, the rule looks for it.
 
 Do it again at least every three months, for the Debian security fixes, and whenever v86 changes: a saved machine only wakes up in the version that saved it. Debian 12 for 32-bit processors gets fixes until 30 June 2028, and Debian 13 has no 32-bit kernel.
 

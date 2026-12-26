@@ -26,7 +26,7 @@ export function OutageRun({ id, visible, onRestart, onLeave }: OutageRunProps) {
   const title = useRef<HTMLHeadingElement>(null);
   // The button that led here is gone: the reading starts again from the title.
   useEffect(() => title.current?.focus(), []);
-  const { frame, status, failure, percent, slow, check, sleep } = useMachine(id, useCallback(() => checkButton.current?.focus(), []));
+  const { frame, status, failure, percent, slow, check, sleep } = useMachine(id, locale, useCallback(() => checkButton.current?.focus(), []));
   const [checking, setChecking] = useState(false);
   // Not during the start, nor before the answer to a check.
   const asleep = !visible && !checking;

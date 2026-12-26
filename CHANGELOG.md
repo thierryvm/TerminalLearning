@@ -5,6 +5,16 @@
 
 ---
 
+## 📖 26 décembre 2026 — Les manuels arrivent dans la machine Linux
+
+*La machine · français et anglais*
+
+**Le défi :** un élève tape `man systemctl` dans la vraie machine, et elle répond qu'elle n'a pas de manuel. L'image de départ les avait retirés pour gagner de la place.
+
+**La décision :** la nouvelle image les remet, en français quand Debian les a traduits, comme `man ls` ou `man chmod`, et en anglais pour les autres.
+
+**L'impact :** on peut chercher l'option qui manque sans quitter le terminal, comme sur un vrai serveur. Le démarrage ne pèse que 1,3 Mo de plus : une page n'est téléchargée que si on l'ouvre.
+
 ## 🧭 26 décembre 2026 — La machine Linux dans le menu, et toujours ouverte au retour
 
 *La machine · menu et tableau de bord · français et anglais*

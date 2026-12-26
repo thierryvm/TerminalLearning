@@ -1,5 +1,5 @@
 /**
- * The saved machine, 28 MB. Read by the page and handed over: the frame has no
+ * The saved machine, 29 MB. Read by the page and handed over: the frame has no
  * origin, so the browser would download it again at each start.
  *
  * On a slow connection the flow can stop without an error. It is then asked

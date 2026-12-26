@@ -5,6 +5,16 @@
 
 ---
 
+## 📖 26 December 2026 — The manuals reach the Linux machine
+
+*The machine · French and English*
+
+**The challenge:** a learner types `man systemctl` in the real machine, and it answers that it has no manual. The image it starts from had removed them to save space.
+
+**The decision:** the new image puts them back, in English on the English site. On the French one, they open in French when Debian has translated them, such as `man ls` or `man chmod`.
+
+**The impact:** you can look for the option you need without leaving the terminal, as on a real server. The start only weighs 1.3 MB more: a page is downloaded only when you open it.
+
 ## 🧭 26 December 2026 — The Linux machine in the menu, and still open when you come back
 
 *The machine · menu and dashboard · French and English*

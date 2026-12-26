@@ -6,7 +6,7 @@ import { STALL_MS } from '@/app/components/machine/download';
 import { MachineHost } from '@/app/components/machine/MachineHost';
 import { MACHINE_URL } from '@/app/components/machine/useMachine';
 import { LocaleProvider, type Locale } from '@/app/i18n/locale';
-import { OUTAGES, QUIET } from '@/lib/machine/outages';
+import { ENGLISH_MANUALS, OUTAGES, QUIET } from '@/lib/machine/outages';
 
 const report = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/failures/report', () => ({ reportFailure: report }));
@@ -151,6 +151,16 @@ describe('MachinePage', () => {
     expect(asked).toEqual([null, 'bytes=3-']);
     expect((post.mock.calls[0][0] as { state: ArrayBuffer }).state.byteLength).toBe(5);
     expect(report).not.toHaveBeenCalled();
+  });
+
+  it('opens the manuals in the language of the site', async () => {
+    open('en');
+    fireEvent.click(screen.getByRole('button', { name: /^Start the machine \(Access denied/ }));
+    const frame = screen.getByTitle<HTMLIFrameElement>('Terminal of the virtual machine');
+    const post = vi.spyOn(frame.contentWindow!, 'postMessage').mockImplementation(() => undefined);
+    await act(async () => { window.dispatchEvent(new MessageEvent('message', { data: { type: 'loaded' }, source: frame.contentWindow })); });
+    await waitFor(() => expect(post).toHaveBeenCalledOnce());
+    expect((post.mock.calls[0][0] as { script: string }).script).toContain(ENGLISH_MANUALS);
   });
 
   it('names the lessons before the start, and opens them in their Linux version', async () => {

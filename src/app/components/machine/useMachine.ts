@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { errorName } from '@/lib/failures/errorName';
 import { reportFailure } from '@/lib/failures/report';
+import type { Locale } from '@/app/i18n/locale';
 import { isFromMachine, type ToMachine } from '@/lib/machine/messages';
-import { OUTAGES, QUIET, type OutageId } from '@/lib/machine/outages';
+import { ENGLISH_MANUALS, OUTAGES, QUIET, type OutageId } from '@/lib/machine/outages';
 import { FOLDER, readState, TooManyDownloads } from './download';
 
 export const MACHINE_URL = `${FOLDER}/index.html`;
@@ -22,7 +23,7 @@ export type MachineFailure = 'download' | 'busy' | 'start' | 'stopped';
 const KIND = { download: 'load_failed', start: 'start_failed', stopped: 'crashed' } as const;
 
 /** Drives the frame of the virtual machine: break it, then ask it whether it is repaired. */
-export function useMachine(outage: OutageId, onLeave: () => void) {
+export function useMachine(outage: OutageId, locale: Locale, onLeave: () => void) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [status, setStatus] = useState<MachineStatus>('loading');
   const [failure, setFailure] = useState<MachineFailure>('start');
@@ -53,14 +54,14 @@ export function useMachine(outage: OutageId, onLeave: () => void) {
     let silent = setTimeout(late, FRAME_MS);
     const slowly = setTimeout(() => setSlow(true), SLOW_MS);
     let started = false;
-    // After the frame: together, the 28 MB took the whole line, and a frame that came
+    // After the frame: together, the 29 MB took the whole line, and a frame that came
     // later than 30 s passed for a failed download (seen by Thierry, 26/12/2026).
     const begin = async () => {
       try {
         const bytes = await readState(download.signal, setPercent);
         reached = 'start';
         silent = setTimeout(late, FRAME_MS);
-        post({ type: 'start', script: QUIET + OUTAGES[outage].setup, state: bytes }, [bytes]);
+        post({ type: 'start', script: QUIET + (locale === 'en' ? ENGLISH_MANUALS : '') + OUTAGES[outage].setup, state: bytes }, [bytes]);
       } catch (error) {
         fail(error);
       }
@@ -97,7 +98,7 @@ export function useMachine(outage: OutageId, onLeave: () => void) {
       window.removeEventListener('message', listen);
       pending.current?.done(null);
     };
-  }, [outage, post]);
+  }, [outage, locale, post]);
 
   /** One word (outages.ts), or null when the machine stays silent. */
   const check = useCallback(() => {
