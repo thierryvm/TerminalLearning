@@ -988,6 +988,10 @@ So we set up the real sign-in server in a corner, to read our own emails. The li
 
 So we count them, without noting who or what. And as Thierry does not read error traces, the page speaks to him in French. The jargon stays behind a “Copy for Claude” button.
 
+### The step and the missing folder (26 December 2026)
+
+The same evening, we went back to what was left. Three exercises asked for too high a jump, so each got a first step. And the simulator, whose lessons spoke of `/etc/os-release`, answered elsewhere that `/etc` did not exist. It does now, in a small version, with a `/root` that stays shut.
+
 ### Signing up live (26 December 2026)
 
 The emails were ready, tested on a real server. They still had to be tried for good. Thierry opened a private window, and created an account like a stranger.

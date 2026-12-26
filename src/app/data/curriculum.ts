@@ -1937,7 +1937,7 @@ export const curriculum: Module[] = [
               '`find` cherche par droits avec `-perm` : `-perm -4000` garde les fichiers qui ont **tous** les bits demandés (ici le SUID), `-perm /6000` ceux qui en ont **au moins un** (SUID ou SGID), et `-perm 4755` ceux qui ont **exactement** ce mode. `-user root` ne garde que les fichiers de root.',
             contentByEnv: {
               windows:
-                'PowerShell lit les mêmes droits avec `Get-Acl projets/script.sh`. Un audit Windows passe en revue les services (`Get-Service`) et les droits de leurs fichiers ; cette partie n\'est pas simulée dans ce terminal d\'entraînement.',
+                'PowerShell lit les mêmes droits avec `Get-Acl projets/script.sh`. Un audit Windows passe en revue les services (`Get-Service`) et les droits de leurs fichiers ; les droits des fichiers de ces services ne sont pas simulés dans ce terminal d\'entraînement.',
             },
           },
           {
@@ -1960,10 +1960,22 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Auditez ce serveur comme un testeur d\'intrusion : listez les programmes SUID, repérez celui qui n\'a rien à faire là, retirez-lui ce bit, puis vérifiez.',
-          instructionByEnv: { windows: 'Lisez les droits de `Documents/notes.txt` avec les deux outils de Windows, repérez ce que le groupe `BUILTIN\\Users` a le droit de faire, puis affichez votre compte.' },
+          instruction: 'Auditez ce serveur comme un testeur d\'intrusion : observez un programme SUID, listez-les tous, repérez celui qui n\'a rien à faire là, retirez-lui ce bit, puis vérifiez.',
+          instructionByEnv: { windows: 'Affichez les services de ce PC, lisez les droits de `Documents/notes.txt` avec les deux outils de Windows, repérez ce que le groupe `BUILTIN\\Users` a le droit de faire, puis affichez votre compte.' },
           hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           steps: [
+            {
+              instruction: 'Commencez par voir à quoi ça ressemble : affichez les droits détaillés de `/usr/bin/sudo`.',
+              instructionByEnv: { windows: 'Sous Windows, le risque vient des services, ces programmes lancés tout seuls. Affichez la liste des services de ce PC.' },
+              hint: 'La liste longue, sur ce seul fichier. Cherchez le `s` dans les droits du propriétaire.',
+              hintByEnv: { windows: 'Un verbe (Get), un tiret, puis le nom anglais d\'un service.' },
+              check: (ctx) => {
+                if (ctx.env === 'windows') return (/^(get-service|gsv)\b/i.test(ctx.command.trim()) && !printedError(ctx.lines)) || readsRights('Documents/notes.txt')(ctx);
+                if (printedError(ctx.lines)) return false;
+                return /^-rws.* (\/usr\/bin\/)?sudo$|^\/usr\/local\/bin\/sauvegarde$/m.test(printed(ctx.lines)) || backupToolFixed(ctx.state);
+              },
+              warn: ({ env, state }) => (env !== 'windows' && !systemFile(state, ...BACKUP_TOOL) ? BACKUP_TOOL_GONE : undefined),
+            },
             {
               instruction: 'Listez tous les programmes SUID rangés sous `/usr`.',
               instructionByEnv: { windows: 'Lisez les droits du fichier `Documents/notes.txt` avec l\'outil classique de Windows, celui qui marche aussi hors de PowerShell.' },
@@ -2002,7 +2014,7 @@ export const curriculum: Module[] = [
             {
               instruction: 'Vérifiez votre correction : `sauvegarde` ne doit plus figurer dans la liste des programmes SUID.',
               instructionByEnv: { windows: 'Les droits de `BUILTIN\\Users` s\'appliquent aussi à votre compte : affichez son nom.' },
-              hint: 'La même recherche qu\'à la première étape.',
+              hint: 'La même recherche que celle qui a trouvé l\'intrus.',
               hintByEnv: { windows: 'La commande de la leçon sur l\'élévation de privilèges, celle qui répond à « qui suis-je ? ».' },
               // Observation step: the audit now lists the system programs only.
               check: (ctx) => {

@@ -11,8 +11,9 @@ export interface Group { name: string; gid: number; members: string[] }
 
 const PASSWD = ['etc', 'passwd'];
 const GROUP = ['etc', 'group'];
+const SHADOW = ['etc', 'shadow'];
 const NOLOGIN = '/usr/sbin/nologin';
-const passwdText = (user: string): string => [
+export const passwdText = (user: string): string => [
   'root:x:0:0:root:/root:/bin/bash', `daemon:x:1:1:daemon:/usr/sbin:${NOLOGIN}`, `www-data:x:33:33:www-data:/var/www:${NOLOGIN}`,
   `nobody:x:65534:65534:nobody:/nonexistent:${NOLOGIN}`, `sshd:x:110:65534::/run/sshd:${NOLOGIN}`, `${user}:x:1000:1000:${user}:/home/${user}:/bin/bash`,
 ].join('\n');
@@ -55,7 +56,15 @@ export const groupLine = (g: Group): string => `${g.name}:x:${g.gid}:${g.members
 
 export function withAccounts(state: TerminalState, accounts: Account[], groups: Group[]): TerminalState {
   const root = withSystemFile(withSystemFile(state.root, PASSWD, accounts.map(passwdLine).join('\n')), GROUP, groups.map(groupLine).join('\n'));
-  return { ...state, root };
+  return { ...state, root: withShadow(root, accounts) };
+}
+
+/** /etc/shadow, where the machine has one, lists the same accounts; a new one has no password yet (`!`). */
+function withShadow(root: DirectoryNode, accounts: Account[]): DirectoryNode {
+  const old = textOf(root, SHADOW);
+  if (old === undefined) return root;
+  const lines = new Map(old.split('\n').map((line) => [line.split(':')[0], line]));
+  return withSystemFile(root, SHADOW, accounts.map((a) => lines.get(a.name) ?? `${a.name}:!:19800:0:99999:7:::`).join('\n'));
 }
 
 /** The first number free for both an account and its group. */

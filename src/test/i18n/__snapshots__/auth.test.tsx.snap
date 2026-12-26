@@ -13,7 +13,7 @@ exports[`sign-in and help: every text has its English > leaves every French word
         "month": "MM",
         "year": "AAAA",
       },
-      "help": "Demandée une seule fois, pour savoir si un compte peut être créé. Elle n'est jamais envoyée à nos serveurs.",
+      "help": "Elle sert à savoir si un compte peut être créé et n'est jamais envoyée à nos serveurs. Elle peut t'être redemandée dans un nouvel onglet.",
       "invalidDate": "Cette date ne semble pas valide. Vérifie-la : le jour, le mois, puis l’année avec ses quatre chiffres.",
       "month": "Mois",
       "next": "Continuer",

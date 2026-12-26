@@ -185,13 +185,7 @@ function sameInBoth(page: Page, act: (locale: Locale) => void | Promise<void> = 
 describe('supervision pages: every text has its English', () => {
   it('translates the words faithfully', () => {
     expect(
-      auditPairs(pairsOf(ADMIN_COPY.fr, ADMIN_COPY.en), {
-        // Technical lines already written in English on the French page.
-        sameInBoth: [
-          'Phase 9 v2 — Sentry REST API (route serveur + secret)',
-          'Phase 9 v2 — Supabase Admin queries',
-        ],
-      }),
+      auditPairs(pairsOf(ADMIN_COPY.fr, ADMIN_COPY.en)),
     ).toEqual([]);
   });
 
@@ -398,7 +392,7 @@ describe('« Panneau administrateur »: same page, other words', () => {
     expect(text).toContain('Top lessons');
     expect(text).toContain('Sentry events');
     expect(text).toContain('Application health');
-    expect(text).toContain('Live data: Phase 9 v2 — Supabase Admin queries');
+    expect(text).toContain('Not shown here yet. Until then, read it on supabase.com.');
     expect(text).toContain('Student activity');
     expect(text).toContain('7 completions · peak 7/day');
     expect(text).toContain('See detailed analytics on Vercel');
