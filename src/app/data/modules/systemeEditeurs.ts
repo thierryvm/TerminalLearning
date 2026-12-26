@@ -75,6 +75,17 @@ export const editeurNano: Lesson = {
       },
     },
     {
+      type: 'text',
+      content:
+        '**Tester avant de redémarrer.** Une faute dans un réglage, et le service refuse de repartir. Beaucoup de programmes savent donc relire leurs réglages sans rien toucher. Le serveur web `nginx`, par exemple : `sudo nginx -t`. Il répond `test is successful`, ou bien il donne la faute, le fichier et, après les deux-points, le numéro de la ligne : `nginx.conf:12`. Regardez aussi la ligne d\'au-dessus : dans ces fichiers, un réglage finit par un point-virgule, et un oubli ne se voit qu\'à la ligne suivante. Une fois le test bon, et seulement là : `sudo systemctl restart nginx`.',
+      contentByEnv: {
+        macos:
+          '**Tester avant de redémarrer.** Une faute dans un réglage, et le service refuse de repartir. Beaucoup de programmes savent donc relire leurs réglages sans rien toucher. Le serveur web `nginx`, par exemple : `nginx -t`. Il répond `test is successful`, ou bien il donne la faute, le fichier et, après les deux-points, le numéro de la ligne : `nginx.conf:12`. Regardez aussi la ligne d\'au-dessus : dans ces fichiers, un réglage finit par un point-virgule, et un oubli ne se voit qu\'à la ligne suivante. Une fois le test bon, et seulement là : `brew services restart nginx`.',
+        windows:
+          '**Tester avant de redémarrer.** Une faute dans un réglage, et le service refuse de repartir. Beaucoup de programmes savent donc relire leurs réglages sans rien toucher, et donnent le fichier et la ligne de la faute. Cherchez cette option dans leur aide avant de redémarrer un service : c\'est l\'habitude qui évite le plus de pannes.',
+      },
+    },
+    {
       type: 'tip',
       content:
         'Un message d\'erreur parle de la ligne 47 ? `nano +47 fichier` ouvre directement à la bonne ligne. Et `Ctrl+W` cherche un mot : plus rapide que quarante-sept coups de flèche.',

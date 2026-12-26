@@ -138,6 +138,8 @@ describe('the page above', () => {
     ['/parcours', '/'],
     ['/et-apres', '/app'],
     ['/privacy', '/'],
+    ['/en/mentions-legales', '/'],
+    ['/conditions', '/'],
   ])('%s → %s', (from, to) => expect(parentPage(from)).toBe(to));
 });
 
@@ -151,11 +153,14 @@ describe('no page without a way back', () => {
   // What gives a page its « Retour »: the component itself, or a shell that holds it.
   const HOLDS_IT = /<(BackLink|PageHeading|PathsShell|MarkdownPage|ChangelogPage)\b/;
 
+  /** Pages written in the file of another one. The machine lives in the layout, to outlive its page. */
+  const SHARED_FILE: Record<string, string> = { CareerPathIndex: 'CareerPathPage', LegalNotice: 'LegalPage', TermsOfUse: 'LegalPage', MachinePage: 'MachineHost' };
+
   const routes = readFileSync(path.join(root, 'routes.ts'), 'utf8');
   const pages = [...new Set([...routes.matchAll(/Component: (\w+)/g)].map((m) => m[1]))].filter((name) => !WITHOUT.includes(name));
 
   it.each(pages)('%s', (name) => {
-    const file = name === 'CareerPathIndex' ? 'CareerPathPage' : name;
+    const file = SHARED_FILE[name] ?? name;
     expect(sources.get(file), `${name} : ajoute <BackLink /> ou <PageHeading />`).toMatch(HOLDS_IT);
   });
 

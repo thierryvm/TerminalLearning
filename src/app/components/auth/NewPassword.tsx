@@ -8,9 +8,9 @@ import { setPasswordDue } from '../../../lib/auth/passwordDue';
 import { AUTH_COPY } from '../../i18n/auth';
 import { useLocale } from '../../i18n/locale';
 import { Button } from '../ui/button';
-import { Input } from '../ui/input';
 import { AuthPage } from './AuthPage';
-import { FIELD_CLASS, SUBMIT_CLASS, TEXT_LINK_CLASS } from './fieldStyles';
+import { SUBMIT_CLASS, TEXT_LINK_CLASS } from './fieldStyles';
+import { PasswordField } from './PasswordField';
 
 /** Past this, a page left open gives up: someone else may be using the computer. */
 const PAGE_MS = 15 * 60 * 1000;
@@ -47,7 +47,6 @@ export function NewPassword({ link, opened, signedInAs, onDone, onRefused, onLea
   const kind = link?.kind ?? 'recovery';
   const words = t[kind];
   const [password, setPassword] = useState('');
-  const [visible, setVisible] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   /** The account, once the link has opened it. */
@@ -60,6 +59,11 @@ export function NewPassword({ link, opened, signedInAs, onDone, onRefused, onLea
     setError(message);
     setSaving(false);
     field.current?.focus();
+  };
+
+  const fillPassword = (suggested: string) => {
+    setPassword(suggested);
+    setError(null);
   };
 
   const giveUp = () => {
@@ -104,7 +108,7 @@ export function NewPassword({ link, opened, signedInAs, onDone, onRefused, onLea
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!supabase || saving) return;
-    const problem = passwordProblem(password, errors, true);
+    const problem = passwordProblem(password, errors, true, user?.email);
     if (problem) {
       refuse(problem);
       return;
@@ -122,6 +126,12 @@ export function NewPassword({ link, opened, signedInAs, onDone, onRefused, onLea
     const here = await whoIsHere();
     if (here !== account.id) {
       onRefused(here);
+      return;
+    }
+    // The address is only known now: the password must not be made of it.
+    const tooClose = passwordProblem(password, errors, true, account.email);
+    if (tooClose && hasPassword(account)) {
+      refuse(tooClose);
       return;
     }
     if (!hasPassword(account)) {
@@ -174,7 +184,8 @@ export function NewPassword({ link, opened, signedInAs, onDone, onRefused, onLea
 
   return (
     <AuthPage title={words.title}>
-      <form onSubmit={(e) => void save(e)} noValidate className="space-y-4">
+      {/* `post`: sent by a script instead of our handler, the password stays out of the address. */}
+      <form method="post" onSubmit={(e) => void save(e)} noValidate className="space-y-4">
         <p className="text-sm text-[var(--github-text-primary)]">{words.intro}</p>
         {user && (
           <p className="text-sm text-[var(--github-text-secondary)]">
@@ -187,40 +198,21 @@ export function NewPassword({ link, opened, signedInAs, onDone, onRefused, onLea
         {/* Lets a password manager file the password under the right account, known once the link has served. */}
         <input type="email" name="username" autoComplete="username" value={user?.email ?? ''} readOnly hidden />
         <div className="space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <label htmlFor="new-password" className="text-sm text-[var(--github-text-primary)]">
-              {words.label}
-            </label>
-            <Button
-              type="button"
-              variant="link"
-              size="link-inline"
-              onClick={() => setVisible((v) => !v)}
-              aria-controls="new-password"
-              className={`min-h-11 min-w-11 px-1 text-xs font-mono ${TEXT_LINK_CLASS}`}
-            >
-              {visible ? t.hide : t.show}
-            </Button>
-          </div>
-          <Input
+          <label htmlFor="new-password" className="block text-sm text-[var(--github-text-primary)]">
+            {words.label}
+          </label>
+          <PasswordField
             ref={field}
             id="new-password"
-            type={visible ? 'text' : 'password'}
-            name="password"
             autoComplete={kind === 'signup' ? 'current-password' : 'new-password'}
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck={false}
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            aria-describedby={error ? 'new-password-rule new-password-error' : 'new-password-rule'}
+            onType={setPassword}
+            rule={t.rule}
+            errorId={error ? 'new-password-error' : undefined}
             aria-invalid={error ? true : undefined}
-            className={FIELD_CLASS}
-            required
+            onSuggest={fillPassword}
+            disabled={saving}
           />
-          <p id="new-password-rule" className="text-xs text-[var(--github-text-secondary)]">
-            {t.rule}
-          </p>
         </div>
         {error && (
           <p id="new-password-error" role="alert" className="text-[var(--github-red)] text-xs font-mono">

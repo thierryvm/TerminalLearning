@@ -15,6 +15,94 @@
 
 **The impact:** you choose knowing what is kept and what is erased.
 
+## 👁️ 26 December 2026 — An eye to read your password back
+
+*Accounts · signing in, signing up and choosing a new password*
+
+**The challenge:** sixteen characters hidden behind dots are easy to get wrong. While trying the sign-up, Thierry looked for the eye, and there was none.
+
+**The decision:** the same eye in all three boxes. It also shows or hides the suggested words, and closes while the form is being sent, so that the browser does not keep the password among ordinary answers.
+
+**The impact:** you check before sending, instead of guessing after a refusal.
+
+## 🎲 26 December 2026 — The outage changes at each start
+
+*The machine · French and English*
+
+**The challenge:** “it has to be earned”, says Thierry. With a single version of each outage, a classmate's answer was enough.
+
+**The decision:** each outage has three variants of the same difficulty, drawn at random. The mistake changes lines, the wrong permission changes places, the big file changes folders. Starting over always gives another one, and the solution shown is the right one.
+
+**The impact:** a classmate's answer no longer works every time: you have to look. The method stays the same.
+
+---
+
+## 🧭 26 December 2026 — The Linux machine has to be earned
+
+*System administration path, the machine and two lessons · French and English*
+
+**The challenge:** Thierry landed in front of a real terminal that was waiting, without knowing what to do. Nothing said that the lessons came first.
+
+**The decision:** the System administration path now says when to go and repair a real machine, with a link to the right outage. An outage opens once its lessons are done, or at once with free access. Before that, the page shows the lessons that are missing.
+
+**The impact:** you reach the outage having already seen what it asks for. Two missing gestures are now taught: `curl localhost` to know whether a site answers, and `nginx -t` to test a setting before a restart.
+
+---
+
+## 📖 26 December 2026 — The manuals reach the Linux machine
+
+*The machine · French and English*
+
+**The challenge:** a learner types `man systemctl` in the real machine, and it answers that it has no manual. The image it starts from had removed them to save space.
+
+**The decision:** the new image puts them back, in English on the English site. On the French one, they open in French when Debian has translated them, such as `man ls` or `man chmod`.
+
+**The impact:** you can look for the option you need without leaving the terminal, as on a real server. The start only weighs 1.3 MB more: a page is downloaded only when you open it.
+
+## 🧭 26 December 2026 — The Linux machine in the menu, and still open when you come back
+
+*The machine · menu and dashboard · French and English*
+
+**The challenge:** the real Linux machine was online, but its only link was hidden at the bottom of the System admin path. The first person to try it on a phone could not find it. And leaving to read a lesson meant starting all over again.
+
+**The decision:** “Linux machine” joins the menu, on computers and phones. The dashboard and the Cybersecurity path lead there too. A machine that was started stays open while you read a lesson: you find it as you left it. It pauses out of sight, and the site warns you before erasing it.
+
+**The impact:** you can read, come back and carry on with the repair. An accent chosen with a long press on a phone now reaches the machine. When a whole class downloads the machine at once and reaches the limit, the page says to wait ten minutes, instead of blaming the connection. And if the machine breaks down, we see it in the admin area, without knowing whose it was.
+
+**Fixed the same day:** on a slow connection, the page announced a failed download while it was still moving. It now waits, carries on from where it stopped and says so. Each outage names the lessons to read first, opened in their Linux version, and says where to start. An alarm message from the kernel no longer shows up in the middle of the line.
+
+---
+
+## ⚖️ 26 December 2026 — The rules of the site, in plain words
+
+*Legal pages · students, parents and schools · French and English*
+
+**The challenge:** the privacy policy said neither who is responsible nor why each piece of data is kept. The site had no legal notice and no terms of use.
+
+**The decision:** two new pages, `/mentions-legales` and `/conditions`, written to be understood from the age of 13. The privacy policy names its controller and gives, for each use, the reason and the duration. It was checked with Publiable, another tool by the author of the project.
+
+**The impact:** a false sentence is gone. Without an account, we said we collected nothing, whereas the host receives the IP address, as with any site. The home page no longer shows “GDPR Compliant”, a promise that only a lawyer could confirm. A school knows that it needs a written agreement before it starts.
+
+## 🎲 26 December 2026 — "Suggest a password"
+
+*Accounts · when signing up and when changing a password*
+
+**The challenge:** sixteen characters is solid, but you still need an idea. Many people end up reusing a password that already serves elsewhere.
+
+**The decision:** a button draws five random words, puts them in the box and shows them in full, to copy or write down. The draw happens in the browser: nothing is sent or kept.
+
+**The impact:** a unique password in one click, easier to copy out than a string of signs.
+
+## 🔑 26 December 2026 — Signing up without losing your temper
+
+*Accounts · computer and phone · French and English*
+
+**The challenge:** we created an account live, with a real email. The birth date opened on a 2026 calendar, to be wound back month by month. The site asked for 8 characters, then refused the password without saying it needed 16. And selecting that password with the mouse closed the window.
+
+**The decision:** the date is typed in three boxes, day, month, year. The password rule is shown before you type: 16 characters, with or without symbols, and a tip, four random words. Obvious sequences are refused, even long ones. The window no longer closes by accident, and a sign shows that it is on its way when the computer is slow.
+
+**The impact:** the email that confirms a new password arrives in French then in English. It says what to do if it was not you.
+
 ## 🪜 26 December 2026 — Lower steps, and an /etc that exists
 
 *Lessons and terminal · following the full audit*
@@ -57,7 +145,7 @@
 
 **The decision:** the page now counts these failures itself, for everyone, with or without an account. It notes the day, the page, the browser, the system and the type of error. Never who, nor what was typed. The admin panel shows them in plain words: what broke, whether it is serious, where, how many times.
 
-**The impact:** a button copies the technical details, ready to be used for the fix. The same log is ready for the Linux machine, to be connected next. The privacy page says what is counted. While trying it, we found a first defect: when the download of Python failed, the learner waited 90 seconds before knowing. They are now told at once.
+**The impact:** a button copies the technical details, ready to be used for the fix. The same log follows the Linux machine too. The privacy page says what is counted. While trying it, we found a first defect: when the download of Python failed, the learner waited 90 seconds before knowing. They are now told at once.
 
 ## ↩️ 25 December 2026 — “Back” returns to the page before
 

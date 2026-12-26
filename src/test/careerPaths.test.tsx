@@ -3,6 +3,7 @@
  * lessons of the curriculum, never copies them. If a lesson is renamed or
  * removed, this test fails instead of a dead link going live.
  */
+import { outagesAfter } from '@/lib/machine/outageLessons';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router';
@@ -105,7 +106,13 @@ describe('career path pages', () => {
     const steps = screen.getAllByRole('list')[0];
     // The competency framework below links to the same lessons: look in the steps only.
     expect(within(steps).getByRole('link', { name: /SSH — Connexion distante sécurisée/ }).getAttribute('href')).toBe('/app/learn/reseau/ssh');
-    expect(within(steps).getAllByRole('listitem').filter((li) => li.parentElement === steps)).toHaveLength(path.steps.length);
+    expect(within(steps).getAllByRole('listitem').filter((li) => li.parentElement === steps)).toHaveLength(path.steps.length + 2);
+    // The outages come right after the module that ends their theory, not at the bottom of the page.
+    const outage = (name: RegExp) => within(steps).getByRole('link', { name }).getAttribute('href');
+    expect(outage(/Le site ne démarre plus/)).toBe('/app/machine#panne-config');
+    expect(path.steps.flatMap((s) => outagesAfter(path.steps, s.moduleId).map((id) => [s.moduleId, id]))).toEqual([
+      ['administrer', 'config'], ['journaux', 'rights'], ['journaux', 'disk'],
+    ]);
     for (const res of path.next) {
       const link = screen.getByRole('link', { name: escape(res.label) });
       expect(link.getAttribute('href')).toBe(res.url);
