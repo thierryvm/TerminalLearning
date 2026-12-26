@@ -64,10 +64,6 @@ describe('a page that depends on the learner is served with a loader', () => {
     expect(served.getAttribute('aria-label')).toBe('Chargement');
     expect(served.textContent).toBe('');
   });
-
-  it('main.tsx does not wait on it: only a page with its text is kept on screen', () => {
-    expect(readFileSync(join(ROOT, 'src/main.tsx'), 'utf-8')).toContain("!root.querySelector('[data-loading]')");
-  });
 });
 
 describe('every prerendered page is routed to its file', () => {

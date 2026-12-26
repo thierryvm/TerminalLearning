@@ -233,10 +233,15 @@ export function pagesAt(pathname: string): LazyPage[] {
     route.Component && 'preload' in route.Component ? [route.Component as LazyPage] : []);
 }
 
-/** Loads the code of the page at this address, with its layout and its language (main.tsx, first page only). */
-export async function preloadPage(pathname: string): Promise<void> {
+/** The locked modules are worth a short wait, not a page whose buttons stay dead: the provider loads them anyway. */
+const OUTLINE_WAIT_MS = 3000;
+
+/** Loads the code of the page at this address, with its layout and its language (main.tsx, first page only), and says whether it arrived. */
+export async function preloadPage(pathname: string): Promise<boolean> {
   const pages = pagesAt(pathname).map((page) => page.preload());
-  pages.push(preloadCurriculumBundle());
   if (NEEDS_ENGLISH_PACK.test(pathname)) pages.push(preloadEnglish());
-  await Promise.all(pages);
+  const outline = preloadCurriculumBundle();
+  const arrived = await Promise.all(pages);
+  await Promise.race([outline, new Promise((resolve) => { setTimeout(resolve, OUTLINE_WAIT_MS); })]);
+  return arrived.every(Boolean);
 }

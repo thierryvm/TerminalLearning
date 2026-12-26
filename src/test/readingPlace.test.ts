@@ -56,6 +56,16 @@ it('the text is not there any more (another system): the next one is used', () =
   expect(box.scrollTop).toBe(420); // THIRD: 900 down the page, 480 on the screen
 });
 
+it('a block hidden on this screen is not taken for the line being read', () => {
+  const box = draw(page('', [...Array.from({ length: 12 }, (_, i) => `Description cachée ${i}`), SECOND]), { [SECOND]: 80 });
+  box.querySelectorAll('p').forEach((el) => { if (el.textContent !== SECOND) el.getClientRects = () => [] as unknown as DOMRectList; });
+  const giveBack = keepReadingPlace(root);
+  const next = newPage();
+  giveBack();
+  frame();
+  expect(next.scrollTop).toBe(420);
+});
+
 it('never moves a reader who is at the top, nor one who has already moved the new page', () => {
   vi.stubGlobal('scrollY', 0);
   served();

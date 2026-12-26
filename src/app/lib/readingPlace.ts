@@ -18,6 +18,8 @@ const textOf = (el: Element): string => (el.textContent ?? '').trim();
 /** What is on the screen first, from the top, then what comes just before it. */
 function placesIn(root: HTMLElement): Place[] {
   const all = [...root.querySelectorAll(TEXT_BLOCKS)]
+    // A block hidden on this screen has no place, and says it is at the top.
+    .filter((el) => el.getClientRects().length > 0)
     .map((el) => ({ tag: el.tagName, text: textOf(el), top: el.getBoundingClientRect().top }))
     .filter(({ text }) => text.length >= MIN_LENGTH);
   const count = new Map<string, number>();

@@ -33,11 +33,15 @@ Une fois la page ouverte, tout répond vite sur ce téléphone lent : 40 ms au p
 - `scripts/vite-curriculum-outline.ts` : le sommaire du cours (`curriculumOutline`) est calculé à la construction. Elle échoue si l'accueil, le tableau de bord ou le menu rechargent les leçons, le moteur du terminal ou un outil inutilisé.
 - Une page qui nomme ou compte des leçons importe `data/curriculumOutline`. Seules les pages qui montrent ou vérifient une leçon importent `data/curriculum`.
 - Une nouvelle page passe par `lazyPage` dans `routes.ts` : son code est chargé avant de remplacer le texte servi.
+- Si le code d'une page n'arrive pas (coupure du réseau), le texte servi reste à l'écran avec un bouton « Recharger », au lieu d'un message d'erreur.
 
 ## Ce qui reste
 
 - **Une leçon charge encore les 134 leçons.** C'est la seule refonte utile : couper `curriculum.ts` module par module. À faire après la file de PR qui modifie ce fichier.
 - **`/story` et `/changelog`** envoient leur texte deux fois (page et code). Peu visitées : à reprendre seulement si leur audience grandit.
+
+- **La liste `/app/reference`** ne garde pas la place du lecteur quand l'application démarre : la page servie et la page de l'application n'ont pas les mêmes blocs. Une fiche de commande, elle, la garde.
+- **Recharger une page déjà lue** : si le lecteur remonte pendant le démarrage, il peut être ramené là où il était. Rare, et déjà présent avant ce chantier.
 
 ## Écarté
 

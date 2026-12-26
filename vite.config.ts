@@ -4,7 +4,7 @@ import path from 'path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { sentryVitePlugin } from '@sentry/vite-plugin'
-import { curriculumOutlinePlugin } from './scripts/vite-curriculum-outline'
+import { curriculumOutlinePlugin } from './scripts/vite-curriculum-outline.ts'
 
 // The folder of public/python/ that scripts/build-python.mjs fills.
 const pyodide = JSON.parse(readFileSync(path.resolve(import.meta.dirname, 'node_modules/pyodide/package.json'), 'utf8')) as { version: string }

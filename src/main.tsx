@@ -5,10 +5,10 @@ import './lib/auth/emailLink.ts';
 import { createRoot } from 'react-dom/client';
 import App from './app/App.tsx';
 import { preloadPage } from './app/routes.ts';
-import { keepReadingPlace } from './app/lib/readingPlace.ts';
+import { takeOver } from './app/lib/servedPage.ts';
 import './styles/index.css';
 import { initSentry } from './lib/sentry.ts';
-import { isStaleChunkError, reloadOnceForStaleChunk } from './app/lib/lazyWithRetry.ts';
+import { isStaleChunkError, loadingOptional, reloadOnceForStaleChunk } from './app/lib/lazyWithRetry.ts';
 import { purgeExpiredAgeBlock } from './lib/auth/ageGate.ts';
 
 initSentry();
@@ -34,8 +34,9 @@ purgeExpiredAgeBlock();
 // that no stale-chunk guard recognised, shown as React Router's raw error page
 // (prod, 14/12/2026). Letting the real error through lets lazyWithRetry keep
 // the Suspense fallback while the reload happens.
+// An optional part (lazyOptional) does without: no reload for it.
 window.addEventListener('vite:preloadError', () => {
-  reloadOnceForStaleChunk();
+  if (!loadingOptional()) reloadOnceForStaleChunk();
 });
 
 // (3) Last-resort: rejections not already handled by the layers above.
@@ -55,20 +56,4 @@ if (!window.location.hostname.endsWith('.vercel.app')) {
 
 const root = document.getElementById('root')!;
 
-// Most pages are served with their content (scripts/prerender.mjs). React
-// replaces it on its first render, so the page's code is loaded first: the
-// visitor keeps reading instead of seeing the text give way to a loader (five
-// seconds without a word on a phone, measured on 26/12/2026).
-const start = () => createRoot(root).render(<App />);
-const pageCode = preloadPage(window.location.pathname);
-if (root.hasChildNodes() && !root.querySelector('[data-loading]')) {
-  // The entrance animations of that first render are skipped, then work as usual on scroll.
-  root.classList.add('tl-served');
-  void pageCode.then(() => {
-    const giveBack = keepReadingPlace(root);
-    start();
-    giveBack();
-  }).then(() => setTimeout(() => root.classList.remove('tl-served'), 1500));
-} else {
-  start();
-}
+void takeOver(root, preloadPage(window.location.pathname), () => createRoot(root).render(<App />));

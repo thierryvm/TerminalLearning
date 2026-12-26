@@ -107,9 +107,32 @@ export function lazyWithRetry<T extends ComponentType<any>>(
   });
 }
 
+let optionalLoads = 0;
+/** True while an optional part is on its way: its failure is no reason to reload the page (main.tsx). */
+export const loadingOptional = (): boolean => optionalLoads > 0;
+
+/**
+ * A part the page can do without. If its code does not arrive, nothing shows in
+ * its place: no reload under the learner's hands, no error screen over a lesson.
+ */
+export function lazyOptional<P extends object>(
+  factory: () => Promise<{ default: ComponentType<P> }>,
+): LazyExoticComponent<ComponentType<P>> {
+  return lazy(async (): Promise<{ default: ComponentType<P> }> => {
+    optionalLoads += 1;
+    try {
+      return await factory();
+    } catch {
+      return { default: () => null };
+    } finally {
+      optionalLoads -= 1;
+    }
+  });
+}
+
 export type LazyPage = ComponentType & {
-  /** Loads the page's code ahead of its first render. Never rejects: the render then retries, and shows its error. */
-  preload: () => Promise<void>;
+  /** Loads the page's code ahead of its first render, and says whether it arrived. Never rejects. */
+  preload: () => Promise<boolean>;
 };
 
 /**
@@ -127,6 +150,6 @@ export function lazyPage(factory: () => Promise<{ default: ComponentType }>): La
     return createElement(Component);
   }
   return Object.assign(Page, {
-    preload: () => factory().then((module) => { loaded = module.default; }, () => {}),
+    preload: () => factory().then((module) => { loaded = module.default; return true; }, () => false),
   });
 }
