@@ -76,9 +76,16 @@ export function runEx(s: Session, line: string): Session {
   return now;
 }
 
+/** An order typed in the help window: `:q` closes it, `:qa` leaves vim, `:help dd` looks for another word. */
+function fromHelp(s: Session, typed: string): Session {
+  if (/^(?:q|quit|clo|close|x|xit|exit|wq|hide|bd|bdelete)!?$/.test(typed)) return tell({ ...s, help: null }, '');
+  return /^(?:h|help|qa|qall|quitall|wqa|wqall|xa|xall)(?![a-z])/.test(typed) ? runOrder({ ...s, help: null }, typed) : s;
+}
+
 function runOrder(s: Session, line: string): Session {
   const typed = line.trim();
   if (!typed) return tell(s, '');
+  if (s.help !== null) return fromHelp(s, typed);
   const area = range(s, typed)!;
   if (area.given && !area.rest) {
     const row = Math.max(0, Math.min(area.to, s.lines.length - 1));
@@ -113,7 +120,8 @@ function runOrder(s: Session, line: string): Session {
     case 'red': case 'redo': return stepForward(s);
     case 'se': case 'set': return setOption(s, arg, line);
     case 'noh': case 'nohlsearch': case 'syntax': case 'syn': return tell(s, `:${line}`);
-    case 'h': case 'help': case 'r': case 'read': case 'sp': case 'split': case 'vs': case 'vsplit': case 'g': case 'global': case 'sort': case 'tabnew': case 'terminal': case 'term': case 'm': case 'move': case 't': case 'copy': case 'norm': case 'normal':
+    case 'h': case 'help': return { ...s, message: '', help: arg };
+    case 'r': case 'read': case 'sp': case 'split': case 'vs': case 'vsplit': case 'g': case 'global': case 'sort': case 'tabnew': case 'terminal': case 'term': case 'm': case 'move': case 't': case 'copy': case 'norm': case 'normal':
       return unplayed(s);
     default: return unknown;
   }

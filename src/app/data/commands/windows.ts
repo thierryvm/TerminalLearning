@@ -405,7 +405,11 @@ export function handleWindows(
         const i = args.findIndex((a) => names.includes(a.toLowerCase()));
         return i >= 0 ? args[i + 1] : undefined;
       };
-      const isDir = valueOf(['-itemtype', '-type'])?.toLowerCase() === 'directory';
+      const type = valueOf(['-itemtype', '-type'])?.toLowerCase();
+      if (type && /^(?:symboliclink|hardlink|junction)$/.test(type)) return { lines: [{ text: `New-Item: les liens (-ItemType ${valueOf(['-itemtype', '-type'])}) ne sont pas simulés dans ce terminal d'entraînement.`, type: 'info' }], newState, status: 1 };
+      // The start of the word is enough: `-ItemType dir`.
+      const isDir = !!type && ['directory', 'container'].some((known) => known.startsWith(type));
+      if (type && !isDir && !'file'.startsWith(type)) return { lines: [{ text: 'New-Item: The type is not a known type for the file system. Only "file","directory" or "symboliclink" can be specified.', type: 'error' }], newState };
       const named = args.findIndex((a) => a.toLowerCase() === '-path');
       const at = named >= 0 ? named + 1 : args.findIndex((a, i) => !a.startsWith('-') && !(i > 0 && NAMED.includes(args[i - 1].toLowerCase())));
       // `New-Item a, b` (or `a,b`) is a list of paths: one item each, like PowerShell 7.
@@ -650,11 +654,12 @@ export function handleWindows(
       // Case-insensitive unless -CaseSensitive; each match reads `<file>:<line>:<text>`, like PowerShell.
       const caseSensitive = words.some((a) => a.toLowerCase() === '-casesensitive');
       const invert = words.some((a) => /^-notm(a(t(ch?)?)?)?$/i.test(a));
+      const simple = words.some((a) => /^-si(m(p(l(e(m(a(t(ch?)?)?)?)?)?)?)?)?$/i.test(a));
       const firstOnly = words.some((a) => /^-li(st?)?$/i.test(a));
       const lines = readPaths(newState, filePath, deps).flatMap(({ path, found }): OutputLine[] => {
         if ('error' in deps.readFile(newState, path)) return found ? [] : [{ text: `Select-String: Cannot find path '${deps.winPath(newState, path)}' because it does not exist.`, type: 'error' }];
         const shown = path.replace(/\//g, '\\');
-        const matched = deps.cmdGrep(newState, [caseSensitive ? '-n' : '-in', ...(invert ? ['-v'] : []), pattern, path]);
+        const matched = deps.cmdGrep(newState, [caseSensitive ? '-n' : '-in', ...(invert ? ['-v'] : []), simple ? pattern.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&') : pattern, path]);
         // The search is grep's; the errors are Select-String's.
         return (firstOnly ? matched.slice(0, 1) : matched).map((l) => (l.type === 'output' ? { ...l, text: `${shown}:${l.text}` } : { ...l, text: l.text.replace(/^grep:/, 'Select-String:') }));
       });

@@ -19,7 +19,7 @@ export function openEditor(kind: EditorKind, { name, row = 0, orders = [] }: Ope
   const lines = linesOf(kind, file.text);
   const session: Session = {
     kind, name, file, lines, row: Math.max(0, Math.min(row, lines.length - 1)), col: 0, saved: file.text, dirty: false, message: '', age: 0, past: [], future: [], run: '', prompt: null,
-    clip: { lines: [], whole: true }, search: '', state, host, done: false, status: 0, numbers: false,
+    clip: { lines: [], whole: true }, search: '', state, host, done: false, status: 0, numbers: false, help: null,
     vim: { mode: 'normal', pending: '', anchor: { row: 0, col: 0 }, last: [], keys: [], greeting: false, backwards: false, times: 1, from: 0 },
   };
   return kind === 'vim' ? orders.reduce((s, order) => (s.done ? s : runEx(s, order)), openVim(session)) : kind === 'edit' ? openEdit(session) : openNano(session);

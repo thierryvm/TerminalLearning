@@ -584,6 +584,7 @@ const ENGINE: Entry[] = [
   ['tr travaille octet par octet : avec une lettre accentuée, il abîme le texte. Pour remplacer un accent, prenez sed.', 'tr works byte by byte: with an accented letter, it damages the text. To replace an accent, use sed.'],
   ["tr attend du texte : donnez-lui la sortie d'une autre commande (cat notes.txt | tr ';' ',') ou un fichier (tr ';' ',' < notes.txt).", "tr waits for text: give it the output of another command (cat notes.txt | tr ';' ',') or a file (tr ';' ',' < notes.txt)."],
   ["Cette écriture de tr n'est pas simulée dans ce terminal d'entraînement.", 'This form of tr is not simulated in this training terminal.'],
+  ["New-Item: les liens (-ItemType {0}) ne sont pas simulés dans ce terminal d'entraînement.", 'New-Item: links (-ItemType {0}) are not simulated in this training terminal.'],
   ["Ce motif de {0} n'est pas simulé dans ce terminal d'entraînement.", 'This pattern of {0} is not simulated in this training terminal.'],
   ["Cette option de {0} n'est pas simulée dans ce terminal d'entraînement.", 'This option of {0} is not simulated in this training terminal.'],
   ["Cette colonne de ps n'est pas simulée dans ce terminal d'entraînement.", 'This column of ps is not simulated in this training terminal.'],
@@ -601,6 +602,7 @@ const ENGINE: Entry[] = [
   ['uname: commande non disponible. Utilisez \'Get-ComputerInfo\' sous PowerShell.', 'uname: command not available. Use \'Get-ComputerInfo\' in PowerShell.'],
   ['help: pas d\'aide disponible pour \'{0}\'', 'help: no help available for \'{0}\''],
   ['man: quelle commande voulez-vous ?', 'man: which command do you want?'],
+  ['Manuel complet, avec toutes les options : man {0}', 'Full manual, with every option: man {0}'],
   ['man: pas de page de manuel pour \'{0}\'', 'man: no manual entry for \'{0}\''],
   ['Aide abrégée du simulateur. Pour des exemples, tapez « Get-Help {0} -Examples ».', 'Short help from the simulator. For examples, type "Get-Help {0} -Examples".'],
   [

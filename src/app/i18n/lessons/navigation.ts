@@ -28,7 +28,7 @@ export const NAVIGATION_EN: ModuleBody = {
           },
           contentByEnv: {
             windows:
-              'PS> help\nAvailable commands — PowerShell / Windows:\n  Get-Location   Set-Location   Get-ChildItem ...\n\nPS> help Get-ChildItem\nGet-ChildItem\nLists the contents of a directory.',
+              'PS> help\nAvailable commands — PowerShell / Windows:\n  Get-Location   Set-Location   Get-ChildItem ...\n\nPS> help Get-ChildItem\nNAME\n    Get-ChildItem\n\nSYNOPSIS\n    Lists what a folder contains.',
             macos:
               '% help\nAvailable commands — macOS / zsh:\n  pwd   ls   cd   mkdir ...\n\n% help ls\nLS — ls [-la] [path]\nLists the contents of a directory.',
           },
@@ -37,6 +37,8 @@ export const NAVIGATION_EN: ModuleBody = {
           content:
             'In a **real Linux/macOS terminal**, the built-in help tools are:\n- `man <command>` — full manual (q to quit)\n- `<command> --help` — quick help\n- `whatis <command>` — one-line description\n- `apropos <keyword>` — find a command by its description',
           contentByEnv: {
+            macos:
+              'In a **real macOS terminal**, the built-in help tools are:\n- `man <command>` — full manual (q to quit)\n- `<command> --help` — often the syntax only: for the details, use `man`\n- `whatis <command>` — one-line description\n- `apropos <keyword>` — find a command by its description',
             windows:
               'In a **real PowerShell**, the built-in help tools are:\n- `Get-Help <command>` — full help\n- `<command> -?` — quick help\n- `Get-Command` — list all the available commands\n- `Get-Member` — explore the properties of an object',
           },
@@ -258,6 +260,7 @@ export const NAVIGATION_EN: ModuleBody = {
           content:
             'To discover the options of a tool, two habits: `man <command>` (the full manual) or `<command> --help` (the quick help) — as seen in the lesson "How to ask for help".',
           contentByEnv: {
+            macos: 'To discover the options of a tool on a Mac, the habit is `man <command>` (the full manual), as seen in the lesson "How to ask for help". There, `<command> --help` often gives the syntax only.',
             windows:
               'In PowerShell, the habit to build is `Get-Help <command>` (e.g. `Get-Help Get-ChildItem`). The quick equivalent is `<command> -?`.',
           },

@@ -7,7 +7,13 @@
  * environment the learner picked, and compared with the output the lesson shows.
  */
 import { curriculum, type EnvId } from '../app/data/curriculum';
+import { toLines } from '../app/data/manual/layout';
+import getChildItem from '../app/data/manual/pages/get-childitem';
+import { keepManual } from '../app/data/manual/store';
 import { createInitialState, processCommand, type TerminalState } from '../app/data/terminalEngine';
+
+// The one manual a lesson shows: on the site it is fetched before the line runs.
+keepManual('get-childitem', getChildItem);
 
 export const ENVS: EnvId[] = ['linux', 'macos', 'windows'];
 /** `user@host:~$ cmd`, `$ cmd`, `% cmd`, `PS> cmd`, `PS C:\…> cmd`. */
@@ -53,6 +59,7 @@ export function replayTheory(): TheoryRow[] {
             const printed = r.lines
               .filter((x) => x.type !== 'error')
               .flatMap((x) => x.text.split('\n'))
+              .concat((r.manuals ?? []).flatMap((page) => toLines(page.blocks, true)))
               .map((s) => s.trim())
               .filter(Boolean);
             let ok: boolean;

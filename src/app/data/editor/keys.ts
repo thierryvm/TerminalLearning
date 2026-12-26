@@ -5,7 +5,7 @@
  */
 export const KEY_MARK = ' ⌨';
 const MAX_KEYS = 20_000;
-const NAMED = /<([A-Za-z]{2,5}|\^[@-_?]|M-.)(?:\*(\d{1,4}))?>/y;
+const NAMED = /<([A-Za-z]{2,5}|F\d{1,2}|\^[@-_?]|M-.)(?:\*(\d{1,4}))?>/y;
 
 export function encodeKeys(keys: readonly string[]): string {
   let out = '';

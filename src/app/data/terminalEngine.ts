@@ -23,7 +23,7 @@ import { STAR, starSource } from './commands/starPattern';
 import { LISTING, writtenBy } from './commands/psPipeline';
 import { GET_CHILD_ITEM, JOIN_PATH, parsePsArgs, psNotSimulated } from './commands/psParams';
 import type { PsCmdlet } from './commands/psParams';
-import { GET_UNIQUE, GROUP_OBJECT, SORT_OBJECT, helpNote, psGetUnique, psGroupLines, psSortLines, runCut, runDiff, runSort, runUniq, runWc } from './commands/textTools';
+import { GET_UNIQUE, GROUP_OBJECT, SORT_OBJECT, helpNote, psGetUnique, psGroupLines, psSortLines, runCut, runDiff, runSort, runUniq, runWc, notSimulated } from './commands/textTools';
 import { compareLines, compareTable, psWhereObject } from './commands/psFilters';
 import { psForEachObject, psSortByBlock } from './commands/psExpression';
 import { compareBytes, compareLocale, getopt, pushAll } from './commands/textTools';
@@ -37,6 +37,10 @@ import { runLast, runWho } from './commands/logins';
 import { runTar, runUnzip, runZip, type ArchiveDeps, type ArchiveResult } from './commands/archives';
 import { psNumber, runDf, runDu, type DiskDeps } from './commands/diskUsage';
 import { editorArguments, editorKind } from './commands/editorCommand';
+import { getHelp, manTarget, openManual, printHelp, type ManualAnswer } from './commands/manualCommand';
+import { unplayedOption } from './commands/unplayedOptions';
+import { manualId } from './manual/index';
+import type { ManualPage } from './manual/types';
 import { fileBytes, markedBytes } from './commands/fileBytes';
 import { openEditor, play, type EditorKind, type Session } from './editor';
 import { splitKeys } from './editor/keys';
@@ -1546,7 +1550,7 @@ function cmdRm(state: TerminalState, args: string[], env?: TerminalEnv): { lines
 type TransferResult = { lines: OutputLine[]; newRoot?: DirectoryNode; newCwd?: string[] };
 
 const TRANSFER_LONG_OPTIONS: Record<string, string> = {
-  '--recursive': 'r', '--verbose': 'v', '--no-clobber': 'n', '--interactive': 'i', '--force': 'f',
+  '--recursive': 'r', '--verbose': 'v', '--no-clobber': 'n', '--interactive': 'i', '--force': 'f', '--archive': 'a',
 };
 
 function isInside(inner: string[], outer: string[]): boolean {
@@ -1576,7 +1580,7 @@ function transfer(cmd: 'cp' | 'mv', state: TerminalState, args: string[], env?: 
     if (!endOfOptions && a === '--') { endOfOptions = true; continue; }
     if (!endOfOptions && a.startsWith('--')) {
       const short = TRANSFER_LONG_OPTIONS[a];
-      if (!short || (cmd === 'mv' && short === 'r')) {
+      if (!short || (cmd === 'mv' && /[ra]/.test(short))) {
         return { lines: [err(`unrecognized option '${a}'`), { text: `Try '${cmd} --help' for more information.`, type: 'error' }] };
       }
       flags.add(short);
@@ -3367,6 +3371,8 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
   const otherSystem = env === 'windows' ? unixOnWindows(parts[0] ?? '', state) : powerShellOnUnix(parts[0] ?? '', state);
   if (otherSystem) return otherSystem;
   const args = parts.slice(1);
+  const unplayed = unplayedOption(cmd, args, env);
+  if (unplayed) return { lines: unplayed, newState: state, status: 1 };
   const flags = args.filter((a) => a.startsWith('-'));
   const operands = args.filter((a) => !a.startsWith('-'));
   const input = stdin === '' ? [] : stdin.split('\n');
@@ -4968,7 +4974,7 @@ function getHelpText(env: TerminalEnv = 'linux'): string {
     macos: `─────────────────────────────────────────────────────────────
 💡 Dans un vrai terminal macOS, cherche de l'aide avec :
   man <commande>       # manuel complet (q pour quitter)
-  <commande> --help    # aide rapide
+  <commande> --help    # souvent, la syntaxe seulement
   whatis <commande>    # description en une ligne
   apropos <mot-clé>    # trouver une commande par description`,
     windows: `─────────────────────────────────────────────────────────────
@@ -5023,6 +5029,7 @@ export function processCommand(state: TerminalState, input: string, env: Termina
   const { command, sessions } = splitKeys(input);
   editorKeys = sessions;
   openedEditor = null;
+  openedManuals = [];
   pythonResults = [...programs];
   pythonAsked = null;
   pythonRan = undefined;
@@ -5030,7 +5037,8 @@ export function processCommand(state: TerminalState, input: string, env: Termina
   const result = pythonRan ? { ...typed, newState: { ...typed.newState, python: pythonRan } } : typed;
   // The first of the two the line stopped at: what follows it ran for nothing, and runs again.
   if (pythonAsked) return { ...result, python: pythonAsked };
-  return openedEditor ? { ...result, editor: openedEditor } : result;
+  if (openedEditor) return { ...result, editor: openedEditor };
+  return openedManuals.length ? { ...result, manuals: openedManuals } : result;
 }
 
 /** What the Python programs of the line gave, in order (commands/python.ts). */
@@ -5044,6 +5052,15 @@ let pythonRan: TerminalState['python'];
 let editorKeys: string[][] = [];
 /** The editor the line leaves open: no keys came with it. */
 let openedEditor: Session | null = null;
+/** The manuals the line opens in the reader. */
+let openedManuals: ManualPage[] = [];
+const MAX_MANUALS = 20;
+
+/** What a manual gives the line: its text, or a page that waits for the reader. */
+function readManual({ lines, status, page }: ManualAnswer, state: TerminalState): CommandOutput {
+  if (page && openedManuals.length < MAX_MANUALS) openedManuals.push(page);
+  return { lines, newState: state, status };
+}
 
 function processTyped(state: TerminalState, input: string, env: TerminalEnv): CommandOutput {
   // A line run by another one (a script) is already in the session's view.
@@ -5669,6 +5686,8 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
 
   // Under PowerShell these names are aliases of cmdlets: same parameters, same messages.
   if (env === 'windows') {
+    const unplayed = unplayedOption(cmd, args, env);
+    if (unplayed) return { lines: unplayed, newState, status: 1 };
     const cmdlet = PS_ALIASES[cmd];
     if (cmdlet) {
       const result = handleWindows(cmdlet, args, newState, env, winDeps);
@@ -5725,6 +5744,10 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
   const editor = editorKind(cmd, newState, env);
   const wanted = missingPackage(cmd, newState, env);
   if (wanted) return packageMissing(parts[0], wanted, newState, env);
+  const help = printHelp(cmd, args, env, stdoutIsTerminal);
+  if (help) return readManual(help, newState);
+  const unplayed = env === 'windows' ? null : unplayedOption(cmd, args, env);
+  if (unplayed) return { lines: unplayed, newState, status: 1 };
   if (editor) return cmdEditor(editor, args, newState, env);
   if (env === 'macos' && ((ACCOUNT_TOOLS.has(cmd) && cmd !== 'passwd') || cmd === 'getent' || cmd === 'apt' || cmd === 'apt-get')) {
     const instead = cmd.startsWith('apt') ? 'brew install tree' : cmd === 'getent' ? 'dscl . -read /Users/lea' : /group|gpasswd|usermod/.test(cmd) ? 'dseditgroup' : 'sysadminctl';
@@ -6101,10 +6124,13 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
       return { lines: [], clear: true, newState };
 
     case 'help': {
+      const paged = env === 'windows' && args.length ? getHelp(args, stdoutIsTerminal, true) : null;
+      if (paged) return readManual(paged, newState);
       if (args.length) {
         const target = args[0].toLowerCase();
         const helpLines = getCmdHelp(target, env, args[0]);
-        if (helpLines) return { lines: helpLines, newState };
+        const full = env !== 'windows' && manualId(target, env) !== undefined ? [{ text: '', type: 'output' as const }, { text: `Manuel complet, avec toutes les options : man ${target}`, type: 'info' as const }] : [];
+        if (helpLines) return { lines: [...helpLines, ...full], newState };
         return { lines: [{ text: `help: pas d'aide disponible pour '${args[0]}'`, type: 'error' }], newState };
       }
       return {
@@ -6115,16 +6141,23 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
 
     case 'man': {
       // PowerShell's `man` is another name of its help.
-      if (env === 'windows') return runSimpleLine(newState, trimmed.replace(/^man\b/i, 'Get-Help'), env);
-      if (!args.length) return { lines: [{ text: 'man: quelle commande voulez-vous ?', type: 'error' }], newState };
-      const target = args[0].toLowerCase();
-      const manLines = getCmdHelp(target, env, args[0]);
+      if (env === 'windows') return runSimpleLine(newState, trimmed.replace(/^man\b/i, args.length ? 'help' : 'Get-Help'), env);
+      const name = manTarget(args);
+      if (!name) return { lines: [{ text: 'man: quelle commande voulez-vous ?', type: 'error' }], newState };
+      if (/^-./.test(name)) return { ...notSimulated('man', name), newState };
+      const target = name.toLowerCase();
+      const manual = openManual(target, env, stdoutIsTerminal);
+      if (manual) return readManual(manual, newState);
+      const manLines = getCmdHelp(target, env, name);
       if (manLines) return { lines: manLines, newState };
-      return { lines: [{ text: `man: pas de page de manuel pour '${args[0]}'`, type: 'error' }], newState };
+      // man-db's own status for a page that does not exist.
+      return { lines: [{ text: `man: pas de page de manuel pour '${name}'`, type: 'error' }], newState, status: env === 'linux' ? 16 : 1 };
     }
 
     case 'get-help': {
       if (env !== 'windows') return commandNotFound(parts[0], newState);
+      const full = args.length ? getHelp(args, stdoutIsTerminal, false) : null;
+      if (full) return readManual(full, newState);
       const name = args.find((a) => !a.startsWith('-'));
       if (!name) return { lines: getHelpText(env).split('\n').map((t) => ({ text: t, type: 'output' as const })), newState };
       const entry = CMD_HELP[CMD_HELP_ALIASES[name.toLowerCase()] ?? name.toLowerCase()];

@@ -1,0 +1,52 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { EDITOR_HELP, manualsWanted } from '../data/manual/index';
+import { keysPage } from '../data/manual/layout';
+import { loadManuals } from '../data/manual/loader';
+import { manualOf, setManualLanguage } from '../data/manual/store';
+import type { ManualLanguage, ManualPage } from '../data/manual/types';
+import type { TerminalEnv } from '../data/terminalEngine';
+
+/** The manuals of a line: fetched before it runs, then read one after the other before what it printed. */
+export function useManual(env: TerminalEnv, language: ManualLanguage) {
+  const [loading, setLoading] = useState(false);
+  const [open, setOpen] = useState<{ pages: ManualPage[]; done: () => void } | null>(null);
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => { alive.current = false; };
+  }, []);
+
+  /** Runs `run` once the pages the line asks for are there; at once when there are none to fetch. */
+  const withManuals = useCallback((line: string, run: () => void) => {
+    setManualLanguage(language);
+    const missing = manualsWanted(line, env).filter((id) => !manualOf(id));
+    if (!missing.length) { run(); return; }
+    setLoading(true);
+    void loadManuals(missing).then(() => {
+      if (!alive.current) return;
+      setLoading(false);
+      run();
+    });
+  }, [env, language]);
+
+  /** Shows the pages, then calls `done`. */
+  const read = useCallback((pages: ManualPage[] | undefined, done: () => void) => {
+    if (pages?.length) setOpen({ pages, done });
+    else done();
+  }, []);
+
+  const close = useCallback(() => {
+    if (!open) return;
+    const [, ...rest] = open.pages;
+    setOpen(rest.length ? { ...open, pages: rest } : null);
+    if (!rest.length) open.done();
+  }, [open]);
+
+  return { loading, page: open?.pages[0] ?? null, withManuals, read, close };
+}
+
+/** The help an editor opens over its text. */
+export function editorHelp(kind: keyof typeof EDITOR_HELP, language: ManualLanguage, unavailable: string): ManualPage {
+  const page = manualOf(EDITOR_HELP[kind]);
+  return page?.kind === 'keys' ? keysPage(page, language) : { title: kind, blocks: [{ kind: 'text', text: unavailable }] };
+}
