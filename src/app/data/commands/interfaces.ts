@@ -62,8 +62,10 @@ function ipAddress(state: TerminalState, brief: boolean): string[] {
 }
 
 /** `ip link`: the cards without their addresses. */
-function ipLink(state: TerminalState, brief: boolean): string[] {
-  const lines = ipAddress(state, false).filter((l) => !/^ +(?:inet|valid_lft)/.test(l));
+function ipLink(state: TerminalState, brief: boolean, only?: string): string[] {
+  const all = ipAddress(state, false).filter((l) => !/^ +(?:inet|valid_lft)/.test(l));
+  // Two lines per card: its name, then its hardware address.
+  const lines = only === undefined ? all : all.filter((l, i) => (/^\d+: (\S+):/.exec(l) ?? /^\d+: (\S+):/.exec(all[i - 1] ?? ''))?.[1] === only);
   if (!brief) return lines.map((l) => l.replace(/( state \w+) group/, '$1 mode DEFAULT group'));
   return lines.flatMap((l, i) => {
     const card = /^\d+: (\S+): (<\S+>).* state (\w+)/.exec(l);
@@ -93,7 +95,14 @@ export function runIp(state: TerminalState, args: string[]): TextToolResult {
   }
   if (isShort(object, 'route')) return reads ? shown(ipRoute(state)) : noted('Ici, ip route lit le chemin vers l\'extérieur, sans rien changer. Essayez : ip route');
   // `ip link set wlan0 down` is in networkSwitch.ts.
-  if (isShort(object, 'link')) return reads ? shown(ipLink(state, flags.some((f) => f.startsWith('-br')))) : noted('Ici, ip link montre les cartes, et sait en éteindre ou en rallumer une. Essayez : ip link');
+  const brief = flags.some((f) => f.startsWith('-br'));
+  // `ip link show wlan0`, `ip link show dev wlan0`: that card only.
+  const only = rest[0] === 'dev' ? rest[1] : rest[0];
+  if (isShort(object, 'link') && isShort(action, 'show') && only && rest.length === (rest[0] === 'dev' ? 2 : 1)) {
+    const found = ipLink(state, brief, only);
+    return found.length ? shown(found) : { lines: [{ text: `Device "${only}" does not exist.`, type: 'error' }], status: 1 };
+  }
+  if (isShort(object, 'link')) return reads ? shown(ipLink(state, brief)) : noted('Ici, ip link montre les cartes, et sait en éteindre ou en rallumer une. Essayez : ip link');
   if (['neighbour', 'neighbor', 'neigh', 'rule', 'netns'].some((o) => o.startsWith(object))) return noted(`ip ${object} n'est pas simulé ici. Essayez : ip a ou ip route`);
   return { lines: [{ text: `Object "${object}" is unknown, try "ip help".`, type: 'error' }], status: 1 };
 }

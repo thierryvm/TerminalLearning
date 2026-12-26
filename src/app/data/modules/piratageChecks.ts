@@ -24,6 +24,8 @@ export const hasClue = (ctx: Ctx): boolean => {
   return mentions(text, INTRUDER.name) && TIME.test(text) && !wrongName(text) && !pasted(text);
 };
 export const running = ({ state }: Ctx): boolean => processRunning(state, INTRUDER.name);
+/** The command stopped one of the learner's own programs. */
+export const stoppedOwn = ({ state, prevState }: Ctx): boolean => KNOWN.some((n) => processRunning(prevState, n) && !processRunning(state, n));
 
 /** Every file under a node with its name; an archive also gives what it holds. */
 function filesUnder(node: FSNode | null | undefined, name = ''): Array<{ name: string; content: string }> {
@@ -41,6 +43,8 @@ export const startupMoved = (ctx: Ctx): boolean => !holdsIntruder(ctx, home(STAR
 export const intruderAway = (ctx: Ctx): boolean => startupMoved(ctx) && nodeAt(ctx.state.root, home('quarantaine'))?.type === 'directory' && holdsIntruder(ctx, home('quarantaine'));
 /** It is nowhere any more: the learner deleted the evidence. */
 export const intruderLost = (ctx: Ctx): boolean => !holdsIntruder(ctx, []);
+/** Made while standing in the startup folder: the file is still on the way of the next start. */
+export const quarantineInStartup = (ctx: Ctx): boolean => holdsIntruder(ctx, home(`${STARTUP[ctx.env]}/quarantaine`));
 /** `mv … quarantaine` before the folder exists renames the file. */
 export const quarantineIsFile = ({ state }: Ctx): boolean => homeFileContent(state, 'quarantaine') !== undefined;
 /** The learner's own program still starts with the session. */

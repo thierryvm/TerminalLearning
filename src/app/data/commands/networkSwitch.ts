@@ -89,7 +89,7 @@ export function runNmcli(state: TerminalState, args: string[]): Switched {
 /** `sudo ip link set wlan0 down`; undefined when the line asks for something else. */
 export function runIpLinkSet(state: TerminalState, args: string[], asRoot: boolean): Switched | undefined {
   const [object, action, ...typed] = args;
-  if (!object || !'link'.startsWith(object) || action !== 'set') return undefined;
+  if (!object || !'link'.startsWith(object) || !action || action.length > 3 || !'set'.startsWith(action)) return undefined;
   const words = typed[0] === 'dev' ? typed.slice(1) : typed;
   const wish = words.find((w) => w === 'up' || w === 'down');
   const name = words.find((w) => w !== wish && w !== 'dev');

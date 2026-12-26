@@ -10,7 +10,7 @@ import { homeDirExists } from '../exerciseSteps';
 import { isOffline } from '../commands/activity';
 import { misplaced, PASTED, pasted } from './reseauChecks';
 import {
-  hasClue, incident, infectedKey, intruderAway, intruderLost, INCIDENT, missingOnKey, onlineAgain, quarantineIsFile, running, saved, startupKept, startupMoved, wrongName,
+  hasClue, incident, infectedKey, intruderAway, intruderLost, INCIDENT, missingOnKey, onlineAgain, quarantineInStartup, quarantineIsFile, running, saved, startupKept, startupMoved, stoppedOwn, wrongName,
 } from './piratageChecks';
 
 const RECONNECTED = 'Le réseau est rallumé : l\'intrus peut revenir. Coupez-le à nouveau, puis reprenez.';
@@ -51,12 +51,12 @@ export const missionPiratage: Lesson = {
     {
       type: 'text',
       content:
-        '**3. Arrêter, puis empêcher le retour.** Un programme se stoppe par son numéro, comme dans la leçon sur les processus. Mais beaucoup d\'intrus se relancent à chaque allumage. Les programmes qui démarrent avec votre session ont un petit fichier dans `~/.config/autostart`, un dossier caché. Par exemple, `minuteur.desktop` lance un minuteur.\n\nNe supprimez pas le fichier de l\'intrus : **déplacez-le**, il servira de preuve. Pour un minuteur gênant, on ferait `mkdir de-cote`, puis `mv ~/.config/autostart/minuteur.desktop de-cote/`.\n\nCe n\'est pas la seule cachette. `crontab -l` et `systemctl` en montrent d\'autres, et certains intrus n\'apparaissent nulle part.',
+        '**3. Arrêter, puis empêcher le retour.** Un programme se stoppe par son numéro : `kill 4087` arrête le programme 4087. Mais beaucoup d\'intrus se relancent à chaque allumage. Les programmes qui démarrent avec votre session ont un petit fichier dans `~/.config/autostart`, un dossier caché. Par exemple, `minuteur.desktop` lance un minuteur.\n\nNe supprimez pas le fichier de l\'intrus : **déplacez-le**, il servira de preuve. Pour un minuteur gênant, on ferait `mkdir de-cote`, puis `mv ~/.config/autostart/minuteur.desktop de-cote/`.\n\nCe n\'est pas la seule cachette. `crontab -l` et `systemctl` en montrent d\'autres, et certains intrus n\'apparaissent nulle part.',
       contentByEnv: {
         macos:
-          '**3. Arrêter, puis empêcher le retour.** Un programme se stoppe par son numéro, comme dans la leçon sur les processus. Mais beaucoup d\'intrus se relancent à chaque allumage. Les programmes qui démarrent avec votre session ont un petit fichier dans `~/Library/LaunchAgents`. Par exemple, `com.minuteur.agent.plist` lance un minuteur.\n\nNe supprimez pas le fichier de l\'intrus : **déplacez-le**, il servira de preuve. Pour un minuteur gênant, on ferait `mkdir de-cote`, puis `mv ~/Library/LaunchAgents/com.minuteur.agent.plist de-cote/`.\n\nCe n\'est pas la seule cachette. Regardez aussi Réglages Système > Général > Ouverture, et sachez que certains intrus n\'apparaissent nulle part.',
+          '**3. Arrêter, puis empêcher le retour.** Un programme se stoppe par son numéro : `kill 4087` arrête le programme 4087. Mais beaucoup d\'intrus se relancent à chaque allumage. Les programmes qui démarrent avec votre session ont un petit fichier dans `~/Library/LaunchAgents`. Par exemple, `com.minuteur.agent.plist` lance un minuteur.\n\nNe supprimez pas le fichier de l\'intrus : **déplacez-le**, il servira de preuve. Pour un minuteur gênant, on ferait `mkdir de-cote`, puis `mv ~/Library/LaunchAgents/com.minuteur.agent.plist de-cote/`.\n\nCe n\'est pas la seule cachette. Regardez aussi Réglages Système > Général > Ouverture, et sachez que certains intrus n\'apparaissent nulle part.',
         windows:
-          '**3. Arrêter, puis empêcher le retour.** Un programme se stoppe par son numéro, comme dans la leçon sur les processus. Mais beaucoup d\'intrus se relancent à chaque allumage. Les programmes qui démarrent avec votre session ont un petit fichier dans le dossier **Démarrage**. Son chemin est long, et il contient des espaces : gardez les guillemets.\n\n`Get-ChildItem "AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup"`\n\nNe supprimez pas le fichier de l\'intrus : **déplacez-le**, il servira de preuve. Pour un `minuteur.cmd` gênant, on irait dans ce dossier avec `cd`, on ferait `mkdir ~\\de-cote`, puis `Move-Item minuteur.cmd ~\\de-cote`.\n\nCe n\'est pas la seule cachette. Le Gestionnaire des tâches (onglet Démarrage) en montre d\'autres, et certains intrus n\'apparaissent nulle part.',
+          '**3. Arrêter, puis empêcher le retour.** Un programme se stoppe par son numéro : `Stop-Process -Id 4087` arrête le programme 4087. Mais beaucoup d\'intrus se relancent à chaque allumage. Les programmes qui démarrent avec votre session ont un petit fichier dans le dossier **Démarrage**. Son chemin est long, et il contient des espaces : gardez les guillemets.\n\n`Get-ChildItem "AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup"`\n\nNe supprimez pas le fichier de l\'intrus : **déplacez-le**, il servira de preuve. Pour un `minuteur.cmd` gênant, on irait dans ce dossier avec `cd`, on ferait `mkdir ~\\de-cote`, puis `Move-Item minuteur.cmd ~\\de-cote`.\n\nCe n\'est pas la seule cachette. Le Gestionnaire des tâches (onglet Démarrage) en montre d\'autres, et certains intrus n\'apparaissent nulle part.',
       },
     },
     {
@@ -123,14 +123,15 @@ export const missionPiratage: Lesson = {
           if (wrong === 'known') return 'Ce logiciel est à vous : le message d\'accueil le dit. Ne gardez que l\'intrus.';
           if (wrong === 'system') return 'Ce programme fait partie du système. Ne gardez que l\'intrus.';
           if (/tele\s?aide/i.test(text)) return 'C\'est lui ! Il manque l\'heure, comme 14:20 : ajoutez-la dans le fichier.';
-          return text.trim() ? 'Il manque le nom du programme, tel que le système l\'affiche.' : misplaced(ctx, INCIDENT);
+          if (text.trim()) return 'Il manque le nom du programme, tel que le système l\'affiche.';
+          return misplaced(ctx, INCIDENT) ?? (running(ctx) ? undefined : 'Vous l\'avez arrêté avant de le noter : il n\'est plus dans la liste. Relisez son nom plus haut dans le terminal, ou cliquez sur « Réinitialiser ».');
         },
       },
       {
         instruction: '**Arrêter.** L\'intrus est repéré et noté. Arrêtez-le.',
         hint: 'Il faut son numéro : il était dans la même liste que son nom.',
         check: (ctx) => !onlineAgain(ctx) && hasClue(ctx) && !running(ctx),
-        warn: (ctx) => (onlineAgain(ctx) ? RECONNECTED : hasClue(ctx) ? undefined : NOTE_GONE),
+        warn: (ctx) => (onlineAgain(ctx) ? RECONNECTED : !hasClue(ctx) ? NOTE_GONE : stoppedOwn(ctx) ? 'Ce programme-là est à vous, et l\'intrus tourne encore. Relisez son numéro dans la liste des ports.' : undefined),
       },
       {
         instruction: '**Mettre de côté.** À chaque allumage, il reviendrait. Trouvez le fichier qui le relance, et rangez-le dans un nouveau dossier `quarantaine`, dans votre dossier personnel.',
@@ -140,6 +141,7 @@ export const missionPiratage: Lesson = {
           if (onlineAgain(ctx)) return RECONNECTED;
           if (quarantineIsFile(ctx)) return '`quarantaine` est devenu un fichier : le dossier n\'existait pas. Redonnez son nom à ce fichier, créez le dossier, puis rangez-le dedans.';
           if (intruderLost(ctx)) return 'Le fichier de l\'intrus est supprimé, et la preuve avec. Cliquez sur « Réinitialiser » pour le retrouver, puis déplacez-le.';
+          if (quarantineInStartup(ctx)) return 'Ce dossier `quarantaine` est à l\'intérieur du dossier de démarrage. Sortez-le de là : sa place est dans votre dossier personnel.';
           if (!startupKept(ctx)) return 'Vous avez aussi déplacé le fichier de photosync, votre copie de photos. Remettez-le à sa place.';
           if (startupMoved(ctx)) return homeDirExists(ctx.state, 'quarantaine') ? 'Le fichier n\'est plus au démarrage, mais il n\'est pas dans `quarantaine`. Rangez-le là.' : 'Le fichier a changé de place, mais le dossier `quarantaine` n\'est pas dans votre dossier personnel.';
           return homeDirExists(ctx.state, 'quarantaine') ? 'Le dossier est prêt. Le fichier qui relance l\'intrus est encore au démarrage.' : undefined;
@@ -153,7 +155,7 @@ export const missionPiratage: Lesson = {
           if (onlineAgain(ctx)) return RECONNECTED;
           if (infectedKey(ctx)) return 'L\'intrus est monté sur la clé avec le reste. Supprimez-le de la clé, et ne copiez que vos deux dossiers.';
           const missing = missingOnKey(ctx);
-          return missing === 'all' ? undefined : missing === 'photos' ? 'Vos documents sont sur la clé. Il manque les photos.' : missing === 'papers' ? 'Vos photos sont sur la clé. Il manque les documents.' : 'La copie n\'est pas complète : il manque des fichiers sur la clé.';
+          return missing === 'all' ? (/^(?:sudo\s+)?(?:cp|copy|copy-item|mv|move|move-item|rsync)\b/i.test(ctx.command.trim()) ? 'Aucun de vos fichiers n\'est arrivé sur la clé. Vérifiez son adresse, puis l\'option qui copie un dossier avec son contenu.' : undefined) : missing === 'photos' ? 'Vos documents sont sur la clé. Il manque les photos.' : missing === 'papers' ? 'Vos photos sont sur la clé. Il manque les documents.' : 'La copie n\'est pas complète : il manque des fichiers sur la clé.';
         },
       },
     ],

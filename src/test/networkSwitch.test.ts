@@ -69,6 +69,13 @@ describe('Linux', () => {
     expect(run('linux', ['ip link set wlan9 down'])).toMatchObject({ text: 'Cannot find device "wlan9"', status: 1 });
     expect(run('linux', ['sudo ip link set wlan0 down', 'ip -br link']).text).toContain('wlan0            DOWN           02:fc:10:20:30:40 <BROADCAST,MULTICAST> ');
   });
+  it('ip link takes the name of a card, and short words', () => {
+    // Captured in a network namespace: `ip link show nope`, `ip l s … down`.
+    expect(run('linux', ['ip link show nope'])).toMatchObject({ text: 'Device "nope" does not exist.', status: 1 });
+    expect(run('linux', ['ip -br link show dev wlan0']).text).toMatch(/^wlan0 .*$/);
+    expect(run('linux', ['ip link show wlan0']).text.split('\n')).toHaveLength(2);
+    expect(run('linux', ['sudo ip l s wlan0 down', 'ip route']).text).toBe('');
+  });
   it('the Wi-Fi switch does not cut a cable, and a VPN falls with its card', () => {
     const cable: NetworkCard = { ...wifi, kind: 'wired' };
     expect(run('linux', ['nmcli radio wifi off', 'ping -c1 1.1.1.1'], start([cable])).text).toContain('0% packet loss');

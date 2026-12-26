@@ -126,6 +126,25 @@ describe('the wrong turns', () => {
     const clean = env === 'windows' ? 'Remove-Item E:\\Downloads, E:\\quarantaine -Recurse' : `rm -r ${key}/Downloads ${key}/quarantaine`;
     expect(play(env, [...solution(env).slice(0, 4), all, clean]).index).toBe(5);
   });
+  it('the wrong program is stopped, or the right one too early', () => {
+    const [cut, note, stop] = solution('linux');
+    expect(play('linux', [cut, note, 'kill 2304'])).toMatchObject({ index: 2, warn: says('est à vous') });
+    expect(play('linux', [cut, stop, 'ss -tlnp'])).toMatchObject({ index: 1, warn: says('avant de le noter') });
+  });
+  it.each(ALL)('%s — a quarantine made inside the startup folder', (env) => {
+    const steps = {
+      linux: ['cd .config/autostart', 'mkdir quarantaine', 'mv teleaide.desktop quarantaine'],
+      macos: ['cd Library/LaunchAgents', 'mkdir quarantaine', 'mv com.teleaide.agent.plist quarantaine'],
+      windows: ['cd "$env:APPDATA\\Microsoft\\Windows\\Start Menu\\Programs\\Startup"', 'mkdir quarantaine', 'Move-Item teleaide.cmd quarantaine'],
+    }[env];
+    const start = solution(env).slice(0, 3);
+    expect(play(env, [...start, ...steps])).toMatchObject({ index: 3, warn: says('à l\'intérieur du dossier de démarrage') });
+    expect(play(env, [...start, ...steps, 'mv quarantaine ~']).index).toBe(4);
+  });
+  it('a copy that brings nothing', () => {
+    expect(play('windows', [...solution('windows').slice(0, 4), 'Copy-Item photos, Documents E:\\'])).toMatchObject({ index: 4, warn: says('Aucun de vos fichiers') });
+    expect(play('linux', [...solution('linux').slice(0, 4), 'cp -r photos Documents CLE-USB'])).toMatchObject({ index: 4, warn: says('Aucun de vos fichiers') });
+  });
   it('half a copy is not a copy', () => {
     expect(play('linux', [...solution('linux').slice(0, 4), 'cp -r photos /media/user/CLE-USB'])).toMatchObject({ index: 4, warn: says('manque les documents') });
     expect(play('linux', [...solution('linux').slice(0, 4), 'cp photos/mariage.jpg /media/user/CLE-USB'])).toMatchObject({ index: 4, warn: says('pas complète') });

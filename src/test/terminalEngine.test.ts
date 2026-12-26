@@ -452,6 +452,8 @@ describe('Get-ChildItem — the table PowerShell prints', () => {
   it('Copy-Item copies a folder without -Recurse, empty', () => {
     expect(run('Copy-Item Documents vide', 'Get-ChildItem -Name vide')).toEqual([]);
     expect(run('Copy-Item Documents vide', 'Get-ChildItem -Name -Directory')).toEqual(['Documents', 'Downloads', 'projets', 'vide']);
+    // Several at once: each folder arrives empty, each file whole.
+    expect(run('mkdir la', 'Copy-Item Documents, projets, Documents\\notes.txt la', 'Get-ChildItem -Recurse -Name la').sort()).toEqual(['Documents', 'notes.txt', 'projets']);
   });
 
   // New-Item also prints the item it made; that table is not simulated yet, so only the absence of an error is checked.

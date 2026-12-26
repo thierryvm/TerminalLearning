@@ -508,16 +508,18 @@ export function handleWindows(
       if (parsed.values.Destination === undefined) cpArgs.push('.');
       // -Recurse copies a folder with its content, like `cp -r`. Without it,
       // Copy-Item still copies the folder, empty.
-      const [source, destination] = cpArgs;
-      if (!parsed.switches.has('Recurse') && cpArgs.length === 2 && source !== undefined && destination !== undefined && deps.childCount(newState, source) !== undefined) {
-        const into = deps.childCount(newState, destination) !== undefined;
-        const target = into ? `${destination}/${source.replace(/[\\/]+$/, '').split(/[\\/]/).pop()}` : destination;
-        const { lines, newRoot } = deps.cmdMkdir(newState, ['-p', target]);
-        if (newRoot) newState = { ...newState, root: newRoot };
-        return { lines: psErrors('Copy-Item', lines, newState, env, deps), newState };
-      }
-      const { lines, newRoot } = deps.cmdCp(newState, [...(parsed.switches.has('Recurse') ? ['-r'] : []), '--', ...cpArgs]);
-      if (newRoot) newState = { ...newState, root: newRoot };
+      const destination = cpArgs[cpArgs.length - 1] ?? '.';
+      const isFolder = (path: string) => deps.childCount(newState, path) !== undefined;
+      const into = isFolder(destination);
+      const empty = parsed.switches.has('Recurse') || (cpArgs.length > 2 && !into) ? [] : cpArgs.slice(0, -1).filter(isFolder);
+      const whole = cpArgs.slice(0, -1).filter((source) => !empty.includes(source));
+      const lines: OutputLine[] = [];
+      const copied = (result: { lines: OutputLine[]; newRoot?: TerminalState['root'] }) => {
+        lines.push(...result.lines);
+        if (result.newRoot) newState = { ...newState, root: result.newRoot };
+      };
+      for (const source of empty) copied(deps.cmdMkdir(newState, ['-p', into ? `${destination}/${source.replace(/[\\/]+$/, '').split(/[\\/]/).pop()}` : destination]));
+      if (whole.length || !empty.length) copied(deps.cmdCp(newState, [...(parsed.switches.has('Recurse') ? ['-r'] : []), '--', ...whole, ...cpArgs.slice(-1)]));
       return { lines: psErrors('Copy-Item', lines, newState, env, deps), newState };
     }
 
