@@ -28,6 +28,11 @@ describe('opting out of the audience measurement (/privacy)', () => {
     expect(measured({ type: 'pageview', url: `${url}abc-1#x` })).toEqual({ type: 'pageview', url: `${url}[code]#x` });
   });
 
+  it.each(['signup', 'recovery'])('never sends the token of an email link (%s)', (kind) => {
+    const url = `https://terminallearning.dev/auth/callback#${kind}=`;
+    expect(measured({ type: 'pageview', url: `${url}pkce_abc` })).toEqual({ type: 'pageview', url: `${url}[code]` });
+  });
+
   it('sends nothing once opted out, and never a certificate id', () => {
     const event = { type: 'pageview', url: 'https://terminallearning.dev/en/attestation/abc-123?x=1' };
     expect(measured(event)).toEqual({ type: 'pageview', url: 'https://terminallearning.dev/en/attestation/[id]?x=1' });

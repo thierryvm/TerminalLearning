@@ -145,6 +145,9 @@ const fr = {
         <A href={LINKS.supabaseDpa}>accord de traitement des données</A>.
         Sans compte, ton navigateur n'y envoie que deux choses : le comptage des pannes
         décrit plus bas et, si tu ouvres une attestation, son numéro pour la vérifier.
+        Les e-mails de ton compte (confirmer ton adresse, choisir un nouveau mot de passe)
+        partent via <A href={LINKS.resend}>Resend</A> (Resend Inc., États-Unis, adhérent au cadre de
+        protection des données UE–États-Unis), qui reçoit pour cela ton adresse e-mail et le message.
       </>
     ) as ReactNode,
     supportTitle: 'Ko-fi et GitHub Sponsors (soutien) — uniquement si tu cliques',
@@ -290,7 +293,7 @@ const fr = {
         d'un refus à l'écran d'âge, l'épreuve de parcours en cours (tes commandes et ton nom dans le terminal, gardés 30 jours
         pour la reprendre) et, si tu utilises le tuteur IA, ton consentement et ta clé
         en mode par défaut. Dans le <C>sessionStorage</C>, effacé à la fermeture de l'onglet :
-        la validation de l'écran d'âge, le terminal des leçons commencées (tes commandes, ce qu'il affiche et ton nom dans le terminal, pour le retrouver en revenant d'une autre page) et, si tu arrives depuis Moodle, le ticket de connexion le temps de relier ton compte. Si tu as oublié ton mot de passe, ton adresse et le numéro de ton compte y restent aussi ; la langue et la page où tu allais sont gardées dans le <C>localStorage</C>, car le lien reçu ouvre un nouvel onglet. Dans <C>IndexedDB</C> : ta clé, si tu as choisi le mode chiffré.
+        la validation de l'écran d'âge, le terminal des leçons commencées (tes commandes, ce qu'il affiche et ton nom dans le terminal, pour le retrouver en revenant d'une autre page) et, si tu arrives depuis Moodle, le ticket de connexion le temps de relier ton compte. Si tu demandes un nouveau mot de passe, ton adresse y reste aussi. Quand tu demandes ce lien ou que tu crées un compte, la langue et la page où tu allais sont gardées dans le <C>localStorage</C>, car l'e-mail ouvre un nouvel onglet. Dans <C>IndexedDB</C> : ta clé, si tu as choisi le mode chiffré.
         Si tu arrives depuis Moodle, de petits cookies techniques de 10 minutes au plus servent à vérifier que la connexion vient bien de ton navigateur, puis sont effacés ou expirent.
         Rien de tout cela ne sert à te suivre. Ce qui quitte ton appareil est décrit aux §2 et §3.
       </>
@@ -470,6 +473,9 @@ const en: PrivacyCopy = {
         <A href={LINKS.supabaseDpa}>data processing addendum</A>.
         Without an account, your browser only sends it two things: the failure counters
         described below and, if you open a certificate, its number to check it.
+        Your account emails (confirming your address, choosing a new password)
+        are sent through <A href={LINKS.resend}>Resend</A> (Resend Inc., United States, a participant in the
+        EU–U.S. Data Privacy Framework), which receives your email address and the message for that purpose.
       </>
     ),
     supportTitle: 'Ko-fi and GitHub Sponsors (support) — only if you click',
@@ -615,7 +621,7 @@ const en: PrivacyCopy = {
         of a refusal at the age screen, the path exam in progress (your commands and your name in the terminal, kept for 30 days
         so you can resume it) and, if you use the AI tutor, your consent and your key
         in the default mode. In <C>sessionStorage</C>, erased when the tab is closed:
-        the validation of the age screen, the terminal of the lessons you started (your commands, what it shows and your name in the terminal, so you find it again after visiting another page) and, if you arrive from Moodle, the sign-in ticket while you link your account. If you forgot your password, your address and your account number stay there too; the language and the page you were going to are kept in <C>localStorage</C>, because the link you receive opens a new tab. In <C>IndexedDB</C>: your key, if you chose the encrypted mode.
+        the validation of the age screen, the terminal of the lessons you started (your commands, what it shows and your name in the terminal, so you find it again after visiting another page) and, if you arrive from Moodle, the sign-in ticket while you link your account. If you ask for a new password, your address stays there too. When you ask for that link or create an account, the language and the page you were going to are kept in <C>localStorage</C>, because the email opens a new tab. In <C>IndexedDB</C>: your key, if you chose the encrypted mode.
         If you arrive from Moodle, small technical cookies lasting 10 minutes at most check that the sign-in really comes from your browser, then are erased or expire.
         None of this is used to track you. What leaves your device is described in §2 and §3.
       </>

@@ -978,6 +978,10 @@ Thierry répétait qu'un professeur devait s'en sortir sans lui écrire. On avai
 
 La page était simple. Le reste l'était moins : un lien qui rouvre un compte intéresse aussi celui qui n'en est pas le propriétaire. Il ne s'ouvre donc que là où on l'a demandé, et il l'explique quand il refuse.
 
+Thierry a essayé le soir même, avec un vrai e-mail. Il marchait. Mais il était en anglais, signé par un inconnu, et le lien cliqué une seconde fois disait seulement « ne marche pas ici ». En cherchant d'où partait ce message, on a trouvé mieux qu'une faute de style : le service d'envoi était celui des essais, deux e-mails par heure. Aucun test ne pouvait le voir. Il fallait ouvrir sa boîte mail.
+
+Alors on a installé le vrai serveur de connexion dans un coin, pour lire nos propres e-mails. Le lien mourait cinq minutes après la demande. Le temps qu'un élève retrouve son mot de passe de messagerie, c'était fini. On a refait le lien, et laissé tomber la règle dont on était si contents : il s'ouvre maintenant partout.
+
 ### Les pannes muettes (25 décembre 2026)
 
 « Quand il y a une erreur, elle remonte, tout simplement. » Thierry parlait de Python, encore tout neuf, et de la machine Linux qui arrive. On a regardé : le terminal rattrapait si poliment ses pannes que personne d'autre n'en savait rien.

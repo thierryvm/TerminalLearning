@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../../../lib/supabase';
 import { authMessage, emailSchema, isOffline } from '../../../lib/auth/authMessages';
-import { rememberRecovery } from '../../../lib/auth/passwordRecovery';
+import { rememberEmailReturn } from '../../../lib/auth/emailReturn';
 import { AUTH_COPY } from '../../i18n/auth';
 import { useLocale } from '../../i18n/locale';
 import { Button } from '../ui/button';
@@ -69,9 +69,9 @@ export function PasswordResetRequest({ initialEmail }: { initialEmail: string })
     }
     setSending(true);
     setError(null);
-    rememberRecovery(locale);
+    rememberEmailReturn(locale);
     const { error: failure } = await supabase.auth.resetPasswordForEmail(email, {
-      // The return address of GitHub and Google, already allowed by the service.
+      // Unused by our email, which holds the address of the page itself.
       redirectTo: `${window.location.origin}/auth/callback`,
     });
     setSending(false);
@@ -91,7 +91,7 @@ export function PasswordResetRequest({ initialEmail }: { initialEmail: string })
       <div ref={answer} tabIndex={-1} className="space-y-3 text-sm text-[var(--github-text-secondary)] focus:outline-none">
         <p className="text-emerald-400 font-mono">{t.sentTitle}</p>
         <p>{t.sentIfAccount}</p>
-        <p className="text-[var(--github-text-primary)]">{t.sentSameBrowser}</p>
+        <p className="text-[var(--github-text-primary)]">{t.sentOnce}</p>
         <p>{t.sentNothing}</p>
       </div>
     );
