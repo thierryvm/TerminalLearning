@@ -53,6 +53,14 @@ describe('rm -i and Remove-Item -Confirm ask before deleting', () => {
     expect(exists(no.state, 'windows', 'Documents/notes.txt')).toBe(true);
   });
 
+  it('asks about a quoted name with two spaces instead of deleting it', () => {
+    for (const [env, line] of [['linux', "rm -i 'a  b.txt'"], ['windows', "Remove-Item 'a  b.txt' -Confirm"]] as const) {
+      const made = processCommand(createInitialState(env), env === 'windows' ? "New-Item 'a  b.txt'" : "touch 'a  b.txt'", env).newState;
+      const turn = shellDialog(made, line, env);
+      expect(turn && 'ask' in turn && turn.ask?.text, line).toContain('a  b.txt');
+    }
+  });
+
   it('leaves the other forms to the engine', () => {
     for (const line of ['rm Documents/notes.txt', 'rm -ri Documents', 'rm -i a; rm -i b']) {
       expect(shellDialog(createInitialState('linux'), line, 'linux'), line).toBeNull();

@@ -29,13 +29,15 @@ Leçons sous Linux, Windows et macOS (celles dont le texte diffère de Linux), p
 - `redis`, `redis-ser` et `redis-server` sont acceptés : `lsof` coupe le nom.
 - Épreuves de serveur : les liens « Revoir » ouvrent la leçon en version Linux (`?env=linux`, pour cet onglet seulement, sans toucher au réglage enregistré). Un module « passerelle Linux » pour les élèves Windows est écarté : la leçon Linux existe déjà.
 - Les manuels complets (`chmod`, `sed`, cmdlets sans page) restent au chantier de l'aide (`2026-12-26-aide-complete.md`) ; seuls des résumés courts ont été complétés ici.
+- Toute commande demandée par un exercice répond à `help` (`data/commands/lessonHelp.ts`, gardé par `lessonHelp.test.ts`). Aucun exemple de ces pages n'est la réponse d'un exercice.
+- Boutons qui ouvrent une leçon (26/12, Thierry) : 134 leçons × 3 systèmes, ordinateur, 390 px et anglais, puis « Revoir », « Suivant » et le tableau de bord, sur une copie de production locale : aucune page cassée. Attention : un robot qui bloque l'adresse `sentry` bloque aussi un fichier du site et ne lit plus que les pages pré-rendues.
 - Passe clavier au navigateur (Tab, flèches, coller, Ctrl+C) sur quelques commandes : rien trouvé.
 
 ## Reste
 
 - Les leçons macOS dont le texte est identique à Linux.
 - Sous Windows, `Where-Object` ne filtre pas la sortie de `Group-Object` dans le simulateur.
-- `help Measure-Object` et d'autres cmdlets listés par `help` n'ont pas d'aide.
+- Les commandes qui n'ont qu'une aide courte (`data/commands/lessonHelp.ts`) attendent leur manuel complet.
 - « Connexions » et « Force brute » (Windows) racontent la même intrusion de deux façons (bureau à distance, puis SSH) : les journaux sont à redessiner.
 - Le journal de l'épreuve cybersécurité niveau 3 n'a aucune ligne « invalid user » : un script qui lit la 11e colonne passe.
 - Ensuite le reste de l'application, sous Linux, Windows et macOS. macOS est simulé : rien n'est vérifié sur un vrai Mac.

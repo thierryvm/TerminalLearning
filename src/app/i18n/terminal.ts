@@ -16,6 +16,7 @@
  * a French message added there without an entry here fails the build.
  */
 
+import { KEYWORD_HELP, UNIX_HELP, WINDOWS_HELP } from '../data/commands/lessonHelp';
 import { MISSION_TERMINAL } from './terminalMissions';
 
 type Entry = readonly [fr: string, en: string];
@@ -4285,7 +4286,18 @@ const PYTHON: readonly Entry[] = [
   ],
 ];
 
-export const TERMINAL_EN: readonly Entry[] = [...PYTHON, ...ENGINE, ...HELP, ...GIT, ...AI_HELP, ...EXERCISE, ...STEP_FEEDBACK];
+/** The short help keeps its two languages side by side (data/commands/lessonHelp.ts). */
+const LESSON_HELP: Entry[] = [
+  ['Syntaxe :', 'Syntax:'],
+  ['Ce n\'est pas une cmdlet : sous un vrai Windows, son aide s\'ouvre avec « {0} /? ».', 'This is not a cmdlet: on a real Windows, its help opens with "{0} /?".'],
+  // A command both Windows and Unix have (ssh-keygen) says the same thing twice.
+  ...new Map([...WINDOWS_HELP.values(), ...UNIX_HELP.values(), ...KEYWORD_HELP.values()].flatMap((h): Entry[] => [
+    [h.description, h.descriptionEn],
+    ...(h.syntax === h.syntaxEn ? [] : [[h.syntax, h.syntaxEn] as Entry]),
+  ])),
+];
+
+export const TERMINAL_EN: readonly Entry[] = [...LESSON_HELP, ...PYTHON, ...ENGINE, ...HELP, ...GIT, ...AI_HELP, ...EXERCISE, ...STEP_FEEDBACK];
 
 const PLACEHOLDER = /\{(\d+)\}/g;
 const HAS_PLACEHOLDER = /\{\d+\}/;

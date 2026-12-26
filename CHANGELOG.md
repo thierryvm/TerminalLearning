@@ -19,6 +19,8 @@
 
 **Les épreuves sur les trois systèmes :** repassées sous Windows et sous macOS (simulé). Les épreuves de serveur se jouent sous Linux, et « Revoir » renvoyait à la leçon du système de l'élève, avec d'autres commandes : la leçon s'ouvre désormais en version Linux, sans changer son réglage. Redémarrer SSH faisait disparaître le serveur web de `ps`. L'aide connaît `base64`, montre `>` et `|`, et complète `chmod`, `cut`, `dig` et `ssh-keyscan`.
 
+**Chaque bouton qui ouvre une leçon :** les 134 leçons ont été ouvertes dans un vrai navigateur sous les trois systèmes, puis « Revoir », « Suivant » et les cartes du tableau de bord cliqués : aucune page cassée. Il restait des manques derrière ces boutons : des listes « Revoir » qui n'enseignaient pas la commande à trouver, et plus de cinquante commandes des leçons qui répondaient « pas d'aide ». Les listes sont complétées, et ces commandes ont une aide courte, que les exercices ne permettent pas de recopier.
+
 ## 📖 26 décembre 2026 — Le manuel, en entier
 
 *Terminal · débutants · Linux, macOS et Windows · français et anglais*

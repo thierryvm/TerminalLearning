@@ -16,6 +16,9 @@ const LONE = /^\s*[^;&|<>`$()]*$/;
 const REMOVED = /^removed '(.*)'$/;
 const PLAIN = /^[\w./~\\:-]+$/;
 
+/** The words of a line, a quoted name kept whole: its spaces are part of the name. */
+const wordsOf = (line: string): string[] => line.match(/(?:'[^']*'|"[^"]*"|[^\s'"]+|['"])+/g) ?? [];
+
 /** A file name as the replayed line takes it: `~/` stays outside the quotes, and a name is never read as an option. */
 function quoted(path: string): string {
   if (path.startsWith('~/')) return `~/${quoted(path.slice(2))}`;
@@ -48,7 +51,7 @@ function askEach(files: string[], question: (file: string) => string, finish: (a
 
 /** `rm -i`, `rm -vi`, `rm --interactive`: null when rm would not ask file by file. */
 function unixRemove(state: TerminalState, line: string, env: TerminalEnv): Turn | null {
-  const words = line.trim().split(/\s+/);
+  const words = wordsOf(line);
   if (words[0] !== 'rm') return null;
   const end = words.indexOf('--');
   const options = (end < 0 ? words : words.slice(0, end)).slice(1).filter((w) => w.startsWith('-'));
@@ -75,7 +78,7 @@ function unixRemove(state: TerminalState, line: string, env: TerminalEnv): Turn 
 
 /** `Remove-Item file -Confirm`: the question of PowerShell, Enter meaning yes. */
 function windowsRemove(state: TerminalState, line: string, env: TerminalEnv): Turn | null {
-  const words = line.trim().split(/\s+/);
+  const words = wordsOf(line);
   if (!/^(remove-item|ri|del|erase|rm|rmdir|rd)$/i.test(words[0])) return null;
   const rest = words.slice(1).filter((w) => !/^-confirm$/i.test(w));
   if (rest.length === words.length - 1) return null;

@@ -46,6 +46,14 @@ function envFromUrl(): SelectedEnvironment | null {
   }
 }
 
+/** A choice made in the tab wins over its `?env=`, after a reload too. */
+function forgetEnvInUrl(): void {
+  const url = new URL(window.location.href);
+  if (!url.searchParams.has('env')) return;
+  url.searchParams.delete('env');
+  window.history.replaceState(window.history.state, '', url);
+}
+
 /** Persist env to localStorage. No-op on failure (private browsing etc.). */
 function saveEnvironment(env: SelectedEnvironment): void {
   try {
@@ -77,6 +85,7 @@ export function EnvironmentProvider({ children }: { children: ReactNode }) {
     // Measured: drops INP from ~515ms to ~10ms on CPU 4x throttling. (THI-90)
     startTransition(() => setSelectedEnvState(env));
     saveEnvironment(env); // localStorage write stays synchronous — cheap & must persist before next interaction
+    forgetEnvInUrl();
   }, []);
 
   return (

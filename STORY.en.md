@@ -990,6 +990,8 @@ The student then went on to the job paths: cybersecurity, ethical hacking. It pa
 
 Then Thierry pointed out that he had asked for all three systems. The exams had only been sat on Linux, and the report said so in one line. On Windows, one exam was enough to show what that hid: the student was asked for Linux commands, and the “Review” link opened the Windows lesson.
 
+He then asked us to make sure nothing breaks any more when pressing “Review” or any other button. The first robot found everything perfect: it was blocking a piece of the site without meaning to, and only read frozen pages. Run again properly, it opened every lesson without an error. The gaps were elsewhere, in the help pages that answered they did not exist.
+
 ---
 
 ## Open epilogue

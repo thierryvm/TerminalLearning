@@ -990,6 +990,8 @@ L'élève est ensuite parti du côté des métiers : la cybersécurité, le hack
 
 Puis Thierry a rappelé qu'il avait demandé les trois systèmes. Les épreuves n'avaient été passées que sous Linux, et le compte rendu le disait en une ligne. Sous Windows, il a suffi d'une épreuve pour voir ce que ça cachait : on demandait à l'élève des commandes Linux, et le lien « Revoir » lui ouvrait la leçon Windows.
 
+Il a ensuite demandé qu'on s'assure que plus rien ne casse en appuyant sur « Revoir » ou sur un autre bouton. Le premier robot a tout trouvé parfait : il bloquait sans le vouloir un morceau du site, et ne lisait que des pages figées. Relancé correctement, il a ouvert toutes les leçons sans erreur. Les manques étaient ailleurs, dans les aides qui répondaient qu'elles n'existaient pas.
+
 ---
 
 ## Épilogue ouvert

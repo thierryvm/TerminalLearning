@@ -19,6 +19,8 @@
 
 **The exams on all three systems:** sat again on Windows and on macOS (simulated). Server exams run on Linux, and “Review” led to the lesson of the learner’s own system, with other commands: the lesson now opens in its Linux version, without changing their setting. Restarting SSH made the web server vanish from `ps`. The help knows `base64`, shows `>` and `|`, and says more about `chmod`, `cut`, `dig` and `ssh-keyscan`.
 
+**Every button that opens a lesson:** the 134 lessons were opened in a real browser on the three systems, then “Review”, “Next” and the cards of the dashboard were clicked: no broken page. There were still gaps behind those buttons: “Review” lists that did not teach the command to find, and more than fifty commands of the lessons that answered “no help”. The lists are completed, and those commands have a short help, which does not hand out the answer of an exercise.
+
 ## 📖 26 December 2026 — The manual, in full
 
 *Terminal · beginners · Linux, macOS and Windows · French and English*

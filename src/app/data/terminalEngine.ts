@@ -14,6 +14,7 @@ import { runSystemctl } from './commands/systemctl';
 import { runLaunchctl } from './commands/launchctl';
 import type { NetworkIO, SaveDownload } from './commands/network';
 import { pipedFirewallRule } from './commands/firewallRules';
+import { KEYWORD_HELP, SLASH_HELP, UNIX_HELP, WINDOWS_HELP, type LessonHelp } from './commands/lessonHelp';
 import { fingerprintLines, keygenOptions, keygenType, sshKeygen } from './commands/sshKeygen';
 import { handleAiHelp } from './commands/ai';
 import { cmdEnv, handleEnv } from './commands/env';
@@ -5039,12 +5040,16 @@ function getHelpText(env: TerminalEnv = 'linux'): string {
 }
 
 /** Commands whose real program answers `--help`, and that have no full manual here yet: the short help, not an error that sends back to `--help`. */
-const SHORT_HELP = new Set(['awk', 'base64', 'chgrp', 'chmod', 'chown', 'cut', 'df', 'diff', 'du', 'env', 'find', 'gzip', 'head', 'less', 'ln', 'ps', 'sed', 'sort', 'source', 'tail', 'tar', 'tee', 'uniq', 'wc']);
+const SHORT_HELP = new Set(['awk', 'base64', 'chgrp', 'chmod', 'chown', 'cut', 'df', 'diff', 'du', 'env', 'find', 'gzip', 'head', 'id', 'killall', 'less', 'ln', 'ps', 'rmdir', 'sed', 'sort', 'source', 'ssh-keygen', 'tail', 'tar', 'tee', 'uniq', 'wc']);
 
 function shortHelp(cmd: string, args: string[], env: TerminalEnv): ManualAnswer | null {
-  if (env === 'windows' || !SHORT_HELP.has(cmd)) return null;
-  const end = args.indexOf('--');
-  if (!(end < 0 ? args : args.slice(0, end)).includes('--help')) return null;
+  if (env === 'windows') {
+    if (!SLASH_HELP.has(cmd) || args[0] !== '/?') return null;
+  } else {
+    if (!SHORT_HELP.has(cmd)) return null;
+    const end = args.indexOf('--');
+    if (!(end < 0 ? args : args.slice(0, end)).includes('--help')) return null;
+  }
   const lines = getCmdHelp(cmd, env);
   return lines ? { lines: lines.map((l) => ({ ...l, type: stdoutIsTerminal ? l.type : 'output' as const })), status: 0 } : null;
 }
@@ -5052,7 +5057,14 @@ function shortHelp(cmd: string, args: string[], env: TerminalEnv): ManualAnswer 
 function getCmdHelp(cmdName: string, env: TerminalEnv = 'linux', typed = cmdName): OutputLine[] | null {
   const key = CMD_HELP_ALIASES[cmdName] ?? cmdName;
   const entry = CMD_HELP[key];
-  if (!entry) return null;
+  if (!entry) {
+    if (env === 'windows') {
+      const windows = WINDOWS_HELP.get(cmdName);
+      return windows ? lessonHelpLines(windows) : null;
+    }
+    const unix = UNIX_HELP.get(cmdName);
+    return unix && (unix.envs === 'both' || unix.envs === env) ? lessonHelpLines(unix) : null;
+  }
 
   // Under PowerShell, a cmdlet keeps its name: the bash syntax and options are another program's.
   // `ls` is one of them there: Get-ChildItem, with none of the options of the Unix program.
@@ -5081,6 +5093,17 @@ function getCmdHelp(cmdName: string, env: TerminalEnv = 'linux', typed = cmdName
   }
 
   return lines;
+}
+
+/** `help X` for a command that only has its short page (commands/lessonHelp.ts). */
+function lessonHelpLines({ name, syntax, description, examples }: LessonHelp): OutputLine[] {
+  const out = (text: string): OutputLine => ({ text, type: 'output' });
+  const title = (text: string): OutputLine => ({ text, type: 'info' });
+  return [
+    title(name), out(''), out(description), out(''), title('Syntaxe :'), out(`  ${syntax}`),
+    ...(examples.length ? [out(''), title('Exemples :'), ...examples.map((e) => out(`  ${e}`))] : []),
+    ...(SLASH_HELP.has(name) ? [out(''), out(`Ce n'est pas une cmdlet : sous un vrai Windows, son aide s'ouvre avec « ${name} /? ».`)] : []),
+  ];
 }
 
 // ─── Main Command Processor ───────────────────────────────────────────────────
@@ -6196,6 +6219,8 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
         const helpLines = getCmdHelp(target, env, args[0]);
         const full = env !== 'windows' && manualId(target, env) !== undefined ? [{ text: '', type: 'output' as const }, { text: `Manuel complet, avec toutes les options : man ${target}`, type: 'info' as const }] : [];
         if (helpLines) return { lines: [...helpLines, ...full], newState };
+        const keyword = env === 'windows' ? undefined : KEYWORD_HELP.get(target);
+        if (keyword) return { lines: lessonHelpLines(keyword), newState };
         return { lines: [{ text: `help: pas d'aide disponible pour '${args[0]}'`, type: 'error' }], newState };
       }
       return {
@@ -6243,6 +6268,8 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
       if (!name) return { lines: getHelpText(env).split('\n').map((t) => ({ text: t, type: 'output' as const })), newState };
       const entry = CMD_HELP[CMD_HELP_ALIASES[name.toLowerCase()] ?? name.toLowerCase()];
       if (!entry) {
+        const windows = WINDOWS_HELP.get(name.toLowerCase());
+        if (windows) return { lines: lessonHelpLines(windows), newState };
         return { lines: [{ text: `Get-Help: Get-Help could not find ${name} in a help file in this session.`, type: 'error' }], newState };
       }
       // PowerShell's layout: NAME, SYNOPSIS (one sentence), then EXAMPLES with -Examples.
