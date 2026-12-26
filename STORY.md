@@ -135,6 +135,10 @@ Pourquoi ? Parce que la qualité pédagogique d'un contenu généré est diffici
 
 **Un système de branches de curriculum ?** Permettre à chaque enseignant de créer sa propre version du curriculum, de l'adapter à sa classe. L'idée est belle. Elle est dans la roadmap. Mais la complexité de gérer des branches de contenu, la résolution de conflits, le versionning pédagogique — ça méritait d'attendre que la base soit stable.
 
+### La première personne, à part moi
+
+Un jour, quelqu'un d'autre que moi a utilisé le site. L'historique du projet ne garde pas ces choses-là, et ma mémoire hésite. Je pense que c'est un de mes enfants.
+
 ---
 
 ## Partie II — L'expansion

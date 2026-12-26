@@ -135,6 +135,10 @@ Why? Because the teaching quality of generated content is hard to control, and b
 
 **A system of curriculum branches?** Letting each teacher create their own version of the curriculum and adapt it to their class. The idea is a beautiful one. It is on the roadmap. But the complexity of managing branches of content, conflict resolution, the versioning of teaching material — that deserved to wait until the foundation was stable.
 
+### The first person, apart from me
+
+One day, someone other than me used the site. The project's history does not keep that kind of thing, and my memory hesitates. I think it was one of my children.
+
 ---
 
 ## Part II — The expansion
