@@ -1004,6 +1004,12 @@ Encore faut-il les trouver, ces mots. Thierry a proposé que le site s'en charge
 
 À peine en ligne, il l'a essayé et a renvoyé une capture, avec une flèche sur la case : « Il manquerait pas un œil pour voir le mot de passe ? » Si, il manquait. À l'inscription, on demandait seize caractères sans laisser les relire.
 
+### La phrase trop belle (26 décembre 2026)
+
+« Aucune donnée personnelle n'est collectée. » On aimait bien cette phrase. Thierry a demandé des textes solides, et proposé de les contrôler avec Publiable, un outil de sa création. L'outil a répondu qu'un site reçoit toujours l'adresse IP de ses visiteurs.
+
+Il avait raison contre nous. On a corrigé la phrase, et retiré de l'accueil le badge « Conforme RGPD » : on peut dire ce qu'on fait, pas se donner la note.
+
 ---
 
 ## Épilogue ouvert
