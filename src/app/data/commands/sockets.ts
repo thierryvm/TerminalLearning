@@ -1,5 +1,5 @@
 import type { OutputLine, TerminalState } from './types';
-import { openSockets, type OpenSocket } from './activity';
+import { isOffline, openSockets, type OpenSocket } from './activity';
 import { parsePsArgs, psList, type PsCmdlet, type PsParam } from './psParams';
 import { getopt, type OptionSpec, type TextToolResult } from './textTools';
 
@@ -130,13 +130,16 @@ export function runLsof(state: TerminalState, args: string[], asRoot: boolean): 
 
 // ─── Windows ─────────────────────────────────────────────────────────────────
 
+/** When a card is switched off, Windows drops the connections that used it; the ports that wait stay. Linux and macOS keep them until the program gives up. */
+const windowsSockets = (state: TerminalState): OpenSocket[] => openSockets(state).filter((s) => !s.peer || !isOffline(state) || /^127\.|^::1$/.test(s.peer.address));
+
 /** `netstat -ano`: the active connections, and the ports that wait with `-a`. */
 export function runNetstat(state: TerminalState, args: string[]): TextToolResult {
   const letters = args.flatMap((a) => [...a.replace(/^[-/]/, '').toLowerCase()]);
   const bad = args.find((a) => !/^[-/][ano]+$/i.test(a));
   if (bad) return noted(`netstat ${bad} n'est pas simulé ici. Essayez netstat -ano.`);
   const withPid = letters.includes('o');
-  const rows = openSockets(state).filter((s) => s.peer || letters.includes('a'));
+  const rows = windowsSockets(state).filter((s) => s.peer || letters.includes('a'));
   const row = (protocol: string, local: string, foreign: string, status: string, pid: string) =>
     `  ${protocol.padEnd(6)} ${local.padEnd(22)} ${foreign.padEnd(22)} ${withPid ? `${status.padEnd(15)} ${pid}` : status}`.trimEnd();
   return {
@@ -159,7 +162,7 @@ const GET_TCP: PsCmdlet = {
 export function runNetTcp(state: TerminalState, args: string[]): { lines: OutputLine[] } {
   const parsed = parsePsArgs(GET_TCP, args);
   if (!('switches' in parsed)) return { lines: [parsed] };
-  let rows = openSockets(state).filter((s) => s.protocol === 'tcp').map((s) => ({
+  let rows = windowsSockets(state).filter((s) => s.protocol === 'tcp').map((s) => ({
     LocalAddress: s.localAddress,
     LocalPort: String(s.localPort),
     RemoteAddress: s.peer?.address ?? anyAddress(s.localAddress),

@@ -11,6 +11,7 @@ import { aclEntries, runIcacls } from './icacls';
 import { runGetPsDrive } from './diskUsage';
 import { runFirewallProfile } from './firewall';
 import { runFirewallRule } from './firewallRules';
+import { runNetAdapter } from './networkSwitch';
 import { runFormatHex } from './hexdump';
 import { runGetWinEvent } from './journal';
 import { runQueryUser } from './logins';
@@ -820,6 +821,15 @@ export function handleWindows(
       return psResult(lines, after);
     }
 
+    // ── The network cards, switched off and on → networkSwitch.ts ─────────────
+    case 'get-netadapter':
+    case 'disable-netadapter':
+    case 'enable-netadapter': {
+      if (env !== 'windows') return null;
+      const { state: after, ...result } = runNetAdapter(newState, cmd, args);
+      return { ...result, newState: after };
+    }
+
     // ── Ports, sessions, logs, bytes → sockets.ts, logins.ts, journal.ts, hexdump.ts
     case 'get-nettcpconnection':
       return env === 'windows' ? psResult(runNetTcp(newState, args).lines, newState) : null;
@@ -910,7 +920,7 @@ export const WINDOWS_COMMANDS = new Set([
   'clear-host', 'cls',
   'md',
   'get-acl', 'icacls', 'takeown', 'get-filehash', 'get-netfirewallprofile', 'set-netfirewallprofile',
-  'get-netipaddress', 'get-netipconfiguration', 'get-netfirewallrule', 'new-netfirewallrule', 'set-netfirewallrule', 'enable-netfirewallrule', 'disable-netfirewallrule', 'remove-netfirewallrule',
+  'get-netadapter', 'disable-netadapter', 'enable-netadapter', 'get-netipaddress', 'get-netipconfiguration', 'get-netfirewallrule', 'new-netfirewallrule', 'set-netfirewallrule', 'enable-netfirewallrule', 'disable-netfirewallrule', 'remove-netfirewallrule',
   ...SERVICE_CMDLETS, ...ACCOUNT_CMDLETS,
   'get-computerinfo', 'systeminfo', 'net', 'net.exe', 'sc.exe', 'gin', 'get-uptime', 'test-connection', 'test-netconnection', 'tnc',
   'get-psdrive', 'gdr', 'compress-archive', 'expand-archive',
