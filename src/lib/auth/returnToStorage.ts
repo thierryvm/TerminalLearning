@@ -41,6 +41,15 @@ export function setReturnTo(path: string): void {
   }
 }
 
+/** The stored destination, left in place, not validated: only to be stored again. */
+export function peekReturnTo(): string | null {
+  try {
+    return window.sessionStorage.getItem(STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Read AND immediately clear the stored returnTo path. Validates against
  * the open-redirect allowlist before returning.

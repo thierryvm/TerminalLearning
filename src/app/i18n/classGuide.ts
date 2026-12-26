@@ -125,6 +125,7 @@ const fr: ClassGuideCopy = {
     title: 'Bon à savoir',
     items: [
       { title: 'Les élèves de moins de 13 ans', body: 'Ils ne peuvent pas créer de compte. Ils pratiquent sans compte, avec toutes les leçons.' },
+      { title: 'Un mot de passe oublié', body: 'Rien à faire de ton côté : l’élève clique sur « Mot de passe oublié ? » dans la fenêtre de connexion. Il doit ouvrir le lien reçu sur le même appareil, dans le même navigateur.' },
       { title: 'Ce que tu vois d’un élève', body: 'Son nom d’affichage, ses leçons réussies et leurs dates. Jamais son adresse e-mail.' },
       { title: 'Ce que le suivi ne prouve pas', body: '« Vérifiée par le serveur » veut dire que les commandes donnent bien le bon résultat, pas que l’élève a trouvé seul. Pour une note, regarde-le travailler.' },
       { title: 'Les épreuves des parcours', body: 'Tes élèves peuvent les passer pour se tester. Leur résultat ne s’affiche pas encore dans ta classe : demande-leur de te le montrer.' },
@@ -229,6 +230,7 @@ const en: ClassGuideCopy = {
     title: 'Good to know',
     items: [
       { title: 'Students under 13', body: 'They cannot create an account. They practise without one, with every lesson.' },
+      { title: 'A forgotten password', body: 'Nothing to do on your side: the student clicks “Forgot your password?” in the sign-in window. They must open the link they receive on the same device, in the same browser.' },
       { title: 'What you see of a student', body: 'Their display name, the lessons they passed and the dates. Never their email address.' },
       { title: 'What the tracking does not prove', body: '“Verified by the server” means the commands do give the right result, not that the student found them alone. For a mark, watch them work.' },
       { title: 'The exams of the paths', body: 'Your students can take them to test themselves. Their result does not show in your class yet: ask them to show it to you.' },

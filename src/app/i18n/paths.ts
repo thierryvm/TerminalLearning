@@ -29,6 +29,8 @@ const ENGLISH_READY: readonly RegExp[] = [
   /^\/app\/settings$/,
   // Joining a class: the invitation link keeps its `?code=…` (see localizePath).
   /^\/app\/join$/,
+  // The virtual machine to repair.
+  /^\/app\/machine$/,
   // Linking a Moodle account (phase 4, ADR-011).
   /^\/app\/lti$/,
   // The supervision pages: a school's teacher requests, the platform panel.

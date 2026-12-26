@@ -67,3 +67,7 @@ api/_lti/
 
 # Python of the terminal: copied from node_modules by scripts/build-python.mjs
 public/python/
+
+# Virtual machine of /app/machine: written by scripts/build-machine.mjs
+public/vm/
+machine/out/

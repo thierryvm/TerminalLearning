@@ -1,26 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
-import { z } from 'zod';
 import { supabase } from '../../../lib/supabase';
 import { useFocusTrap } from '../../../lib/hooks/useFocusTrap';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { AgeGateStep } from './AgeGateStep';
+import { FIELD_CLASS, SUBMIT_CLASS, TEXT_LINK_CLASS } from './fieldStyles';
+import { PasswordResetRequest } from './PasswordResetRequest';
 import { getAgeBlockedUntil, isAgeVerified } from '../../../lib/auth/ageGate';
 import { AUTH_COPY } from '../../i18n/auth';
 import { useLocale } from '../../i18n/locale';
 import { consumeReturnLanguage, rememberReturnLanguage } from '../../i18n/returnLanguage';
 import { localizePath } from '../../i18n/paths';
 import { consumeReturnTo } from '../../../lib/auth/returnToStorage';
-
-const emailSchema = z.string().email();
-const passwordSchema = z.string().min(8);
+import { authMessage, emailSchema, passwordProblem } from '../../../lib/auth/authMessages';
 
 interface LoginModalProps {
   open: boolean;
   onClose: () => void;
+  /** Opens on the forgotten password instead of the sign-in form. */
+  initialMode?: 'login' | 'reset';
 }
 
-type Mode = 'login' | 'signup';
+type Mode = 'login' | 'signup' | 'reset';
 
 /**
  * What the age gate is currently standing in front of (THI-340).
@@ -34,8 +35,8 @@ type Mode = 'login' | 'signup';
  */
 type GateTarget = 'signup' | 'github' | 'google';
 
-export function LoginModal({ open, onClose }: LoginModalProps) {
-  const [mode, setMode] = useState<Mode>('login');
+export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalProps) {
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -45,10 +46,19 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
   const [blockedUntil, setBlockedUntil] = useState<string | null>(null);
   const [gateTarget, setGateTarget] = useState<GateTarget | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
   const locale = useLocale();
-  const t = AUTH_COPY[locale].login;
+  const { login: t, reset, errors } = AUTH_COPY[locale];
+  const title = { login: t.titleLogin, signup: t.titleSignup, reset: reset.title }[mode];
 
   useFocusTrap(open, dialogRef);
+
+  // Changing step removes the button that had the focus: without this it falls
+  // out of the window, and a screen reader does not hear the new title.
+  useEffect(() => {
+    if (open && !dialogRef.current?.contains(document.activeElement)) titleRef.current?.focus();
+  }, [open, mode, gateTarget, success]);
 
   useEffect(() => {
     if (!open) return;
@@ -75,7 +85,7 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
   // once it has lapsed, so reading it during render would be a side effect.
   const handleClose = () => {
     resetForm();
-    setMode('login');
+    setMode(initialMode);
     setGateTarget(null);
     setBlockedUntil(null);
     onClose();
@@ -107,9 +117,7 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
   const validate = (): string | null => {
     const emailResult = emailSchema.safeParse(email);
     if (!emailResult.success) return t.invalidEmail;
-    const pwResult = passwordSchema.safeParse(password);
-    if (!pwResult.success) return t.passwordTooShort;
-    return null;
+    return passwordProblem(password, errors, mode === 'signup');
   };
 
   const handleEmailAuth = async (e: React.FormEvent) => {
@@ -140,7 +148,8 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
     setLoading(false);
 
     if (authError) {
-      setError(authError.message);
+      setError(authMessage(authError, errors));
+      passwordRef.current?.focus();
     } else if (mode === 'signup') {
       setSuccess(true);
     } else {
@@ -170,7 +179,7 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
     });
     // On success the page redirects — setLoadingOAuth only needed on error
     if (oauthError) {
-      setError(oauthError.message);
+      setError(authMessage(oauthError, errors));
       setLoadingOAuth(null);
     }
   };
@@ -218,8 +227,8 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
         className="tl-accent-top bg-[var(--github-bg-tertiary)] border border-[var(--github-border-primary)] rounded-xl p-6 w-full max-w-sm mx-4 my-auto shadow-2xl"
       >
         <div className="flex justify-between items-center mb-6">
-          <h2 id="login-modal-title" className="text-lg font-semibold text-[var(--github-text-primary)] font-mono">
-            {mode === 'login' ? t.titleLogin : t.titleSignup}
+          <h2 ref={titleRef} tabIndex={-1} id="login-modal-title" className="focus:outline-none text-lg font-semibold text-[var(--github-text-primary)] font-mono">
+            {title}
           </h2>
           <Button
             type="button"
@@ -238,7 +247,23 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
             <p className="text-emerald-400 font-mono text-sm">
               {t.checkInbox}
             </p>
+            <p className="mt-3 text-xs text-[var(--github-text-secondary)]">{t.nothingReceived}</p>
           </div>
+        ) : mode === 'reset' ? (
+          <>
+            <PasswordResetRequest initialEmail={email} />
+            <p className="mt-2 text-center">
+              <Button
+                type="button"
+                variant="link"
+                size="link-inline"
+                onClick={() => switchMode('login')}
+                className={`min-h-11 px-2 text-xs font-mono ${TEXT_LINK_CLASS}`}
+              >
+                {t.back}
+              </Button>
+            </p>
+          </>
         ) : gateTarget !== null ? (
           <>
             <AgeGateStep
@@ -246,7 +271,7 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
               onDismiss={handleClose}
               blockedUntil={blockedUntil}
             />
-            <p className="mt-4 text-center text-xs text-[var(--github-text-secondary)] font-mono">
+            <p className="mt-2 text-center text-xs text-[var(--github-text-secondary)] font-mono">
               {gateTarget === 'signup' ? (
                 <>
                   {t.haveAccount}
@@ -255,7 +280,7 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
                     variant="link"
                     size="link-inline"
                     onClick={() => switchMode('login')}
-                    className="text-emerald-400 hover:text-emerald-300 hover:no-underline focus-visible:underline focus-visible:ring-0 transition-colors"
+                    className={`min-h-11 px-1 ${TEXT_LINK_CLASS}`}
                   >
                     {t.signIn}
                   </Button>
@@ -268,7 +293,7 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
                   variant="link"
                   size="link-inline"
                   onClick={() => setGateTarget(null)}
-                  className="text-emerald-400 hover:text-emerald-300 hover:no-underline focus-visible:underline focus-visible:ring-0 transition-colors"
+                  className={`min-h-11 px-1 ${TEXT_LINK_CLASS}`}
                 >
                   {t.back}
                 </Button>
@@ -285,7 +310,7 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
                 size="tl-install-cta"
                 onClick={() => requestOAuth('github')}
                 disabled={loadingOAuth !== null}
-                className="bg-[var(--github-bg)] text-[var(--github-text-primary)] hover:text-[var(--github-text-primary)] hover:border-emerald-500/50 focus-visible:border-[var(--github-border-primary)] font-mono disabled:opacity-60 disabled:cursor-not-allowed"
+                className="min-h-11 bg-[var(--github-bg)] text-[var(--github-text-primary)] hover:text-[var(--github-text-primary)] hover:border-emerald-500/50 focus-visible:border-[var(--github-border-primary)] font-mono disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {loadingOAuth === 'github' ? (
                   <span className="w-4 h-4 border-2 border-[#e6edf3]/30 border-t-[#e6edf3] rounded-full animate-spin" />
@@ -300,7 +325,7 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
                 size="tl-install-cta"
                 onClick={() => requestOAuth('google')}
                 disabled={loadingOAuth !== null}
-                className="bg-[var(--github-bg)] text-[var(--github-text-primary)] hover:text-[var(--github-text-primary)] hover:border-emerald-500/50 focus-visible:border-[var(--github-border-primary)] font-mono disabled:opacity-60 disabled:cursor-not-allowed"
+                className="min-h-11 bg-[var(--github-bg)] text-[var(--github-text-primary)] hover:text-[var(--github-text-primary)] hover:border-emerald-500/50 focus-visible:border-[var(--github-border-primary)] font-mono disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {loadingOAuth === 'google' ? (
                   <span className="w-4 h-4 border-2 border-[#e6edf3]/30 border-t-[#e6edf3] rounded-full animate-spin" />
@@ -321,7 +346,7 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
             </div>
 
             {/* Email / password form */}
-            <form onSubmit={handleEmailAuth} className="space-y-3">
+            <form onSubmit={handleEmailAuth} noValidate className="space-y-3">
               <Input
                 type="email"
                 name="email"
@@ -331,24 +356,43 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
                 autoCorrect="off"
                 spellCheck={false}
                 placeholder={t.emailPlaceholder}
+                aria-label={reset.emailLabel}
+                aria-describedby={error ? 'login-error' : undefined}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full min-h-11 px-3 py-2.5 rounded-lg border border-[var(--github-border-primary)] bg-[var(--github-bg)] text-[var(--github-text-primary)] text-base md:text-sm font-mono placeholder-[#8b949e] focus:outline-none focus:border-emerald-500/40 focus-visible:border-emerald-500/50 focus-visible:ring-2 focus-visible:ring-emerald-500/40 transition-colors"
+                className={FIELD_CLASS}
                 required
               />
               <Input
+                ref={passwordRef}
                 type="password"
                 name="password"
                 autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                 placeholder={t.passwordPlaceholder}
+                aria-label={t.passwordPlaceholder}
+                aria-describedby={error ? 'login-error' : undefined}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full min-h-11 px-3 py-2.5 rounded-lg border border-[var(--github-border-primary)] bg-[var(--github-bg)] text-[var(--github-text-primary)] text-base md:text-sm font-mono placeholder-[#8b949e] focus:outline-none focus:border-emerald-500/40 focus-visible:border-emerald-500/50 focus-visible:ring-2 focus-visible:ring-emerald-500/40 transition-colors"
+                className={FIELD_CLASS}
                 required
               />
 
+              {mode === 'login' && (
+                <p className="text-right -mt-1">
+                  <Button
+                    type="button"
+                    variant="link"
+                    size="link-inline"
+                    onClick={() => switchMode('reset')}
+                    className={`min-h-11 text-xs font-mono ${TEXT_LINK_CLASS}`}
+                  >
+                    {t.forgotPassword}
+                  </Button>
+                </p>
+              )}
+
               {error && (
-                <p className="text-[var(--github-red)] text-xs font-mono">{error}</p>
+                <p id="login-error" role="alert" className="text-[var(--github-red)] text-xs font-mono">{error}</p>
               )}
 
               <Button
@@ -356,20 +400,20 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
                 variant="emerald"
                 size="tl-install-cta"
                 disabled={loading}
-                className="font-mono focus-visible:ring-emerald-500/60 focus-visible:ring-2 focus-visible:ring-offset-0"
+                className={SUBMIT_CLASS}
               >
                 {loading ? '...' : mode === 'login' ? t.signIn : t.createTheAccount}
               </Button>
             </form>
 
-            <p className="mt-4 text-center text-xs text-[var(--github-text-secondary)] font-mono">
+            <p className="mt-2 text-center text-xs text-[var(--github-text-secondary)] font-mono">
               {mode === 'login' ? t.noAccount : t.haveAccount}
               <Button
                 type="button"
                 variant="link"
                 size="link-inline"
                 onClick={() => switchMode(mode === 'login' ? 'signup' : 'login')}
-                className="text-emerald-400 hover:text-emerald-300 hover:no-underline focus-visible:underline focus-visible:ring-0 transition-colors"
+                className={`min-h-11 px-1 ${TEXT_LINK_CLASS}`}
               >
                 {mode === 'login' ? t.createAccount : t.signIn}
               </Button>

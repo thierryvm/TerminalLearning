@@ -11,33 +11,12 @@ import { useLocale } from '../i18n/locale';
 import { localizePath } from '../i18n/paths';
 import { useAlternates } from '../i18n/useAlternates';
 import { LanguageSwitch } from '../i18n/LanguageSwitch';
-import { NEXT_STEPS_COPY, nextStepsSeo, type OsId } from '../i18n/nextSteps';
+import { NEXT_STEPS_COPY, nextStepsSeo } from '../i18n/nextSteps';
+import { OwnMachine } from './OwnMachine';
+import { CommandList } from './NextStepsCommands';
+import { linkFocus, OS_ORDER } from './nextStepsShared';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
-
-const linkFocus =
-  'rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]';
-
-const OS_ORDER: OsId[] = ['windows', 'macos', 'linux'];
-
-function CommandList({ label, prompt, items }: { label: string; prompt: string; items: { cmd: string; why: string }[] }) {
-  return (
-    <Card variant="tl-surface" className="p-4 min-w-0">
-      <h3 className="text-sm font-semibold text-[var(--github-text-primary)] mb-3">{label}</h3>
-      <ol className="space-y-2.5">
-        {items.map(({ cmd, why }) => (
-          <li key={cmd} className="min-w-0">
-            <pre className="whitespace-pre-wrap break-words rounded-md bg-[var(--github-bg)] border border-[var(--github-border-primary)] px-3 py-2 font-mono text-sm text-emerald-300">
-              <span aria-hidden="true" className="text-[var(--github-text-secondary)] select-none">{prompt} </span>
-              <code>{cmd}</code>
-            </pre>
-            <p className="mt-1 text-xs text-[var(--github-text-secondary)]">{why}</p>
-          </li>
-        ))}
-      </ol>
-    </Card>
-  );
-}
 
 /** The page body, without SEO hooks: also rendered at build time (scripts/prerender-entry.tsx). */
 export function NextStepsContent() {
@@ -113,6 +92,8 @@ export function NextStepsContent() {
             ))}
           </ul>
         </section>
+
+        <OwnMachine locale={locale} osNames={t.open.os} />
 
         <section aria-labelledby="further-title">
           <h2 id="further-title" className={sectionTitle}>{t.further.title}</h2>

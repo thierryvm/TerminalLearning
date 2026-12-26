@@ -952,6 +952,14 @@ En construisant ces écrans, on a joué le petit malin. Un professeur quitte une
 
 Il fallait aussi vérifier les écoles. On avait prévu un appel. Thierry a dit non : il ne se sentait pas encore légitime pour téléphoner à une direction. On a trouvé mieux, un code envoyé à l'adresse officielle de l'école. C'est plus discret, et plus sûr.
 
+### La machine qu'on a le droit de casser (25 décembre 2026)
+
+Thierry voulait une vraie machine pour pratiquer. Avant de construire, on a demandé à un relecteur difficile s'il fallait le faire. Sa réponse : commencez par expliquer aux élèves comment avoir la leur.
+
+On a fait les deux, dans cet ordre. Le guide est en ligne. L'essai, lui, reste dans son coin : un vrai Debian a démarré dans une page web, avec un site en panne à cause d'un point-virgule oublié. On l'a réparé depuis le navigateur. C'était un essai, pas encore une promesse.
+
+L'après-midi, on en a fait trois exercices. Le plus long n'a pas été de casser le serveur, mais d'écrire ce qui dit « réparé ». Un contrôle qui cherche une commande précise punit celui qui répare autrement. Le nôtre regarde seulement si le site répond, si les droits sont sains, si les anciennes sauvegardes sont encore là. Avant de dire oui, Thierry a demandé des tests d'intrusion, menés par des IA qui inventent leurs propres attaques. Elles n'ont atteint ni le compte ni le tuteur, mais elles ont trouvé comment figer l'onglet avec quelques caractères. On a corrigé, puis ouvert la porte.
+
 ### Le dernier mètre (25 décembre 2026)
 
 Nos vidéos tournaient bien, mais presque personne n'arrivait jusqu'au site. Thierry a demandé un avis à une autre IA, puis m'a laissé trancher. J'ai gardé une idée, écarté d'autres, et vérifié les chiffres.
@@ -963,6 +971,12 @@ Le plus gênant était de notre côté. On montrait une commande précise, et le
 Thierry a fait une leçon, comme n'importe quel élève. Il a voulu regarder ce que contenait un dossier. Le terminal lui a répondu qu'il se trompait. Puis il lui a annoncé une réponse débloquée, qu'il n'a jamais trouvée. « Il faut qu'un élève qui n'y connaît rien du tout ne soit pas trop perdu trop longtemps. Sinon, il va se décourager. »
 
 On avait des milliers de tests, et aucun ne se promenait. Ils tapaient la bonne commande, du premier coup, sans jamais ouvrir une autre page. On a donc relu toutes les leçons avec les yeux de quelqu'un qui débute, dans les trois systèmes. Il y a eu une idée de cartes à réviser, gardée pour plus tard. D'abord, qu'on puisse chercher sans se faire gronder.
+
+### La clé perdue (25 décembre 2026)
+
+Thierry répétait qu'un professeur devait s'en sortir sans lui écrire. On avait soigné l'école, les classes, le guide. Et puis on a cherché la petite phrase que tout le monde connaît, « mot de passe oublié ». Elle n'existait pas.
+
+La page était simple. Le reste l'était moins : un lien qui rouvre un compte intéresse aussi celui qui n'en est pas le propriétaire. Il ne s'ouvre donc que là où on l'a demandé, et il l'explique quand il refuse.
 
 ---
 

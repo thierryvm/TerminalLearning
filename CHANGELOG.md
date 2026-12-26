@@ -15,6 +15,38 @@
 
 **L'impact :** plus de page sans issue. Un test lit la liste des pages et refuse celle qui n'a pas son « Retour ».
 
+## 🔧 25 décembre 2026 — Trois pannes à réparer sur un vrai Linux
+
+*La machine · administration système · français et anglais*
+
+**Le défi :** réparer un serveur ne s'apprend pas sur un terminal simulé. L'essai du matin avait montré qu'un vrai Debian pouvait démarrer dans une page web. Restait à en faire un exercice honnête.
+
+**La décision :** une page, `/app/machine`, et trois pannes : un site qui ne démarre plus, un accès refusé à tout le monde, une sauvegarde qui échoue. La machine est enfermée dans la page, sans accès au site ni à Internet. Le contrôle regarde l'état du serveur, jamais les commandes tapées, et refuse les fausses bonnes idées comme `chmod 777`. L'exercice ne donne aucune attestation.
+
+**Avant d'ouvrir :** des IA ont joué les attaquants, depuis la machine puis depuis son cadre. Le compte, la progression et le tuteur sont restés hors d'atteinte. Une suite de caractères pouvait figer l'onglet : c'est corrigé. L'émulateur a ensuite été isolé dans un coin sans page, d'où il ne joint que ce site : même piraté, il ne révélerait pas l'adresse IP de l'élève. Les téléchargements de l'image sont limités par adresse.
+
+**L'impact :** un élève du parcours Admin système répare un vrai serveur depuis son navigateur, sans compte ni installation.
+
+## 🧰 25 décembre 2026 — Ton propre Linux, à casser sans risque
+
+*Et après · administration système · français et anglais*
+
+**Le défi :** le simulateur apprend les commandes, mais un métier s'apprend aussi sur une vraie machine, avec de vraies pannes.
+
+**La décision :** la page « Et après » explique comment créer une machine virtuelle gratuite, avec les mêmes commandes sous Windows, macOS et Linux, puis provoquer une première panne et la réparer. SadServers, qui propose de vrais serveurs à dépanner, rejoint les ressources conseillées.
+
+**L'impact :** un élève peut tout casser sans toucher à son ordinateur. Et un essai a fait démarrer un vrai Debian dans une page web : c'est devenu l'exercice ci-dessus.
+
+## 🔑 25 décembre 2026 — Mot de passe oublié
+
+*Comptes · sécurité · français et anglais*
+
+**Le défi :** le site n'avait pas de « mot de passe oublié ». Un élève ou un enseignant bloqué devait nous écrire. Et une erreur de connexion s'affichait en anglais technique.
+
+**La décision :** un lien arrive par e-mail et ouvre une page pour choisir un nouveau mot de passe. Il ne marche que dans le navigateur qui l'a demandé. Un lien périmé, ou ouvert ailleurs, dit pourquoi et en propose un autre. La réponse est la même que le compte existe ou non, pour que personne ne s'en serve pour savoir qui est inscrit.
+
+**L'impact :** une fois le mot de passe changé, les autres appareils sont déconnectés. Un compte ouvert avec GitHub ou Google est renvoyé vers son bouton. Les erreurs de connexion s'affichent dans la langue de la page. La relecture a pensé aux ordinateurs partagés : une page oubliée ouverte se ferme après 15 minutes et ne touche jamais au compte de la personne suivante, et se déconnecter marche même sans réseau.
+
 ## 🧭 25 décembre 2026 — Chercher n'est plus une faute
 
 *Leçons · terminal · Linux, macOS et Windows · français et anglais*
@@ -31,7 +63,7 @@
 
 **Le défi :** nos reels montrent une commande, puis le lien du compte ouvrait l'accueil. Celui qui venait pour cette commande devait la chercher lui-même parmi tous les modules.
 
-**La décision :** une page à part, `/reels`. En haut, un bouton pour taper sa première commande, sans inscription. Dessous, les astuces du compte, rangées par besoin, et chacune ouvre la leçon qui l'explique, terminal compris, même si son module est encore fermé. Dans le terminal, `Ctrl+A` et `Ctrl+E` mènent au début et à la fin de la ligne, comme dans bash.
+**La décision :** une page à part, `/reels`. En haut, un bouton pour taper sa première commande, sans inscription. Dessous, les astuces du compte, rangées par besoin (celles de janvier y sont déjà), et chacune ouvre la leçon qui l'explique, terminal compris, même si son module est encore fermé. Dans le terminal, `Ctrl+A` et `Ctrl+E` mènent au début et à la fin de la ligne, comme dans bash. Le lien du profil Instagram arrive directement sur cette page ; l'accueil ne change pas pour les autres visiteurs.
 
 **L'impact :** du téléphone à la bonne leçon, un seul geste. Un test vérifie que chaque leçon annoncée existe et parle bien de la commande du reel.
 

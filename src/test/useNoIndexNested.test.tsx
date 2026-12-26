@@ -41,7 +41,7 @@ describe('useNoIndex with several holders', () => {
     for (const f of [
       'auth/SignedOutState', 'auth/AuthCallback', 'AiSettings', 'ProfilePage', 'JoinClass',
       'AdminPanel', 'admin/AdminTicketsPage', 'InstitutionAdminPanel', 'TeacherDashboard', 'teacher/TeacherClassPage',
-      'support/MySupportTickets', 'paths/ExamPage', 'certificates/CertificatePage',
+      'support/MySupportTickets', 'paths/ExamPage', 'certificates/CertificatePage', 'machine/MachinePage',
     ]) {
       const src = readFileSync(`src/app/components/${f}.tsx`, 'utf8');
       expect(src, f).toContain('useNoIndex()');

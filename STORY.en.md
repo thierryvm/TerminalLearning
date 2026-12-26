@@ -952,6 +952,14 @@ While building these screens, we played the clever cheat. A teacher leaves one s
 
 Schools also had to be checked. We had planned a phone call. Thierry said no, not feeling legitimate enough yet to phone a head teacher. We found something better, a code sent to the official address of the school. It is more discreet, and safer.
 
+### The machine you are allowed to break (25 December 2026)
+
+Thierry wanted a real machine to practise on. Before building, we asked a tough reviewer whether we should. The answer: start by showing students how to get their own.
+
+We did both, in that order. The guide is online. The trial stays in its corner: a real Debian booted inside a web page, with a site down because of a missing semicolon. We repaired it from the browser. It was a trial, not yet a promise.
+
+In the afternoon, we turned it into three exercises. The longest part was not breaking the server, but writing what says "repaired". A check that looks for one precise command punishes whoever repairs it another way. Ours only looks at whether the site answers, the permissions are healthy, the old backups are still there. Before saying yes, Thierry asked for intrusion tests, run by AIs that make up their own attacks. They reached neither the account nor the tutor, but they found how to freeze the tab with a few characters. We fixed it, then opened the door.
+
 ### The last few steps (25 December 2026)
 
 Our videos were doing well, but almost nobody made it to the site. Thierry asked another AI for its opinion, then let me decide. I kept one idea, set others aside, and checked the figures.
@@ -963,6 +971,12 @@ The most awkward part was on our side. We showed one precise command, and the li
 Thierry took a lesson, like any student. He wanted to look at what a folder contained. The terminal answered that he was wrong. Then it announced an unlocked answer, which he never found. “A student who knows nothing at all about it must not be too lost for too long. Otherwise, they will lose heart.”
 
 We had thousands of tests, and none of them wandered around. They typed the right command, the first time, without ever opening another page. So we read every lesson again through the eyes of a beginner, on the three systems. There was an idea of flashcards to revise with, kept for later. First, being able to search without being scolded.
+
+### The lost key (25 December 2026)
+
+Thierry kept saying that a teacher should manage without writing to us. We had taken care of the school, the classes, the guide. And then we looked for the little phrase everyone knows, “forgotten password”. It did not exist.
+
+The page was simple. The rest was less so: a link that reopens an account also interests someone who is not its owner. So it only opens where it was asked for, and it explains why when it refuses.
 
 ---
 

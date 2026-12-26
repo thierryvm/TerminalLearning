@@ -185,7 +185,7 @@ describe('LoginModal — validation', () => {
     fireEvent.change(screen.getByPlaceholderText(/email/i), { target: { value: 'notanemail' } });
     fireEvent.change(screen.getByPlaceholderText(/mot de passe/i), { target: { value: 'password123' } });
     fireEvent.submit(screen.getByRole('button', { name: /se connecter/i }));
-    await waitFor(() => expect(screen.getByText(/email invalide/i)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/e-mail invalide/i)).toBeInTheDocument());
   });
 
   it('rejects a password shorter than 8 characters', async () => {

@@ -41,6 +41,8 @@ const fr = {
   missionNote: 'En préparation, sur des données fictives.',
   nextTitle: 'Et ensuite',
   nextIntro: 'Des ressources gratuites et externes, pour les outils que ce simulateur ne reproduit pas.',
+  machine: 'Réparer un vrai Linux en panne',
+  machineNote: 'Un vrai Debian démarre dans le navigateur, avec trois pannes à trouver. À faire après les leçons, sur un ordinateur.',
   newTab: '(nouvel onglet)',
   seo: {
     indexTitle: 'Parcours par métier — Terminal Learning | Apprendre le terminal pour ton métier',
@@ -87,6 +89,8 @@ const en: PathsCopy = {
   missionNote: 'In preparation, on fictional data.',
   nextTitle: 'What next',
   nextIntro: 'Free external resources, for the tools this simulator does not reproduce.',
+  machine: 'Repair a real Linux that broke',
+  machineNote: 'A real Debian starts in your browser, with three outages to find. To do after the lessons, on a computer.',
   newTab: '(new tab)',
   seo: {
     indexTitle: 'Career paths — Terminal Learning | Learn the terminal for your job',
@@ -365,6 +369,7 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
 /** External resources, by URL: their note in English, and their label when it is a French phrase. */
 export const RESOURCES_EN: Record<string, { label?: string; note: string }> = {
   'https://overthewire.org/wargames/bandit/': { label: 'OverTheWire: Bandit', note: 'A level-based game for beginners, on a real server over SSH.' },
+  'https://sadservers.com/': { note: 'Real broken Linux servers to repair in your browser. An account and a free tier, with a daily limit.' },
   'https://linuxupskillchallenge.org/': { note: 'One month to administer a real Linux server, free and open source.' },
   'https://learn.microsoft.com/training/modules/introduction-to-powershell': {
     label: 'Microsoft Learn: PowerShell',

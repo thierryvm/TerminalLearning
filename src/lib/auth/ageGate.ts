@@ -239,6 +239,15 @@ export function purgeExpiredAgeBlock(now: Date = new Date()): void {
   getAgeBlockedUntil(now);
 }
 
+/** The tab has changed hands (link received by email): the answer given in it was someone else's. */
+export function forgetAgeAnswer(): void {
+  try {
+    window.sessionStorage.removeItem(VERIFIED_KEY);
+  } catch {
+    // Storage refused: nothing was kept.
+  }
+}
+
 /** Test/maintenance helper — clears both flags. */
 export function resetAgeGate(): void {
   if (typeof window === 'undefined') return;
