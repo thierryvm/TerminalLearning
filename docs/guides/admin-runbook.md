@@ -25,6 +25,10 @@
 4. Logger l'action dans `audit_log` avec la raison
 5. Envoyer un email explicatif si suspension légitime (pas spam/abus)
 
+### Signalement réglé
+
+Effacer de la boîte e-mail le message reçu pour ce signalement : `/privacy` le promet. La réponse écrite reste dans l'application.
+
 ### Rollback de contenu
 
 1. Identifier le commit problématique : `git log --oneline`
@@ -37,7 +41,7 @@
 
 1. **Containment** : suspendre les comptes concernés, révoquer les tokens
 2. **Assessment** : identifier l'étendue (quels users, quelles données)
-3. **Notification** : si données personnelles exposées → RGPD impose notification CNIL dans 72h
+3. **Notification** : si données personnelles exposées → le RGPD demande de prévenir l'Autorité de protection des données (Belgique) dans les 72 h
 4. **Recovery** : corriger la vulnérabilité, déployer le fix
 5. **Post-mortem** : documenter dans `docs/processes/incident-response.md`
 

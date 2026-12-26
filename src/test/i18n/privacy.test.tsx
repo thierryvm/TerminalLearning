@@ -92,20 +92,21 @@ describe('privacy policy in two languages', () => {
     const { container } = renderAt('/privacy');
     expect(container.firstElementChild?.getAttribute('lang')).toBe('fr');
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Politique de confidentialité');
-    expect(screen.getByText('Dernière mise à jour : 25 décembre 2026')).toBeTruthy();
+    expect(screen.getByText('Dernière mise à jour : 26 décembre 2026')).toBeTruthy();
     expect(PRIVACY_COPY.fr.seo).toEqual({ title: PAGE_SEO.privacy.title, description: PAGE_SEO.privacy.description });
   });
 
   it('gives the same private contact address in both languages', () => {
     const { fr, en } = bothPages();
     const mails = (root: Element) => Array.from(root.querySelectorAll('a[href^="mailto:"]')).map((a) => a.getAttribute('href'));
-    expect(mails(fr)).toEqual(['mailto:thierryvm@hotmail.com']);
+    // Beside the name of the controller, and where the rights are explained.
+    expect(mails(fr)).toEqual(['mailto:thierryvm@hotmail.com', 'mailto:thierryvm@hotmail.com']);
     expect(mails(en)).toEqual(mails(fr));
   });
 
   it('carries the same update date in both languages', () => {
-    expect(PRIVACY_COPY.fr.updated).toContain('25 décembre 2026');
-    expect(PRIVACY_COPY.en.updated).toContain('25 December 2026');
+    expect(PRIVACY_COPY.fr.updated).toContain('26 décembre 2026');
+    expect(PRIVACY_COPY.en.updated).toContain('26 December 2026');
   });
 
   it('has its English address, prerendered and routed before the SPA catch-all', () => {

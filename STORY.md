@@ -1002,6 +1002,12 @@ On a tout corrigé dans la foulée. La règle du mot de passe a donné lieu à u
 
 Encore faut-il les trouver, ces mots. Thierry a proposé que le site s'en charge : un bouton en tire cinq au hasard. On en a compté cinq et pas quatre, parce que la liste est publique et qu'il faut tenir même face à quelqu'un qui la connaît.
 
+### La phrase trop belle (26 décembre 2026)
+
+« Aucune donnée personnelle n'est collectée. » On aimait bien cette phrase. Thierry a demandé des textes solides, et proposé de les contrôler avec Publiable, un outil de sa création. L'outil a répondu qu'un site reçoit toujours l'adresse IP de ses visiteurs.
+
+Il avait raison contre nous. On a corrigé la phrase, et retiré de l'accueil le badge « Conforme RGPD » : on peut dire ce qu'on fait, pas se donner la note.
+
 ### Le jour où ça arrive (26 décembre 2026)
 
 « On a une leçon pour savoir quoi faire si on est hacké ? » Non. On avait appris à attaquer, à enquêter, à verrouiller. Personne n'avait pensé à celui qui regarde sa souris bouger toute seule.

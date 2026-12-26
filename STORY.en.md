@@ -1002,6 +1002,12 @@ We fixed them all in the same go. The password rule led to a real discussion: wi
 
 You still have to find those words. Thierry suggested that the site do it: a button draws five at random. Five and not four, because the list is public, and the password has to hold even against someone who knows it.
 
+### The sentence that was too good (26 December 2026)
+
+“No personal data is collected.” We liked that sentence. Thierry asked for solid texts, and suggested checking them with Publiable, a tool of Thierry's own making. The tool answered that a site always receives the IP address of its visitors.
+
+It was right and we were wrong. We corrected the sentence, and took the “GDPR Compliant” badge off the home page: we can say what we do, not give ourselves the grade.
+
 ### The day it happens (26 December 2026)
 
 “Do we have a lesson on what to do if you are hacked?” No. We had taught attacking, investigating, locking down. Nobody had thought of the person watching their mouse move on its own.
