@@ -9,7 +9,7 @@
  * is therefore deliberately left ungated.
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 
 const mockSignUp = vi.fn().mockResolvedValue({ error: null });
@@ -131,6 +131,71 @@ describe('signup path', () => {
 
     await waitFor(() => expect(mockSignUp).toHaveBeenCalledOnce());
     expect(mockSignUp).toHaveBeenCalledWith(expect.objectContaining({ password: shown.textContent }));
+  });
+
+  it('starts each form with the eye closed, and tells password managers which password it wants', () => {
+    markAgeVerified();
+    renderModal();
+    const password = () => screen.getByPlaceholderText(/mot de passe/i);
+    fireEvent.change(password(), { target: { value: 'mes mots à moi' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Voir le mot de passe' }));
+    expect(password()).toHaveAttribute('type', 'text');
+    expect(password()).toHaveAttribute('autocomplete', 'current-password');
+    expect(screen.getByPlaceholderText(/email/i)).toHaveAttribute('autocomplete', 'username');
+    goToSignup();
+    expect(password()).toHaveAttribute('type', 'password');
+    expect(password()).toHaveAttribute('autocomplete', 'new-password');
+  });
+
+  it('takes a refused visitor back to the password, with the rule and the reason', () => {
+    markAgeVerified();
+    renderModal();
+    goToSignup();
+    const password = screen.getByPlaceholderText(/mot de passe/i);
+    fireEvent.change(screen.getByPlaceholderText(/email/i), { target: { value: 'a@example.test' } });
+    fireEvent.change(password, { target: { value: 'court' } });
+    fireEvent.click(screen.getByRole('button', { name: /^créer le compte$/i }));
+    expect(password).toHaveFocus();
+    expect(password).toHaveAccessibleDescription(/Au moins 16 caractères.*16 caractères/s);
+    expect(mockSignUp).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['sign-in', mockSignInWithPassword, /^se connecter$/i],
+    ['sign-up', mockSignUp, /^créer le compte$/i],
+  ] as const)('keeps the password closed for the whole %s request', async (form, request, send) => {
+    let answer = (_: { error: null }) => {};
+    request.mockReturnValueOnce(new Promise((resolve) => { answer = resolve; }));
+    markAgeVerified();
+    renderModal();
+    if (form === 'sign-up') goToSignup();
+    const password = screen.getByPlaceholderText(/mot de passe/i);
+    fireEvent.change(screen.getByPlaceholderText(/email/i), { target: { value: 'user@test.com' } });
+    fireEvent.change(password, { target: { value: 'girafe nuage tasse velo' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Voir le mot de passe' }));
+    expect(password).toHaveAttribute('type', 'text');
+    fireEvent.click(screen.getByRole('button', { name: send }));
+    await waitFor(() => expect(request).toHaveBeenCalledOnce());
+    // Past the moment when a form refused at once gives the password back.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+    expect(password).toHaveAttribute('type', 'password');
+    expect(screen.getByRole('button', { name: 'Voir le mot de passe' })).toBeDisabled();
+    await act(async () => answer({ error: null }));
+  });
+
+  it('never lets a script send the password in the address', () => {
+    renderModal();
+    expect(screen.getByPlaceholderText(/mot de passe/i).closest('form')).toHaveAttribute('method', 'post');
+  });
+
+  it('keeps the suggested words readable when the address is refused', async () => {
+    markAgeVerified();
+    renderModal();
+    goToSignup();
+    fireEvent.click(screen.getByRole('button', { name: 'Propose-moi un mot de passe' }));
+    fireEvent.click(screen.getByRole('button', { name: /^créer le compte$/i }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/e-mail invalide/i);
+    expect(await screen.findByText(/^[a-z]+(-[a-z]+){4}$/)).toBeInTheDocument();
   });
 
   it('does not carry a suggested password over to sign-in, where nobody could read it', async () => {
