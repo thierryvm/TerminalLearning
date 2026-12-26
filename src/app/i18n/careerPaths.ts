@@ -43,6 +43,8 @@ const fr = {
   nextIntro: 'Des ressources gratuites et externes, pour les outils que ce simulateur ne reproduit pas.',
   machine: 'Réparer un vrai Linux en panne',
   machineNote: 'Un vrai Debian démarre dans le navigateur, avec trois pannes à trouver. À faire après les leçons, sur un ordinateur.',
+  machineStep: 'Répare une vraie machine',
+  machineWhy: 'Tu as maintenant toute la théorie. Un vrai Linux démarre dans ton navigateur, avec une panne à trouver. Il s’ouvre quand les leçons utiles sont faites.',
   newTab: '(nouvel onglet)',
   seo: {
     indexTitle: 'Parcours par métier — Terminal Learning | Apprendre le terminal pour ton métier',
@@ -91,6 +93,8 @@ const en: PathsCopy = {
   nextIntro: 'Free external resources, for the tools this simulator does not reproduce.',
   machine: 'Repair a real Linux that broke',
   machineNote: 'A real Debian starts in your browser, with three outages to find. To do after the lessons, on a computer.',
+  machineStep: 'Repair a real machine',
+  machineWhy: 'You now have all the theory. A real Linux starts in your browser, with an outage to find. It opens once the lessons it needs are done.',
   newTab: '(new tab)',
   seo: {
     indexTitle: 'Career paths — Terminal Learning | Learn the terminal for your job',

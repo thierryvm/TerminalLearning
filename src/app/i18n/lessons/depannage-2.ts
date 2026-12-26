@@ -38,6 +38,14 @@ export const DEPANNAGE_2_EN: Record<string, LessonBody> = {
       },
       {
         content:
+          '**Running is not answering.** A service can be active and be of no use: a site can run and turn everyone away. So on a server, you ask the question as a visitor would: `curl localhost` asks for the home page of the site of the machine itself, whose name is always `localhost`. The page shows as text: the site answers. `Failed to connect`: nobody is listening, the service is stopped. `403 Forbidden`: it answers, but it is not allowed to read the page.',
+        contentByEnv: {
+          windows:
+            '**Running is not answering.** A service can be active and be of no use: printing runs, but the queue is stuck. After the state of the service, always try what the user would do: print a page, open the site, send the message.',
+        },
+      },
+      {
+        content:
           'A service that falls again is not repaired. Always read **why** it stopped: `systemctl status` shows its last lines, `sudo journalctl -u cron` all the others. And never stop a service you do not know: others may depend on it.',
         contentByEnv: {
           macos:
