@@ -8,8 +8,8 @@ import { V86 } from 'v86';
 export type ToEngine =
   | { type: 'start'; base: string; state: ArrayBuffer }
   | { type: 'send'; port: 0 | 1; bytes: Uint8Array }
-  /** Asleep while the tab is hidden, or while the screen has not drawn what it holds. */
-  | { type: 'hold'; why: 'hidden' | 'full'; on: boolean };
+  /** Asleep while the tab or the page of the machine is hidden, or while the screen has not drawn what it holds. */
+  | { type: 'hold'; why: 'hidden' | 'away' | 'full'; on: boolean };
 export type FromEngine = { type: 'started' } | { type: 'failed' } | { type: 'bytes'; port: 0 | 1; bytes: Uint8Array };
 
 const MEMORY = __MACHINE_MEMORY_MB__ * 1024 * 1024;
@@ -19,7 +19,7 @@ const tell = (message: FromEngine) => self.postMessage(message);
 const fail = () => tell({ type: 'failed' });
 
 let machine: V86 | null = null;
-const holds = new Set<'hidden' | 'full'>();
+const holds = new Set<'hidden' | 'away' | 'full'>();
 /** Null until v86 has started. */
 let running: boolean | null = null;
 let settling = false;
