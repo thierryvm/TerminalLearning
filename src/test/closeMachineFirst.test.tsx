@@ -60,6 +60,7 @@ describe('a secret and the Linux machine', () => {
     fireEvent.click(screen.getByRole('button', { name: /left/i }));
     const close = await screen.findByRole('button', { name: 'Close the machine to continue' });
     expect(secrets()).toHaveLength(0);
+    expect(document.activeElement).toBe(screen.getByRole('note'));
     fireEvent.click(close);
     expect(screen.queryByTitle('machine')).toBeNull();
     expect(document.activeElement).toBe(secrets()[0]);
@@ -75,8 +76,14 @@ describe('a secret and the Linux machine', () => {
     // Outside the layout, where the machine is closed, or a terminal that is a simulation.
     const without = ['auth/LoginModal.tsx', 'auth/NewPassword.tsx', 'TerminalEmulator.tsx'];
     const files = import.meta.glob<string>('../app/components/**/*.tsx', { query: '?raw', import: 'default', eager: true });
-    const holders = Object.entries(files).filter(([path, code]) => /^\s*type=("password"|\{[^}]*'password')/m.test(code) && !without.some((w) => path.endsWith(`/${w}`)));
+    const holders = Object.entries(files).filter(([path, code]) => /[^`]type=("password"|\{[^}]*['"]password['"])/.test(code) && !without.some((w) => path.endsWith(`/${w}`)));
     expect(holders.length).toBeGreaterThanOrEqual(3);
     for (const [path, code] of holders) expect(code, path).toMatch(/running \? <CloseMachineFirst|if \(running\) return .*CloseMachineFirst/);
+  });
+
+  it('keeps the forms of the account out of the application, where a machine can run', () => {
+    const files = import.meta.glob<string>('../app/components/**/*.tsx', { query: '?raw', import: 'default', eager: true });
+    const users = Object.entries(files).filter(([, code]) => /<(LoginModal|NewPassword|FailedLink)\b/.test(code)).map(([path]) => path.split('/').pop());
+    expect(users.sort()).toEqual(['AuthCallback.tsx', 'FailedLink.tsx', 'Landing.tsx']);
   });
 });

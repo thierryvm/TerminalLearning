@@ -53,7 +53,8 @@ export function Layout() {
   const chrome = useMemo<LayoutChrome>(() => ({ openMenu: () => setSidebarOpen(true), news, setOwnTopBar }), [news]);
 
   return (
-    // The colour of the chosen system lights every page of the app (titles, cards).
+    <MachineRunContext value={machine}>
+    {/* The colour of the chosen system lights every page of the app (titles, cards). */}
     <div
       className="tl-page tl-shell h-dvh flex overflow-hidden bg-[var(--github-bg)]"
       style={{ '--env-glow': ENV_GLOW[selectedEnv] } as CSSProperties}
@@ -92,9 +93,7 @@ export function Layout() {
             in the scrolling main, not in the page, or it stretches the page itself and a white
             band shows below the app (seen on the exam page, 20/12/2026). */}
         <main ref={main} id="contenu" tabIndex={-1} className="relative flex-1 overflow-y-auto min-h-0 focus:outline-none">
-          <MachineRunContext value={machine}>
-            <Outlet context={chrome} />
-          </MachineRunContext>
+          <Outlet context={chrome} />
           {machineSeen && (
             <Suspense fallback={onMachine ? <PageLoader /> : null}>
               <MachineHost visible={onMachine} onRun={setMachineRunning} />
@@ -103,6 +102,7 @@ export function Layout() {
         </main>
       </div>
     </div>
+    </MachineRunContext>
   );
 }
 

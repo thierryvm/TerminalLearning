@@ -13,7 +13,7 @@
 
 **La décision :** tant que la machine tourne, la clé du tuteur et sa phrase de passe ne se tapent pas. Le site explique pourquoi et propose de fermer la machine.
 
-**L'impact :** ta clé et ta machine ne sont jamais ouvertes au même moment. Rien ne se ferme sans toi. Le mot de passe du compte, lui, se tapait déjà sur une page où la machine est fermée.
+**L'impact :** ta clé ne se tape jamais pendant que la machine est ouverte. Rien ne se ferme sans toi. Le mot de passe du compte, lui, se tapait déjà sur une page où la machine est fermée.
 
 ---
 

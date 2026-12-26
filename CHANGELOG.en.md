@@ -13,7 +13,7 @@
 
 **The decision:** while the machine runs, the tutor's key and its passphrase cannot be typed. The site says why and offers to close the machine.
 
-**The impact:** your key and your machine are never open at the same time. Nothing closes without you. The password of the account was already typed on a page where the machine is closed.
+**The impact:** your key is never typed while the machine is open. Nothing closes without you. The password of the account was already typed on a page where the machine is closed.
 
 ---
 
