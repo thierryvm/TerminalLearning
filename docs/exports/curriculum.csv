@@ -28,6 +28,7 @@ lecture,Lecture de fichiers,diff,diff — Comparer deux fichiers,Trouvez la lign
 lecture,Lecture de fichiers,mission-lecture,Mission — Faire parler un fichier de ventes,Sans commande donnée : résumez un tableau CSV en quatre étapes,yes,steps
 permissions,Permissions,comprendre-permissions,Comprendre les permissions,Décryptez le système de permissions Unix,yes,custom
 permissions,Permissions,chmod,chmod — Modifier les permissions,Changez les droits d'accès sur vos fichiers,yes,custom
+permissions,Permissions,droits-dossiers,Les droits sur un dossier,"Voir, changer, entrer : les mêmes lettres, un autre sens",yes,steps
 permissions,Permissions,sudo,sudo — Élévation de privilèges,Exécutez des commandes avec les droits administrateur,yes,custom
 permissions,Permissions,chown,chown — Propriété des fichiers,Modifiez le propriétaire et le groupe d'un fichier,yes,steps
 permissions,Permissions,suid-sgid-sticky,"SUID, SGID et sticky bit — Les droits spéciaux",Repérez les programmes qui tournent avec les droits de root,yes,steps

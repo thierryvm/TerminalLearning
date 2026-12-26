@@ -992,6 +992,12 @@ So we count them, without noting who or what. And as Thierry does not read error
 
 The same evening, we went back to what was left. Three exercises asked for too high a jump, so each got a first step. And the simulator, whose lessons spoke of `/etc/os-release`, answered elsewhere that `/etc` did not exist. It does now, in a small version, with a `/root` that stays shut.
 
+### The door and the sheet of paper (26 December 2026)
+
+Thierry asked whether our theory was enough to understand permissions, “because I know it is a very complex module”. We read the lessons again, looking for what they did not say. They spoke well of files, and hardly at all of folders. Yet that is where everyone bumps into something: the sheet of paper can be read, but the door of the room is closed.
+
+While writing the exercise, we found out that our terminal let you delete a sheet in a closed room. The door had to be repaired before the lesson could be written.
+
 ---
 
 ## Open epilogue

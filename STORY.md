@@ -992,6 +992,12 @@ On les compte donc, sans noter qui ni quoi. Et comme Thierry ne lit pas les trac
 
 Le même soir, on a repris les restes. Trois exercices demandaient de sauter trop haut : ils ont reçu une première marche. Et le simulateur, qui parlait de `/etc/os-release` dans ses leçons, répondait ailleurs que `/etc` n'existait pas. Il existe maintenant, en petit, avec un `/root` qui ne s'ouvre pas.
 
+### La porte et la feuille (26 décembre 2026)
+
+Thierry a demandé si notre théorie suffisait pour comprendre les droits, « parce que je sais que c'est un module très complexe ». On a relu les leçons en cherchant ce qu'elles ne disaient pas. Elles parlaient bien des fichiers, et presque pas des dossiers. Or c'est là que tout le monde se cogne : la feuille est lisible, mais la porte de la pièce est fermée.
+
+En écrivant l'exercice, on a découvert que notre terminal laissait effacer une feuille dans une pièce fermée. Il a fallu réparer la porte avant d'écrire la leçon.
+
 ---
 
 ## Épilogue ouvert

@@ -87,7 +87,7 @@ src/
 │   │   ├── curriculum.ts         # ENVIRONMENTS, LEVELS, ROADMAP_PRIORITIES, EnvId
 │   │   └── database.ts           # Supabase DB types (Phases 3+)
 │   ├── data/
-│   │   ├── curriculum.ts         # ⚠️ Critical — all modules + lessons (134 lessons, 19 modules)
+│   │   ├── curriculum.ts         # ⚠️ Critical — all modules + lessons (135 lessons, 19 modules)
 │   │   ├── terminalEngine.ts     # Terminal command interpreter (env-aware), split over `commands/*.ts`
 │   │   ├── commandCatalogue.ts   # Command catalogue with level + prerequisites metadata
 │   │   ├── validators.ts         # 44 exercise validation functions (extracted from curriculum)
@@ -245,7 +245,7 @@ security_reports (id, run_at, score int, findings jsonb, component text)
 | 2 | ✅ | Vercel Analytics + Sentry |
 | 3 | ✅ | Supabase Auth + progress persistence |
 | 4 | ✅ | Curriculum v2 + multi-environment + terminal profiles (192 tests) |
-| 5 | 🔄 | Curriculum expansion — 19 modules, 134 lessons |
+| 5 | 🔄 | Curriculum expansion — 19 modules, 135 lessons |
 | 5.5 | ✅ | Terminal Sentinel — automated security audit (THI-36, PR #90) |
 | 6 | 🔮 | Terminal multi-session (tabs) |
 | 7 | 🔄 | Member space, full RBAC — student/teacher/institution/admin + RLS (THI-37, PR #92) |
