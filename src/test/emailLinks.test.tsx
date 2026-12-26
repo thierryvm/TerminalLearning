@@ -444,6 +444,17 @@ describe('asking for the link', () => {
     expect(localStorage.getItem('auth_recovery_to')).toBeNull();
   });
 
+  it.each([
+    ['/app/profile?from=reels', '/app/profile'],
+    // The lesson of the tip needs the query to open its terminal.
+    ['/app/learn/lecture/grep?from=reels', '/app/learn/lecture/grep?from=reels'],
+  ])('keeps no trace of the Instagram tips but in the lesson of a tip: %s', async (page, kept) => {
+    sessionStorage.setItem('auth_return_to', page);
+    await ask();
+    await screen.findByText(T.reset.sentIfAccount);
+    expect(localStorage.getItem('auth_recovery_to')?.split(' ')[1]).toBe(kept);
+  });
+
   it('does not keep a Moodle launch, which only its own tab can finish', async () => {
     sessionStorage.setItem('auth_return_to', '/app/lti');
     await ask();

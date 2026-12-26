@@ -11,6 +11,7 @@ import { UserAvatar } from './UserAvatar';
 import { useLocale } from '../../i18n/locale';
 import { APP_COPY } from '../../i18n/app';
 import { accountName } from '@/lib/accountName';
+import { returnSearch } from '@/lib/signUpSource';
 import { useLocalizePath } from '../../i18n/useAppLanguage';
 
 /**
@@ -66,7 +67,7 @@ export function UserMenu({ syncStatus, variant = 'card', extraActions, secondary
   // then AuthCallback brings the learner back to the page they were on
   // (it used to drop them on the home page, out of the app, with no window open).
   const signIn = () => {
-    setReturnTo(frenchPath(location.pathname) + location.search);
+    setReturnTo(frenchPath(location.pathname) + returnSearch(location.search));
     rememberReturnLanguage(locale);
     navigate(`${to('/')}?login=open`);
   };

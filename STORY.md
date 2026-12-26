@@ -992,6 +992,10 @@ On les compte donc, sans noter qui ni quoi. Et comme Thierry ne lit pas les trac
 
 Le même soir, on a repris les restes. Trois exercices demandaient de sauter trop haut : ils ont reçu une première marche. Et le simulateur, qui parlait de `/etc/os-release` dans ses leçons, répondait ailleurs que `/etc` n'existait pas. Il existe maintenant, en petit, avec un `/root` qui ne s'ouvre pas.
 
+### Compter sans suivre (26 décembre 2026)
+
+Thierry voulait savoir si les vidéos Instagram servaient à quelque chose. La réponse honnête était : quelques visites, et aucun moyen de relier une inscription à une vidéo. On aurait pu suivre les gens. On a préféré un simple nombre par semaine, qui ne dit pas qui, et qui compte plutôt trop peu que trop.
+
 ---
 
 ## Épilogue ouvert

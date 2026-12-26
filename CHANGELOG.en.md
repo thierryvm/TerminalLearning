@@ -5,6 +5,16 @@
 
 ---
 
+## 📈 26 December 2026 — Knowing whether Instagram brings students
+
+*Administrator panel · privacy*
+
+**The challenge:** short videos present the site on Instagram, and nothing said whether anyone created an account after seeing them.
+
+**The decision:** one counter a week, with no name, no account and no IP address. It adds 1 when a sign-up follows the tips page, and the Privacy page explains it. Those who turned off audience measurement are not counted.
+
+**The impact:** the administrator panel shows eight weeks of sign-ups, and the share that came from Instagram. It is a minimum, and says so. Along the way, signing in from the lesson of a tip finally brings you back to that lesson.
+
 ## 🪜 26 December 2026 — Lower steps, and an /etc that exists
 
 *Lessons and terminal · following the full audit*

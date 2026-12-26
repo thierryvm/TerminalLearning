@@ -1,5 +1,6 @@
 import type { User } from '@supabase/supabase-js';
 import type { Locale } from '../../app/i18n/locale';
+import { withoutReelMark } from '../../app/data/reelTips';
 import { peekReturnTo, setReturnTo } from './returnToStorage';
 
 /**
@@ -37,7 +38,7 @@ export function rememberEmailReturn(locale: Locale): void {
   const page = peekReturnTo();
   // A Moodle launch lives in its own tab: the new one could not go on with it.
   const kept = page && !page.startsWith('/app/lti');
-  write(DESTINATION_KEY, kept ? `${Date.now()} ${page}` : null);
+  write(DESTINATION_KEY, kept ? `${Date.now()} ${withoutReelMark(page)}` : null);
 }
 
 /** Gives that page to this tab, once. It is validated when read (returnToStorage). */

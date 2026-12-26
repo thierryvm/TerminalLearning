@@ -992,6 +992,10 @@ So we count them, without noting who or what. And as Thierry does not read error
 
 The same evening, we went back to what was left. Three exercises asked for too high a jump, so each got a first step. And the simulator, whose lessons spoke of `/etc/os-release`, answered elsewhere that `/etc` did not exist. It does now, in a small version, with a `/root` that stays shut.
 
+### Counting without tracking (26 December 2026)
+
+Thierry wanted to know whether the Instagram videos were any use. The honest answer was: a few visits, and no way to link a sign-up to a video. We could have tracked people. We chose a plain number per week instead, which does not say who, and which counts too few rather than too many.
+
 ---
 
 ## Open epilogue

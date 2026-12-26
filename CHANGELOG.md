@@ -5,6 +5,16 @@
 
 ---
 
+## 📈 26 décembre 2026 — Savoir si Instagram amène des élèves
+
+*Panneau administrateur · confidentialité*
+
+**Le défi :** des vidéos courtes présentent le site sur Instagram, et rien ne disait si quelqu'un créait un compte après les avoir vues.
+
+**La décision :** un compteur par semaine, sans nom, sans compte et sans adresse IP. Il ajoute 1 quand une inscription suit la page des astuces, et la page Confidentialité l'explique. Ceux qui ont coupé la mesure d'audience ne sont pas comptés.
+
+**L'impact :** le panneau administrateur montre huit semaines d'inscriptions, et la part venue d'Instagram. C'est un minimum, écrit comme tel. Au passage, se connecter depuis la leçon d'une astuce ramène enfin à cette leçon.
+
 ## 🪜 26 décembre 2026 — Des marches moins hautes, et un /etc qui existe
 
 *Leçons et terminal · suite de l'audit complet*

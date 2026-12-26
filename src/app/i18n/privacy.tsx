@@ -51,7 +51,7 @@ const LINKS = {
 
 const fr = {
   title: 'Politique de confidentialité',
-  updated: 'Dernière mise à jour : 25 décembre 2026',
+  updated: 'Dernière mise à jour : 26 décembre 2026',
   s1: {
     title: '1. Responsable du traitement',
     body: (
@@ -130,7 +130,7 @@ const fr = {
         Data Privacy Framework) pour l'encadrement des transferts hors UE.
       </>
     ) as ReactNode,
-    supabaseTitle: 'Supabase (comptes, synchronisation et comptage des pannes)',
+    supabaseTitle: 'Supabase (comptes, synchronisation et compteurs)',
     supabase: (
       <>
         Si tu crées un compte, l'authentification (email / OAuth GitHub / Google)
@@ -143,8 +143,8 @@ const fr = {
         sont encadrés par les clauses contractuelles types de l'UE (2021/914),
         conformément à son{' '}
         <A href={LINKS.supabaseDpa}>accord de traitement des données</A>.
-        Sans compte, ton navigateur n'y envoie que deux choses : le comptage des pannes
-        décrit plus bas et, si tu ouvres une attestation, son numéro pour la vérifier.
+        Sans compte, ton navigateur n'y envoie que deux choses : les compteurs
+        décrits plus bas et, si tu ouvres une attestation, son numéro pour la vérifier.
         Les e-mails de ton compte (confirmer ton adresse, choisir un nouveau mot de passe)
         partent via <A href={LINKS.resend}>Resend</A> (Resend Inc., États-Unis, adhérent au cadre de
         protection des données UE–États-Unis), qui reçoit pour cela ton adresse e-mail et le message.
@@ -174,11 +174,16 @@ const fr = {
         panne dans ton navigateur, notre base, chez Supabase, compte aussi la panne : le jour, la
         page, le navigateur, le système et le type d'erreur. Nous n'enregistrons avec ces
         compteurs ni ton compte, ni ton adresse IP, ni ce que tu as tapé. Ils sont effacés
-        après environ 90 jours.
+        après environ 90 jours. Si tu crées un compte après être passé par la{' '}
+        <A href="/reels">page des astuces Instagram</A>, notre base ajoute aussi 1 au nombre
+        d'inscriptions de la semaine venues de cette page ou de la leçon d'une astuce : ni ton
+        compte, ni ton adresse IP ne sont notés avec ce nombre, effacé après environ un an. Pour
+        cela, le site retient ce passage tant qu'il reste ouvert dans l'onglet et, si tu continues
+        avec Google ou GitHub, dans l'adresse de la page où te ramener.
       </>
     ) as ReactNode,
     optOut: {
-      lead: "Tu peux sortir de la mesure d'audience et de vitesse sur cet appareil. Le suivi des erreurs, lui, reste actif.",
+      lead: "Tu peux sortir de la mesure d'audience et de vitesse, et du compteur d'inscriptions, sur cet appareil. Le suivi des erreurs, lui, reste actif.",
       turnOff: 'Ne plus compter mes visites',
       turnOn: 'Compter à nouveau mes visites',
       off: 'Tes visites ne sont plus comptées sur ce navigateur.',
@@ -379,7 +384,7 @@ export type PrivacyCopy = typeof fr;
 const en: PrivacyCopy = {
   title: 'Privacy policy',
   // The French page is the reference text: say so where a reader looks for the date.
-  updated: 'Last updated: 25 December 2026. Translated from the French version, which prevails.',
+  updated: 'Last updated: 26 December 2026. Translated from the French version, which prevails.',
   s1: {
     title: '1. Data controller',
     body: (
@@ -458,7 +463,7 @@ const en: PrivacyCopy = {
         Data Privacy Framework, which governs transfers outside the EU.
       </>
     ),
-    supabaseTitle: 'Supabase (accounts, sync and failure counters)',
+    supabaseTitle: 'Supabase (accounts, sync and counters)',
     supabase: (
       <>
         If you create an account, authentication (email / GitHub / Google OAuth)
@@ -471,7 +476,7 @@ const en: PrivacyCopy = {
         are governed by the EU standard contractual clauses (2021/914),
         in accordance with its{' '}
         <A href={LINKS.supabaseDpa}>data processing addendum</A>.
-        Without an account, your browser only sends it two things: the failure counters
+        Without an account, your browser only sends it two things: the counters
         described below and, if you open a certificate, its number to check it.
         Your account emails (confirming your address, choosing a new password)
         are sent through <A href={LINKS.resend}>Resend</A> (Resend Inc., United States, a participant in the
@@ -502,11 +507,16 @@ const en: PrivacyCopy = {
         your browser, our database, at Supabase, also counts the failure: the day, the
         page, the browser, the system and the type of error. We record neither your account,
         nor your IP address, nor what you typed with these counters. They are erased
-        after about 90 days.
+        after about 90 days. If you create an account after visiting the{' '}
+        <A href="/en/reels">Instagram tips page</A>, our database also adds 1 to the number of
+        sign-ups of the week that came from that page or from the lesson of a tip: neither your
+        account nor your IP address is noted with that number, erased after about a year. To do
+        so, the site remembers this while it stays open in the tab and, if you continue with
+        Google or GitHub, in the address of the page to bring you back to.
       </>
     ),
     optOut: {
-      lead: 'You can leave the audience and speed measurement on this device. Error tracking stays on.',
+      lead: 'You can leave the audience and speed measurement, and the sign-up counter, on this device. Error tracking stays on.',
       turnOff: 'Stop counting my visits',
       turnOn: 'Count my visits again',
       off: 'Your visits are no longer counted in this browser.',

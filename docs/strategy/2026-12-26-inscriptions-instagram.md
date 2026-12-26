@@ -1,0 +1,19 @@
+# Inscriptions venues d'Instagram (26 décembre 2026)
+
+**Demande de Thierry :** savoir si Instagram améliore le trafic et les inscriptions. L'audit du 26 décembre a montré quelques visites de plus, mais rien ne reliait un compte à sa source.
+
+**Choix :** un nombre par semaine (`sign_up_sources`, migration 065), augmenté de 1 quand une inscription suit la page `/reels`. Ni compte, ni adresse IP, ni heure, ni jour : avec quelques inscriptions par semaine, un jour précis pourrait désigner quelqu'un. L'espace admin affiche huit semaines, le nombre total de comptes créés à côté.
+
+**Écarté :**
+
+- Noter la source dans le profil de l'élève : plus précis, mais c'est une donnée personnelle de plus pour une simple statistique.
+- Les paramètres d'Instagram dans Vercel (`utm_source`) : lisibles seulement avec une offre payante, et ils comptent des visites, pas des inscriptions.
+- Un cookie ou un stockage durable pour compter les retours des jours suivants : il faudrait demander le consentement.
+
+**Comment :** le passage par `/reels` (ou par la leçon d'une astuce) est gardé en mémoire tant que le site reste ouvert dans l'onglet. Pour Google et GitHub, qui font quitter le site, il voyage dans l'adresse de retour (`?from=reels`), déjà gardée pour ramener l'élève où il était. Il n'est jamais copié dans le `localStorage`, sauf dans l'adresse de la leçon d'une astuce, qui en a besoin pour s'ouvrir. Rien n'est envoyé depuis une preview, ni quand la mesure d'audience est coupée.
+
+**Limites :**
+
+- C'est un minimum : quelqu'un qui voit une vidéo et revient plus tard par Google n'est pas compté, ni une connexion Google ou GitHub lancée depuis l'accueil plutôt que depuis une leçon.
+- Une inscription par e-mail est comptée à l'envoi du formulaire, avant la confirmation de l'adresse.
+- N'importe qui peut appeler la fonction et gonfler le nombre. Il est indicatif, et l'affichage ne dépasse jamais le nombre de comptes créés dans la semaine.

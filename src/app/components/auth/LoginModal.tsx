@@ -14,6 +14,7 @@ import { localizePath } from '../../i18n/paths';
 import { consumeReturnTo } from '../../../lib/auth/returnToStorage';
 import { authMessage, emailSchema, passwordProblem } from '../../../lib/auth/authMessages';
 import { rememberEmailReturn } from '../../../lib/auth/emailReturn';
+import { countEmailSignUp } from '../../../lib/signUpSource';
 
 interface LoginModalProps {
   open: boolean;
@@ -133,7 +134,7 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
     setError(null);
 
     if (mode === 'signup') rememberEmailReturn(locale);
-    const { error: authError } =
+    const { data, error: authError } =
       mode === 'login'
         ? await supabase.auth.signInWithPassword({ email, password })
         : await supabase.auth.signUp({
@@ -155,6 +156,7 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
       passwordRef.current?.focus();
     } else if (mode === 'signup') {
       setSuccess(true);
+      countEmailSignUp(data?.user);
     } else {
       // Same return as the OAuth path (AuthCallback): a page that asked for
       // sign-in (/app/join?code=…, a Moodle launch on /app/lti) gets the user

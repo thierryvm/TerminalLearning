@@ -15,6 +15,8 @@ import { MemoryRouter } from 'react-router';
 const mockSignUp = vi.fn().mockResolvedValue({ error: null });
 const mockSignInWithPassword = vi.fn().mockResolvedValue({ error: null });
 const mockSignInWithOAuth = vi.fn().mockResolvedValue({ error: null });
+const countEmailSignUp = vi.hoisted(() => vi.fn());
+vi.mock('../lib/signUpSource', () => ({ countEmailSignUp }));
 
 vi.mock('../lib/supabase', () => ({
   supabase: {
@@ -100,6 +102,26 @@ describe('signup path', () => {
     expect(mockSignUp).toHaveBeenCalledWith(
       expect.objectContaining({ options: { data: { age_confirmed: true } } }),
     );
+  });
+
+  it('hands the new account to the counter of sign-ups, and nothing when it is refused', async () => {
+    const user = { id: 'u', identities: [] };
+    mockSignUp.mockResolvedValueOnce({ data: { user: null }, error: { message: 'nope' } });
+    mockSignUp.mockResolvedValueOnce({ data: { user }, error: null });
+    renderModal();
+    goToSignup();
+    answerGate(ADULT_DOB);
+    await waitFor(() => expect(screen.getByPlaceholderText(/email/i)).toBeInTheDocument());
+    const send = () => {
+      fireEvent.change(screen.getByPlaceholderText(/email/i), { target: { value: 'user@test.com' } });
+      fireEvent.change(screen.getByPlaceholderText(/mot de passe/i), { target: { value: 'password123' } });
+      fireEvent.click(screen.getByRole('button', { name: /créer le compte/i }));
+    };
+    send();
+    await waitFor(() => expect(screen.getByRole('alert')).toBeInTheDocument());
+    expect(countEmailSignUp).not.toHaveBeenCalled();
+    send();
+    await waitFor(() => expect(countEmailSignUp).toHaveBeenCalledExactlyOnceWith(user));
   });
 
   it('refuses the account under 13 and never reaches the form', async () => {
