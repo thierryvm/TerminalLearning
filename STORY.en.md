@@ -71,7 +71,15 @@ What was not yet clear at the start was how much the project would grow — and 
 
 ## Part I — The foundations
 
-*Late March 2026. The first commit dates from the 30th. Within a few days, we have to choose what everything else will rest on.*
+*Late March 2026. Within a few days, we have to choose what everything else will rest on.*
+
+### The first day
+
+This is where a novel would put a beautiful scene: the time, the light, the first sentence typed to Claude. We are not going to make it up.
+
+To be honest, the very first time I opened Claude and started Terminal Learning, I don't remember exactly what state of mind I was in. I know one thing: I was fed up with never seeing my projects through to the end.
+
+As for the rest, the project's history remembers it. First entry: 30 March 2026.
 
 ### The choices that shaped everything
 

@@ -71,7 +71,15 @@ Ce qui n'était pas encore clair au départ, c'est à quel point le projet allai
 
 ## Partie I — Les fondations
 
-*Fin mars 2026. Le premier commit date du 30. En quelques jours, il faut choisir sur quoi tout le reste va reposer.*
+*Fin mars 2026. En quelques jours, il faut choisir sur quoi tout le reste va reposer.*
+
+### Le premier jour
+
+Ici, un roman mettrait une belle scène : l'heure, la lumière, la première phrase tapée à Claude. On ne va pas l'inventer.
+
+Pour être honnête, la toute première fois où j'ai ouvert Claude et lancé Terminal Learning, je ne me souviens pas exactement de mon état d'esprit. Je sais une chose : j'en avais marre de ne jamais aller au bout de mes projets.
+
+Le reste, c'est l'historique du projet qui s'en souvient. Premier enregistrement : le 30 mars 2026.
 
 ### Les choix qui ont tout conditionné
 
