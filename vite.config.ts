@@ -4,6 +4,7 @@ import path from 'path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { sentryVitePlugin } from '@sentry/vite-plugin'
+import { curriculumOutlinePlugin } from './scripts/vite-curriculum-outline'
 
 // The folder of public/python/ that scripts/build-python.mjs fills.
 const pyodide = JSON.parse(readFileSync(path.resolve(import.meta.dirname, 'node_modules/pyodide/package.json'), 'utf8')) as { version: string }
@@ -26,6 +27,7 @@ export default defineConfig({
     // Tailwind is not being actively used – do not remove them
     react(),
     tailwindcss(),
+    curriculumOutlinePlugin(),
     { name: 'machine-headers', configureServer: machineHeaders, configurePreviewServer: machineHeaders },
     // Upload source maps and create releases on Vercel builds only
     // Uses SENTRY_AUTH_TOKEN, SENTRY_ORG, SENTRY_PROJECT from env
@@ -50,7 +52,8 @@ export default defineConfig({
         // manualChunks function. Same buckets as before.
         codeSplitting: {
           groups: [
-            { name: 'react-vendor', test: /node_modules[\\/]react/ },
+            // Exact names: `react-markdown` and its parser are for the few pages that need them.
+            { name: 'react-vendor', test: /node_modules[\\/](react|react-dom|react-router|react-helmet-async|scheduler)[\\/]/ },
             { name: 'motion', test: /node_modules[\\/]motion/ },
             { name: 'sentry', test: /node_modules[\\/]@sentry/ },
             { name: 'supabase', test: /node_modules[\\/]@supabase/ },

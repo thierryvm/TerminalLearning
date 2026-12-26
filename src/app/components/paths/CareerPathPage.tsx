@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import { BackLink } from '../BackLink';
 import { BrandLogo } from '../BrandLogo';
-import { curriculum } from '../../data/curriculum';
+import { curriculumOutline as curriculum } from '../../data/curriculumOutline';
 import { findCareerPath, type CareerPath } from '../../data/careerPaths';
 import { examFor } from '../../data/exams/examIndex';
 import { MODULE_ICONS } from '../../data/moduleIcons';

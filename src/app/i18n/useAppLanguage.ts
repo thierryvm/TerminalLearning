@@ -8,6 +8,9 @@ type EnglishPack = typeof import('./englishPack');
 /** Kept once loaded: going from one lesson to the next does not load it again. */
 let english: EnglishPack | null = null;
 
+/** Loads the English texts ahead of the first render. Never rejects: the hook below tries again. */
+export const preloadEnglish = (): Promise<void> => import('./englishPack').then((loaded) => { english = loaded; }, () => {});
+
 export interface AppLanguage {
   locale: Locale;
   /** False while the English texts are on their way: render a loader, never the French text. */

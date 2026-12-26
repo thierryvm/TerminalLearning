@@ -13,7 +13,7 @@ import { Printer, ShieldCheck } from 'lucide-react';
 import { BackLink } from '../BackLink';
 import { BrandLogo } from '../BrandLogo';
 
-import { curriculum } from '@/app/data/curriculum';
+import { curriculumOutline as curriculum } from '@/app/data/curriculumOutline';
 import { EXAM_INDEX } from '@/app/data/exams/examIndex';
 import { COMPETENCY_LEVELS } from '@/app/data/competencies';
 import { careerPathsIn } from '@/app/i18n/careerPaths';

@@ -1,6 +1,7 @@
-import { createElement } from 'react';
-import { createBrowserRouter, redirect } from 'react-router';
-import { lazyWithRetry } from './lib/lazyWithRetry';
+import { createBrowserRouter, matchRoutes, redirect, type RouteObject } from 'react-router';
+import { lazyPage, type LazyPage } from './lib/lazyWithRetry';
+import { preloadCurriculumBundle } from './context/ProgressContext';
+import { preloadEnglish } from './i18n/useAppLanguage';
 import { RouteError } from './components/RouteError';
 import { RootLayout } from './components/RootLayout';
 import { EnglishRoutes } from './i18n/EnglishRoutes';
@@ -8,123 +9,110 @@ import { EnglishRoutes } from './i18n/EnglishRoutes';
 // Route-level code splitting — each route loads its own JS chunk on demand.
 // Layout is lazy so that Sidebar → curriculum.ts is excluded from the main bundle,
 // improving TBT/INP for Landing-page visitors who never enter /app.
-const Layout = lazyWithRetry(() =>
+const Layout = lazyPage(() =>
   import('./components/Layout').then(({ Layout }) => ({ default: Layout }))
 );
 
-/**
- * Loads the home page's code ahead of the first render (main.tsx only: a later
- * call would swap the component of a page on screen). A React.lazy component
- * shows its fallback even when its module is already there, hence HomePage.
- */
-let preloaded: typeof import('./components/Landing') | undefined;
-export const preloadLanding = async () => {
-  preloaded = await import('./components/Landing');
-};
-export const isHomePath = (pathname: string) => /^\/(en\/?)?$/.test(pathname);
-
-const Landing = lazyWithRetry(() =>
+const HomePage = lazyPage(() =>
   import('./components/Landing').then(({ Landing }) => ({ default: Landing }))
 );
-const EnglishLanding = lazyWithRetry(() =>
+const EnglishHomePage = lazyPage(() =>
   import('./components/Landing').then(({ EnglishLanding }) => ({ default: EnglishLanding }))
 );
-const HomePage = () => createElement(preloaded?.Landing ?? Landing);
-const EnglishHomePage = () => createElement(preloaded?.EnglishLanding ?? EnglishLanding);
-const PrivacyPolicy = lazyWithRetry(() =>
+const PrivacyPolicy = lazyPage(() =>
   import('./components/PrivacyPolicy').then(({ PrivacyPolicy }) => ({ default: PrivacyPolicy }))
 );
-const LegalNotice = lazyWithRetry(() =>
+const LegalNotice = lazyPage(() =>
   import('./components/LegalPage').then(({ LegalNotice }) => ({ default: LegalNotice }))
 );
-const TermsOfUse = lazyWithRetry(() =>
+const TermsOfUse = lazyPage(() =>
   import('./components/LegalPage').then(({ TermsOfUse }) => ({ default: TermsOfUse }))
 );
-const AuthCallback = lazyWithRetry(() =>
+const AuthCallback = lazyPage(() =>
   import('./components/auth/AuthCallback').then(({ AuthCallback }) => ({ default: AuthCallback }))
 );
-const Dashboard = lazyWithRetry(() =>
+const Dashboard = lazyPage(() =>
   import('./components/Dashboard').then(({ Dashboard }) => ({ default: Dashboard }))
 );
-const LessonPage = lazyWithRetry(() =>
+const LessonPage = lazyPage(() =>
   import('./components/LessonPage').then(({ LessonPage }) => ({ default: LessonPage }))
 );
-const CommandReference = lazyWithRetry(() =>
+const CommandReference = lazyPage(() =>
   import('./components/CommandReference').then(({ CommandReference }) => ({ default: CommandReference }))
 );
-const AiSettings = lazyWithRetry(() =>
+const AiSettings = lazyPage(() =>
   import('./components/AiSettings').then(({ AiSettings }) => ({ default: AiSettings }))
 );
-const ProfilePage = lazyWithRetry(() =>
+const ProfilePage = lazyPage(() =>
   import('./components/ProfilePage').then(({ ProfilePage }) => ({ default: ProfilePage }))
 );
-const AdminPanel = lazyWithRetry(() =>
+const AdminPanel = lazyPage(() =>
   import('./components/AdminPanel').then(({ AdminPanel }) => ({ default: AdminPanel }))
 );
-const AdminTicketsPage = lazyWithRetry(() =>
+const AdminTicketsPage = lazyPage(() =>
   import('./components/admin/AdminTicketsPage').then(({ AdminTicketsPage }) => ({ default: AdminTicketsPage }))
 );
-const InstitutionAdminPanel = lazyWithRetry(() =>
+const InstitutionAdminPanel = lazyPage(() =>
   import('./components/InstitutionAdminPanel').then(({ InstitutionAdminPanel }) => ({ default: InstitutionAdminPanel }))
 );
-const TeacherDashboard = lazyWithRetry(() =>
+const TeacherDashboard = lazyPage(() =>
   import('./components/TeacherDashboard').then(({ TeacherDashboard }) => ({ default: TeacherDashboard }))
 );
-const TeacherClassPage = lazyWithRetry(() =>
+const TeacherClassPage = lazyPage(() =>
   import('./components/teacher/TeacherClassPage').then(({ TeacherClassPage }) => ({ default: TeacherClassPage }))
 );
-const JoinClass = lazyWithRetry(() =>
+const JoinClass = lazyPage(() =>
   import('./components/JoinClass').then(({ JoinClass }) => ({ default: JoinClass }))
 );
-const MySupportTickets = lazyWithRetry(() =>
+const MySupportTickets = lazyPage(() =>
   import('./components/support/MySupportTickets').then(({ MySupportTickets }) => ({ default: MySupportTickets }))
 );
-const CommandPage = lazyWithRetry(() =>
+const CommandPage = lazyPage(() =>
   import('./components/reference/CommandPage').then(({ CommandPage }) => ({ default: CommandPage }))
 );
-const CareerPathIndex = lazyWithRetry(() =>
+const CareerPathIndex = lazyPage(() =>
   import('./components/paths/CareerPathPage').then(({ CareerPathIndex }) => ({ default: CareerPathIndex }))
 );
-const ExamPage = lazyWithRetry(() =>
+const ExamPage = lazyPage(() =>
   import('./components/paths/ExamPage').then((m) => ({ default: m.ExamPage }))
 );
-const CareerPathPage = lazyWithRetry(() =>
+const CareerPathPage = lazyPage(() =>
   import('./components/paths/CareerPathPage').then(({ CareerPathPage }) => ({ default: CareerPathPage }))
 );
-const MachinePage = lazyWithRetry(() =>
+const MachinePage = lazyPage(() =>
   import('./components/machine/MachinePage').then(({ MachinePage }) => ({ default: MachinePage }))
 );
-const NextSteps = lazyWithRetry(() =>
+const NextSteps = lazyPage(() =>
   import('./components/NextSteps').then(({ NextSteps }) => ({ default: NextSteps }))
 );
-const ReelTips = lazyWithRetry(() =>
+const ReelTips = lazyPage(() =>
   import('./components/ReelTips').then(({ ReelTips }) => ({ default: ReelTips }))
 );
-const ClassGuide = lazyWithRetry(() =>
+const ClassGuide = lazyPage(() =>
   import('./components/ClassGuide').then(({ ClassGuide }) => ({ default: ClassGuide }))
 );
 // The public check of a certificate (phase 3, brique 4): the link is the proof.
-const CertificatePage = lazyWithRetry(() =>
+const CertificatePage = lazyPage(() =>
   import('./components/certificates/CertificatePage').then(({ CertificatePage }) => ({ default: CertificatePage }))
 );
-const Changelog = lazyWithRetry(() =>
+const Changelog = lazyPage(() =>
   import('./components/Changelog').then(({ Changelog }) => ({ default: Changelog }))
 );
 // The English entries are a file of their own: one language per visit.
-const ChangelogEn = lazyWithRetry(() =>
+const ChangelogEn = lazyPage(() =>
   import('./components/ChangelogEn').then(({ ChangelogEn }) => ({ default: ChangelogEn }))
 );
-const Story = lazyWithRetry(() =>
+const Story = lazyPage(() =>
   import('./components/Story').then(({ Story }) => ({ default: Story }))
 );
-const LtiLinkPage = lazyWithRetry(() =>
+const LtiLinkPage = lazyPage(() =>
   import('./components/lti/LtiLinkPage').then(({ LtiLinkPage }) => ({ default: LtiLinkPage }))
 );
-const NotFound = lazyWithRetry(() =>
+const NotFound = lazyPage(() =>
   import('./components/NotFound').then(({ NotFound }) => ({ default: NotFound }))
 );
 
-export const router = createBrowserRouter([
+const routes: RouteObject[] = [
   // Pathless root: one French error screen (and stale-chunk auto-reload) for
   // every route, instead of React Router's raw "Unexpected Application Error!".
   {
@@ -229,4 +217,26 @@ export const router = createBrowserRouter([
       { path: '*', Component: NotFound },
     ],
   },
-]);
+];
+
+export const router = createBrowserRouter(routes);
+
+/** The parts of the app that show nothing of their page before the English texts are there. */
+const NEEDS_ENGLISH_PACK = /^\/en\/app(\/?$|\/(learn|epreuve)\/)/;
+
+/**
+ * The page at this address, and its layout. Read in `routes`: the router's own
+ * copy turns each Component into an element, which hides its `preload`.
+ */
+export function pagesAt(pathname: string): LazyPage[] {
+  return (matchRoutes(routes, pathname) ?? []).flatMap(({ route }) =>
+    route.Component && 'preload' in route.Component ? [route.Component as LazyPage] : []);
+}
+
+/** Loads the code of the page at this address, with its layout and its language (main.tsx, first page only). */
+export async function preloadPage(pathname: string): Promise<void> {
+  const pages = pagesAt(pathname).map((page) => page.preload());
+  pages.push(preloadCurriculumBundle());
+  if (NEEDS_ENGLISH_PACK.test(pathname)) pages.push(preloadEnglish());
+  await Promise.all(pages);
+}

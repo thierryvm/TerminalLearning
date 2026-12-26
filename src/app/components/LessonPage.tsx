@@ -35,7 +35,7 @@ import { forgetLessonWork, writeLessonWork, type StepHelp, type TerminalScreen }
 import { TerminalEmulator, type CommandDetail } from './TerminalEmulator';
 import { BackLink } from './BackLink';
 import { Button } from './ui/button';
-import { AiTutorPanel, isAiTutorEnabled } from './ai/AiTutorPanel';
+import { AiTutor, aiTutorEnabled } from './AiTutor';
 import { buildLessonContent } from '../data/lessonContext';
 import { CareerPathLessonNote } from './paths/CareerPathLessonNote';
 import { BlockRenderer } from './lesson/LessonBlocks';
@@ -555,7 +555,7 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
             initialState={buildInitialState}
             localize={output}
             look={looks.worn}
-            reserveKeyBarEnd={isAiTutorEnabled()}
+            reserveKeyBarEnd={aiTutorEnabled()}
           />
         </div>
       </div>
@@ -742,7 +742,7 @@ export function LessonPage() {
         moduleId={moduleId}
         lessonId={lessonId}
       />
-      <AiTutorPanel
+      <AiTutor
         lang={locale}
         // No role on purpose: in a lesson everyone, teachers included, gets the
         // tutor of the lesson (staff prompts do not know the lesson).

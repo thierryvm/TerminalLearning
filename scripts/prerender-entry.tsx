@@ -44,6 +44,7 @@ import { LegalNotice, TermsOfUse } from '../src/app/components/LegalPage';
 import { LEGAL_NOTICE_COPY } from '../src/app/i18n/legalNotice';
 import { LEGAL_NOTICE_PATH, TERMS_PATH } from '../src/app/i18n/legalPages';
 import { TERMS_COPY } from '../src/app/i18n/terms';
+import { APP_COPY } from '../src/app/i18n/app';
 import * as cards from './og-cards';
 import { LANDING_COPY } from '../src/app/i18n/landing';
 
@@ -92,6 +93,9 @@ export function renderHome(locale: Locale): RenderedPage {
     alternates: true,
   };
 }
+
+/** Read aloud while a page without served content loads. */
+export const loadingLabel = (locale: Locale): string => APP_COPY[locale].loading;
 
 /** Images that no page announces as its own. */
 export function looseImages(): Array<{ path: string; card: cards.HeroCard }> {

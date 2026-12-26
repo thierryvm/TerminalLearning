@@ -5,7 +5,7 @@
  */
 import { useId, useState } from 'react';
 import { BookOpen, Lightbulb } from 'lucide-react';
-import { curriculum } from '../../data/curriculum';
+import { curriculumOutline as curriculum } from '../../data/curriculumOutline';
 import type { TaskHelp } from '../../data/exams/exam';
 import { EXAM_COPY } from '../../i18n/exams';
 import { lessonTitle } from '../../i18n/curriculum';

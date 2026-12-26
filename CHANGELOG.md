@@ -5,6 +5,16 @@
 
 ---
 
+## ⚡ 26 décembre 2026 — Le texte ne disparaît plus
+
+*Vitesse · téléphone et ordinateur · français et anglais*
+
+**Le défi :** à force d'ajouter des leçons, chaque page les téléchargeait toutes, même la page de confidentialité. Sur un téléphone lent, une leçon s'affichait, disparaissait cinq secondes, puis revenait en haut.
+
+**La décision :** le texte reste à l'écran jusqu'à ce que l'application soit prête, et le lecteur garde sa place. Les pages qui ne montrent aucune leçon n'en reçoivent plus que le sommaire. Un contrôle refuse désormais toute version qui les alourdirait de nouveau.
+
+**L'impact :** sur ce même téléphone lent, plus d'écran vide. L'accueil et le tableau de bord chargent environ deux fois moins de code, et le tableau de bord s'affiche en 3,8 secondes au lieu de 6,5.
+
 ## ⚖️ 26 décembre 2026 — Les règles du site, en mots simples
 
 *Pages légales · élèves, parents et écoles · français et anglais*

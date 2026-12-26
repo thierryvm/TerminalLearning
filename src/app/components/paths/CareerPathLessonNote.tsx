@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { ArrowRight, Compass, Lock } from 'lucide-react';
 import { COMPETENCY_LEVELS } from '../../data/competencies';
-import { curriculum } from '../../data/curriculum';
+import { curriculumOutline as curriculum } from '../../data/curriculumOutline';
 import { levelsPassed } from '../../data/exams/examIndex';
 import { usePassedExams } from '../../lib/examResults';
 import { useProgress } from '../../context/ProgressContext';

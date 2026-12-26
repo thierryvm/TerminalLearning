@@ -1,4 +1,4 @@
-import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
+import { createElement, lazy, useState, type ComponentType, type LazyExoticComponent } from 'react';
 
 /**
  * Stale chunk auto-recovery — shared between the router (routes.ts), lazily
@@ -104,5 +104,29 @@ export function lazyWithRetry<T extends ComponentType<any>>(
       }
       throw err;
     }
+  });
+}
+
+export type LazyPage = ComponentType & {
+  /** Loads the page's code ahead of its first render. Never rejects: the render then retries, and shows its error. */
+  preload: () => Promise<void>;
+};
+
+/**
+ * A page of the router, loaded on demand. A React.lazy component shows its
+ * fallback on its first render even when its code is already there: a page
+ * opened from its served HTML would give way to a loader. Once preloaded
+ * (main.tsx), this one renders at once. The choice is made when it mounts, so a
+ * preload that ends later never swaps the component of a page on screen.
+ */
+export function lazyPage(factory: () => Promise<{ default: ComponentType }>): LazyPage {
+  let loaded: ComponentType | undefined;
+  const Lazy = lazyWithRetry(factory);
+  function Page() {
+    const [Component] = useState<ComponentType>(() => loaded ?? Lazy);
+    return createElement(Component);
+  }
+  return Object.assign(Page, {
+    preload: () => factory().then((module) => { loaded = module.default; }, () => {}),
   });
 }

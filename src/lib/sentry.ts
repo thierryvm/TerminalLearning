@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/react';
+import { ErrorBoundary, browserTracingIntegration, captureException, captureMessage, init, type ErrorEvent } from '@sentry/react';
 
 const dsn = import.meta.env.VITE_SENTRY_DSN as string | undefined;
 
@@ -74,7 +74,7 @@ export function isCrawlerUserAgent(ua: string | undefined | null): boolean {
 export function initSentry() {
   if (!dsn) return;
 
-  Sentry.init({
+  init({
     dsn,
     tunnel: '/api/sentry-tunnel',
     // Since v11 the SDK asks Sentry to record the sender's IP by default. We do
@@ -85,12 +85,12 @@ export function initSentry() {
     // Performance spans never go through `beforeSend`: same patterns, applied here.
     beforeSendSpan: createScrubSpan(createScrubString(SCRUB_PATTERNS)),
     environment: import.meta.env.MODE,
-    integrations: [Sentry.browserTracingIntegration()],
+    integrations: [browserTracingIntegration()],
     // Capture 10% of transactions in production, 100% in dev
     tracesSampleRate: import.meta.env.PROD ? 0.1 : 1.0,
     // Don't send events in development unless DSN is explicitly set
     enabled: import.meta.env.PROD,
-    beforeSend(event: Sentry.ErrorEvent) {
+    beforeSend(event: ErrorEvent) {
       // Drop events from crawlers / bots (see isCrawlerUserAgent). Verified
       // Applebot-only via Sentry (2 events / 7d, 0 real users) before adding
       // this filter; no real-user telemetry is lost.
@@ -235,4 +235,8 @@ export function initSentry() {
   });
 }
 
-export { Sentry };
+/**
+ * The three functions the app calls, by name: exporting the whole package kept its
+ * session replay and feedback form in every page (300 kB of unused code).
+ */
+export const Sentry = { ErrorBoundary, captureException, captureMessage };
