@@ -43,5 +43,5 @@ Do it again at least every three months, for the Debian security fixes, and when
 - The emulator runs in a worker (`player/engine.ts`): no page there, so no WebRTC, no link that opens a connection, no clipboard, in any browser. It only trades bytes with the screen.
 - The frame around it loses WebRTC and `execCommand` before anything starts (`player/lockDown.ts`). The `Connection-Allowlist` header, read by Chrome and Edge 152 or later, closes what a CSP does not cover, such as `<link rel=prerender>`.
 - The machine has no network card. The learner is root in it, so everything it says is checked by the page and shown as text.
-- One sequence of a few bytes could ask xterm for two billion lines and freeze the tab: the player ignores such counts.
+- What the machine prints can be hostile: one sequence of a few bytes could ask xterm for two billion lines, and an endless loop buried it. The player ignores counts larger than the screen, and the machine waits while the screen draws (`player/printer.ts`).
 - A check returns one word. It gives no certificate and no progress: the learner could answer anything.

@@ -111,6 +111,18 @@ describe('MachinePage', () => {
     expect((await screen.findByRole('alert')).textContent).toMatch(/s’est arrêtée/);
   });
 
+  it('gives the keyboard once: a frame cannot take it back', async () => {
+    const { frame, say } = start();
+    await say({ type: 'preparing' });
+    await say({ type: 'ready' });
+    expect(document.activeElement).toBe(frame);
+    const button = screen.getByRole('button', { name: 'Vérifier la réparation' });
+    button.focus();
+    await say({ type: 'preparing' });
+    await say({ type: 'ready' });
+    expect(document.activeElement).toBe(button);
+  });
+
   it('says so when the machine cannot be downloaded', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: 404 })));
     start();

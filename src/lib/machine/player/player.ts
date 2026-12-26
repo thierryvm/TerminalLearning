@@ -12,6 +12,7 @@ import { FitAddon } from '@xterm/addon-fit';
 import { Terminal } from '@xterm/xterm';
 import type { FromMachine, ToMachine } from '../messages';
 import type { FromEngine, ToEngine } from './engine';
+import { createPrinter } from './printer';
 import { createAnswerReader, encodeRequest } from './serial';
 import { setUpTouch } from './touch';
 
@@ -32,7 +33,8 @@ term.loadAddon(fit);
 term.open(document.getElementById('screen')!);
 fit.fit();
 // Scroll, insert, delete, repeat, tab: xterm obeys a count up to 2^31, one by one, and freezes the tab.
-for (const final of 'LMSTbIZ') term.parser.registerCsiHandler({ final }, ([count]) => Number(count) > 9999);
+// Beyond the size of the screen, a count means nothing.
+for (const final of 'LMSTbIZ') term.parser.registerCsiHandler({ final }, ([count]) => Number(count) > Math.max(term.cols, term.rows));
 
 let engine: Worker | null = null;
 const waiting = new Map<string, (text: string) => void>();
@@ -40,6 +42,7 @@ let count = 0;
 
 const tellEngine = (message: ToEngine, given: Transferable[] = []) => engine?.postMessage(message, given);
 const send = (port: 0 | 1, bytes: Uint8Array) => tellEngine({ type: 'send', port, bytes });
+const print = createPrinter((bytes, drawn) => term.write(bytes, drawn), (on) => tellEngine({ type: 'hold', why: 'full', on }));
 const run = (script: string) =>
   new Promise<string>((resolve) => {
     count += 1;
@@ -72,7 +75,7 @@ async function start(script: string, state: ArrayBuffer) {
       if (data.type === 'started') resolve();
       else if (data.type === 'failed') fail();
       else if (data.port === 1) data.bytes.forEach(read);
-      else if (shown) term.write(data.bytes);
+      else if (shown) print(data.bytes);
     });
     tellEngine({ type: 'start', base: location.href, state }, [state]);
   });
@@ -87,7 +90,7 @@ async function start(script: string, state: ArrayBuffer) {
   new ResizeObserver(() => fit.fit()).observe(document.body);
   // A hidden tab must not keep the processor busy.
   document.addEventListener('visibilitychange', () => {
-    tellEngine({ type: document.hidden ? 'pause' : 'resume' });
+    tellEngine({ type: 'hold', why: 'hidden', on: document.hidden });
     if (!document.hidden) void run(clock());
   });
 }

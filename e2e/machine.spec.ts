@@ -41,6 +41,24 @@ test('the machine starts, sees that the outage is still there, and has no way ou
     expect(await worker.evaluate(() => [typeof document, self.origin])).toEqual(['undefined', 'null']);
     expect(await worker.evaluate(left)).toEqual([]);
   }
+
+  // A loop that prints for ever, with sequences that cost xterm a lot: the tab stays alive.
+  await frame.evaluate(() => {
+    const clock = window as unknown as { late: number };
+    clock.late = 0;
+    let last = performance.now();
+    setInterval(() => {
+      clock.late = Math.max(clock.late, performance.now() - last);
+      last = performance.now();
+    }, 20);
+  });
+  await frame.locator('textarea').focus();
+  await page.keyboard.type("printf '\\033[9999L\\033[40S%.0s' $(seq 2000) > /tmp/x; while :; do cat /tmp/x; done\n");
+  await page.waitForTimeout(5_000);
+  expect(await frame.evaluate(() => (window as unknown as { late: number }).late)).toBeLessThan(2_000);
+  await page.keyboard.press('Control+c');
+  await check.click();
+  await expect(page.getByText('Le service nginx ne tourne toujours pas.')).toBeVisible({ timeout: 30_000 });
 });
 
 test('the page of the machine stays empty outside its sandbox', async ({ page }) => {

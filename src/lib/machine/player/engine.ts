@@ -8,7 +8,8 @@ import { V86 } from 'v86';
 export type ToEngine =
   | { type: 'start'; base: string; state: ArrayBuffer }
   | { type: 'send'; port: 0 | 1; bytes: Uint8Array }
-  | { type: 'pause' | 'resume' };
+  /** Asleep while the tab is hidden, or while the screen has not drawn what it holds. */
+  | { type: 'hold'; why: 'hidden' | 'full'; on: boolean };
 export type FromEngine = { type: 'started' } | { type: 'failed' } | { type: 'bytes'; port: 0 | 1; bytes: Uint8Array };
 
 const MEMORY = __MACHINE_MEMORY_MB__ * 1024 * 1024;
@@ -18,6 +19,21 @@ const tell = (message: FromEngine) => self.postMessage(message);
 const fail = () => tell({ type: 'failed' });
 
 let machine: V86 | null = null;
+const holds = new Set<'hidden' | 'full'>();
+/** Null until v86 has started. */
+let running: boolean | null = null;
+let settling = false;
+
+/** One order at a time: v86 takes a moment to stop, and the wish may have changed meanwhile. */
+async function settle() {
+  if (!machine || settling || running === null) return;
+  settling = true;
+  while (running !== (holds.size === 0)) {
+    running = !running;
+    await (running ? machine.run() : machine.stop());
+  }
+  settling = false;
+}
 
 /** v86 gives one byte at a time: those of one turn leave together. */
 function outlet(port: 0 | 1) {
@@ -50,14 +66,22 @@ function start(base: string, state: ArrayBuffer) {
   });
   machine.add_listener('serial0-output-byte', outlet(0));
   machine.add_listener('serial1-output-byte', outlet(1));
-  machine.add_listener('emulator-started', () => tell({ type: 'started' }));
+  machine.add_listener('emulator-started', () => {
+    if (running !== null) return;
+    running = true;
+    tell({ type: 'started' });
+    void settle();
+  });
 }
 
 self.addEventListener('message', ({ data }: MessageEvent<ToEngine>) => {
   if (data.type === 'start' && !machine) start(data.base, data.state);
   else if (data.type === 'send') machine?.serial_send_bytes(data.port, data.bytes);
-  else if (data.type === 'pause') void machine?.stop();
-  else if (data.type === 'resume') void machine?.run();
+  else if (data.type === 'hold') {
+    if (data.on) holds.add(data.why);
+    else holds.delete(data.why);
+    void settle();
+  }
 });
 self.addEventListener('unhandledrejection', fail);
 // v86 asks again after a 5xx, but only logs a 4xx, and the command that reads it hangs for good.

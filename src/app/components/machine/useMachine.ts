@@ -77,6 +77,8 @@ export function useMachine(outage: OutageId, onLeave: () => void) {
         if (document.activeElement === frame.current) leave.current();
       }
       else if (data.type === 'preparing') {
+        // Said once: a machine that is awake does not go back, nor take the keyboard again.
+        if (reached === 'stopped') return;
         clearTimeout(silent);
         setStatus('preparing');
         silent = setTimeout(fail, START_MS);
