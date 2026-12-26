@@ -3,5 +3,6 @@
 function tlEarlyClick(event) {
   tlEarlyClick.button = event.target instanceof Element ? event.target.closest('button') : null;
   tlEarlyClick.at = event.timeStamp;
+  tlEarlyClick.y = window.scrollY;
 }
 document.addEventListener('click', tlEarlyClick, true);

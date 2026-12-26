@@ -233,7 +233,7 @@ export function pagesAt(pathname: string): LazyPage[] {
     route.Component && 'preload' in route.Component ? [route.Component as LazyPage] : []);
 }
 
-/** The locked modules are worth a short wait, not a page whose buttons stay dead: the provider loads them anyway. */
+/** The locked modules are worth a short wait only: the provider loads them anyway. (A page that names lessons has the outline in its own code, and waits for it.) */
 const OUTLINE_WAIT_MS = 3000;
 
 /** Loads the code of the page at this address, with its layout and its language (main.tsx, first page only), and says whether it arrived. */

@@ -1,6 +1,10 @@
 import { keepReadingPlace } from './readingPlace';
 import { repeatEarlyClick } from './earlyClick';
 
+let waiting = false;
+/** True as long as the served text is all the visitor has, its code on the way or lost: an automatic reload would take that text away, offline for good (main.tsx). */
+export const stillServed = (): boolean => waiting;
+
 /** How long the entrance animations stay off after the served text is replaced. */
 const SETTLE_MS = 1500;
 
@@ -35,7 +39,9 @@ function showReloadNotice(): void {
 export async function takeOver(root: HTMLElement, pageCode: Promise<boolean>, start: () => void): Promise<void> {
   // Nothing to read yet: an empty page (dev server), or only its loader.
   if (!root.hasChildNodes() || root.querySelector('[data-loading]')) return start();
+  waiting = true;
   if (!(await pageCode)) return showReloadNotice();
+  waiting = false;
   // The entrance animations of that first render are skipped, then work as usual on scroll.
   root.classList.add('tl-served');
   const giveBack = keepReadingPlace(root);

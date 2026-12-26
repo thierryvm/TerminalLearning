@@ -5,7 +5,7 @@ import './lib/auth/emailLink.ts';
 import { createRoot } from 'react-dom/client';
 import App from './app/App.tsx';
 import { preloadPage } from './app/routes.ts';
-import { takeOver } from './app/lib/servedPage.ts';
+import { stillServed, takeOver } from './app/lib/servedPage.ts';
 import './styles/index.css';
 import { initSentry } from './lib/sentry.ts';
 import { isStaleChunkError, loadingOptional, reloadOnceForStaleChunk } from './app/lib/lazyWithRetry.ts';
@@ -34,14 +34,15 @@ purgeExpiredAgeBlock();
 // that no stale-chunk guard recognised, shown as React Router's raw error page
 // (prod, 14/12/2026). Letting the real error through lets lazyWithRetry keep
 // the Suspense fallback while the reload happens.
-// An optional part (lazyOptional) does without: no reload for it.
+// An optional part (lazyOptional) does without: no reload for it. Nor while the
+// served text is on screen: takeOver keeps it, with a button to reload.
 window.addEventListener('vite:preloadError', () => {
-  if (!loadingOptional()) reloadOnceForStaleChunk();
+  if (!loadingOptional() && !stillServed()) reloadOnceForStaleChunk();
 });
 
 // (3) Last-resort: rejections not already handled by the layers above.
 window.addEventListener('unhandledrejection', (event) => {
-  if (isStaleChunkError(event.reason)) {
+  if (isStaleChunkError(event.reason) && !stillServed()) {
     reloadOnceForStaleChunk();
   }
 });

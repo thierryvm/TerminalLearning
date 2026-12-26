@@ -1,5 +1,7 @@
+import { hasStoredSession } from './firstLesson';
+
 /** Set by public/early-click.js, which runs long before the application. */
-interface EarlyClick extends EventListener { button?: HTMLButtonElement | null; at?: number }
+interface EarlyClick extends EventListener { button?: HTMLButtonElement | null; at?: number; y?: number }
 declare global {
   interface Window { tlEarlyClick?: EarlyClick }
 }
@@ -22,9 +24,13 @@ export function repeatEarlyClick(root: HTMLElement): () => void {
   const early = window.tlEarlyClick;
   if (!early) return () => {};
   document.removeEventListener('click', early, true);
-  const { button, at = 0 } = early;
+  const { button, at = 0, y = 0 } = early;
   early.button = null;
   if (!button || !root.contains(button) || performance.now() - at > MAX_AGE_MS) return () => {};
+  // Gone on reading since: the press is forgotten.
+  if (Math.abs(window.scrollY - y) > window.innerHeight / 2) return () => {};
+  // The served page says « Se connecter » to everyone, even to someone whose account is about to appear.
+  if (hasStoredSession()) return () => {};
   const name = nameOf(button);
   const rank = namesakes(root, name).indexOf(button);
   return () => {

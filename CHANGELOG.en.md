@@ -11,9 +11,9 @@
 
 **The challenge:** as lessons were added, every page downloaded all of them, even the privacy page. On a slow phone, a lesson showed up, disappeared for five seconds, then came back at the top.
 
-**The decision:** the text stays on screen until the application is ready, and readers keep their place. Pages that show no lesson now receive only the table of contents. A check now refuses any version that would make them heavy again.
+**The decision:** the text stays on screen until the application is ready, and readers keep their place. Pages that show no lesson now receive only the table of contents. A check now refuses a version that would make the home page or the dashboard heavy again.
 
-**The impact:** on that same slow phone, no more empty screen. The home page and the dashboard load about half as much code, and the dashboard shows up in 3.8 seconds instead of 6.5. A button pressed too early, such as “Sign in”, answers as soon as the application is ready.
+**The impact:** on that same slow phone, no more empty screen. The home page and the dashboard load about half as much code, and the dashboard shows up in 3.8 seconds instead of 6.5. A button pressed too early, such as “Sign in”, answers a moment later, instead of not at all.
 
 ## 👁️ 26 December 2026 — An eye to read your password back
 

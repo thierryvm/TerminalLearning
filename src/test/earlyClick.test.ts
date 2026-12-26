@@ -72,3 +72,19 @@ it('nothing is pressed without a click, after a later click elsewhere, or when t
   start();
   expect(pressed).toEqual([]);
 });
+
+it('nothing is pressed for a visitor who has an account open, or who has read on', () => {
+  localStorage.setItem('sb-test-auth-token', '{}');
+  root.querySelector('svg')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  start();
+  expect(pressed).toEqual([]);
+  localStorage.clear();
+
+  document.addEventListener('click', window.tlEarlyClick!, true);
+  root.innerHTML = PAGE;
+  root.querySelector('button')!.click();
+  vi.stubGlobal('scrollY', 2500);
+  start();
+  vi.unstubAllGlobals();
+  expect(pressed).toEqual([]);
+});

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { takeOver } from '../app/lib/servedPage';
+import { stillServed, takeOver } from '../app/lib/servedPage';
 
 let root: HTMLElement;
 const start = vi.fn(() => { root.innerHTML = '<p>App</p>'; });
@@ -21,8 +21,10 @@ it('the served text stays until the code of the page has arrived', async () => {
   await Promise.resolve();
   expect(start).not.toHaveBeenCalled();
   expect(root.textContent).toBe('La leçon');
+  expect(stillServed()).toBe(true);
   arrive(true);
   await done;
+  expect(stillServed()).toBe(false);
   expect(root.textContent).toBe('App');
   expect(root.classList.contains('tl-served')).toBe(true);
 });
@@ -37,6 +39,7 @@ it.each([['fr', 'Recharger'], ['en', 'Reload']])('the code never came (%s): the 
   document.documentElement.lang = lang;
   vi.stubGlobal('location', { ...window.location, reload });
   await takeOver(root, Promise.resolve(false), start);
+  expect(stillServed()).toBe(true);
   expect(start).not.toHaveBeenCalled();
   expect(root.textContent).toBe('La leçon');
   const button = document.querySelector('[role="status"] button') as HTMLButtonElement;

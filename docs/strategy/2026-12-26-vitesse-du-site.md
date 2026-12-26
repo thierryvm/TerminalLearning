@@ -34,8 +34,8 @@ Une fois la page ouverte, tout répond vite sur ce téléphone lent : 40 ms au p
 - `scripts/vite-curriculum-outline.ts` : le sommaire du cours (`curriculumOutline`) est calculé à la construction. Elle échoue si l'accueil, le tableau de bord ou le menu rechargent les leçons, le moteur du terminal ou un outil inutilisé.
 - Une page qui nomme ou compte des leçons importe `data/curriculumOutline`. Seules les pages qui montrent ou vérifient une leçon importent `data/curriculum`.
 - Une nouvelle page passe par `lazyPage` dans `routes.ts` : son code est chargé avant de remplacer le texte servi.
-- `public/early-click.js` retient le dernier bouton pressé sur la page servie, et `lib/earlyClick.ts` le presse de nouveau dès que l'application répond (5 secondes au plus). Les liens n'en ont pas besoin : ils marchent déjà.
-- Si le code d'une page n'arrive pas (coupure du réseau), le texte servi reste à l'écran avec un bouton « Recharger », au lieu d'un message d'erreur.
+- `public/early-click.js` retient le dernier bouton pressé sur la page servie, et `lib/earlyClick.ts` le presse de nouveau dès que l'application répond (5 secondes au plus, et seulement si le lecteur n'a ni défilé plus loin, ni de compte déjà ouvert). Les liens n'en ont pas besoin : ils marchent déjà.
+- Si le code d'une page échoue à se charger, même réseau coupé, le texte servi reste à l'écran avec un bouton « Recharger ». Si ce code traîne sans échouer, le texte reste lisible, sans message.
 
 ## Ce qui reste
 
