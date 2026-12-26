@@ -992,6 +992,8 @@ On les compte donc, sans noter qui ni quoi. Et comme Thierry ne lit pas les trac
 
 Le même soir, on a repris les restes. Trois exercices demandaient de sauter trop haut : ils ont reçu une première marche. Et le simulateur, qui parlait de `/etc/os-release` dans ses leçons, répondait ailleurs que `/etc` n'existait pas. Il existe maintenant, en petit, avec un `/root` qui ne s'ouvre pas.
 
+Dernier détail de la journée : se déconnecter effaçait une clé du tuteur non chiffrée sans rien dire. L’effacement est resté, parce qu’un appareil se partage. Le site prévient maintenant avant, et laisse revenir en arrière.
+
 ---
 
 ## Épilogue ouvert

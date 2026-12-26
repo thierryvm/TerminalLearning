@@ -1,6 +1,6 @@
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 // ── Mocks ────────────────────────────────────────────────────────────────────
 
@@ -104,6 +104,44 @@ describe('UserMenu card variant (sidebar menu)', () => {
     // handleSignOut sets open=false first → the dropdown (and its items) unmount.
     await waitFor(() => expect(screen.queryByText(/se déconnecter/i)).not.toBeInTheDocument());
     expect(mockSignOut).toHaveBeenCalledOnce();
+  });
+});
+
+// ── Sign-out with an unencrypted AI key on the device ────────────────────────
+
+describe('UserMenu sign-out with an unencrypted AI key', () => {
+  beforeEach(() => {
+    mockSignOut.mockResolvedValue(undefined);
+    mockSignOut.mockClear();
+    localStorage.setItem('ai_key_openrouter', 'sk-or-v1-FAKE_TEST_KEY_DO_NOT_USE');
+  });
+  afterEach(() => localStorage.clear());
+
+  const askSignOut = () => {
+    renderCard();
+    fireEvent.click(screen.getByRole('button', { name: /compte de test/i }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /^se déconnecter$/i }));
+  };
+
+  it('warns first, with the focus on the way back', () => {
+    askSignOut();
+    expect(screen.getByText(/efface de cet appareil les clés/i)).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: /annuler/i })).toHaveFocus();
+    expect(mockSignOut).not.toHaveBeenCalled();
+  });
+
+  it('keeps the session when the learner cancels', () => {
+    askSignOut();
+    fireEvent.click(screen.getByRole('menuitem', { name: /annuler/i }));
+    expect(screen.queryByText(/efface de cet appareil les clés/i)).not.toBeInTheDocument();
+    expect(mockSignOut).not.toHaveBeenCalled();
+    expect(localStorage.getItem('ai_key_openrouter')).not.toBeNull();
+  });
+
+  it('signs out once the erasure is confirmed', async () => {
+    askSignOut();
+    fireEvent.click(screen.getByRole('menuitem', { name: /effacer et se déconnecter/i }));
+    await waitFor(() => expect(mockSignOut).toHaveBeenCalledOnce());
   });
 });
 

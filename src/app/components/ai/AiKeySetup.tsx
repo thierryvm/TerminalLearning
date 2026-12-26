@@ -198,6 +198,7 @@ export function AiKeySetup({ provider, onSaved, className }: AiKeySetupProps) {
             </span>
           </span>
         </label>
+        <p className="text-xs text-[var(--github-text-secondary)]">{t.logoutNote}</p>
         {encryptOpt && (
           <div className="flex flex-col gap-2 pl-6">
             <label htmlFor={passphraseId} className="text-xs text-[var(--github-text-secondary)]">

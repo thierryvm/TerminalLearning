@@ -5,6 +5,16 @@
 
 ---
 
+## 🔑 26 December 2026 — No more key lost without a word
+
+*AI tutor · French and English*
+
+**The challenge:** signing out erased an unencrypted API key without a word, and a provider often shows it only once.
+
+**The decision:** the erasure stays, it protects the next person on the same device. But the site now says so first: under the “Encrypt this key” box, then when you sign out, with a button to cancel.
+
+**The impact:** you choose knowing what is kept and what is erased.
+
 ## 🪜 26 December 2026 — Lower steps, and an /etc that exists
 
 *Lessons and terminal · following the full audit*

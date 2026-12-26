@@ -5,6 +5,16 @@
 
 ---
 
+## 🔑 26 décembre 2026 — Plus de clé perdue sans prévenir
+
+*Tuteur IA · français et anglais*
+
+**Le défi :** se déconnecter effaçait une clé API non chiffrée sans un mot, et un fournisseur ne la montre souvent qu’une fois.
+
+**La décision :** l’effacement reste, il protège la personne suivante sur le même appareil. Mais le site le dit avant : sous la case « Chiffrer cette clé », puis au moment de se déconnecter, avec un bouton pour annuler.
+
+**L’impact :** on choisit en sachant ce qu’on garde et ce qu’on efface.
+
 ## 🪜 26 décembre 2026 — Des marches moins hautes, et un /etc qui existe
 
 *Leçons et terminal · suite de l'audit complet*

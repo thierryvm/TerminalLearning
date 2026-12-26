@@ -55,6 +55,11 @@ describe('AiKeySetup — provider hints and prefix expectations', () => {
     expect(screen.getByText(/Attention au coût/)).toBeInTheDocument();
   });
 
+  it('says which key survives a sign-out, before the learner chooses', () => {
+    renderSetup('openrouter');
+    expect(screen.getByText(/Non chiffrée, la déconnexion l’efface/)).toBeInTheDocument();
+  });
+
   it('renders the privacy link to /privacy#ai-processing', () => {
     renderSetup('openrouter');
     const link = screen.getByRole('link', {

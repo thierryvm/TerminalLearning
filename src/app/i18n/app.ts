@@ -47,6 +47,10 @@ const fr = {
     profile: 'Mon profil',
     signingOut: 'Déconnexion…',
     signOut: 'Se déconnecter',
+    eraseWarning:
+      'La déconnexion efface de cet appareil les clés du tuteur IA non chiffrées. Pour en garder une : annule, puis colle-la de nouveau dans les paramètres IA en cochant « Chiffrer cette clé ».',
+    eraseConfirm: 'Effacer et se déconnecter',
+    eraseCancel: 'Annuler',
     account: (name: string, sync: string) => `Compte de ${name} — ${sync}`,
     accountMenu: (name: string, sync: string) => `Compte de ${name} — ${sync}. Menu`,
     menu: (name: string) => `Menu utilisateur ${name}`,
@@ -295,6 +299,10 @@ const en: AppCopy = {
     profile: 'My profile',
     signingOut: 'Signing out…',
     signOut: 'Sign out',
+    eraseWarning:
+      'Signing out erases unencrypted AI tutor keys from this device. To keep one: cancel, then paste it again in the AI settings with “Encrypt this key” ticked.',
+    eraseConfirm: 'Erase and sign out',
+    eraseCancel: 'Cancel',
     account: (name, sync) => `${name}'s account — ${sync}`,
     accountMenu: (name, sync) => `${name}'s account — ${sync}. Menu`,
     menu: (name) => `User menu for ${name}`,
