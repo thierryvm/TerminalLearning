@@ -4,7 +4,9 @@ import type { Module } from '../data/curriculum';
 /**
  * Module unlocking logic for Terminal Learning.
  *
- * A module is unlocked when ALL of its prerequisites are completed.
+ * A module is unlocked when ALL of its prerequisites are completed. A lesson
+ * added to a module after its release (`addedLater`) does not count for this:
+ * see `isModuleEarned` in progressSync.ts.
  * Modules with no prerequisites (e.g. "navigation") are always unlocked.
  *
  * **Sticky access (THI-309)**: a module the learner has already entered — i.e.
@@ -24,7 +26,7 @@ import type { Module } from '../data/curriculum';
 /**
  * Check if a single module is unlocked.
  *
- * @param completedModuleIds Modules with ALL lessons completed (satisfy prereqs).
+ * @param completedModuleIds Modules that satisfy prerequisites (`isModuleEarned`).
  * @param startedModuleIds   Modules with ≥1 lesson completed (sticky-unlocked).
  */
 export function isModuleUnlocked(

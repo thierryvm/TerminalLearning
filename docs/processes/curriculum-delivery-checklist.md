@@ -26,7 +26,7 @@
 
 - [ ] Chaque leçon a son exercice et sa solution pour chaque environnement (`src/app/data/lessonSolutions.ts`).
 - [ ] La consigne et l'indice ne donnent jamais la commande. La consigne dit le résultat, l'indice donne une piste, la théorie montre tout ce qu'il faut avec un autre exemple. Le test `lessonPedagogy` le vérifie, sans exception.
-- [ ] Leçon ajoutée à un module que d'autres modules demandent : `addedLater: true`, et jamais en dernière position. Sans cette marque, elle referme les modules suivants à ceux qui avaient fini (test `unlocking`).
+- [ ] Leçon ajoutée à un module que d'autres modules demandent : `addedLater: true`, et jamais en dernière position. Sans cette marque, elle referme les modules suivants à ceux qui avaient fini (test `unlocking`). Nouveau module : l'ajouter à `src/test/fixtures/releasedModules.json`.
 - [ ] Un autre chemin juste vers le résultat est accepté : champ `reached` (`src/app/data/exerciseResults.ts`) ou contrôle d'étape sur l'état du terminal.
 - [ ] Exercice en étapes : pas d'impasse. Une étape d'observation passe dès que l'élève observe, une étape d'action passe aussi quand son effet est déjà là, et chaque impasse restante a un `warn`. Essayer les étapes dans le désordre.
 - [ ] Les blocs de théorie se rejouent dans le moteur. Lancer `npm run theory:gaps` : les cliquets `KNOWN_THEORY_GAPS`, `BASH_SHOWN_ON_WINDOWS_MAX` et `KNOWN_DESYNCS` ne peuvent que baisser.

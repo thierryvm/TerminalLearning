@@ -12,7 +12,9 @@ Une leçon ajoutée après coup porte `addedLater: true` dans le curriculum. Ell
 
 La progression enregistrée ne change pas, ni sur l'appareil ni dans le compte. Aucune migration.
 
-Un test rejoue la progression d'un élève qui avait fini les modules le 26 décembre 2026 (`src/test/unlocking.test.ts`) : une leçon ajoutée sans la marque le fait échouer.
+Un test rejoue la progression d'un élève qui avait fini chaque module tel qu'il est sorti (`src/test/unlocking.test.ts`). Une leçon ajoutée sans la marque, ou un module demandé en plus, le fait échouer.
+
+Sur l'aperçu d'un module encore fermé, « Reprendre le parcours guidé » mène d'abord à une leçon qui ouvre la suite, pas à une leçon ajoutée dans un module déjà fini.
 
 ## Écarté
 
@@ -23,4 +25,4 @@ Un test rejoue la progression d'un élève qui avait fini les modules le 26 déc
 
 Un nouvel élève peut lui aussi ouvrir le module suivant sans avoir fait la leçon ajoutée. Elle reste « à faire » dans son module. Pour limiter l'effet, une leçon ajoutée ne se place jamais en dernier.
 
-Les leçons ajoutées avant cette date ne sont pas marquées, missions de fin de module comprises : les marquer ouvrirait le module suivant avant la mission. Un élève qui avait fini un module avant l'arrivée de sa mission, sans entrer dans le suivant, doit donc la faire.
+Les leçons ajoutées avant cette date ne sont pas marquées : par exemple les missions de fin de module, `sort`, `uniq`, `cut` et `diff` dans Lecture, ou trois leçons dans Fichiers. Un élève qui avait fini un de ces modules avant l'ajout, sans entrer dans le suivant, doit donc faire ces leçons, ou choisir l'accès libre. Les marquer ouvrirait à tous les nouveaux le module suivant avant la mission.

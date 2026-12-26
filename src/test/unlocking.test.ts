@@ -10,7 +10,7 @@ import {
 import { isModuleEarned } from '../app/lib/progressSync';
 import { curriculum } from '../app/data/curriculum';
 import { currentLessonKey } from '../app/data/movedLessons';
-import lessonsBefore from './fixtures/lessons-2026-12-26.json';
+import releasedModules from './fixtures/releasedModules.json';
 
 describe('unlocking logic', () => {
   describe('isModuleUnlocked', () => {
@@ -176,20 +176,29 @@ describe('unlocking logic', () => {
 
   // @thierry, 21 December 2026: what was open once stays open.
   describe('a lesson added to a finished module', () => {
-    // A learner who had done, on that day, every lesson of the modules asked
-    // for, and had not entered the next one yet.
-    const before: Record<string, string[]> = lessonsBefore;
-    it.each(curriculum.filter((m) => m.id in before && m.prerequisites?.length).map((m) => [m.id, m.prerequisites!] as const))(
-      'does not lock %s for who had opened it on 26 December 2026 (else mark the new lesson `addedLater`)',
-      (moduleId, prerequisites) => {
-        const earned = Object.fromEntries(
-          prerequisites.flatMap((id) => (before[id] ?? []).map((l) => [currentLessonKey(`${id}/${l}`), true])),
-        );
-        const done = new Set(curriculum.filter((m) => m.id in before && isModuleEarned(m, earned)).map((m) => m.id));
+    // Every module as it was released (26 December 2026 for the first ones). A
+    // new module is added there; one already there never changes: it is what
+    // learners had done to open the next modules.
+    const released: Record<string, { prerequisites: string[]; lessons: string[] }> = releasedModules;
+
+    it.each(curriculum.filter((m) => m.id in released).map((m) => [m.id]))(
+      'does not lock %s for who had opened it (a new lesson needs `addedLater`, a new prerequisite locks)',
+      (moduleId) => {
+        const earned = Object.fromEntries(released[moduleId].prerequisites.flatMap((id) =>
+          released[id].lessons.map((l) => [currentLessonKey(`${id}/${l}`), true])));
+        const done = new Set(curriculum.filter((m) => isModuleEarned(m, earned)).map((m) => m.id));
         expect(getMissingPrerequisites(moduleId, done)).toEqual([]);
         expect(isModuleUnlocked(moduleId, done)).toBe(true);
       },
     );
+
+    it('knows every module: add a new one to fixtures/releasedModules.json', () => {
+      expect(curriculum.filter((m) => !(m.id in released)).map((m) => m.id)).toEqual([]);
+    });
+
+    it('is never the last of its module: a newcomer would open the next one without it', () => {
+      expect(curriculum.filter((m) => m.lessons[m.lessons.length - 1].addedLater).map((m) => m.id)).toEqual([]);
+    });
 
     it('leaves at least one lesson to do in every module', () => {
       for (const mod of curriculum) expect(isModuleEarned(mod, {}), mod.id).toBe(false);

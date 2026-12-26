@@ -10,7 +10,8 @@ import { LessonPage } from '../app/components/LessonPage';
 import { FREE_ACCESS_KEY, setFreeAccess, useFreeAccess } from '../app/lib/freeAccess';
 import { getLessonById } from '../app/data/curriculum';
 
-let unlocked = (id: string) => id === 'navigation';
+let unlocked: (id: string) => boolean = (id) => id === 'navigation';
+let navigationEarned = false;
 
 vi.mock('../app/context/ProgressContext', () => ({
   useProgress: () => ({
@@ -19,6 +20,7 @@ vi.mock('../app/context/ProgressContext', () => ({
     isLessonCompleted: () => false,
     isModuleUnlocked: (id: string) => unlocked(id),
     unlockTree: [
+      { moduleId: 'navigation', unlocked: true, earned: navigationEarned, missingPrerequisites: [], missingPrerequisiteLabels: [] },
       { moduleId: 'lecture', unlocked: false, missingPrerequisites: ['fichiers'], missingPrerequisiteLabels: ['Fichiers & Dossiers'] },
     ],
   }),
@@ -47,6 +49,7 @@ function open(path: string) {
 beforeEach(() => {
   localStorage.removeItem(FREE_ACCESS_KEY);
   unlocked = (id: string) => id === 'navigation';
+  navigationEarned = false;
 });
 
 describe('locked lesson preview', () => {
@@ -85,6 +88,21 @@ describe('locked lesson preview', () => {
     open('/app/learn/lecture/cat');
     fireEvent.click(screen.getByRole('button', { name: 'Reprendre le parcours guidé' }));
     expect(screen.getByTestId('where').textContent).toBe('/app/learn/navigation/orientation');
+  });
+
+  it('resumes at a lesson that opens something, before one added to a finished module', () => {
+    navigationEarned = true;
+    const resume = () => {
+      const view = open('/app/learn/lecture/cat');
+      fireEvent.click(screen.getByRole('button', { name: 'Reprendre le parcours guidé' }));
+      const where = screen.getByTestId('where').textContent;
+      view.unmount();
+      return where;
+    };
+    // Nothing else is open: the added lesson, rather than nowhere.
+    expect(resume()).toBe('/app/learn/navigation/orientation');
+    unlocked = (id: string) => id === 'navigation' || id === 'fichiers';
+    expect(resume()).toBe('/app/learn/fichiers/mkdir');
   });
 
   it('turns free access on', () => {
