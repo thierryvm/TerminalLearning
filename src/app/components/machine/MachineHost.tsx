@@ -7,12 +7,15 @@
  * Out of sight, never moved nor removed: a browser reloads a frame that moves.
  */
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
-import { Server } from 'lucide-react';
+import { Link, useLocation } from 'react-router';
+import { CheckCircle2, Lock, Server } from 'lucide-react';
 import { MACHINE_COPY } from '@/app/i18n/machine';
 import { useLocale } from '@/app/i18n/locale';
 import { useEnvironment } from '@/app/context/EnvironmentContext';
 import { localizePath } from '@/app/i18n/paths';
+import { useProgress } from '@/app/context/ProgressContext';
+import { setFreeAccess } from '@/app/lib/freeAccess';
+import { OUTAGE_LESSONS } from '@/lib/machine/outageLessons';
 import { MACHINE_READY, ON_PREVIEW } from '@/lib/machine/ready';
 import { OUTAGE_IDS, type OutageId } from '@/lib/machine/outages';
 import { linkFocus } from '../nextStepsShared';
@@ -20,6 +23,7 @@ import { PageHeading } from '../PageHeading';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { OutageRun } from './OutageRun';
+import { useOutageAccess } from './useOutageAccess';
 
 /** State, player and the files read during a start and a repair (measured, see the strategy note). */
 const DOWNLOAD_MB = 30;
@@ -31,6 +35,13 @@ export function MachineHost({ visible, onRun }: { visible: boolean; onRun: (runn
   const { lendEnvironment } = useEnvironment();
   const running = run !== null;
   useEffect(() => { onRun(running); }, [running, onRun]);
+  const { isLessonEarned } = useProgress();
+  const { missing } = useOutageAccess();
+  // A step of a path leads to one outage: its card comes into view, with the keyboard on it.
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (visible && !running && hash.startsWith('#panne-')) document.getElementById(hash.slice(1))?.focus();
+  }, [visible, running, hash]);
   if (!visible && !running) return null;
   return (
     <div className={visible ? '' : 'invisible absolute inset-0 overflow-hidden'} inert={!visible}>
@@ -62,24 +73,44 @@ export function MachineHost({ visible, onRun }: { visible: boolean; onRun: (runn
             </ul>
             <p className="mb-6 text-sm text-amber-400 lg:hidden">{t.small}</p>
             <h2 className="mb-3 text-xl font-semibold text-[var(--github-text-primary)]">{t.choose}</h2>
+            {OUTAGE_IDS.some((id) => missing(id) > 0) && (
+              <div className="mb-5 flex max-w-3xl flex-col items-start gap-3">
+                <p className="text-sm leading-relaxed text-[var(--github-text-secondary)]">{t.free}</p>
+                <Button variant="ghost-gh" size="tl-nav-cta" onClick={() => setFreeAccess(true)}>{t.hold}</Button>
+              </div>
+            )}
             <ul className="grid grid-cols-1 gap-4 md:grid-cols-3">
               {OUTAGE_IDS.map((id) => (
                 <li key={id}>
                   <Card variant="tl-surface" className="flex h-full flex-col gap-2 p-4">
-                    <h3 className="font-semibold text-[var(--github-text-primary)]">{t.outages[id].name}</h3>
+                    <h3 id={`panne-${id}`} tabIndex={-1} className={`font-semibold text-[var(--github-text-primary)] ${linkFocus}`}>{t.outages[id].name}</h3>
                     <p className="text-sm text-[var(--github-text-secondary)]">{t.outages[id].skill}</p>
-                    <p className="flex-1 text-sm text-[var(--github-text-secondary)]">
-                      {t.read}{locale === 'fr' ? ' :' : ':'}{' '}
-                      {t.outages[id].lessons.map((lesson, i) => (
-                        <span key={lesson.to}>
-                          {i > 0 && ', '}
-                          <Link to={localizePath(lesson.to, locale)} onClick={() => lendEnvironment('linux')} className={`text-emerald-400 underline underline-offset-2 ${linkFocus}`}>{lesson.label}</Link>
-                        </span>
-                      ))}
-                    </p>
-                    <Button variant="emerald-soft" size="tl-nav-cta" className="mt-2 self-start" aria-label={`${t.start} (${t.outages[id].name})`} onClick={() => setRun({ id, n: 0 })}>
-                      {t.start}
-                    </Button>
+                    <div className="flex-1 text-sm text-[var(--github-text-secondary)]">
+                      <p>{t.read}</p>
+                      <ul className="mt-1 space-y-1">
+                        {t.outages[id].lessons.map((lesson, i) => {
+                          const { moduleId, lessonId } = OUTAGE_LESSONS[id][i];
+                          return (
+                            <li key={lesson.to} className="flex items-start gap-2">
+                              {isLessonEarned(moduleId, lessonId)
+                                ? <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-emerald-400" aria-label={t.done} />
+                                : <span className="mt-1 size-3 shrink-0 rounded-full border border-[var(--github-text-secondary)]" aria-hidden="true" />}
+                              <Link to={localizePath(lesson.to, locale)} onClick={() => lendEnvironment('linux')} className={`text-emerald-400 underline underline-offset-2 ${linkFocus}`}>{lesson.label}</Link>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                    {missing(id) > 0 ? (
+                      <p className="mt-2 flex items-start gap-2 text-sm text-[var(--github-text-primary)]">
+                        <Lock size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
+                        {t.missing(missing(id))}
+                      </p>
+                    ) : (
+                      <Button variant="emerald-soft" size="tl-nav-cta" className="mt-2 self-start" aria-label={`${t.start} (${t.outages[id].name})`} onClick={() => setRun({ id, n: 0 })}>
+                        {t.start}
+                      </Button>
+                    )}
                   </Card>
                 </li>
               ))}

@@ -1,7 +1,7 @@
-import type { CSSProperties } from 'react';
+import { Fragment, type CSSProperties } from 'react';
 import { Link, useParams } from 'react-router';
 import {
-  ArrowRight, BookOpen, Check, Compass, ExternalLink, Hourglass, Scale, Target,
+  ArrowRight, BookOpen, Check, Compass, ExternalLink, Hourglass, Scale, Server, Target,
 } from 'lucide-react';
 import { BackLink } from '../BackLink';
 import { BrandLogo } from '../BrandLogo';
@@ -24,6 +24,7 @@ import { Button } from '../ui/button';
 import { useOptionalEnvironment } from '../../context/EnvironmentContext';
 import { ENV_GLOW } from '../landing/envGlow';
 import { NotFound } from '../NotFound';
+import { OUTAGE_NAMES, outagesAfter } from '@/lib/machine/outageLessons';
 import { MACHINE_READY } from '@/lib/machine/ready';
 import { CompetencyFramework } from './CompetencyFramework';
 import { WhatWhenWhy } from './WhatWhenWhy';
@@ -282,8 +283,10 @@ export function CareerPathContent({ path: source }: { path: CareerPath }) {
         <ol>
           {mods.map(({ step, mod }, i) => {
             const ModIcon = MODULE_ICONS[mod.iconName] ?? BookOpen;
+            const outages = MACHINE_READY ? outagesAfter(path.steps, step.moduleId) : [];
             return (
-              <li key={step.moduleId} className="tl-route-step" style={{ '--tl-accent': mod.color } as Lit}>
+              <Fragment key={step.moduleId}>
+              <li className="tl-route-step" style={{ '--tl-accent': mod.color } as Lit}>
                 <span className="tl-route-node" aria-hidden="true">{i + 1}</span>
                 <div className="tl-card tl-route-card rounded-2xl p-5 min-w-0">
                   <h3 className="tl-display flex items-center gap-2 text-lg font-semibold">
@@ -310,6 +313,29 @@ export function CareerPathContent({ path: source }: { path: CareerPath }) {
                   </ul>
                 </div>
               </li>
+              {outages.length > 0 && (
+                <li className="tl-route-step">
+                  <span className="tl-route-node" aria-hidden="true"><Server size={14} /></span>
+                  <div className="tl-card tl-route-card rounded-2xl p-5 min-w-0">
+                    <h3 className="tl-display text-lg font-semibold">{t.machineStep}</h3>
+                    <p className="text-[var(--github-text-secondary)] text-sm leading-relaxed mt-1 mb-4">{t.machineWhy}</p>
+                    <ul className="flex flex-wrap gap-2">
+                      {outages.map((id) => (
+                        <li key={id} className="max-w-full">
+                          <Link
+                            to={localizePath(`/app/machine#panne-${id}`, locale)}
+                            className={`tl-lesson-chip inline-flex max-w-full items-center gap-2 min-h-11 rounded-xl px-3 text-sm ${linkFocus}`}
+                          >
+                            <ArrowRight size={13} className="shrink-0" aria-hidden="true" />
+                            <span className="min-w-0">{OUTAGE_NAMES[id][locale]}</span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </li>
+              )}
+              </Fragment>
             );
           })}
         </ol>

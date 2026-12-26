@@ -4,6 +4,7 @@
  * The hints name the tool or the place, never the line to type: the full
  * commands wait behind the last button.
  */
+import { OUTAGE_NAMES } from '@/lib/machine/outageLessons';
 import type { OutageId } from '@/lib/machine/outages';
 import type { Locale } from './locale';
 
@@ -58,6 +59,10 @@ export interface MachineCopy {
   solution: string;
   showSolution: string;
   read: string;
+  missing: (n: number) => string;
+  done: string;
+  free: string;
+  hold: string;
   linux: string;
   kept: string;
   another: string;
@@ -113,6 +118,10 @@ const fr: MachineCopy = {
   solution: 'Une réparation possible',
   showSolution: 'Voir une réparation possible',
   read: 'À lire avant',
+  missing: (n) => (n === 1 ? 'Encore une leçon avant d’ouvrir cette panne.' : `Encore ${n} leçons avant d’ouvrir cette panne.`),
+  done: 'faite',
+  free: 'Chaque panne s’ouvre quand tu as fait ses leçons : elles donnent tout ce qu’il faut pour réparer. Tu connais déjà les bases ? Tu peux tout débloquer, les modules aussi.',
+  hold: 'Tout débloquer',
   linux: 'La machine est toujours un Linux. Ces leçons s’ouvrent donc en version Linux, et ton système revient quand tu les quittes.',
   kept: 'La machine reste ouverte pendant que tu lis : reviens par « Machine Linux », dans le menu.',
   another: 'Choisir une autre panne',
@@ -120,7 +129,7 @@ const fr: MachineCopy = {
   confirm: 'La machine actuelle sera effacée. Continuer ?',
   outages: {
     config: {
-      name: 'Le site ne démarre plus',
+      name: OUTAGE_NAMES.config.fr,
       skill: 'Lire un journal et corriger un réglage',
       ticket: '« Quelqu’un a modifié un réglage du serveur web ce matin. Depuis, l’intranet ne s’affiche plus du tout. »',
       goal: 'le service nginx tourne et que l’intranet répond sur http://localhost.',
@@ -155,7 +164,7 @@ const fr: MachineCopy = {
       ],
     },
     rights: {
-      name: 'Accès refusé pour tout le monde',
+      name: OUTAGE_NAMES.rights.fr,
       skill: 'Comprendre qui a le droit de lire quoi',
       ticket: '« Hier soir, on a voulu mieux protéger les fichiers du serveur. Ce matin, l’intranet répond 403 Forbidden à tout le monde. »',
       goal: 'l’intranet s’affiche de nouveau, sans que n’importe quel compte puisse modifier ses fichiers.',
@@ -191,7 +200,7 @@ const fr: MachineCopy = {
       ],
     },
     disk: {
-      name: 'La sauvegarde a échoué',
+      name: OUTAGE_NAMES.disk.fr,
       skill: 'Libérer un disque sans perdre de données',
       ticket: '« La sauvegarde de cette nuit est en erreur. Les précédentes sont précieuses : surtout, ne les efface pas. »',
       goal: 'la sauvegarde du jour existe, que les trois anciennes sont intactes et que le disque a de la place.',
@@ -278,6 +287,10 @@ const en: MachineCopy = {
   solution: 'One possible repair',
   showSolution: 'Show one possible repair',
   read: 'Read this first',
+  missing: (n) => (n === 1 ? 'One more lesson before this outage opens.' : `${n} more lessons before this outage opens.`),
+  done: 'done',
+  free: 'Each outage opens once you have done its lessons: they give you all you need for the repair. Do you already know the basics? You can unlock everything, the modules too.',
+  hold: 'Unlock everything',
   linux: 'The machine is always a Linux. So these lessons open in their Linux version, and your system comes back when you leave them.',
   kept: 'The machine stays open while you read: come back with “Linux machine”, in the menu.',
   another: 'Choose another outage',
@@ -285,7 +298,7 @@ const en: MachineCopy = {
   confirm: 'The current machine will be erased. Continue?',
   outages: {
     config: {
-      name: 'The site no longer starts',
+      name: OUTAGE_NAMES.config.en,
       skill: 'Read a log and fix a setting',
       ticket: '“Someone changed a setting of the web server this morning. Since then, the intranet does not show at all.”',
       goal: 'the nginx service is running and the intranet answers on http://localhost.',
@@ -320,7 +333,7 @@ const en: MachineCopy = {
       ],
     },
     rights: {
-      name: 'Access denied for everyone',
+      name: OUTAGE_NAMES.rights.en,
       skill: 'Understand who may read what',
       ticket: '“Last night, we wanted to protect the server files better. This morning, the intranet answers 403 Forbidden to everyone.”',
       goal: 'the intranet shows again, and not just any account can change its files.',
@@ -356,7 +369,7 @@ const en: MachineCopy = {
       ],
     },
     disk: {
-      name: 'The backup failed',
+      name: OUTAGE_NAMES.disk.en,
       skill: 'Free a disk without losing data',
       ticket: '“Last night’s backup is in error. The earlier ones are precious: whatever you do, do not delete them.”',
       goal: 'today’s backup exists, the three older ones are intact and the disk has free space.',

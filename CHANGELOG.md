@@ -5,13 +5,25 @@
 
 ---
 
+## 🧭 26 décembre 2026 — La machine Linux se mérite
+
+*Parcours Admin système, la machine et deux leçons · français et anglais*
+
+**Le défi :** Thierry est arrivé devant un vrai terminal qui attendait, sans savoir quoi faire. Rien ne disait qu'il fallait d'abord suivre les leçons.
+
+**La décision :** le parcours Admin système dit maintenant quand aller réparer une vraie machine, avec un lien vers la bonne panne. Une panne s'ouvre quand ses leçons sont faites, ou tout de suite avec l'accès libre. Avant, la page montre les leçons qui manquent.
+
+**L'impact :** on arrive sur la panne en ayant déjà vu ce qu'elle demande. Deux gestes qui manquaient sont enseignés : `curl localhost` pour savoir si un site répond, et `nginx -t` pour tester un réglage avant de redémarrer.
+
+---
+
 ## 📖 26 décembre 2026 — Les manuels arrivent dans la machine Linux
 
 *La machine · français et anglais*
 
 **Le défi :** un élève tape `man systemctl` dans la vraie machine, et elle répond qu'elle n'a pas de manuel. L'image de départ les avait retirés pour gagner de la place.
 
-**La décision :** la nouvelle image les remet, en français quand Debian les a traduits, comme `man ls` ou `man chmod`, et en anglais pour les autres.
+**La décision :** la nouvelle image les remet. Ils s'ouvrent en français quand Debian les a traduits, comme `man ls` ou `man chmod`, et en anglais sinon.
 
 **L'impact :** on peut chercher l'option qui manque sans quitter le terminal, comme sur un vrai serveur. Le démarrage ne pèse que 1,3 Mo de plus : une page n'est téléchargée que si on l'ouvre.
 

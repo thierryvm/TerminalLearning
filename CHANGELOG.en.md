@@ -5,6 +5,18 @@
 
 ---
 
+## 🧭 26 December 2026 — The Linux machine has to be earned
+
+*System administration path, the machine and two lessons · French and English*
+
+**The challenge:** Thierry landed in front of a real terminal that was waiting, without knowing what to do. Nothing said that the lessons came first.
+
+**The decision:** the System administration path now says when to go and repair a real machine, with a link to the right outage. An outage opens once its lessons are done, or at once with free access. Before that, the page shows the lessons that are missing.
+
+**The impact:** you reach the outage having already seen what it asks for. Two missing gestures are now taught: `curl localhost` to know whether a site answers, and `nginx -t` to test a setting before a restart.
+
+---
+
 ## 📖 26 December 2026 — The manuals reach the Linux machine
 
 *The machine · French and English*

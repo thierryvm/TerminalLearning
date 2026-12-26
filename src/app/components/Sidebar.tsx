@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { MACHINE_READY } from '@/lib/machine/ready';
 import { BrandLogo } from './BrandLogo';
+import { useOutageAccess } from './machine/useOutageAccess';
 import { UserMenu, type UserMenuSecondaryItem } from './auth/UserMenu';
 import { useAuth } from '../context/AuthContext';
 import { SupportTicketModal } from './support/SupportTicketModal';
@@ -87,6 +88,7 @@ export function Sidebar({ isOpen, onClose, news = NO_NEWS, machineRunning = fals
   // The modules under the name the reader sees: a locked module lists them.
   const named = useMemo(() => curriculum.map((m) => ({ id: m.id, prerequisites: m.prerequisites, title: moduleTitle(m, locale) })), [locale]);
   const { isLessonCompleted, getModuleProgress, overallProgress, syncStatus, unlockTree } = useProgress();
+  const machineLocked = useOutageAccess().noneOpen && !machineRunning;
   const isModuleEarned = (id: string) => unlockTree.find((u) => u.moduleId === id)?.earned ?? false;
   const { selectedEnv, setEnvironment } = useEnvironment();
   const { role } = useUserRole();
@@ -297,8 +299,9 @@ export function Sidebar({ isOpen, onClose, news = NO_NEWS, machineRunning = fals
                 }`
               }
             >
-              <Server size={16} />
+              {machineLocked ? <Lock size={16} aria-hidden="true" /> : <Server size={16} />}
               {t.machine}
+              {machineLocked && <span className="sr-only"> {t.machineLocked}</span>}
               {machineRunning && (
                 <span className="ml-auto flex items-center gap-1.5 text-xs text-emerald-400">
                   <span className="size-1.5 rounded-full bg-emerald-400" aria-hidden="true" />

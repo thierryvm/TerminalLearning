@@ -196,7 +196,9 @@ professionals who leverage AI as a tool, not a replacement.
 - [x] A real Debian 12 in the browser, sandboxed, without network or account
 - [x] Three outages for the System admin path: a web server that no longer starts, access denied, a full backup disk
 - [x] Attacked by AIs before opening, downloads limited per address, image and sources published, page open
-- [ ] Try it on a real iPhone, then decide on Cybersecurity
+- [x] Tried on a real iPhone; a step of the System administration path leads to each outage, which opens once its lessons are done
+- [ ] Random variants of each outage, so that a copied answer no longer works
+- [ ] Decide on outages for Cybersecurity
 
 ### Planned additions (next sprints)
 

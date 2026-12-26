@@ -84,4 +84,10 @@ Le même jour, il l'a essayée sur son ordinateur, avec une connexion lente et l
 
 L'image `2026-12-26` ajoute les pages de `man`, que l'image Debian « slim » retire. Elles s'ouvrent en français quand Debian les a traduites (`ls`, `chmod`, `nano`…), en anglais sinon (`systemctl`, `nginx`, `curl`) et toujours en anglais sur le site anglais. Mesuré : 1,3 Mo de plus au démarrage, 2 à 5 secondes et moins de 100 Ko par page ouverte. `machine/check-outages.mjs` vérifie qu'aucune ne manque.
 
-À faire dans la PR suivante : une étape du parcours Admin système qui mène à chaque panne après ses leçons, et l'ouverture des pannes selon les leçons faites.
+Thierry a aussi trouvé qu'on arrivait « face à un terminal qui attend que je fasse quelque chose, mais je ne sais pas quoi ». D'où trois décisions :
+
+- **Une étape du parcours** : dans le parcours Admin système, « Répare une vraie machine » suit le module qui finit d'enseigner ce que demande la panne (`outagesAfter`, `src/lib/machine/outageLessons.ts`).
+- **Une panne s'ouvre quand ses leçons sont faites**, avec les règles des modules : une leçon faite une fois compte pour toujours, et l'accès libre ouvre tout. Avant, la page montre les leçons qui manquent.
+- **Tout est enseigné avant** : `curl localhost` dans la leçon sur les services, `nginx -t` dans celle sur nano.
+
+À faire ensuite : des variantes de chaque panne, tirées au hasard à chaque démarrage, pour qu'une réponse copiée ne serve plus (Thierry : « ça doit se mériter »). Les pannes ne sont pas dans l'image publiée : la page les envoie au démarrage. Le serveur ne peut pas vérifier une réparation faite dans le navigateur : la machine ne donne donc toujours pas d'attestation.

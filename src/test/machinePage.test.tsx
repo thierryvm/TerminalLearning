@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EnvironmentProvider, useEnvironment } from '@/app/context/EnvironmentContext';
@@ -6,12 +6,19 @@ import { STALL_MS } from '@/app/components/machine/download';
 import { MachineHost } from '@/app/components/machine/MachineHost';
 import { MACHINE_URL } from '@/app/components/machine/useMachine';
 import { LocaleProvider, type Locale } from '@/app/i18n/locale';
-import { ENGLISH_MANUALS, OUTAGES, QUIET } from '@/lib/machine/outages';
+import { MACHINE_COPY } from '@/app/i18n/machine';
+import { setFreeAccess } from '@/app/lib/freeAccess';
+import { OUTAGE_LESSONS } from '@/lib/machine/outageLessons';
+import { ENGLISH_MANUALS, OUTAGE_IDS, OUTAGES, QUIET } from '@/lib/machine/outages';
 
 const report = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/failures/report', () => ({ reportFailure: report }));
 const ready = vi.hoisted(() => ({ MACHINE_READY: true, ON_PREVIEW: false }));
 vi.mock('@/lib/machine/ready', () => ready);
+
+// The lessons done at least once: all of them, unless a test says otherwise.
+const progress = vi.hoisted(() => ({ isLessonEarned: (_module: string, _lesson: string): boolean => true }));
+vi.mock('@/app/context/ProgressContext', () => ({ useProgress: () => progress }));
 
 /** The layout's part: the machine beside the pages, seen on its own page only. */
 function Shell({ locale }: { locale: Locale }) {
@@ -43,6 +50,8 @@ function start() {
 describe('MachinePage', () => {
   beforeEach(() => {
     ready.MACHINE_READY = true;
+    progress.isLessonEarned = () => true;
+    act(() => setFreeAccess(false));
     report.mockClear();
     vi.stubGlobal('fetch', vi.fn(async () => new Response(new Uint8Array(4))));
   });
@@ -53,6 +62,25 @@ describe('MachinePage', () => {
     open();
     expect(screen.getByText(/pas encore ouverte/)).toBeTruthy();
     expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('opens an outage once its lessons are done, and names the ones that miss', () => {
+    progress.isLessonEarned = (_, lesson) => lesson === 'services' || lesson === 'editeur-nano';
+    open();
+    const card = (name: string) => within(screen.getByRole('heading', { name }).closest('li')!);
+    expect(card('Le site ne démarre plus').getByRole('button', { name: /^Démarrer/ })).toBeTruthy();
+    const disk = card('La sauvegarde a échoué');
+    expect(disk.queryByRole('button')).toBeNull();
+    expect(disk.getByText('Encore 2 leçons avant d’ouvrir cette panne.')).toBeTruthy();
+    expect(disk.getAllByLabelText('faite')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Tout débloquer' }));
+    expect(screen.getAllByRole('button', { name: /^Démarrer/ })).toHaveLength(3);
+  });
+
+  it.each(['fr', 'en'] as const)('shows the very lessons that open each outage, in %s', (locale) => {
+    for (const id of OUTAGE_IDS) {
+      expect(MACHINE_COPY[locale].outages[id].lessons.map((l) => l.to)).toEqual(OUTAGE_LESSONS[id].map((l) => `/app/learn/${l.moduleId}/${l.lessonId}`));
+    }
   });
 
   it('downloads nothing before a click, then keeps the machine without any right on the site', () => {

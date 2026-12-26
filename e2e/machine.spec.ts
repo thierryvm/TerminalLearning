@@ -10,6 +10,8 @@ const image = JSON.parse(readFileSync(new URL('../src/lib/machine/image.json', i
  */
 test('the machine starts, sees that the outage is still there, and has no way out', async ({ page }) => {
   test.setTimeout(150_000);
+  // Its lessons are not done here: free access opens every outage, as it opens every module.
+  await page.addInitScript(() => localStorage.setItem('tl-free-access', '1'));
   await page.goto('/app/machine');
   await page.getByRole('button', { name: 'Démarrer la machine (Le site ne démarre plus)' }).click();
   const check = page.getByRole('button', { name: 'Vérifier la réparation' });
