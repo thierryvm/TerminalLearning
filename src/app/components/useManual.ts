@@ -11,6 +11,8 @@ export function useManual(env: TerminalEnv, language: ManualLanguage) {
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState<{ pages: ManualPage[]; done: () => void } | null>(null);
   const alive = useRef(true);
+  /** The line that waits for its pages. Ctrl+C lets it go: it never runs. */
+  const waiting = useRef(0);
   useEffect(() => {
     alive.current = true;
     return () => { alive.current = false; };
@@ -22,12 +24,15 @@ export function useManual(env: TerminalEnv, language: ManualLanguage) {
     const missing = manualsWanted(line, env).filter((id) => !manualOf(id));
     if (!missing.length) { run(); return; }
     setLoading(true);
+    const mine = ++waiting.current;
     void loadManuals(missing).then(() => {
-      if (!alive.current) return;
+      if (!alive.current || waiting.current !== mine) return;
       setLoading(false);
       run();
     });
   }, [env, language]);
+
+  const cancel = useCallback(() => { waiting.current++; setLoading(false); }, []);
 
   /** Shows the pages, then calls `done`. */
   const read = useCallback((pages: ManualPage[] | undefined, done: () => void) => {
@@ -42,7 +47,22 @@ export function useManual(env: TerminalEnv, language: ManualLanguage) {
     if (!rest.length) open.done();
   }, [open]);
 
-  return { loading, page: open?.pages[0] ?? null, withManuals, read, close };
+  return { loading, page: open?.pages[0] ?? null, withManuals, cancel, read, close };
+}
+
+/**
+ * An editor opened by an alias, a variable or a script: the line did not say
+ * which help it needs. True once it came.
+ */
+export function useEditorHelp(kind: keyof typeof EDITOR_HELP | null): boolean {
+  const [came, setCame] = useState<string | null>(null);
+  useEffect(() => {
+    if (!kind) return;
+    let alive = true;
+    void loadManuals([EDITOR_HELP[kind]]).then(() => { if (alive) setCame(kind); });
+    return () => { alive = false; };
+  }, [kind]);
+  return came === kind;
 }
 
 /** The help an editor opens over its text. */

@@ -23,15 +23,15 @@ export function manualId(name: string, env: TerminalEnv): string | undefined {
   return manualNames(env).includes(id) ? id : undefined;
 }
 
-const ASKS = /(?:^|[\s;|&({])(?:man|help|get-help|--help|-\?|-h)(?=$|[\s;|&)}])/i;
+const ASKS = /(?:^|[\s;|&({`])(?:man|help|get-help|--help|-\?|-h)(?=$|[\s;|&)}<>`])/i;
 /** The editors a line can open: their help must be there before Ctrl+G. */
-const EDITORS = /(?:^|[\s;|&({])(nano|pico|vim?)(?=$|\s)/gi;
+const EDITORS = /(?:^|[\s;|&({`])(nano|pico|vim?)(?=$|\s)/gi;
 
 /** The pages to fetch before this line runs. Too many is harmless: what matters is that none is missing. */
 export function manualsWanted(line: string, env: TerminalEnv): string[] {
   const wanted = new Set<string>();
   if (ASKS.test(line)) {
-    for (const word of line.split(/[\s;|&(){}"']+/)) {
+    for (const word of line.split(/[\s;|&(){}<>`"']+/)) {
       const id = manualId(word, env);
       if (id) wanted.add(id);
     }

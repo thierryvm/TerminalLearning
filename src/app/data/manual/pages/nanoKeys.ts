@@ -8,7 +8,7 @@ export default {
   brief: [
     ['Tapez votre texte normalement. Pour enregistrer : `Ctrl+O`, puis Entrée. Pour quitter : `Ctrl+X`.', 'Type your text as usual. To save: `Ctrl+O`, then Enter. To leave: `Ctrl+X`.'],
     ['`^` se lit Ctrl : `^X`, c\'est garder Ctrl enfoncé et taper x. `M-` se lit Alt : `M-U`, c\'est Alt et u. Sans touche Alt, tapez Échap, puis la lettre.', '`^` reads as Ctrl: `^X` means hold Ctrl and type x. `M-` reads as Alt: `M-U` means Alt and u. Without an Alt key, type Esc, then the letter.'],
-    ['L\'écran : en haut, le nom du fichier, suivi de `*` s\'il a changé ; au milieu, le texte ; dessous, les messages ; en bas, les raccourcis les plus utiles.', 'The screen: at the top, the name of the file, followed by `*` if it has changed; in the middle, the text; below, the messages; at the bottom, the most useful shortcuts.'],
+    ['L\'écran : en haut, le nom du fichier, avec `*` ou `Modified` s\'il a changé ; au milieu, le texte ; dessous, les messages ; en bas, les raccourcis les plus utiles.', 'The screen: at the top, the name of the file, with `*` or `Modified` if it has changed; in the middle, the text; below, the messages; at the bottom, the most useful shortcuts.'],
   ],
   sections: [
     {

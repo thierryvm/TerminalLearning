@@ -104,6 +104,8 @@ export function ManualReader({ page, kind, wanted = '', coarse, onClose, onOrder
   }, [onClose, matches, look, goTo, t]);
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    // A link reached with Tab opens as anywhere else.
+    if (e.target !== e.currentTarget && (e.key === 'Enter' || e.key === ' ')) return;
     if (['Shift', 'Control', 'Alt', 'AltGraph', 'Meta'].includes(e.key)) return;
     const altGraph = e.getModifierState('AltGraph');
     const action = readerAction(kind, { key: e.key, ctrlKey: e.ctrlKey, altKey: e.altKey, metaKey: e.metaKey, altGraph }, before.current);

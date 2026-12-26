@@ -18,7 +18,7 @@ import { fingerprintLines, keygenOptions, keygenType, sshKeygen } from './comman
 import { handleAiHelp } from './commands/ai';
 import { cmdEnv, handleEnv } from './commands/env';
 import { nodeAt } from './commands/gitTree';
-import { fileAccess, handleWindows } from './commands/windows';
+import { fileAccess, handleWindows, patternList } from './commands/windows';
 import { STAR, starSource } from './commands/starPattern';
 import { LISTING, writtenBy } from './commands/psPipeline';
 import { GET_CHILD_ITEM, JOIN_PATH, parsePsArgs, psNotSimulated } from './commands/psParams';
@@ -3371,6 +3371,8 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
   const otherSystem = env === 'windows' ? unixOnWindows(parts[0] ?? '', state) : powerShellOnUnix(parts[0] ?? '', state);
   if (otherSystem) return otherSystem;
   const args = parts.slice(1);
+  const help = printHelp(cmd, args, env, stdoutIsTerminal) ?? shortHelp(cmd, args, env);
+  if (help) return readManual(help, state);
   const unplayed = unplayedOption(cmd, args, env);
   if (unplayed) return { lines: unplayed, newState: state, status: 1 };
   const flags = args.filter((a) => a.startsWith('-'));
@@ -3402,7 +3404,8 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
       const whole = cmd === 'findstr' ? args.find((a) => /^\/c:/i.test(a))?.slice(3) : undefined;
       const pattern = whole ?? psParam(args, '-pattern') ?? args.find((a) => !a.startsWith('-') && !(cmd === 'findstr' && a.startsWith('/'))) ?? '';
       const ignoreCase = cmd === 'findstr' ? args.some((a) => a.toLowerCase() === '/i') : !args.some((a) => /^-ca/i.test(a));
-      const compiled = grepPattern([pattern], { dialect: 'js', ignoreCase });
+      const several = cmd === 'findstr' ? undefined : patternList(text, pattern);
+      const compiled = grepPattern(several ?? [pattern], { dialect: 'js', ignoreCase });
       if (!compiled.ok) return same([{ text: `${cmd === 'findstr' ? 'findstr' : 'Select-String'}: ${compiled.error}`, type: 'error' }]);
       const regex = new RegExp(compiled.source, compiled.flags);
       if (!input.every((line) => affordsPattern(compiled.source, line.length))) return { ...same([{ text: 'Ce motif peut demander un temps énorme sur ce texte : ce terminal d\'entraînement ne l\'essaie pas. Écrivez-le plus simplement.', type: 'info' }]), status: 2 };
@@ -4217,8 +4220,8 @@ const CMD_HELP: Record<string, CmdHelp> = {
     description: 'Liste le contenu d\'un répertoire.',
     options: ['-l  format long (permissions, taille, date)', '-a  inclure les fichiers cachés'],
     examples: {
-      linux: ['ls', 'ls -la', 'ls Documents/'],
-      macos: ['ls', 'ls -la', 'ls -G  (couleurs)'],
+      linux: ['ls', 'ls -lh', 'ls Documents/'],
+      macos: ['ls', 'ls -lh', 'ls -G  (couleurs)'],
       windows: ['Get-ChildItem', 'dir', 'gci -Hidden  (fichiers cachés)'],
     },
   },
@@ -4227,8 +4230,8 @@ const CMD_HELP: Record<string, CmdHelp> = {
     description: 'Change le répertoire courant. Sans argument, retourne dans ~.',
     options: ['..   répertoire parent', '~    répertoire home', '/    racine'],
     examples: {
-      linux: ['cd Documents', 'cd ..', 'cd ~', 'cd /tmp'],
-      macos: ['cd Documents', 'cd ..', 'cd ~', 'cd /private/tmp'],
+      linux: ['cd projets', 'cd ..', 'cd ~', 'cd /tmp'],
+      macos: ['cd projets', 'cd ..', 'cd ~', 'cd /private/tmp'],
       windows: ['Set-Location Documents', 'sl ..', 'cd ~'],
     },
   },
@@ -4484,9 +4487,9 @@ const CMD_HELP: Record<string, CmdHelp> = {
     synopsis: 'man commande',
     description: 'Affiche l\'aide d\'une commande. Équivalent de "help <commande>".',
     examples: {
-      linux: ['man ls', 'man grep'],
-      macos: ['man ls', 'man grep'],
-      windows: ['Get-Help Get-ChildItem', 'help ls'],
+      linux: ['man cp', 'man grep'],
+      macos: ['man cp', 'man grep'],
+      windows: ['Get-Help Copy-Item', 'help ls'],
     },
   },
   brew: {
@@ -4562,8 +4565,8 @@ const CMD_HELP: Record<string, CmdHelp> = {
     synopsis: 'export [NOM[=VALEUR]]',
     description: 'Définit ou affiche les variables d\'environnement exportées.',
     examples: {
-      linux: ['export GREETING=Hello', 'export PATH=$PATH:/opt/bin', 'export'],
-      macos: ['export GREETING=Hello', 'export NODE_ENV=development', 'export'],
+      linux: ['export VILLE=Liège', 'export PATH=$PATH:/opt/bin', 'export'],
+      macos: ['export VILLE=Liège', 'export NODE_ENV=development', 'export'],
     },
   },
   env: {
@@ -4584,7 +4587,7 @@ const CMD_HELP: Record<string, CmdHelp> = {
     },
   },
   source: {
-    synopsis: 'source fichier  ou  . fichier',
+    synopsis: 'source fichier ou . fichier',
     description: 'Exécute un fichier de configuration dans le shell courant (recharge .bashrc, .zshrc, etc.).',
     examples: {
       linux: ['source ~/.bashrc', '. ~/.profile'],
@@ -4633,9 +4636,9 @@ const CMD_HELP: Record<string, CmdHelp> = {
     synopsis: 'curl adresse',
     description: 'Envoie une requête à une adresse web et affiche la réponse.',
     examples: {
-      linux: ['curl https://api.github.com'],
-      macos: ['curl https://api.github.com'],
-      windows: ['curl https://api.github.com'],
+      linux: ['curl https://example.com'],
+      macos: ['curl https://example.com'],
+      windows: ['curl https://example.com'],
     },
   },
   wget: {
@@ -4650,9 +4653,9 @@ const CMD_HELP: Record<string, CmdHelp> = {
     synopsis: 'nslookup nom',
     description: 'Demande au DNS l\'adresse IP d\'un nom.',
     examples: {
-      linux: ['nslookup example.com'],
-      macos: ['nslookup example.com'],
-      windows: ['nslookup example.com'],
+      linux: ['nslookup wikipedia.org'],
+      macos: ['nslookup wikipedia.org'],
+      windows: ['nslookup wikipedia.org'],
     },
   },
   dig: {
@@ -4732,7 +4735,7 @@ const CMD_HELP: Record<string, CmdHelp> = {
   apt: {
     synopsis: 'apt update | install nom',
     description: 'Installe, met à jour ou retire un logiciel (Ubuntu, Debian).',
-    examples: { linux: ['sudo apt update', 'sudo apt install tree', 'apt list --upgradable', 'sudo apt remove tree'] },
+    examples: { linux: ['sudo apt update', 'sudo apt install htop', 'apt list --upgradable', 'sudo apt remove tree'] },
   },
   adduser: {
     synopsis: 'adduser compte',
@@ -4748,12 +4751,12 @@ const CMD_HELP: Record<string, CmdHelp> = {
     synopsis: 'usermod -aG groupe compte',
     description: 'Modifie un compte : ses groupes, son blocage.',
     options: ['-aG  ajoute un groupe sans retirer les autres', '-L   bloque le mot de passe (-U le débloque)'],
-    examples: { linux: ['sudo addgroup compta', 'sudo usermod -aG compta lea', 'groups lea'] },
+    examples: { linux: ['sudo addgroup atelier', 'sudo usermod -aG compta lea', 'groups lea'] },
   },
   dseditgroup: {
     synopsis: 'dseditgroup -o action nom',
     description: 'Crée un groupe sur un Mac, y ajoute un compte.',
-    examples: { macos: ['sudo dseditgroup -o create compta', 'sudo dseditgroup -o edit -a lea -t user compta', 'dseditgroup -o checkmember -m lea compta'] },
+    examples: { macos: ['sudo dseditgroup -o create atelier', 'sudo dseditgroup -o edit -a lea -t user compta', 'dseditgroup -o checkmember -m lea compta'] },
   },
   passwd: {
     synopsis: 'passwd [-l|-u] [compte]',
@@ -4924,7 +4927,7 @@ function getHelpText(env: TerminalEnv = 'linux'): string {
     } else {
       synopsis = entry.synopsis;
     }
-    cmdLines.push(`  ${synopsis.padEnd(COL)}${entry.description}`);
+    cmdLines.push(`  ${synopsis.length < COL - 1 ? synopsis.padEnd(COL) : `${synopsis}  `}${entry.description}`);
   }
 
   const specialByEnv: Record<TerminalEnv, string[]> = {
@@ -4986,6 +4989,17 @@ function getHelpText(env: TerminalEnv = 'linux'): string {
   };
 
   return [HEADERS[env], ...cmdLines, ...specialByEnv[env], '', TIPS[env]].join('\n');
+}
+
+/** Commands whose real program answers `--help`, and that have no full manual here yet: the short help, not an error that sends back to `--help`. */
+const SHORT_HELP = new Set(['awk', 'chgrp', 'chmod', 'chown', 'cut', 'df', 'diff', 'du', 'env', 'find', 'gzip', 'head', 'less', 'ln', 'ps', 'sed', 'sort', 'source', 'tail', 'tar', 'tee', 'uniq', 'wc']);
+
+function shortHelp(cmd: string, args: string[], env: TerminalEnv): ManualAnswer | null {
+  if (env === 'windows' || !SHORT_HELP.has(cmd)) return null;
+  const end = args.indexOf('--');
+  if (!(end < 0 ? args : args.slice(0, end)).includes('--help')) return null;
+  const lines = getCmdHelp(cmd, env);
+  return lines ? { lines: lines.map((l) => ({ ...l, type: stdoutIsTerminal ? l.type : 'output' as const })), status: 0 } : null;
 }
 
 function getCmdHelp(cmdName: string, env: TerminalEnv = 'linux', typed = cmdName): OutputLine[] | null {
@@ -5312,6 +5326,7 @@ function unixBuiltin(cmd: string, args: string[], state: TerminalState, env: Ter
     }
     case 'source':
     case '.':
+      if (cmd === 'source' && env === 'linux' && args[0] === '--help') return { newState: state, ...shortHelp(cmd, args, env)!, status: 2 };
       return runSource(cmd, args, state, env);
     case 'alias':
     case 'unalias':
@@ -5657,6 +5672,7 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
 
   // Dependencies for Windows/macOS alias handler
   const winDeps: WindowsCmdDeps = {
+    patterns: (typed) => patternList(trimmed, typed),
     cmdPwd, cmdCd, cmdLs: (s, a) => cmdLs(s, a, env), childItems: cmdChildItem, cmdCat, cmdMkdir, cmdTouch,
     cmdCp, cmdMv, cmdRm, cmdEcho, cmdGrep: (s, a) => cmdGrep(s, a, env, undefined, 'js').lines, cmdEnv,
     childCount: (s, p) => {
@@ -5695,6 +5711,8 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
     }
   }
 
+  const brief = shortHelp(cmd, args, env);
+  if (brief) return { ...brief, newState };
   if ((cmd === 'sort' || cmd === 'uniq' || cmd === 'cut') && env !== 'windows') return runTextTool(newState, cmd, args, undefined, env);
   if ((cmd === 'sed' || cmd === 'awk') && env !== 'windows') return runLineEditor(newState, cmd, args, undefined, env);
   if ((cmd === 'base64' || cmd === 'sha256sum' || cmd === 'shasum' || cmd === 'strings' || cmd === 'xxd') && env !== 'windows') return runTextTool(newState, cmd, args, undefined, env);
@@ -6142,14 +6160,16 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
     case 'man': {
       // PowerShell's `man` is another name of its help.
       if (env === 'windows') return runSimpleLine(newState, trimmed.replace(/^man\b/i, args.length ? 'help' : 'Get-Help'), env);
-      const name = manTarget(args);
+      const { name, section } = manTarget(args);
       if (!name) return { lines: [{ text: 'man: quelle commande voulez-vous ?', type: 'error' }], newState };
-      if (/^-./.test(name)) return { ...notSimulated('man', name), newState };
+      if (/^-./.test(name)) return { ...notSimulated('man', name), newState, status: 1 };
+      if (section) return { lines: [{ text: `man: la section ${section} du manuel n'est pas simulée dans ce terminal d'entraînement, seulement les commandes (section 1).`, type: 'info' }], newState, status: 1 };
       const target = name.toLowerCase();
       const manual = openManual(target, env, stdoutIsTerminal);
       if (manual) return readManual(manual, newState);
       const manLines = getCmdHelp(target, env, name);
-      if (manLines) return { lines: manLines, newState };
+      // In a pipe, every line is the page, titles included.
+      if (manLines) return { lines: stdoutIsTerminal ? manLines : manLines.map((l) => ({ ...l, type: 'output' as const })), newState };
       // man-db's own status for a page that does not exist.
       return { lines: [{ text: `man: pas de page de manuel pour '${name}'`, type: 'error' }], newState, status: env === 'linux' ? 16 : 1 };
     }

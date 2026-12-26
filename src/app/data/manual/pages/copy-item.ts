@@ -20,7 +20,7 @@ export default {
     Path: ['Ce qu\'il faut copier. Jokers permis.', 'What to copy. Wildcards allowed.'],
     LiteralPath: LITERAL,
     Destination: ['Où mettre la copie ; un nouveau nom la renomme.', 'Where to put the copy; a new name renames it.'],
-    Container: ['Garde les dossiers comme ils sont pendant la copie (par défaut) ; `-Container:$false` met tout à plat.', 'Keeps the folders as they are during the copy (the default); `-Container:$false` flattens everything.'],
+    Container: ['Garde les dossiers comme ils sont pendant la copie (par défaut) ; avec `-Container:$false` et un joker comme `photos\\*`, les fichiers arrivent tous dans le même dossier.', 'Keeps the folders as they are during the copy (the default); with `-Container:$false` and a wildcard such as `photos\\*`, the files all land in the same folder.'],
     Force: ['Remplace même un fichier en lecture seule.', 'Replaces even a read-only file.'],
     Filter: FILTER,
     Include: INCLUDE,

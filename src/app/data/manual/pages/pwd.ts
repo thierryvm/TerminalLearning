@@ -24,7 +24,7 @@ export default {
       ['La variable `PWD` contient le même chemin : `echo $PWD`.', 'The variable `PWD` holds the same path: `echo $PWD`.'],
     ],
   }],
-  status: [['0', 'le chemin est affiché', 'the path is printed'], ['1', 'option inconnue, ou dossier devenu illisible', 'unknown option, or folder that can no longer be read']],
+  status: [['0', 'le chemin est affiché', 'the path is printed'], ['1', 'le dossier ne peut plus être lu', 'the folder can no longer be read'], ['2', 'option inconnue, sous Linux (bash)', 'unknown option, on Linux (bash)']],
   see: ['cd', 'ls'],
   source: {
     linux: { version: 'bash 5.2', url: 'https://www.gnu.org/software/bash/manual/bash.html#index-pwd' },

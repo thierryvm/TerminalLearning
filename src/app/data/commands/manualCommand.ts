@@ -20,8 +20,12 @@ const out = (texts: string[], type: OutputLine['type'] = 'output'): OutputLine[]
 const answer = (page: ManualPage, onScreen: boolean): ManualAnswer =>
   onScreen ? { lines: [], status: 0, page } : { lines: out(toLines(page.blocks, false)), status: 0 };
 
-/** The page `man` was asked for: `man ls`, `man 1 ls`. */
-export const manTarget = (args: string[]): string | undefined => (/^[1-9]$/.test(args[0] ?? '') && args.length > 1 ? args[1] : args[0]);
+/** The page `man` was asked for: `man ls`, `man 1 ls`, `man -- ls`. The section, when it is not one for commands. */
+export function manTarget(args: string[]): { name?: string; section?: string } {
+  const words = args[0] === '--' ? args.slice(1) : args;
+  if (!/^[1-9]$/.test(words[0] ?? '') || words.length < 2) return { name: words[0] };
+  return { name: words[1], ...(/^[18]$/.test(words[0]) ? {} : { section: words[0] }) };
+}
 
 export function openManual(name: string, env: TerminalEnv, onScreen: boolean): ManualAnswer | null {
   const page = env === 'windows' ? undefined : manualOf(manualId(name, env) ?? '');

@@ -19,7 +19,7 @@ export default {
   },
   options: [
     ['-a, --archive', '-a', 'Copie fidèle : tout le dossier, les dates, les droits, les liens. Linux : `-dR --preserve=all` ; macOS : `-RpP`.', 'Faithful copy: the whole folder, dates, permissions, links. Linux: `-dR --preserve=all`; macOS: `-RpP`.'],
-    ['--attributes-only', '', 'Copie les droits et les dates, pas le contenu.', 'Copies permissions and dates, not the content.'],
+    ['--attributes-only', '', 'Ne copie pas le contenu, seulement les droits, et les dates si l\'on ajoute `-p`.', 'Does not copy the content, only the permissions, and the dates if you add `-p`.'],
     ['--backup[=CONTROL]', '', 'Garde une copie de chaque fichier remplacé (voir SAUVEGARDES).', 'Keeps a copy of each file replaced (see BACKUPS).'],
     ['-b', '', 'Comme `--backup`, sans choix à donner.', 'Like `--backup`, with no choice to give.'],
     ['', '-c', 'Partage les données avec l\'original tant qu\'aucun des deux ne change (clone).', 'Shares the data with the original as long as neither changes (clone).'],

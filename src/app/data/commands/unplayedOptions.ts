@@ -18,7 +18,8 @@ const LINUX: Record<string, Unplayed> = {
   grep: { letters: 'DVT', long: 'no-ignore-case exclude-from', valued: 'efmABCdD' },
   ls: { long: 'ignore-backups dired dereference-command-line dereference-command-line-symlink-to-dir kibibytes hide-control-chars show-control-chars quoting-style tabsize' },
   mv: { letters: 'bStTuZ', long: 'backup debug no-copy strip-trailing-slashes suffix target-directory no-target-directory update context version' },
-  touch: { long: 'time' },
+  tee: { letters: 'ip', long: 'ignore-interrupts output-error' },
+  touch: { letters: 'dtr', long: 'time date reference' },
 };
 const MACOS: Record<string, Unplayed> = {
   cat: { letters: 'l' },
@@ -28,7 +29,7 @@ const MACOS: Record<string, Unplayed> = {
   ls: { letters: 'eOPWy@%,D', valued: 'D' },
   mv: { letters: 'h' },
   rm: { letters: 'xPW' },
-  touch: { letters: 'A' },
+  touch: { letters: 'Adtr' },
 };
 /** By their full name; the first letters are enough, as in PowerShell. */
 const POWERSHELL: Record<string, string> = {
@@ -41,11 +42,26 @@ const POWERSHELL: Record<string, string> = {
   'Get-Help': 'path category component functionality role',
 };
 
+/**
+ * nano and vim: every option but these. Opening the file as if the option were
+ * not there would be worse than a lie: `vim -R` promises that nothing is saved.
+ */
+const EDITORS: Record<string, RegExp> = {
+  nano: /^(?:-h|--help|-V|--version|--)$/, pico: /^(?:-h|--help|-V|--version|--)$/, vim: /^(?:-h|--help|-c|--version|--)$/, vi: /^(?:-h|--help|-c|--version|--)$/,
+};
+
 const note = (option: string, cmd: string): OutputLine[] => [{ text: `L'option ${option} de ${cmd} n'est pas simulée dans ce terminal d'entraînement.`, type: 'info' }];
 
 /** Null: nothing here that this terminal knows it cannot play. */
 export function unplayedOption(cmd: string, args: readonly string[], env: TerminalEnv): OutputLine[] | null {
   if (env === 'windows') return unplayedParameter(cmd, args);
+  const editor = Object.prototype.hasOwnProperty.call(EDITORS, cmd) ? EDITORS[cmd] : null;
+  if (editor) {
+    const end = args.indexOf('--');
+    // `vim -c '-1d'`: the word after -c is an order.
+    const option = (end < 0 ? args : args.slice(0, end)).find((a, i) => /^-./.test(a) && !editor.test(a) && args[i - 1] !== '-c');
+    return option ? note(option, cmd) : null;
+  }
   const table = env === 'macos' ? MACOS : LINUX;
   if (!Object.prototype.hasOwnProperty.call(table, cmd)) return null;
   const { letters = '', long = '', valued = '' } = table[cmd];

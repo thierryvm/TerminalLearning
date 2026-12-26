@@ -12,7 +12,7 @@ import { TerminalEditor } from './TerminalEditor';
 import { TerminalKeyBar } from './TerminalKeyBar';
 import { useEditor } from './useEditor';
 import { usePython } from './usePython';
-import { editorHelp, useManual } from './useManual';
+import { editorHelp, useEditorHelp, useManual } from './useManual';
 import { ManualReader } from './manual/ManualReader';
 import { press } from '../data/editor';
 import { splitKeys } from '../data/editor/keys';
@@ -297,7 +297,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
     [activeState, onCommand, localize]
   );
 
-  const { loading: manualLoading, page: manual, withManuals, read, close: closeManual } = useManual(environment, locale);
+  const { loading: manualLoading, page: manual, withManuals, cancel: cancelManual, read, close: closeManual } = useManual(environment, locale);
 
   // `man ls`: the page first, full size; the command is over once it is closed.
   const finish = useCallback((line: string, result: CommandOutput, echo: TerminalLine[], typed: string[]) => {
@@ -347,8 +347,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
         ];
         if (turn.done) {
           setDialog(null);
-          onTyped?.(turn.typed ?? dialog.line);
-          commit(dialog.line, turn.done, echo);
+          finish(dialog.line, turn.done, echo, [turn.typed ?? dialog.line]);
           return;
         }
         setLines((prev) => appendLines(prev, ...echo));
@@ -396,7 +395,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
       finish(trimmed, result, echo, [typed]);
       });
     },
-    [input, dialog, activeState, prompt, commit, finish, said, onTyped, environment, startEditor, startPython, pythonBusy, manualLoading, withManuals]
+    [input, dialog, activeState, prompt, finish, said, environment, startEditor, startPython, pythonBusy, manualLoading, withManuals]
   );
 
   // Recall the previous command (history ↑). Shared by the keyboard handler
@@ -479,6 +478,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
       triggerTabCompletion();
       return;
     } else if (e.key === 'c' && e.ctrlKey) {
+      if (manualLoading) cancelManual();
       e.preventDefault();
       if (pythonBusy) {
         stopPython();
@@ -504,7 +504,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
       const caret = e.key === 'a' ? 0 : e.currentTarget.value.length;
       e.currentTarget.setSelectionRange(caret, caret);
     }
-  }, [historyPrev, historyNext, triggerTabCompletion, input, prompt, dialog, pythonBusy, stopPython, environment]);
+  }, [historyPrev, historyNext, triggerTabCompletion, input, prompt, dialog, pythonBusy, stopPython, manualLoading, cancelManual, environment]);
 
   // The editor took the focus with it: the command line gets it back.
   const editorOpen = editor !== null || manual !== null;
@@ -520,8 +520,9 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
   const promptColor = ENV_PROMPT_COLOR[environment];
   const segments = useMemo(() => segmentOutput(lines), [lines]);
   const helpKind = editor && editor.help !== null && editor.kind !== 'edit' ? editor.kind : null;
+  const helpCame = useEditorHelp(editor && editor.kind !== 'edit' ? editor.kind : null);
   // The same page as long as the help stays open: it keeps its place.
-  const help = useMemo(() => (helpKind ? editorHelp(helpKind, locale, termCopy.manual.unavailable) : null), [helpKind, locale, termCopy]);
+  const help = useMemo(() => (helpKind ? editorHelp(helpKind, locale, helpCame ? termCopy.manual.unavailable : termCopy.manual.loading) : null), [helpKind, locale, termCopy, helpCame]);
 
   return (
     <div

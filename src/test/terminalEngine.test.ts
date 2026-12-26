@@ -787,7 +787,8 @@ describe('help <cmd> — targeted contextual help', () => {
   it('returns linux examples for linux env', () => {
     const state = makeState();
     const text = processCommand(state, 'help ls', 'linux').lines.map((l) => l.text).join('\n');
-    expect(text).toContain('ls -la');
+    // `ls -la` is the answer of an exercise: the help shows another one.
+    expect(text).toContain('ls -lh');
   });
 
   it('returns windows examples for windows env', () => {

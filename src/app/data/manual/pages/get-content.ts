@@ -25,7 +25,7 @@ export default {
     Filter: FILTER,
     Include: INCLUDE,
     Exclude: EXCLUDE,
-    Force: ['Lit aussi un fichier caché ou en lecture seule.', 'Also reads a hidden or read-only file.'],
+    Force: ['Avec un joker comme `*`, lit aussi les fichiers cachés. Un fichier nommé en entier se lit sans elle.', 'With a wildcard such as `*`, also reads hidden files. A file named in full is read without it.'],
     Credential: CREDENTIAL,
     Delimiter: ['Coupe le texte à ce signe au lieu de la fin de ligne.', 'Cuts the text at this sign instead of the end of the line.'],
     Wait: ['Reste ouvert et montre chaque ligne ajoutée ; Ctrl+C arrête.', 'Stays open and shows each line added; Ctrl+C stops it.'],

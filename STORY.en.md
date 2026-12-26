@@ -970,6 +970,14 @@ Thierry kept saying that a teacher should manage without writing to us. We had t
 
 The page was simple. The rest was less so: a link that reopens an account also interests someone who is not its owner. So it only opens where it was asked for, and it explains why when it refuses.
 
+### The student who read the instructions (26 December 2026)
+
+“When you need the help, I would like it to be as complete as the official version.” Thierry was not asking for one more lesson. He was asking for the instructions to be true.
+
+Ours were ten lines long. We wrote them again, option by option, taking the lists from the real programs. Then we did what he had asked: an imaginary student, without the answers, who tries to manage by reading the help. They almost always managed. And they took one sentence at its word, the one that promises that `vim -R` opens a file without any risk of changing it. They changed it.
+
+Complete instructions are a commitment. Once they say everything, each sentence becomes a promise to keep.
+
 ---
 
 ## Open epilogue
@@ -985,4 +993,4 @@ This journal will keep being written as long as the project keeps being built. T
 ---
 
 *Terminal Learning is an open source project, built by volunteers in Belgium.*
-*Last updated: 25 December 2026.*
+*Last updated: 26 December 2026.*

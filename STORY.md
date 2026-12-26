@@ -970,6 +970,14 @@ Thierry répétait qu'un professeur devait s'en sortir sans lui écrire. On avai
 
 La page était simple. Le reste l'était moins : un lien qui rouvre un compte intéresse aussi celui qui n'en est pas le propriétaire. Il ne s'ouvre donc que là où on l'a demandé, et il l'explique quand il refuse.
 
+### L'élève qui lisait la notice (26 décembre 2026)
+
+« Quand on a besoin d'utiliser l'aide, je voudrais qu'elle soit aussi complète que la version officielle. » Thierry ne demandait pas une leçon de plus. Il demandait que la notice soit vraie.
+
+La nôtre tenait en dix lignes. On l'a réécrite, option par option, en relevant les listes sur les vrais programmes. Puis on a fait ce qu'il avait demandé : un élève imaginaire, sans les réponses, qui essaie de s'en sortir en lisant l'aide. Il s'en est presque toujours sorti. Et il a pris une phrase au mot, celle qui promet que `vim -R` ouvre un fichier sans risquer de le changer. Il l'a changé.
+
+Une notice complète oblige. Dès qu'elle dit tout, chaque phrase devient une promesse à tenir.
+
 ---
 
 ## Épilogue ouvert
@@ -985,4 +993,4 @@ Ce journal continuera d'être écrit tant que le projet continue d'être constru
 ---
 
 *Terminal Learning est un projet open source, construit bénévolement en Belgique.*
-*Dernière mise à jour : 25 décembre 2026.*
+*Dernière mise à jour : 26 décembre 2026.*

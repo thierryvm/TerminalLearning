@@ -5,8 +5,8 @@ export default {
   name: 'cd',
   title: ['change de dossier', 'changes folder'],
   brief: [
-    '`cd` vous déplace : les commandes suivantes travaillent dans le dossier choisi. `cd ..` remonte d\'un cran, `cd` seul ou `cd ~` ramène à votre dossier personnel, `cd -` revient au dossier d\'avant. Rien ne s\'affiche quand tout va bien : `pwd` dit où vous êtes.',
-    '`cd` moves you: the next commands work in the folder you chose. `cd ..` goes up one level, `cd` alone or `cd ~` brings you back to your home folder, `cd -` returns to the previous folder. Nothing is printed when all is well: `pwd` says where you are.',
+    '`cd` vous déplace : les commandes suivantes travaillent dans le dossier choisi. `cd ..` remonte d\'un cran, `cd` seul ou `cd ~` ramène à votre dossier personnel, `cd -` revient au dossier d\'avant et affiche son chemin. Les autres formes n\'affichent rien quand tout va bien : `pwd` dit où vous êtes.',
+    '`cd` moves you: the next commands work in the folder you chose. `cd ..` goes up one level, `cd` alone or `cd ~` brings you back to your home folder, `cd -` returns to the previous folder and prints its path. The other forms print nothing when all is well: `pwd` says where you are.',
   ],
   examples: [
     ['cd photos/2026', 'entre dans photos, puis dans 2026', 'goes into photos, then into 2026'],

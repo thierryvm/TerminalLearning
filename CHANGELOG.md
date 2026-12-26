@@ -5,6 +5,16 @@
 
 ---
 
+## 📖 26 décembre 2026 — Le manuel, en entier
+
+*Terminal · débutants · Linux, macOS et Windows · français et anglais*
+
+**Le défi :** dans nos terminaux, `man ls` tenait en dix lignes. Un vrai manuel en compte des dizaines, et un élève bloqué n'y trouvait pas l'option qu'il cherchait. L'aide de nano et de vim, elle, ne s'ouvrait pas du tout.
+
+**La décision :** pour les commandes les plus utilisées dans les leçons, l'aide liste maintenant toutes les options du vrai programme. Un résumé court ouvre la page, pour qui débute. Une coche verte dit ce qui fonctionne dans ce terminal d'entraînement. Le manuel s'ouvre en grand, se fait défiler, se fouille avec `/` et se ferme avec `q`, aussi depuis un téléphone. Dans nano, Ctrl+G ouvre l'aide ; dans vim, `:help` ou F1. Les textes sont les nôtres : les manuels officiels ont leurs licences, nous donnons le lien.
+
+**L'impact :** les listes d'options viennent des vrais programmes et un test les compare. Un agent a fait les exercices de ces commandes en s'aidant des manuels, dans les trois systèmes. Il a trouvé un piège sérieux : `vim -R`, qui promet la lecture seule, enregistrait quand même. Une option que ce terminal ne joue pas est désormais refusée, au lieu d'être ignorée en silence. Reste à faire : les autres commandes, qui gardent leur aide courte.
+
 ## 🔑 25 décembre 2026 — Mot de passe oublié
 
 *Comptes · sécurité · français et anglais*

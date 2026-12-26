@@ -89,7 +89,7 @@ export default {
     },
     {
       title: ['SANS FICHIER', 'WITHOUT A FILE'],
-      text: [['Sans nom de fichier, `grep` lit ce qui vient du pipe : `history | grep photos`.', 'Without a file name, `grep` reads what comes from the pipe: `history | grep photos`.']],
+      text: [['Sans nom de fichier, `grep` lit ce qui vient du pipe : `history | grep photos`. Avec `-r`, elle cherche dans le dossier où vous êtes.', 'Without a file name, `grep` reads what comes from the pipe: `history | grep photos`. With `-r`, it searches the folder you are in.']],
     },
   ],
   status: [['0', 'au moins une ligne est trouvée', 'at least one line is found'], ['1', 'aucune ligne : ce n\'est pas une erreur', 'no line: this is not an error'], ['2', 'une erreur, comme un fichier absent (sur macOS, tout nombre plus grand que 1)', 'an error, such as a missing file (on macOS, any number above 1)']],

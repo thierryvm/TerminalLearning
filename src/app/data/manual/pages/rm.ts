@@ -5,8 +5,8 @@ export default {
   name: 'rm',
   title: ['efface des fichiers et des dossiers', 'deletes files and folders'],
   brief: [
-    '`rm` efface pour de bon : pas de corbeille, pas de retour en arrière. Relisez toujours la ligne avant Entrée. Un dossier et tout son contenu demandent `-r`. Avec `-i`, elle demande avant chaque fichier : un bon réflexe pour débuter, surtout avec `*`.',
-    '`rm` deletes for good: no recycle bin, no way back. Always read the line again before Enter. A folder and all its content need `-r`. With `-i`, it asks before each file: a good reflex when starting out, above all with `*`.',
+    '`rm` efface pour de bon : pas de corbeille, pas de retour en arrière. Relisez toujours la ligne avant Entrée. Un dossier et tout son contenu demandent `-r`. Avec `-i`, elle demande avant chaque fichier : un bon réflexe pour débuter, surtout avec `*`. Ce terminal d\'entraînement, lui, ne pose pas la question : il supprime.',
+    '`rm` deletes for good: no recycle bin, no way back. Always read the line again before Enter. A folder and all its content need `-r`. With `-i`, it asks before each file: a good reflex when starting out, above all with `*`. This training terminal does not ask: it deletes.',
   ],
   examples: [
     ['rm vieux.txt', 'efface le fichier', 'deletes the file'],

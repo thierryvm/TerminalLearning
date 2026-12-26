@@ -14,6 +14,7 @@ import { EDITOR_HELP, manualNames, manualsWanted } from '@/app/data/manual/index
 import { loadManuals } from '@/app/data/manual/loader';
 import { setManualLanguage } from '@/app/data/manual/store';
 import type { Block } from '@/app/data/manual/types';
+import { replayLesson } from '@/lib/verify/replayExercise';
 import { createInitialState, processCommand, type TerminalEnv } from '@/app/data/terminalEngine';
 
 const run = (line: string, env: TerminalEnv = 'linux') => processCommand(createInitialState(env), line, env);
@@ -96,6 +97,58 @@ describe('in the engine', () => {
   });
 });
 
+/** What the « student » agent and the reviewers met on 26 December 2026. */
+describe('promises kept', () => {
+  it('never saves a file opened read-only: the option is refused', () => {
+    for (const line of ['vim -R Documents/notes.txt ⌨x:wq<CR>', 'vim -M Documents/notes.txt ⌨x:wq<CR>', 'nano -v Documents/notes.txt ⌨x<^O><CR><^X>']) {
+      const before = createInitialState('linux');
+      const r = processCommand(before, line, 'linux');
+      expect(r.lines[0].text, line).toMatch(/n'est pas simulée/);
+      expect(r.newState.root, line).toEqual(before.root);
+    }
+    expect(run("vim -c '-1d' Documents/notes.txt").editor).toBeDefined();
+    expect(run('nano +3 Documents/notes.txt').editor).toBeDefined();
+  });
+
+  it('does not accept a date it cannot write', () => {
+    expect(said("touch -d '2020-01-01' a.txt")).toMatch(/-d de touch n'est pas simulée/);
+  });
+
+  it('searches every word of a list, and a quoted comma as itself', () => {
+    const files = processCommand(createInitialState('windows'), "Set-Content a.txt 'pass=1','user=2','x,y','z'", 'windows').newState;
+    const find = (line: string) => processCommand(files, line, 'windows').lines.map((l) => l.text);
+    expect(find('Select-String -Pattern pass,user a.txt')).toEqual(['a.txt:1:pass=1', 'a.txt:2:user=2']);
+    expect(find("Select-String 'pass', 'user' a.txt")).toHaveLength(2);
+    expect(find('Get-Content a.txt | Select-String pass,user')).toEqual(['pass=1', 'user=2']);
+    expect(find('Select-String "x,y" a.txt')).toEqual(['a.txt:3:x,y']);
+    expect(find('Select-String "pass,user" a.txt')).toEqual([]);
+  });
+
+  it('answers --help for the commands without a full manual, instead of an error that sends back to it', () => {
+    for (const cmd of ['chmod', 'tee', 'sort', 'wc', 'find']) {
+      expect(run(`${cmd} --help`).status, cmd).toBe(0);
+      expect(said(`${cmd} --help`), cmd).toMatch(new RegExp(`^${cmd.toUpperCase()} — `));
+    }
+    expect(said('echo x | grep --help')).toMatch(/--ignore-case/);
+    expect(said('man wc | cat')).toBe(said('man wc'));
+  });
+
+  it('reads the section of man, and fails when it shows nothing', () => {
+    expect(opened('man -- ls')).toEqual(['ls(1)']);
+    expect(run('man 5 passwd').status).toBe(1);
+    expect(run('man -k mot').status).toBe(1);
+  });
+
+  it('keeps a space between a command and what it does in the list of help', () => {
+    for (const env of ['linux', 'macos', 'windows'] as const) for (const l of run('help', env).lines) if (/^ {2}\S/.test(l.text) && !/^ {2}.*#/.test(l.text)) expect(l.text).toMatch(/\S {2,}\S|^ {2}\S+$/);
+  });
+
+  it('does not count « ls --help » as listing a folder', () => {
+    const passes = (commands: string[]) => replayLesson({ lessonKey: 'navigation/ls', env: 'linux', commands }).ok;
+    expect([passes(['ls --help']), passes(['ls'])]).toEqual([false, true]);
+  });
+});
+
 describe('inside an editor', () => {
   const disk = { open: (_: unknown, name: string) => ({ status: 'new' as const, text: '', writable: true, mine: true, fullPath: name }), save: (state: ReturnType<typeof createInitialState>) => ({ state }) };
   const after = (kind: EditorKind, keys: string) => play(openEditor(kind, { name: 'a.txt' }, createInitialState(), disk), decodeKeys(keys));
@@ -152,7 +205,7 @@ describe('in the terminal of a lesson', () => {
   const type = (line: string) => {
     const input = screen.getByLabelText('Commande terminal');
     fireEvent.change(input, { target: { value: line } });
-    fireEvent.submit(input);
+    fireEvent.submit(input.closest('form')!);
   };
 
   it('reads man, searches, then gives the line back and lets the exercise be judged', async () => {
@@ -170,6 +223,14 @@ describe('in the terminal of a lesson', () => {
     expect(onCommand.mock.calls[0][0]).toBe('man mkdir');
     expect(screen.queryByTestId('manual-reader')).toBeNull();
     expect(screen.getByLabelText('Commande terminal')).toBeInTheDocument();
+  });
+
+  it('finds the help of an editor that an alias opened', async () => {
+    render(<TerminalEmulator />);
+    type('alias n=nano');
+    type('n a.txt');
+    fireEvent.keyDown(await screen.findByLabelText(/nano/i), { key: 'F1' });
+    expect((await screen.findByTestId('manual-reader')).textContent).toMatch(/Ctrl\+O/);
   });
 
   it('can be left with a button', async () => {

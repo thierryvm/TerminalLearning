@@ -23,7 +23,7 @@ export default {
     InputObject: ['Le texte où chercher ; d\'habitude, il arrive par le pipe.', 'The text to search; usually, it comes through the pipe.'],
     SimpleMatch: ['Cherche le texte tel quel, sans signes spéciaux.', 'Searches the text as it is, without special signs.'],
     CaseSensitive: ['Distingue majuscules et minuscules.', 'Tells capitals and small letters apart.'],
-    Quiet: ['Répond seulement `True` ou `False`.', 'Only answers `True` or `False`.'],
+    Quiet: ['Répond seulement `True` si le texte est trouvé ; sinon `False`, ou rien après un pipe.', 'Only answers `True` if the text is found; otherwise `False`, or nothing after a pipe.'],
     List: ['S\'arrête à la première ligne trouvée de chaque fichier.', 'Stops at the first line found in each file.'],
     Raw: ['Donne la ligne seule, sans nom de fichier ni numéro.', 'Gives the line alone, without file name or number.'],
     NoEmphasis: ['Ne met pas en valeur le texte trouvé.', 'Does not highlight the text found.'],

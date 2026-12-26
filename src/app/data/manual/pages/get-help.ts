@@ -17,7 +17,7 @@ export default {
   facts: CMDLET_FACTS['Get-Help'],
   parameters: {
     Name: ['La commande dont on veut l\'aide. Jokers permis : `*service*`. Marche aussi avec les sujets `about_...`.', 'The command you want help with. Wildcards allowed: `*service*`. Also works with the `about_...` topics.'],
-    Path: ['Cherche l\'aide dans ce dossier.', 'Looks for the help in this folder.'],
+    Path: ['Montre l\'aide propre à cet emplacement, comme `Cert:` : certaines commandes y changent.', 'Shows the help specific to this location, such as `Cert:`: some commands work differently there.'],
     Category: ['Ne cherche que cette sorte d\'aide : `Cmdlet`, `Function`, `Alias`, `HelpFile`...', 'Only looks for this kind of help: `Cmdlet`, `Function`, `Alias`, `HelpFile`...'],
     Detailed: ['Ajoute l\'explication des paramètres et les exemples.', 'Adds the explanation of the parameters and the examples.'],
     Full: ['Montre tout, avec les détails techniques de chaque paramètre.', 'Shows everything, with the technical details of each parameter.'],
