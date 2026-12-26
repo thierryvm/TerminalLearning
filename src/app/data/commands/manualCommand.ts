@@ -8,7 +8,7 @@ import { HEADINGS } from '../manual/headings';
 import { manualId } from '../manual/index';
 import { cmdletPage, toLines, unixHelp, unixPage, type HelpView } from '../manual/layout';
 import { manualLanguage, manualOf } from '../manual/store';
-import type { ManualPage } from '../manual/types';
+import type { ManualLanguage, ManualPage } from '../manual/types';
 import { isLike } from './psAliases';
 import { parsePsArgs, type PsCmdlet } from './psParams';
 import type { OutputLine, TerminalEnv } from './types';
@@ -21,15 +21,28 @@ const answer = (page: ManualPage, onScreen: boolean): ManualAnswer =>
   onScreen ? { lines: [], status: 0, page } : { lines: out(toLines(page.blocks, false)), status: 0 };
 
 /** The page `man` was asked for: `man ls`, `man 1 ls`, `man -- ls`. The section, when it is not one for commands. */
-export function manTarget(args: string[]): { name?: string; section?: string } {
-  const words = args[0] === '--' ? args.slice(1) : args;
-  if (!/^[1-9]$/.test(words[0] ?? '') || words.length < 2) return { name: words[0] };
-  return { name: words[1], ...(/^[18]$/.test(words[0]) ? {} : { section: words[0] }) };
+export function manTarget(args: string[], env: TerminalEnv): { name?: string; section?: string; language?: ManualLanguage } {
+  const { rest, language } = env === 'linux' ? manLocale(args) : { rest: args, language: undefined };
+  const words = rest[0] === '--' ? rest.slice(1) : rest;
+  const chosen = language ? { language } : {};
+  if (!/^[1-9]$/.test(words[0] ?? '') || words.length < 2) return { name: words[0], ...chosen };
+  return { name: words[1], ...chosen, ...(/^[18]$/.test(words[0]) ? {} : { section: words[0] }) };
 }
 
-export function openManual(name: string, env: TerminalEnv, onScreen: boolean): ManualAnswer | null {
+/** `man -L fr ls`, which a Mac does not have. A language without translation gives English, as man-db does. */
+function manLocale(args: string[]): { rest: string[]; language?: ManualLanguage } {
+  const end = args.indexOf('--');
+  const at = args.findIndex((a, i) => (end < 0 || i < end) && /^(?:-L|--locale(?:=|$))/.test(a));
+  if (at < 0) return { rest: args };
+  const joined = args[at].replace(/^(?:-L|--locale=?)/, '');
+  const locale = joined || args[at + 1];
+  if (!locale) return { rest: args };
+  return { rest: args.filter((_, i) => i !== at && (joined || i !== at + 1)), language: /^fr(?:$|[_.@])/.test(locale) ? 'fr' : 'en' };
+}
+
+export function openManual(name: string, env: TerminalEnv, onScreen: boolean, language = manualLanguage()): ManualAnswer | null {
   const page = env === 'windows' ? undefined : manualOf(manualId(name, env) ?? '');
-  return page?.kind === 'unix' && env !== 'windows' ? answer(unixPage(page, env, manualLanguage()), onScreen) : null;
+  return page?.kind === 'unix' && env !== 'windows' ? answer(unixPage(page, env, language), onScreen) : null;
 }
 
 /** bash answers `cd --help` itself, with the status of a wrong call; its echo prints the word. */

@@ -6160,12 +6160,12 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
     case 'man': {
       // PowerShell's `man` is another name of its help.
       if (env === 'windows') return runSimpleLine(newState, trimmed.replace(/^man\b/i, args.length ? 'help' : 'Get-Help'), env);
-      const { name, section } = manTarget(args);
+      const { name, section, language } = manTarget(args, env);
       if (!name) return { lines: [{ text: 'man: quelle commande voulez-vous ?', type: 'error' }], newState };
       if (/^-./.test(name)) return { ...notSimulated('man', name), newState, status: 1 };
       if (section) return { lines: [{ text: `man: la section ${section} du manuel n'est pas simulée dans ce terminal d'entraînement, seulement les commandes (section 1).`, type: 'info' }], newState, status: 1 };
       const target = name.toLowerCase();
-      const manual = openManual(target, env, stdoutIsTerminal);
+      const manual = openManual(target, env, stdoutIsTerminal, language);
       if (manual) return readManual(manual, newState);
       const manLines = getCmdHelp(target, env, name);
       // In a pipe, every line is the page, titles included.

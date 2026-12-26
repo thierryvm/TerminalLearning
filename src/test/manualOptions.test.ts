@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import captured from './fixtures/manualOptions.json';
 import { LESSON_SOLUTIONS } from '@/app/data/lessonSolutions';
 import { cmdletPage, keysPage, optionNames, unixPage } from '@/app/data/manual/layout';
 import { EDITOR_HELP, manualNames } from '@/app/data/manual/index';
+import { loadManuals } from '@/app/data/manual/loader';
 import type { CmdletManual, KeysManual, Manual, UnixManual, UnixSystem } from '@/app/data/manual/types';
 import { createInitialState, processCommand, type TerminalEnv, type TerminalState } from '@/app/data/terminalEngine';
 
@@ -83,10 +84,11 @@ it('no example is the answer of an exercise', () => {
 const start = (env: TerminalEnv, lines: string[]): TerminalState =>
   lines.reduce((state, line) => processCommand(state, line, env).newState, createInitialState(env));
 const PLACE = ['mkdir -p d/sub vide', "printf 'foo bar\\n\\n\\n\\tFoo\\nx foo foo\\nb.b\\n' > a.txt", 'echo foo > d/c.log', 'touch d/.h', 'echo foo > mots.txt', 'echo old > z.md'];
-const VALUES: Record<string, string> = { WHEN: 'always', when: 'always', WORD: 'slash', slash: 'slash', MODE: '700', mode: '700', NUM: '1', num: '1', PATTERNS: 'foo', pattern: 'foo', FILE: 'mots.txt', file: 'mots.txt', GLOB: '*.txt' };
+const VALUES: Record<string, string> = { LOCALE: 'en', WHEN: 'always', when: 'always', WORD: 'slash', slash: 'slash', MODE: '700', mode: '700', NUM: '1', num: '1', PATTERNS: 'foo', pattern: 'foo', FILE: 'mots.txt', file: 'mots.txt', GLOB: '*.txt' };
 const LINES: Record<string, (option: string) => string> = {
   ls: (o) => `ls ${o} d`, cat: (o) => `cat ${o} a.txt`, mkdir: (o) => `mkdir ${o} neuf`, touch: (o) => `touch ${o} n.txt`, cp: (o) => `cp ${o} a.txt z.md`, mv: (o) => `mv ${o} a.txt z.md`,
   rm: (o) => `rm ${o} a.txt`, grep: (o) => (/^(?:-[ef]\b|--regexp|--file)/.test(o) ? `grep ${o} a.txt` : `grep ${o} foo a.txt`), cd: (o) => `cd ${o} d`, pwd: (o) => `pwd ${o}`, echo: (o) => `echo ${o} 'a\\tb'`,
+  man: (o) => `man ${o} ls | head -4`,
 };
 /** Marked, though this small folder shows no difference: tried by hand on another one, or the default. */
 const QUIET: Record<string, string> = {
@@ -105,6 +107,8 @@ function calls(page: UnixManual, system: UnixSystem, wanted: (names: string[]) =
 }
 
 describe.each(['linux', 'macos'] as const)('options on %s', (system) => {
+  // `man -L` shows a page: it must be there.
+  beforeAll(() => loadManuals(['ls']));
   const place = start(system, PLACE);
   const result = (line: string) => {
     const r = processCommand(place, line, system);
@@ -113,7 +117,7 @@ describe.each(['linux', 'macos'] as const)('options on %s', (system) => {
   const tested = unix.filter((p) => LINES[p.name]);
 
   it.each(tested.map((p) => [p.name, p] as const))('%s: what is marked ✓ does something', (name, page) => {
-    const plays = page.plays[system].split(' ');
+    const plays = page.plays[system].split(' ').filter(Boolean);
     for (const played of plays) expect(listed(page, system)).toContain(played);
     const quiet = new Set((QUIET[name] ?? '').split(' '));
     const without = result(LINES[name]('')).all;

@@ -52,6 +52,22 @@ describe('in the engine', () => {
     expect(run('man inconnue').status).toBe(16);
   });
 
+  it('opens the manual in the language asked with -L, on Linux only', () => {
+    for (const line of ['man -L en ls | cat', 'man --locale=en_GB.UTF-8 1 ls | cat', 'man ls -Len | cat', 'man -L de ls | cat']) expect(said(line), line).toMatch(/lists the content/i);
+    expect(said('man -L fr_BE.UTF-8 ls | cat')).toBe(said('man ls | cat'));
+    setManualLanguage('en');
+    expect(said('man -L fr ls | cat')).toMatch(/contenu/);
+    expect(said('man -L en ls', 'macos')).toMatch(/pas simulée/);
+  });
+
+  it('tells where French manuals come from, and the package can be installed', () => {
+    expect(said('man man | cat')).toMatch(/apt install manpages-fr/);
+    expect(said('man man | cat', 'macos')).not.toMatch(/manpages-fr/);
+    const after = run('sudo apt install manpages-fr');
+    expect(after.lines.map((l) => l.text).join('\n')).toMatch(/Setting up manpages-fr \(4\.21\.0-2\)/);
+    expect(after.status).toBe(0);
+  });
+
   it('prints every option with --help on Linux, the syntax alone on a Mac', () => {
     expect(said('ls --help')).toMatch(/--group-directories-first/);
     expect(said('cp a b --help')).toMatch(/--recursive/);

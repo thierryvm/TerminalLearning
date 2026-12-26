@@ -74,6 +74,19 @@ export default {
       title: ['DANS LE LECTEUR', 'IN THE READER'],
       text: [['Espace ou f : page suivante. b : page précédente. Flèches ou j, k : une ligne. d, u : une demi-page. g, G : début, fin. `/mot` : chercher, puis n pour le suivant et N pour celui d\'avant. q : quitter.', 'Space or f: next page. b: previous page. Arrows or j, k: one line. d, u: half a page. g, G: start, end. `/word`: search, then n for the next one and N for the one before. q: quit.']],
     },
+    {
+      on: 'linux',
+      title: ['EN FRANÇAIS OU EN ANGLAIS', 'IN ENGLISH OR IN ANOTHER LANGUAGE'],
+      text: [
+        ['Ici, le manuel est écrit pour vous en français. Sur une vraie machine Ubuntu ou Debian, il est en anglais tant que les traductions ne sont pas installées : `sudo apt install manpages-fr`. Il s\'ouvre ensuite en français si votre système est en français, ou avec `man -L fr ls`.', 'On a real Ubuntu or Debian machine, manuals are in English until you install translations: `manpages-fr` for French, `manpages-de` for German. They then open in the language of your system, or in the one you ask for: `man -L fr ls`.'],
+        ['Toutes les pages ne sont pas traduites : ls, cp ou grep le sont, mais touch, git, curl et vim s\'ouvrent en anglais. C\'est normal. Pour vous y habituer, essayez ici `man -L en ls` : le nom des options ne change pas.', 'Not every page is translated: ls, cp or grep are in French, but touch, git, curl and vim open in English. This is normal, and the names of the options never change.'],
+      ],
+    },
+    {
+      on: 'macos',
+      title: ['EN FRANÇAIS OU EN ANGLAIS', 'IN ENGLISH OR IN ANOTHER LANGUAGE'],
+      text: [['Ici, le manuel est écrit pour vous en français. Sur un vrai Mac, les pages d\'Apple sont en anglais. Le nom des options ne change pas.', 'On a real Mac, the pages by Apple are in English.']],
+    },
   ],
   status: [['0', 'le manuel est affiché', 'the manual is shown'], ['16', 'pas de manuel de ce nom (sur macOS, 1)', 'no manual of this name (on macOS, 1)']],
   see: ['ls', 'grep'],
@@ -81,5 +94,5 @@ export default {
     linux: { version: 'man-db 2.12.0', url: 'https://man-db.gitlab.io/man-db/' },
     macos: { version: 'macOS 12', url: 'https://keith.github.io/xcode-man-pages/man.1.html' },
   },
-  plays: { linux: '', macos: '' },
+  plays: { linux: '-L --locale', macos: '' },
 } satisfies UnixManual;
