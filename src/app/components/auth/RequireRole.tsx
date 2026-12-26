@@ -23,7 +23,6 @@ import { useAuth } from '../../context/AuthContext';
 import type { UserRole } from '../../types/database';
 import { useUserRole } from '@/lib/hooks/useUserRole';
 import { setReturnTo } from '@/lib/auth/returnToStorage';
-import { returnSearch } from '@/lib/signUpSource';
 import { AUTH_COPY } from '../../i18n/auth';
 import { useLocale } from '../../i18n/locale';
 import { frenchPath, localizePath } from '../../i18n/paths';
@@ -70,7 +69,7 @@ export function RequireRole({
   const t = AUTH_COPY[locale].guard;
   // Same round trip as RequireAuth: French path in the allowlist, language beside it.
   const handleLogin = () => {
-    setReturnTo(frenchPath(location.pathname) + returnSearch(location.search));
+    setReturnTo(frenchPath(location.pathname) + location.search);
     rememberReturnLanguage(locale);
     navigate(`${localizePath('/', locale)}?login=open`);
   };

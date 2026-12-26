@@ -93,12 +93,5 @@ export function opensFromReel(moduleId: string, lessonId: string, search: string
     && REEL_GROUPS.some((g) => g.tips.some((tip) => tip.moduleId === moduleId && tip.lessonId === lessonId));
 }
 
-/** Any other page carries `?from=reels` only for the counter of sign-ups (lib/signUpSource.ts): drops it there. */
-export function withoutReelMark(path: string): string {
-  const [page, search = ''] = path.split('?');
-  const [, moduleId = '', lessonId = ''] = page.match(/^\/app\/learn\/([^/]+)\/([^/]+)/) ?? [];
-  return search === 'from=reels' && !opensFromReel(moduleId, lessonId, search) ? page : path;
-}
-
 /** The first lesson where a command is typed. */
 export const FIRST_COMMAND = { moduleId: 'navigation', lessonId: 'pwd' } as const;

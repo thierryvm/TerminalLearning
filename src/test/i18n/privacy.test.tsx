@@ -99,7 +99,8 @@ describe('privacy policy in two languages', () => {
   it('gives the same private contact address in both languages', () => {
     const { fr, en } = bothPages();
     const mails = (root: Element) => Array.from(root.querySelectorAll('a[href^="mailto:"]')).map((a) => a.getAttribute('href'));
-    expect(mails(fr)).toEqual(['mailto:thierryvm@hotmail.com']);
+    // Beside the name of the controller, and where the rights are explained.
+    expect(mails(fr)).toEqual(['mailto:thierryvm@hotmail.com', 'mailto:thierryvm@hotmail.com']);
     expect(mails(en)).toEqual(mails(fr));
   });
 

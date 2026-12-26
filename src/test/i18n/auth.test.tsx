@@ -251,11 +251,6 @@ describe('return from GitHub or Google', () => {
     expect(await landed()).toBe('/app/learn/lecture/grep?from=reels');
     expect(countProviderSignUp).toHaveBeenCalledExactlyOnceWith(user, '/app/learn/lecture/grep?from=reels');
     cleanup();
-    // Elsewhere the mark was only for the count: it leaves the address.
-    setReturnTo('/app/profile?from=reels');
-    callback();
-    expect(await landed()).toBe('/app/profile');
-    cleanup();
     countProviderSignUp.mockClear();
     render(<MemoryRouter><SignInReturn linkLanguage="fr" /></MemoryRouter>);
     expect(countProviderSignUp).not.toHaveBeenCalled();

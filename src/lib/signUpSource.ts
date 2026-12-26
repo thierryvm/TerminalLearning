@@ -2,9 +2,11 @@
  * Counting the sign-ups that follow the page of the Instagram tips (/reels):
  * one more in a counter by week (migration 065), never who.
  *
- * Coming from there is remembered in memory, for as long as the site stays open in this tab.
- * Google and GitHub leave the site: the page to come back to then carries
- * `?from=reels`, which also reopens the terminal of the tip (data/reelTips.ts).
+ * Coming from there is remembered in memory, for as long as the site stays open
+ * in this tab, and never written in the browser: the privacy page says that what
+ * is stored there serves the visitor. Google and GitHub leave the site, so only
+ * a sign-up from the lesson of a tip is counted: the address to come back to
+ * holds the `?from=reels` that opens its terminal (data/reelTips.ts).
  */
 import type { User } from '@supabase/supabase-js';
 import { isAnalyticsOff } from '@/app/lib/analyticsOptOut';
@@ -20,11 +22,6 @@ export function rememberReels(): void {
 /** The next learner of this tab did not come from there. */
 export function forgetReels(): void {
   cameFromReels = false;
-}
-
-/** The query of the page to come back to after signing in. */
-export function returnSearch(search: string): string {
-  return search || (cameFromReels && !isAnalyticsOff() ? MARK : '');
 }
 
 function count(): void {

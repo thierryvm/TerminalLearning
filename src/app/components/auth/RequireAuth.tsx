@@ -24,7 +24,6 @@ import { useLocation, useNavigate } from 'react-router';
 
 import { useAuth } from '../../context/AuthContext';
 import { setReturnTo } from '@/lib/auth/returnToStorage';
-import { returnSearch } from '@/lib/signUpSource';
 import { SignedOutState } from './SignedOutState';
 import { AUTH_COPY } from '../../i18n/auth';
 import { useLocale } from '../../i18n/locale';
@@ -59,7 +58,7 @@ export function RequireAuth({ children, fallback, reason }: RequireAuthProps) {
   // The stored path is the French one (the allowlist knows no other); the
   // language travels beside it and AuthCallback puts the two back together.
   const handleLogin = () => {
-    setReturnTo(frenchPath(location.pathname) + returnSearch(location.search));
+    setReturnTo(frenchPath(location.pathname) + location.search);
     rememberReturnLanguage(locale);
     navigate(`${localizePath('/', locale)}?login=open`);
   };

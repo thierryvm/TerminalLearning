@@ -9,7 +9,6 @@ import { MemoryRouter, Routes, Route, useLocation } from 'react-router';
 import { LessonPage } from '../app/components/LessonPage';
 import { FREE_ACCESS_KEY, setFreeAccess, useFreeAccess } from '../app/lib/freeAccess';
 import { getLessonById } from '../app/data/curriculum';
-import { forgetReels, returnSearch } from '../lib/signUpSource';
 
 let unlocked = (id: string) => id === 'navigation';
 
@@ -26,6 +25,8 @@ vi.mock('../app/context/ProgressContext', () => ({
 }));
 vi.mock('../app/context/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('../app/context/EnvironmentContext', () => ({ useEnvironment: () => ({ selectedEnv: 'linux' }) }));
+const rememberReels = vi.hoisted(() => vi.fn());
+vi.mock('../lib/signUpSource', () => ({ rememberReels }));
 vi.mock('../app/hooks/useLessonSEO', () => ({ useLessonSEO: () => undefined }));
 vi.mock('@/lib/hooks/useUserRole', () => ({ useUserRole: () => ({ role: 'student' }) }));
 vi.mock('../app/components/ai/AiTutorPanel', () => ({ AiTutorPanel: () => null, isAiTutorEnabled: () => false }));
@@ -79,11 +80,10 @@ describe('locked lesson preview', () => {
     expect(localStorage.getItem(FREE_ACCESS_KEY)).toBeNull();
     tip.unmount();
     // Counted if the visitor then signs up from another page.
-    expect(returnSearch('')).toBe('?from=reels');
-    forgetReels();
+    expect(rememberReels).toHaveBeenCalledOnce();
     open('/app/learn/lecture/cat?from=reels');
     expect(screen.getByText('Tu lis cette leçon en aperçu.')).toBeInTheDocument();
-    expect(returnSearch('')).toBe('');
+    expect(rememberReels).toHaveBeenCalledOnce();
   });
 
   it('resumes the guided path at the first lesson not done in an open module', () => {

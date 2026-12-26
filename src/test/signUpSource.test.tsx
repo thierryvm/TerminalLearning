@@ -61,38 +61,24 @@ describe('sign-up by e-mail', () => {
     expect(rpc).not.toHaveBeenCalled();
   });
 
-  it('remembers the page of the tips once it is shown', async () => {
+  it('remembers the page of the tips once it is shown, without writing it in the browser', async () => {
     const { ReelTips } = await import('@/app/components/ReelTips');
     render(<MemoryRouter initialEntries={['/reels']}><ReelTips /></MemoryRouter>);
-    expect(source.returnSearch('')).toBe('?from=reels');
+    expect(JSON.stringify([{ ...localStorage }, { ...sessionStorage }])).not.toContain('reels');
+    source.countEmailSignUp(newcomer);
+    await waitFor(() => expect(rpc).toHaveBeenCalledOnce());
+  });
+
+  it('starts afresh for the next learner of the tab, once signed out', async () => {
+    source.rememberReels();
+    source.forgetReels();
+    source.countEmailSignUp(newcomer);
+    await settled();
+    expect(rpc).not.toHaveBeenCalled();
   });
 });
 
 describe('sign-up with Google or GitHub', () => {
-  it('takes the origin along in the page to come back to, and keeps another query as it is', () => {
-    expect(source.returnSearch('')).toBe('');
-    source.rememberReels();
-    expect(source.returnSearch('')).toBe('?from=reels');
-    expect(source.returnSearch('?code=0a1b2c3d4e5f')).toBe('?code=0a1b2c3d4e5f');
-    // Signed out: the next learner of this tab starts afresh.
-    source.forgetReels();
-    expect(source.returnSearch('')).toBe('');
-  });
-
-  it('leaves no mark when the measurement is refused, nor in what waits for a confirmation email', async () => {
-    source.rememberReels();
-    const { setAnalyticsOff } = await import('@/app/lib/analyticsOptOut');
-    setAnalyticsOff(true);
-    expect(source.returnSearch('')).toBe('');
-    const { withoutReelMark } = await import('@/app/data/reelTips');
-    expect(withoutReelMark('/app/profile?from=reels')).toBe('/app/profile');
-    expect(withoutReelMark('/app/learn/navigation/orientation?from=reels')).toBe('/app/learn/navigation/orientation');
-    // The lesson of a tip needs it to open its terminal.
-    for (const path of ['/app/learn/lecture/grep?from=reels', '/app/join?code=0a1b2c3d4e5f', '/app']) {
-      expect(withoutReelMark(path)).toBe(path);
-    }
-  });
-
   it('counts an account born with this sign-in', async () => {
     source.countProviderSignUp(fromGoogle('2026-12-28T10:00:00Z'), '/app/learn/lecture/grep?from=reels');
     await waitFor(() => expect(rpc).toHaveBeenCalledOnce());
