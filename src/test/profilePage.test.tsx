@@ -43,6 +43,7 @@ vi.mock('../app/context/EnvironmentContext', async () => {
     useEnvironment: () => ({
       selectedEnv: 'linux' as const,
       setEnvironment: vi.fn(),
+      lendEnvironment: vi.fn(),
     }),
   };
 });

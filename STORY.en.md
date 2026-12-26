@@ -1004,6 +1004,14 @@ You still have to find those words. Thierry suggested that the site do it: a but
 
 It was barely online when he tried it and sent back a screenshot, with an arrow on the box: "Isn't there an eye missing, to see the password?" There was. At sign-up, we were asking people to type sixteen characters without letting them read those back.
 
+### A machine you have to earn (26 December 2026)
+
+The Linux machine was open, and Thierry tried it on his PC. A download stuck at 23%, a missing manual page, an alarm in the middle of his line. Then, once it had all started, a terminal that was waiting. “I do not know what for.”
+
+The first reflex would have been to add help on the page. The real answer was elsewhere: he had arrived too early. You do not send someone to repair a server before teaching them to read a log. So the path now says when to go, and the outage stays closed until its lessons are done.
+
+That left cheating. “It has to be earned.” So each outage has three versions, drawn at random. The machine had to go through forty repairs, good and bad, before we were sure that it judges fairly. A clever learner will always find the outages in the code of the page. If they can read it, they may have already won.
+
 ### The sentence that was too good (26 December 2026)
 
 “No personal data is collected.” We liked that sentence. Thierry asked for solid texts, and suggested checking them with Publiable, a tool of Thierry's own making. The tool answered that a site always receives the IP address of its visitors.

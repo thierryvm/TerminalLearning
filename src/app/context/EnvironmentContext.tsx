@@ -11,6 +11,8 @@ interface EnvironmentContextValue {
   selectedEnv: SelectedEnvironment;
   /** Change the active environment. Persists immediately. */
   setEnvironment: (env: SelectedEnvironment) => void;
+  /** Show another environment for a while, or `null` to go back to the chosen one. Never saved. */
+  lendEnvironment: (env: SelectedEnvironment | null) => void;
 }
 
 // ─── Storage ──────────────────────────────────────────────────────────────────
@@ -56,18 +58,23 @@ const EnvironmentContext = createContext<EnvironmentContextValue | null>(null);
  */
 export function EnvironmentProvider({ children }: { children: ReactNode }) {
   const [selectedEnv, setSelectedEnvState] = useState<SelectedEnvironment>(loadEnvironment);
+  const [lent, setLent] = useState<SelectedEnvironment | null>(null);
 
   const setEnvironment = useCallback((env: SelectedEnvironment) => {
     if (!isValidEnv(env)) return; // Guard against invalid values
     // Wrap the cascade re-render (Landing 610 lines + TerminalPreview + Sidebar
     // consumers) in a transition so the click handler returns immediately.
     // Measured: drops INP from ~515ms to ~10ms on CPU 4x throttling. (THI-90)
-    startTransition(() => setSelectedEnvState(env));
+    startTransition(() => {
+      setSelectedEnvState(env);
+      setLent(null);
+    });
     saveEnvironment(env); // localStorage write stays synchronous — cheap & must persist before next interaction
   }, []);
+  const lendEnvironment = useCallback((env: SelectedEnvironment | null) => startTransition(() => setLent(env)), []);
 
   return (
-    <EnvironmentContext.Provider value={{ selectedEnv, setEnvironment }}>
+    <EnvironmentContext.Provider value={{ selectedEnv: lent ?? selectedEnv, setEnvironment, lendEnvironment }}>
       {children}
     </EnvironmentContext.Provider>
   );

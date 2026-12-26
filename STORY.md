@@ -1004,6 +1004,14 @@ Encore faut-il les trouver, ces mots. Thierry a proposé que le site s'en charge
 
 À peine en ligne, il l'a essayé et a renvoyé une capture, avec une flèche sur la case : « Il manquerait pas un œil pour voir le mot de passe ? » Si, il manquait. À l'inscription, on demandait de taper seize caractères sans laisser les relire.
 
+### Une machine qui se mérite (26 décembre 2026)
+
+La machine Linux était ouverte, et Thierry l'a essayée sur son PC. Téléchargement bloqué à 23 %, page de manuel absente, message d'alarme en plein milieu de sa ligne. Puis, une fois tout démarré, un terminal qui attendait. « Je ne sais pas quoi. »
+
+Le premier réflexe aurait été d'ajouter de l'aide sur la page. La vraie réponse était ailleurs : il était arrivé trop tôt. On n'envoie pas quelqu'un réparer un serveur avant de lui avoir appris à lire un journal. Alors le parcours dit maintenant quand y aller, et la panne reste fermée tant que ses leçons ne sont pas faites.
+
+Restait la triche. « Ça doit se mériter. » Chaque panne a donc trois versions, tirées au hasard. La machine a dû en réparer quarante, bien ou mal, pour qu'on soit sûrs qu'elle juge juste. Un élève malin trouvera toujours les pannes dans le code de la page. S'il sait le lire, il a peut-être déjà gagné.
+
 ### La phrase trop belle (26 décembre 2026)
 
 « Aucune donnée personnelle n'est collectée. » On aimait bien cette phrase. Thierry a demandé des textes solides, et proposé de les contrôler avec Publiable, un outil de sa création. L'outil a répondu qu'un site reçoit toujours l'adresse IP de ses visiteurs.
