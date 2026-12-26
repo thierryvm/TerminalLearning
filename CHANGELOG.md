@@ -5,6 +5,18 @@
 
 ---
 
+## 🚨 26 décembre 2026 — Mon PC est piraté, je fais quoi ?
+
+*Sécurité réseau · nouvelle mission · 135 leçons · français et anglais*
+
+**Le défi :** l'application apprenait à attaquer, à lire les traces, à fermer les portes. Mais pas quoi faire le jour où la souris bouge toute seule. C'est pourtant là qu'on perd ses photos, ses comptes et son sang-froid.
+
+**La décision :** une mission joue la scène sur Linux, macOS et Windows, dans l'ordre conseillé par les autorités : couper le réseau sans éteindre, noter l'intrus et l'heure, l'arrêter, mettre la preuve de côté, sauver ses données sur une clé USB. La théorie dit le reste, qui se fait hors du terminal : prévenir la banque et la police depuis un autre appareil, changer ses mots de passe, réinstaller. Elle termine les parcours Cybersécurité et Hacking éthique : ici la victime, là l'attaquant.
+
+**L'impact :** le terminal sait maintenant couper et rallumer le réseau (`nmcli`, `networksetup`, `Disable-NetAdapter`), et plus rien ne sort une fois coupé. Il lit aussi une clé USB, `E:` compris. La page Référence passe à 110 commandes.
+
+**La limite :** la leçon le dit clairement, le terminal ne prouve pas qu'un PC est redevenu propre. Seule une réinstallation le remet à neuf.
+
 ## ✉️ 26 décembre 2026 — Des e-mails à notre nom
 
 *Comptes · français et anglais*

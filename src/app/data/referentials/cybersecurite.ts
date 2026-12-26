@@ -33,9 +33,10 @@ export const CYBERSECURITE: CareerReferential = {
       id: 'isoler-un-processus-suspect',
       level: 'operationnel',
       statement: 'Repérer un processus inattendu, noter son numéro (et son compte sous Linux et macOS), puis l’arrêter.',
-      lessons: ['processus/ps', 'processus/kill'],
-      commands: ['ps', 'kill'],
+      lessons: ['processus/ps', 'processus/kill', 'securite-reseau/pc-pirate'],
+      commands: ['ps', 'kill', 'nmcli'],
       objectives: [{ framework: 'lpi-101', id: '103.5' }],
+      practice: 'Sur une machine attaquée, on coupe d’abord le réseau : l’intrus ne peut plus réagir pendant qu’on le cherche.',
     },
     {
       id: 'filtrer-un-journal',
@@ -133,7 +134,7 @@ export const CYBERSECURITE: CareerReferential = {
   ],
   beyond: [
     'Le réseau : TCP/IP, ports, protocoles et lecture d’une capture avec Wireshark',
-    'Les outils de détection (SIEM) et la réponse à incident',
+    'Les outils de détection (SIEM) et la réponse à incident dans une entreprise',
     'Les postes et domaines Windows : journaux d’événements, Active Directory',
   ],
 };

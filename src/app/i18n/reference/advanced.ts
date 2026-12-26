@@ -210,6 +210,22 @@ export const reseau: CategoryEn = {
         'Creates a Windows rule that blocks the inbound connections on port 8080.',
       ],
     },
+    nmcli: {
+      summary: 'Cut the network of your machine, or turn it back on',
+      errors: [
+        'Cutting the network of a remote server: you lose control, and someone has to turn it back on at the machine itself.',
+        'Turning the Wi-Fi off and forgetting the cable: the machine is still connected. nmcli networking off cuts both.',
+        'Thinking it is enough after a break-in: the intruder is still in the machine, waiting for the network to come back.',
+      ],
+      examples: [
+        'Each network card, with its state: connected, disconnected or unmanaged.',
+        'Cuts everything, Wi-Fi and cable. With on, everything comes back.',
+        'The name of each card is on the Device line. The Wi-Fi is often en0.',
+        'Turns the Wi-Fi off. With on, it comes back. A cable is unplugged by hand.',
+        'Each network card, with its name and its state: Up when it is on.',
+        'Turns this card off, after a confirmation. Enable-NetAdapter turns it back on. It needs an administrator window.',
+      ],
+    },
     ss: {
       summary: 'See the open ports and the current connections',
       errors: [

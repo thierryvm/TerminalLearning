@@ -1,0 +1,16 @@
+# Mission « Mon PC est piraté, je fais quoi ? »
+
+> Décision du 26 décembre 2026. Origine : Thierry demande si une leçon apprend à réagir quand on est piraté. Il n'y en avait pas.
+
+- **Pas de troisième parcours.** La mission est la dernière leçon du module Sécurité réseau (`securite-reseau/pc-pirate`). Elle sert aux deux parcours existants, Cybersécurité et Hacking éthique : la défense et l'attaque se répondent.
+- **L'ordre vient des autorités**, lues le 26 décembre 2026 : Centre pour la Cybersécurité Belgique et Safeonweb, 17Cyber (France), NCSC (Royaume-Uni). Couper le réseau, ne pas éteindre, noter, arrêter, sauver ses données, prévenir, réinstaller.
+- **Défense seulement.** L'intrus est un outil d'aide à distance inventé. La leçon n'explique pas comment en installer un.
+- **Ce que le terminal ne peut pas faire est écrit** : il ne prouve pas qu'un PC est propre. La réinstallation reste la seule remise à neuf sûre. Au travail, on coupe le réseau et on appelle le service informatique, rien d'autre.
+- **La preuve se déplace, elle ne se supprime pas.** Un élève qui efface le fichier de l'intrus doit recommencer.
+- **Moteur** (`src/app/data/commands/networkSwitch.ts`) : `nmcli`, `ip link set`, `networksetup`, `Disable-NetAdapter`. Une fois coupé, plus rien ne sort : `ping`, `curl`, `ssh` et les noms de domaine répondent comme sur une vraie machine hors ligne. Les sorties Linux sont des captures (Ubuntu 24.04). Celles de macOS et de Windows suivent leur documentation : aucune machine de ces systèmes n'était à portée.
+- **Clé USB** : `/media/user/…`, `/Volumes/…` ou `E:`.
+- **Limites** : pas de `Get-CimInstance Win32_StartupCommand` ni de registre, pas d'analyse antivirus simulée. `ip link set` ne coupe qu'une carte.
+
+## Proposé pour la suite
+
+La même affaire jouée des deux côtés : l'élève du Hacking éthique entre dans une machine fictive avec l'accord de son propriétaire, puis celui de la Cybersécurité retrouve ses traces, minute par minute, sur la même machine. À décider avec Thierry.

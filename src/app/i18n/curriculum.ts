@@ -244,6 +244,7 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
       'empreinte-serveur': { title: 'The fingerprint of a server — Is it really the one?' },
       'pare-feu': { title: 'The firewall — Closed by default' },
       'mission-reseau': { title: 'Mission — The audit of the bookshop' },
+      'pc-pirate': { title: 'Mission — My PC has been hacked, what do I do?' },
     },
   },
 };
