@@ -988,6 +988,14 @@ So we set up the real sign-in server in a corner, to read our own emails. The li
 
 So we count them, without noting who or what. And as Thierry does not read error traces, the page speaks to him in French. The jargon stays behind a “Copy for Claude” button.
 
+### Signing up live (26 December 2026)
+
+The emails were ready, tested on a real server. They still had to be tried for good. Thierry opened a private window, and created an account like a stranger.
+
+The email arrived within a second. Everything else got stuck: his birth date to be found in a 2026 calendar, a password refused for no reason, then the window closing while he was erasing it. “I have to start all over again.” Three defects, on the screen everyone goes through first, and that our tests filled in without ever making a mistake.
+
+We fixed them all in the same go. The password rule led to a real discussion: without a required symbol, is it still solid? Yes, if it is long. Four random words are worth more than a short twisted one that ends up written on a piece of paper.
+
 ---
 
 ## Open epilogue
@@ -1003,4 +1011,4 @@ This journal will keep being written as long as the project keeps being built. T
 ---
 
 *Terminal Learning is an open source project, built by volunteers in Belgium.*
-*Last updated: 25 December 2026.*
+*Last updated: 26 December 2026.*

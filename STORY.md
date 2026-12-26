@@ -988,6 +988,14 @@ Alors on a installé le vrai serveur de connexion dans un coin, pour lire nos pr
 
 On les compte donc, sans noter qui ni quoi. Et comme Thierry ne lit pas les traces d'erreur, la page lui parle en français. Le jargon, lui, tient derrière un bouton « Copier pour Claude ».
 
+### L'inscription en direct (26 décembre 2026)
+
+Les e-mails étaient prêts, testés sur un vrai serveur. Il restait à les essayer pour de bon. Thierry a ouvert une fenêtre privée, et créé un compte comme un inconnu.
+
+L'e-mail est arrivé en une seconde. C'est tout le reste qui a coincé : sa date de naissance à chercher dans un calendrier de 2026, un mot de passe refusé sans raison, puis la fenêtre qui se ferme pendant qu'il l'efface. « Je dois tout recommencer. » Trois défauts, sur l'écran que tout le monde traverse en premier, et que nos tests remplissaient sans jamais se tromper.
+
+On a tout corrigé dans la foulée. La règle du mot de passe a donné lieu à une vraie discussion : sans symbole obligatoire, est-ce encore solide ? Oui, si c'est long. Quatre mots au hasard valent mieux qu'un petit mot tordu qu'on finit par écrire sur un papier.
+
 ---
 
 ## Épilogue ouvert
@@ -1003,4 +1011,4 @@ Ce journal continuera d'être écrit tant que le projet continue d'être constru
 ---
 
 *Terminal Learning est un projet open source, construit bénévolement en Belgique.*
-*Dernière mise à jour : 25 décembre 2026.*
+*Dernière mise à jour : 26 décembre 2026.*

@@ -5,6 +5,16 @@
 
 ---
 
+## 🔑 26 December 2026 — Signing up without losing your temper
+
+*Accounts · computer and phone · French and English*
+
+**The challenge:** we created an account live, with a real email. The birth date opened on a 2026 calendar, to be wound back month by month. The site asked for 8 characters, then refused the password without saying it needed 16. And selecting that password with the mouse closed the window.
+
+**The decision:** the date is typed in three boxes, day, month, year. The password rule is shown before you type: 16 characters, with or without symbols, and a tip, four random words. Obvious sequences are refused, even long ones. The window no longer closes by accident, and a sign shows that it is on its way when the computer is slow.
+
+**The impact:** the email that confirms a new password arrives in French then in English. It says what to do if it was not you.
+
 ## ✉️ 26 December 2026 — Emails in our own name
 
 *Accounts · French and English*
