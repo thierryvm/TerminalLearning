@@ -133,6 +133,16 @@ describe('signup path', () => {
     expect(mockSignUp).toHaveBeenCalledWith(expect.objectContaining({ password: shown.textContent }));
   });
 
+  it('does not carry a suggested password over to sign-in, where nobody could read it', async () => {
+    renderModal();
+    goToSignup();
+    answerGate(ADULT_DOB);
+    fireEvent.click(await screen.findByRole('button', { name: /propose-moi/i }));
+    expect(screen.getByPlaceholderText(/mot de passe/i)).not.toHaveValue('');
+    fireEvent.click(screen.getByRole('button', { name: /^se connecter$/i }));
+    expect(screen.getByPlaceholderText(/mot de passe/i)).toHaveValue('');
+  });
+
   it('refuses the account under 13 and never reaches the form', async () => {
     renderModal();
     goToSignup();

@@ -53,6 +53,7 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const pressedOutside = useRef(false);
+  const suggestedRef = useRef('');
   const locale = useLocale();
   const { login: t, reset, password: newPassword, errors } = AUTH_COPY[locale];
   const title = { login: t.titleLogin, signup: t.titleSignup, reset: reset.title }[mode];
@@ -108,6 +109,8 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
   const switchMode = (next: Mode) => {
     setSuccess(false);
     setError(null);
+    // Suggested for a new account, it could no longer be read on the way back.
+    if (password === suggestedRef.current) setPassword('');
     setMode(next);
 
     if (next !== 'signup') {
@@ -120,6 +123,7 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
   };
 
   const fillPassword = (suggested: string) => {
+    suggestedRef.current = suggested;
     setPassword(suggested);
     setError(null);
   };

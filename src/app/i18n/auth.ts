@@ -65,9 +65,10 @@ export interface AuthCopy {
     copied: string;
     copyRefused: string;
     hide: string;
-    hideLabel: string;
+    show: string;
     keep: string;
     filled: string;
+    replaced: string;
   };
   failedLink: {
     title: string;
@@ -194,10 +195,11 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       copyLabel: 'Copier le mot de passe',
       copied: 'Copié',
       copyRefused: 'Ton navigateur refuse la copie. Sélectionne les mots, puis copie-les.',
-      hide: 'Masquer',
-      hideLabel: 'Masquer le mot de passe proposé',
+      hide: 'Cacher les mots',
+      show: 'Revoir les mots',
       keep: 'Il est déjà dans la case. Avant de continuer, note-le sans accents et avec ses tirets, ou garde-le dans un gestionnaire de mots de passe. Sur un ordinateur partagé, ne le copie pas : note-le.',
       filled: 'Un mot de passe est proposé. Il est dans la case, et écrit juste en dessous.',
+      replaced: 'Un autre mot de passe a pris la place du précédent, dans la case et en dessous.',
     },
     failedLink: {
       title: 'Ce lien n’est plus valable',
@@ -323,10 +325,11 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       copyLabel: 'Copy the password',
       copied: 'Copied',
       copyRefused: 'Your browser does not allow the copy. Select the words, then copy them.',
-      hide: 'Hide',
-      hideLabel: 'Hide the suggested password',
+      hide: 'Hide the words',
+      show: 'Show the words',
       keep: 'It is already in the box. Before you go on, write it down with its hyphens, or keep it in a password manager. On a shared computer, do not copy it: write it down.',
       filled: 'A password is suggested. It is in the box, and written just below.',
+      replaced: 'Another password has taken the place of the previous one, in the box and below.',
     },
     failedLink: {
       title: 'This link is no longer valid',

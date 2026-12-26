@@ -52,14 +52,38 @@ describe('the suggested password', () => {
     expect(button(T.ask)).toBeInTheDocument();
   });
 
-  it('can be hidden from the people around, and stays in the field', () => {
+  it('can be hidden from the people around, then read again', () => {
     render(<Field />);
     press(T.ask);
     const password = field().value;
-    press(T.hideLabel);
+    press(T.hide);
     expect(screen.queryByText(password)).not.toBeInTheDocument();
     expect(field().value).toBe(password);
-    expect(button(T.ask)).toHaveFocus();
+    press(T.show);
+    expect(screen.getByText(password)).toBeInTheDocument();
+  });
+
+  it('announces each replacement', () => {
+    render(<Field />);
+    press(T.ask);
+    press(T.anotherLabel);
+    expect(status()).toHaveTextContent(T.replaced);
+    const said = status().firstChild;
+    press(T.anotherLabel);
+    expect(status().firstChild).not.toBe(said);
+  });
+
+  it('does not say copied when another one took its place meanwhile', async () => {
+    let allow = () => {};
+    const writeText = vi.fn(() => new Promise<void>((resolve) => { allow = resolve; }));
+    vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+    render(<Field />);
+    press(T.ask);
+    press(T.copyLabel);
+    press(T.anotherLabel);
+    await act(async () => allow());
+    expect(status()).not.toHaveTextContent(T.copied);
+    expect(button(T.copyLabel)).toBeInTheDocument();
   });
 
   it('copies it, without ever announcing the password itself', async () => {
@@ -73,12 +97,15 @@ describe('the suggested password', () => {
     expect(writeText).toHaveBeenCalledWith(field().value);
     expect(status()).toHaveTextContent(T.copied);
     act(() => { vi.advanceTimersByTime(5000); });
-    expect(status()).toBeEmptyDOMElement();
+    expect(status()).toHaveTextContent(/^$/);
   });
 
-  it('says when the browser refuses the copy, and leaves the time to read it', async () => {
+  it.each([
+    ['refuses the copy', { writeText: vi.fn().mockRejectedValue(new Error('denied')) }],
+    ['has no clipboard', undefined],
+  ])('says when the browser %s, and leaves the time to read it', async (_, clipboard) => {
     vi.useFakeTimers();
-    vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText: vi.fn().mockRejectedValue(new Error('denied')) } });
+    vi.stubGlobal('navigator', { ...navigator, clipboard });
     render(<Field />);
     press(T.ask);
     await act(async () => press(T.copyLabel));
