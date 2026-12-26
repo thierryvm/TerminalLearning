@@ -45,6 +45,16 @@ export const SYSTEME_2_EN: ModuleBody['lessons'] = {
       },
       {
         content:
+          '**Test before restarting.** One mistake in a setting, and the service refuses to start again. So many programs can read their settings over without touching anything. The web server `nginx`, for example: `sudo nginx -t`. It answers `test is successful`, or it gives the mistake, the file and, after the colon, the line number: `nginx.conf:12`. Look at the line above too: in these files, a setting ends with a semicolon, and a missing one only shows on the next line. Once the test is good, and only then: `sudo systemctl restart nginx`.',
+        contentByEnv: {
+          macos:
+            '**Test before restarting.** One mistake in a setting, and the service refuses to start again. So many programs can read their settings over without touching anything. The web server `nginx`, for example: `nginx -t`. It answers `test is successful`, or it gives the mistake, the file and, after the colon, the line number: `nginx.conf:12`. Look at the line above too: in these files, a setting ends with a semicolon, and a missing one only shows on the next line. Once the test is good, and only then: `brew services restart nginx`.',
+          windows:
+            '**Test before restarting.** One mistake in a setting, and the service refuses to start again. So many programs can read their settings over without touching anything, and give the file and the line of the mistake. Look for that option in their help before you restart a service: it is the habit that prevents the most outages.',
+        },
+      },
+      {
+        content:
           'An error message talks about line 47? `nano +47 file` opens straight at the right line. And `Ctrl+W` searches for a word: faster than forty-seven arrow presses.',
         contentByEnv: {
           macos: 'A long file? `Ctrl+W` searches for a word, and takes you there: faster than forty-seven arrow presses.',

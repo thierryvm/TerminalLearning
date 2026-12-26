@@ -32,3 +32,25 @@ export function setUpTouch(term: Terminal) {
     last -= lines * line;
   }, { passive: true });
 }
+
+/**
+ * On a phone, an accent chosen with a long press and an emoji arrive as text,
+ * without a key. xterm leaves them out when it speaks to screen readers
+ * (`_inputEvent`, screenReaderMode). They are sent here, unless xterm did it.
+ */
+export function readTouchLetters(term: Terminal) {
+  const box = term.textarea!;
+  let sent = false;
+  term.onData(() => { sent = true; });
+  // On the document, to run before xterm, which sends most keys right there.
+  // 229: a keyboard that composes (Android), xterm compares the text itself.
+  document.addEventListener('keydown', (event) => { sent = event.keyCode === 229; }, true);
+  // It compares only once, in a timer: a letter that comes later is sent here.
+  box.addEventListener('keydown', (event) => { if (event.keyCode === 229) setTimeout(() => { sent = false; }); });
+  box.addEventListener('keyup', () => { sent = false; });
+  box.addEventListener('input', (event) => {
+    const { inputType, data } = event as InputEvent;
+    if (inputType === 'insertText' && data && !sent) term.input(data);
+    sent = false;
+  });
+}
