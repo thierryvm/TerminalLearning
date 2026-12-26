@@ -19,8 +19,19 @@ Douze défauts confirmés et corrigés, plus deux exercices rendus réalistes (`
 - `netstat` : dit dans la théorie des ports, sans le présenter comme un détecteur de piratage. Simulé sous Windows seulement ; sous Linux (absent d'office) et macOS, le terminal renvoie vers `ss` ou `lsof`.
 - L'exercice « programme qui parle vers l'extérieur » est traité avec la mission anti-piratage, pas ici.
 
+## Lot 2 : parcours « Cybersécurité » et « Hacking éthique »
+
+Leçons sous Linux, Windows et macOS (celles dont le texte diffère de Linux), épreuves sous Linux. Aucun élève bloqué.
+
+- `Set-ExecutionPolicy` sans `-Scope` est refusé, comme sur un PC sans droits d'administrateur (message repris de PowerShell 7, pas rejoué sur un vrai Windows).
+- Durcissement SSH : pas d'étape de rechargement ajoutée (macOS et Windows n'en ont pas besoin) ; le message de fin le dit sous Linux.
+- Le site des épreuves de hacking reste `boulangerie.example`, désormais annoncé comme le site d'essai du client, compris dans l'autorisation.
+- `redis`, `redis-ser` et `redis-server` sont acceptés : `lsof` coupe le nom.
+
 ## Reste
 
-- Lot 2 : parcours « Hacking éthique » et « Cybersécurité » en entier, épreuves comprises, avec la mission anti-piratage.
+- Les épreuves sous Windows et macOS, et les leçons macOS dont le texte est identique à Linux.
+- « Connexions » et « Force brute » (Windows) racontent la même intrusion de deux façons (bureau à distance, puis SSH) : les journaux sont à redessiner.
+- Le journal de l'épreuve cybersécurité niveau 3 n'a aucune ligne « invalid user » : un script qui lit la 11e colonne passe.
 - Ensuite le reste de l'application, sous Linux, Windows et macOS. macOS est simulé : rien n'est vérifié sur un vrai Mac.
 - `tasklist /FI` ignore son filtre dans le simulateur.

@@ -15,6 +15,8 @@
 
 **L'impact :** un débutant sait où taper, et ce que le cours conseille fonctionne. Restent à passer au même crible les autres modules, et macOS, qui est simulé : nous n'avons pas de vrai Mac.
 
+**Puis les parcours cybersécurité et hacking éthique :** le même élève les a suivis, épreuves comprises sous Linux. Il n'a jamais été bloqué, mais a trouvé des exercices qui félicitaient à tort et des messages qui ne disaient pas vrai. Sont corrigés : la phrase sans guillemets qui réussissait sous Windows, la politique d'exécution acceptée sans droits d'administrateur, `git rm --cached` demandé à l'épreuve sans être enseigné, le site fouillé qui n'était pas dans l'autorisation, et le durcissement SSH qui ne disait pas qu'il reste à l'appliquer.
+
 ## 📖 26 décembre 2026 — Le manuel, en entier
 
 *Terminal · débutants · Linux, macOS et Windows · français et anglais*

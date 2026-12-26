@@ -2455,6 +2455,9 @@ export const curriculum: Module[] = [
             type: 'text',
             content:
               'Par défaut, les commandes affichent leur résultat dans le terminal. Vous pouvez rediriger cette sortie vers un fichier avec `>` (écraser) ou `>>` (ajouter).',
+            contentByEnv: {
+              windows: 'Par défaut, les commandes affichent leur résultat dans le terminal. Vous pouvez rediriger cette sortie vers un fichier avec `>` (écraser) ou `>>` (ajouter).\n\nAvec `Write-Output`, mettez une phrase entre guillemets : sans eux, chaque mot part sur sa propre ligne.',
+            },
           },
           {
             type: 'code',
@@ -2604,6 +2607,9 @@ export const curriculum: Module[] = [
             type: 'warning',
             content:
               'Ne redirigez pas `2>/dev/null` systématiquement pour "éviter les messages d\'erreur". Vous masquez des problèmes réels. Utilisez-le uniquement pour les erreurs que vous avez analysées et décidé d\'ignorer.',
+            contentByEnv: {
+              windows: 'Ne redirigez pas `2>$null` systématiquement pour "éviter les messages d\'erreur". Vous masquez des problèmes réels. Utilisez-le uniquement pour les erreurs que vous avez analysées et décidé d\'ignorer.',
+            },
           },
         ],
         exercise: {
@@ -3473,10 +3479,10 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Générer une paire de clés ED25519 (recommandé)\n# À chaque question, Entrée accepte la valeur proposée\n$ ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\nEnter file in which to save the key (/home/user/.ssh/id_ed25519):\nEnter passphrase for "/home/user/.ssh/id_ed25519" (empty for no passphrase):\nEnter same passphrase again:\nYour identification has been saved in /home/user/.ssh/id_ed25519\nYour public key has been saved in /home/user/.ssh/id_ed25519.pub\n…\n\n# Copier la clé publique sur un serveur\n$ ssh-copy-id user@serveur.example.com',
+            content: '# Générer une paire de clés ED25519 (recommandé)\n# À chaque question, Entrée accepte la valeur proposée\n# La passphrase est un mot de passe qui protège la clé : rien ne s\'affiche pendant la frappe\n$ ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\nEnter file in which to save the key (/home/user/.ssh/id_ed25519):\nEnter passphrase for "/home/user/.ssh/id_ed25519" (empty for no passphrase):\nEnter same passphrase again:\nYour identification has been saved in /home/user/.ssh/id_ed25519\nYour public key has been saved in /home/user/.ssh/id_ed25519.pub\n…\n\n# Copier la clé publique sur un serveur\n$ ssh-copy-id user@serveur.example.com',
             contentByEnv: {
-              macos: '# Générer une paire de clés ED25519 (recommandé)\n# À chaque question, Entrée accepte la valeur proposée\n$ ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\nEnter file in which to save the key (/Users/user/.ssh/id_ed25519):\nEnter passphrase for "/Users/user/.ssh/id_ed25519" (empty for no passphrase):\nEnter same passphrase again:\nYour identification has been saved in /Users/user/.ssh/id_ed25519\nYour public key has been saved in /Users/user/.ssh/id_ed25519.pub\n…\n\n# Copier la clé publique sur un serveur\n$ ssh-copy-id user@serveur.example.com',
-              windows: '# Générer une paire de clés ED25519 (recommandé)\n# À chaque question, Entrée accepte la valeur proposée\nPS> ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\n…\n\n# ssh-copy-id n\'existe pas sous Windows : envoyez la clé publique avec ssh\nPS> Get-Content $env:USERPROFILE\\.ssh\\id_ed25519.pub | ssh user@serveur.example.com "cat >> ~/.ssh/authorized_keys"',
+              macos: '# Générer une paire de clés ED25519 (recommandé)\n# À chaque question, Entrée accepte la valeur proposée\n# La passphrase est un mot de passe qui protège la clé : rien ne s\'affiche pendant la frappe\n$ ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\nEnter file in which to save the key (/Users/user/.ssh/id_ed25519):\nEnter passphrase for "/Users/user/.ssh/id_ed25519" (empty for no passphrase):\nEnter same passphrase again:\nYour identification has been saved in /Users/user/.ssh/id_ed25519\nYour public key has been saved in /Users/user/.ssh/id_ed25519.pub\n…\n\n# Copier la clé publique sur un serveur\n$ ssh-copy-id user@serveur.example.com',
+              windows: '# Générer une paire de clés ED25519 (recommandé)\n# À chaque question, Entrée accepte la valeur proposée\n# La passphrase est un mot de passe qui protège la clé : rien ne s\'affiche pendant la frappe\nPS> ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\n…\n\n# ssh-copy-id n\'existe pas sous Windows : envoyez la clé publique avec ssh\nPS> Get-Content $env:USERPROFILE\\.ssh\\id_ed25519.pub | ssh user@serveur.example.com "cat >> ~/.ssh/authorized_keys"',
             },
             label: 'Générer des clés SSH',
           },
@@ -3823,7 +3829,7 @@ export const curriculum: Module[] = [
           },
           {
             type: 'warning',
-            content: 'Un `.gitignore` ajouté après que des fichiers ont déjà été commités ne les supprime PAS de l\'historique. Pour supprimer des secrets déjà commités, utilisez `git filter-repo` ou contactez GitHub Support — et considérez les secrets compromis.',
+            content: 'Un `.gitignore` ajouté après que des fichiers ont déjà été commités ne les supprime PAS de l\'historique. Et si Git suit déjà un fichier, le `.gitignore` n\'y change rien : `git rm --cached config.ini` arrête de le suivre sans l\'effacer du disque, puis enregistrez ce changement avec un commit. Pour supprimer des secrets déjà commités, utilisez `git filter-repo` ou contactez GitHub Support — et considérez les secrets compromis.',
           },
           {
             type: 'tip',

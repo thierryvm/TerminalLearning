@@ -986,6 +986,8 @@ On a donc demandé à un élève de ne rien savoir. C'est impossible à une IA, 
 
 Puis Thierry a ajouté que chaque exercice devait ressembler à la vraie vie. Personne ne liste un dossier pour le plaisir de taper deux lettres. On le fait avant de l'envoyer à quelqu'un.
 
+L'élève est ensuite parti du côté des métiers : la cybersécurité, le hacking éthique. Il a réussi partout. Et à l'épreuve de hacking, on lui donnait une autorisation pour un client, puis on l'envoyait fouiller le site d'un autre. La première règle du métier, enfreinte par l'exercice qui l'enseigne.
+
 ---
 
 ## Épilogue ouvert

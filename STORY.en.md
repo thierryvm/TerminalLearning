@@ -986,6 +986,8 @@ So we asked a student to know nothing. An AI cannot do that, it does not forget.
 
 Then Thierry added that every exercise had to look like real life. Nobody lists a folder for the pleasure of typing two letters. You do it before sending it to someone.
 
+The student then went on to the job paths: cybersecurity, ethical hacking. It passed everywhere. And in the hacking exam, it was given an authorisation for one client, then sent to search the site of another. The first rule of the trade, broken by the exercise that teaches it.
+
 ---
 
 ## Open epilogue

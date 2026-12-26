@@ -4459,9 +4459,9 @@ const CMD_HELP: Record<string, CmdHelp> = {
   },
   kill: {
     synopsis: 'kill PID',
-    description: 'Envoie un signal à un processus (par défaut SIGTERM).',
+    description: 'Arrête un processus à partir de son numéro.',
     examples: {
-      linux: ['kill 2048', 'kill -9 2048  (SIGKILL)'],
+      linux: ['kill 2048  (SIGTERM)', 'kill -9 2048  (SIGKILL)'],
       macos: ['kill 2048', 'kill -9 2048'],
       windows: ['Stop-Process -Id 2048', 'Stop-Process -Name node'],
     },
@@ -4618,10 +4618,10 @@ const CMD_HELP: Record<string, CmdHelp> = {
     },
   },
   ufw: {
-    synopsis: 'ufw status | allow 8080',
+    synopsis: 'ufw status | allow 8080 | enable | disable',
     description: 'Le pare-feu d\'Ubuntu : choisit les ports visibles de l\'extérieur.',
     examples: {
-      linux: ['sudo ufw status', 'sudo ufw allow 8080/tcp'],
+      linux: ['sudo ufw status', 'sudo ufw allow 8080/tcp', 'sudo ufw enable'],
     },
   },
   ping: {

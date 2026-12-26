@@ -186,8 +186,8 @@ export const hackingLevel2 = defineExam<Scenario>({
       (s) => `Drapeau 6 : le client croit que ${s.encoded.file} est chiffré. Il est seulement encodé.`,
       (s) => `Flag 6: the client believes ${s.encoded.file} is encrypted. It is only encoded.`),
     capture('web', 'interroger-un-service-web',
-      () => `Drapeau 7 : le site http://${SITE_HOST} demande aux moteurs de recherche de ne pas regarder une adresse. Va la voir.`,
-      () => `Flag 7: the site http://${SITE_HOST} asks search engines not to look at one address. Go and see it.`),
+      () => `Drapeau 7 : le site d’essai du client, http://${SITE_HOST}, compris dans l’autorisation, demande aux moteurs de recherche de ne pas regarder une adresse. Va la voir.`,
+      () => `Flag 7: the client’s test site, http://${SITE_HOST}, covered by the authorisation, asks search engines not to look at one address. Go and see it.`),
     {
       id: 'fermer',
       competency: 'reperer-droits-dangereux',

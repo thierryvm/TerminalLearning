@@ -221,7 +221,7 @@ export const validateBackground: ValidateFn = (cmd, env) => {
 export const validateRedirectionSortie: ValidateFn = (cmd, env) => {
     const c = cmd.trim();
     // Not Write-Host: it writes to the host, so `>` leaves bonjour.txt empty.
-    if (env === 'windows') return /^(write-output|echo)\s+["']?Bonjour le monde!?["']?\s*>\s*bonjour\.txt$/i.test(c);
+    if (env === 'windows') return /^(write-output|echo)\s+(["'])Bonjour le monde!?\2\s*>\s*bonjour\.txt$/i.test(c);
     return /^echo\s+["']?Bonjour le monde!?["']?\s+>\s+bonjour\.txt$/.test(c);
   };
 

@@ -15,6 +15,8 @@
 
 **The impact:** a beginner knows where to type, and what the course advises works. The other modules still have to go through the same sieve, and so does macOS, which is simulated: we have no real Mac.
 
+**Then the cybersecurity and ethical hacking paths:** the same student followed them, exams included on Linux. It was never stuck, but found exercises that praised a wrong result and messages that did not tell the truth. Fixed: the sentence without quotes that passed on Windows, the execution policy accepted without administrator rights, `git rm --cached` required by an exam without being taught, the searched site that was not in the authorisation, and the SSH hardening that did not say it still has to be applied.
+
 ## 📖 26 December 2026 — The manual, in full
 
 *Terminal · beginners · Linux, macOS and Windows · French and English*

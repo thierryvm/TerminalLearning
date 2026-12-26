@@ -177,10 +177,9 @@ const portsExposes: Lesson = {
         hint: 'Une option de `ss` nomme les programmes, à condition d\'avoir les droits d\'administrateur.',
         hintByEnv: { macos: 'Le nom est dans la première colonne de votre liste.', windows: 'Relevez le numéro du programme (`OwningProcess`, ou `PID`), puis demandez le nom de ce processus.' },
         // macOS cuts the name to nine letters, as lsof does.
-        check: (ctx) => portKept(ctx) && /\bredis-ser/i.test(finding(ctx)),
+        check: (ctx) => portKept(ctx) && /\bredis(-ser(ver)?)?\b/i.test(finding(ctx)),
         warn: (ctx) => {
           if (!portKept(ctx)) return pasted(finding(ctx)) ? PASTED : WIPED;
-          if (/redis/i.test(finding(ctx))) return 'C\'est bien lui. Écrivez le nom du programme en entier, comme le système l\'affiche.';
           return ctx.env === 'linux' && /\bss\b.*-\w*p/.test(ctx.command) && !/sudo/.test(ctx.command) ? 'Le nom manque : ce programme appartient à un autre compte. Il faut les droits d\'administrateur.' : undefined;
         },
       },

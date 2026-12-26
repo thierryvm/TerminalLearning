@@ -11,6 +11,9 @@ export const REDIRECTION_EN: ModuleBody = {
         {
           content:
             'By default, commands display their result in the terminal. You can redirect this output to a file with `>` (overwrite) or `>>` (append).',
+          contentByEnv: {
+            windows: 'By default, commands display their result in the terminal. You can redirect this output to a file with `>` (overwrite) or `>>` (append).\n\nWith `Write-Output`, put a sentence between quotes: without them, each word goes on its own line.',
+          },
         },
         {
           content: '$ echo "Bonjour" > salutation.txt\n$ cat salutation.txt\nBonjour',
@@ -143,6 +146,9 @@ export const REDIRECTION_EN: ModuleBody = {
         {
           content:
             'Do not add `2>/dev/null` as a matter of course to "avoid error messages". You would be hiding real problems. Use it only for errors that you have analysed and decided to ignore.',
+          contentByEnv: {
+            windows: 'Do not add `2>$null` as a matter of course to "avoid error messages". You would be hiding real problems. Use it only for errors that you have analysed and decided to ignore.',
+          },
         },
       ],
       exercise: {
