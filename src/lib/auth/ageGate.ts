@@ -76,7 +76,7 @@ export interface AgeVerdict {
 }
 
 /**
- * Parse a `YYYY-MM-DD` string (the native `<input type="date">` value) into
+ * Parse a `YYYY-MM-DD` string (put together by AgeGateStep from its three boxes) into
  * calendar parts, WITHOUT going through `new Date(string)`.
  *
  * `new Date('2013-05-04')` is parsed as UTC midnight, then read back in local
@@ -140,7 +140,7 @@ function toIsoDate(date: Date): string {
 }
 
 /**
- * Turn a raw `<input type="date">` value into the gate verdict.
+ * Turn a `YYYY-MM-DD` value into the gate verdict.
  *
  * A date in the future, or one that fails `parseBirthDate`, is treated as
  * **not allowed** with no `eligibleAt` — the caller shows a "check your date"
