@@ -27,5 +27,5 @@ Thierry, 26 décembre : rester proche du terrain. Vérifié sur Ubuntu 24.04 ave
 
 ## Limites
 
-- `rm -i` ne pose pas la question : il supprime, et le manuel comme le terminal le disent.
+- `rm -i` pose la question pour des fichiers (corrigé après l'audit « élève débutant »). Avec `-r`, dans un script ou un enchaînement, il supprime sans demander, et le terminal le dit.
 - Changer de leçon pendant la lecture d'un manuel abandonne la ligne tapée.

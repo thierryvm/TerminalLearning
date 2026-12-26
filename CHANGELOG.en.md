@@ -5,6 +5,16 @@
 
 ---
 
+## 🎒 26 December 2026 — The student who knew nothing
+
+*Lessons · terminal · beginners · Linux, macOS and Windows · French and English*
+
+**The challenge:** our own tests always pass, because they already know the answers. A student reads the lesson, tries, gets it wrong. The first lesson did not say where to type, the terminal announced commands it did not know, and `rm -i` deleted without asking its question.
+
+**The decision:** an AI played the beginner on the first three modules, on Linux and Windows: it had to quote the sentence of the course that justified each command. Its runs, replayed with the gestures of a student, showed twelve flaws. They are fixed: `rm -i` and `Remove-Item -Confirm` ask, `whatis`, `apropos` and `Get-Command` answer, exploring during a mission no longer counts as a mistake. Two exercises sounded false: you now check a colleague's folder before sending it on, and you look for an option in the manual because the disk is filling up. The lesson on ports also explains `netstat`, seen in videos, and what it does not prove.
+
+**The impact:** a beginner knows where to type, and what the course advises works. The other modules still have to go through the same sieve, and so does macOS, which is simulated: we have no real Mac.
+
 ## 📖 26 December 2026 — The manual, in full
 
 *Terminal · beginners · Linux, macOS and Windows · French and English*
