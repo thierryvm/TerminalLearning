@@ -49,8 +49,16 @@ function goToSignup() {
   fireEvent.click(screen.getByRole('button', { name: /^créer un compte$/i }));
 }
 
+/** `YYYY-MM-DD`, typed in the three boxes. */
+function typeBirthDate(dob: string) {
+  const [year = '', month = '', day = ''] = dob.split('-');
+  fireEvent.change(screen.getByLabelText('Jour'), { target: { value: day } });
+  fireEvent.change(screen.getByLabelText('Mois'), { target: { value: month } });
+  fireEvent.change(screen.getByLabelText('Année'), { target: { value: year } });
+}
+
 function answerGate(dob: string) {
-  fireEvent.change(screen.getByLabelText(/date de naissance/i), { target: { value: dob } });
+  typeBirthDate(dob);
   fireEvent.click(screen.getByRole('button', { name: /^continuer$/i }));
 }
 
@@ -65,8 +73,16 @@ describe('signup path', () => {
     renderModal();
     goToSignup();
 
-    expect(screen.getByLabelText(/date de naissance/i)).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: /date de naissance/i })).toBeInTheDocument();
     expect(screen.queryByPlaceholderText(/email/i)).not.toBeInTheDocument();
+  });
+
+  it('takes a day and a month typed with one digit, and digits only', async () => {
+    renderModal();
+    goToSignup();
+    answerGate('1990-5-2x');
+
+    await waitFor(() => expect(screen.getByPlaceholderText(/email/i)).toBeInTheDocument());
   });
 
   it('asks for a date without hinting at the threshold', () => {
@@ -85,7 +101,7 @@ describe('signup path', () => {
     answerGate(ADULT_DOB);
 
     await waitFor(() => expect(screen.getByPlaceholderText(/email/i)).toBeInTheDocument());
-    expect(screen.queryByLabelText(/date de naissance/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: /date de naissance/i })).not.toBeInTheDocument();
   });
 
   it('carries the declaration into signUp so the server can stamp it', async () => {
@@ -95,7 +111,7 @@ describe('signup path', () => {
 
     await waitFor(() => expect(screen.getByPlaceholderText(/email/i)).toBeInTheDocument());
     fireEvent.change(screen.getByPlaceholderText(/email/i), { target: { value: 'user@test.com' } });
-    fireEvent.change(screen.getByPlaceholderText(/mot de passe/i), { target: { value: 'password123' } });
+    fireEvent.change(screen.getByPlaceholderText(/mot de passe/i), { target: { value: 'girafe nuage tasse velo' } });
     fireEvent.click(screen.getByRole('button', { name: /créer le compte/i }));
 
     await waitFor(() => expect(mockSignUp).toHaveBeenCalledOnce());
@@ -114,7 +130,7 @@ describe('signup path', () => {
     await waitFor(() => expect(screen.getByPlaceholderText(/email/i)).toBeInTheDocument());
     const send = () => {
       fireEvent.change(screen.getByPlaceholderText(/email/i), { target: { value: 'user@test.com' } });
-      fireEvent.change(screen.getByPlaceholderText(/mot de passe/i), { target: { value: 'password123' } });
+      fireEvent.change(screen.getByPlaceholderText(/mot de passe/i), { target: { value: 'quatre mots au hasard' } });
       fireEvent.click(screen.getByRole('button', { name: /créer le compte/i }));
     };
     send();
@@ -122,6 +138,31 @@ describe('signup path', () => {
     expect(countEmailSignUp).not.toHaveBeenCalled();
     send();
     await waitFor(() => expect(countEmailSignUp).toHaveBeenCalledExactlyOnceWith(user));
+  });
+
+  it('creates the account with the password it suggested, and suggests none to sign in', async () => {
+    renderModal();
+    expect(screen.queryByRole('button', { name: /propose-moi/i })).not.toBeInTheDocument();
+    goToSignup();
+    answerGate(ADULT_DOB);
+
+    fireEvent.change(await screen.findByPlaceholderText(/email/i), { target: { value: 'user@test.com' } });
+    fireEvent.click(screen.getByRole('button', { name: /propose-moi/i }));
+    const shown = await screen.findByText(/^[a-z]+(-[a-z]+){4}$/);
+    fireEvent.click(screen.getByRole('button', { name: /créer le compte/i }));
+
+    await waitFor(() => expect(mockSignUp).toHaveBeenCalledOnce());
+    expect(mockSignUp).toHaveBeenCalledWith(expect.objectContaining({ password: shown.textContent }));
+  });
+
+  it('does not carry a suggested password over to sign-in, where nobody could read it', async () => {
+    renderModal();
+    goToSignup();
+    answerGate(ADULT_DOB);
+    fireEvent.click(await screen.findByRole('button', { name: /propose-moi/i }));
+    expect(screen.getByPlaceholderText(/mot de passe/i)).not.toHaveValue('');
+    fireEvent.click(screen.getByRole('button', { name: /^se connecter$/i }));
+    expect(screen.getByPlaceholderText(/mot de passe/i)).toHaveValue('');
   });
 
   it('refuses the account under 13 and never reaches the form', async () => {
@@ -137,19 +178,11 @@ describe('signup path', () => {
   it('never turns an unusable date into a block or a pass', async () => {
     renderModal();
     goToSignup();
-    // The two runtimes disagree about how far an unusable value travels, so
-    // this asserts the outcome both share rather than the message only one
-    // shows. jsdom enforces `required`/`max` and swallows the submit; real
-    // Chrome (verified on the production build, 19/08/2026) runs the handler
-    // with an empty value and renders "Cette date ne semble pas valide" — the
-    // "ask again" branch is genuinely reachable, not dead code. An impossible
-    // day (30 February) never arrives either way: the date input refuses it.
-    // What must hold everywhere is that none of these opens the form or writes
-    // a verdict. The branch's own logic is covered in ageGate.test.ts.
-    for (const unusable of ['', `${new Date().getFullYear() + 3}-01-01`]) {
+    // Empty, in the future, a day that does not exist, a year in two digits.
+    for (const unusable of ['', `${new Date().getFullYear() + 3}-01-01`, '1990-02-30', '90-05-20']) {
       answerGate(unusable);
 
-      expect(screen.getByLabelText(/date de naissance/i)).toBeInTheDocument();
+      expect(screen.getByRole('group', { name: /date de naissance/i })).toBeInTheDocument();
       expect(screen.queryByPlaceholderText(/email/i)).not.toBeInTheDocument();
       expect(localStorage.getItem('tl.age.blocked_until')).toBeNull();
       expect(sessionStorage.getItem('tl.age.verified')).toBeNull();
@@ -165,7 +198,7 @@ describe('closing the modal', () => {
       </MemoryRouter>,
     );
     goToSignup();
-    expect(screen.getByLabelText(/date de naissance/i)).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: /date de naissance/i })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /fermer/i }));
     view.rerender(
@@ -184,7 +217,7 @@ describe('closing the modal', () => {
     // dismissed — i.e. the creation form, unguarded.
     expect(screen.queryByPlaceholderText(/email/i)).toBeInTheDocument();
     goToSignup();
-    expect(screen.getByLabelText(/date de naissance/i)).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: /date de naissance/i })).toBeInTheDocument();
   });
 });
 
@@ -193,7 +226,7 @@ describe('OAuth path — an account-creation surface even in login mode', () => 
     renderModal();
     fireEvent.click(screen.getByRole('button', { name: /continuer avec github/i }));
 
-    expect(screen.getByLabelText(/date de naissance/i)).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: /date de naissance/i })).toBeInTheDocument();
     expect(mockSignInWithOAuth).not.toHaveBeenCalled();
   });
 
@@ -223,7 +256,7 @@ describe('OAuth path — an account-creation surface even in login mode', () => 
     fireEvent.click(screen.getByRole('button', { name: /continuer avec github/i }));
 
     await waitFor(() => expect(mockSignInWithOAuth).toHaveBeenCalledOnce());
-    expect(screen.queryByLabelText(/date de naissance/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: /date de naissance/i })).not.toBeInTheDocument();
   });
 
   it('still refuses a device blocked in an earlier tab', async () => {
@@ -233,7 +266,7 @@ describe('OAuth path — an account-creation surface even in login mode', () => 
 
     // Straight to the refusal — a blocked visitor does not get to answer again.
     await waitFor(() => expect(screen.getByRole('button', { name: /continuer sans compte/i })).toBeInTheDocument());
-    expect(screen.queryByLabelText(/date de naissance/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: /date de naissance/i })).not.toBeInTheDocument();
     expect(mockSignInWithOAuth).not.toHaveBeenCalled();
   });
 });
@@ -242,7 +275,7 @@ describe('email login — deliberately ungated', () => {
   it('signs in an existing account without asking for a date of birth', async () => {
     renderModal();
 
-    expect(screen.queryByLabelText(/date de naissance/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: /date de naissance/i })).not.toBeInTheDocument();
     fireEvent.change(screen.getByPlaceholderText(/email/i), { target: { value: 'user@test.com' } });
     fireEvent.change(screen.getByPlaceholderText(/mot de passe/i), { target: { value: 'password123' } });
     fireEvent.click(screen.getByRole('button', { name: /^se connecter$/i }));
@@ -285,14 +318,13 @@ describe('age gate accessibility (ui-auditor H1)', () => {
   it('announces an unusable date and ties the message to the field', () => {
     renderModal();
     goToSignup();
-    const field = screen.getByLabelText(/date de naissance/i);
-    // A date in the future is "not usable", not a refusal. Submit the form
-    // directly: jsdom would otherwise stop at the native `max` constraint.
-    fireEvent.change(field, { target: { value: '2999-01-01' } });
-    fireEvent.submit(field.closest('form')!);
+    const field = screen.getByLabelText('Année');
+    // A date in the future is "not usable", not a refusal.
+    answerGate('2999-01-01');
     const alert = screen.getByRole('alert');
     expect(alert).toHaveTextContent(/date ne semble pas valide/i);
     expect(field).toHaveAttribute('aria-invalid', 'true');
     expect(field.getAttribute('aria-describedby')).toContain(alert.id);
+    expect(field).toHaveFocus();
   });
 });
