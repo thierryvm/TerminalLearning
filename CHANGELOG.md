@@ -18,6 +18,16 @@
 - Le terminal suit : un dossier sans `x` refuse tout ce qu'il contient, `umask` existe, et un fichier Windows reçoit les droits donnés à son dossier. Résultats relevés dans un vrai bash et sur un vrai Windows 11.
 - Sous Windows, `icacls` se comporte comme le vrai : un dossier personnel est fermé aux autres comptes, `/grant` ajoute sans jamais enlever, `/deny` refuse. L'exercice de la clé SSH se termine par une réparation, plus par un simple constat.
 
+## 👁️ 26 décembre 2026 — Un œil pour relire son mot de passe
+
+*Comptes · connexion, inscription et nouveau mot de passe*
+
+**Le défi :** seize caractères cachés derrière des points, c'est facile à rater. En essayant l'inscription, Thierry a cherché l'œil, et il n'y en avait pas.
+
+**La décision :** le même œil dans les trois cases. Il montre ou cache aussi les mots proposés, et se referme pendant l'envoi, pour que le navigateur ne garde pas le mot de passe parmi les réponses ordinaires.
+
+**L'impact :** on vérifie avant d'envoyer, au lieu de deviner après un refus.
+
 ## 🎲 26 décembre 2026 — La panne change à chaque démarrage
 
 *La machine · français et anglais*

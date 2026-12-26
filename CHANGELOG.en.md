@@ -18,6 +18,16 @@
 - The terminal follows: a folder without `x` refuses everything it contains, `umask` exists, and a Windows file receives the rights given to its folder. Results read in a real bash and on a real Windows 11.
 - On Windows, `icacls` behaves like the real one: a personal folder is closed to the other accounts, `/grant` adds without ever taking away, `/deny` refuses. The exercise on the SSH key now ends with a repair, no longer with a mere observation.
 
+## 👁️ 26 December 2026 — An eye to read your password back
+
+*Accounts · signing in, signing up and choosing a new password*
+
+**The challenge:** sixteen characters hidden behind dots are easy to get wrong. While trying the sign-up, Thierry looked for the eye, and there was none.
+
+**The decision:** the same eye in all three boxes. It also shows or hides the suggested words, and closes while the form is being sent, so that the browser does not keep the password among ordinary answers.
+
+**The impact:** you check before sending, instead of guessing after a refusal.
+
 ## 🎲 26 December 2026 — The outage changes at each start
 
 *The machine · French and English*
