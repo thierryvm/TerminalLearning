@@ -1018,6 +1018,12 @@ Restait la triche. « Ça doit se mériter. » Chaque panne a donc trois version
 
 Il avait raison contre nous. On a corrigé la phrase, et retiré de l'accueil le badge « Conforme RGPD » : on peut dire ce qu'on fait, pas se donner la note.
 
+### Le texte qui disparaissait (26 décembre 2026)
+
+« On a tellement rajouté de contenu que je me pose la question de sa qualité ressentie. » Thierry n'avait pas de chiffre, juste un doute. J'ai simulé un téléphone lent et regardé une leçon s'ouvrir. Le texte arrivait, puis s'effaçait pendant cinq secondes derrière un rond qui tourne, puis revenait, en haut de la page.
+
+On envoyait le bon texte tout de suite, et on l'enlevait pour mieux le préparer. Maintenant il reste. L'accueil, lui, ne télécharge plus les 134 leçons pour dire qu'il y en a 134.
+
 ---
 
 ## Épilogue ouvert

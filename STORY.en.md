@@ -1018,6 +1018,12 @@ That left cheating. “It has to be earned.” So each outage has three versions
 
 It was right and we were wrong. We corrected the sentence, and took the “GDPR Compliant” badge off the home page: we can say what we do, not give ourselves the grade.
 
+### The text that disappeared (26 December 2026)
+
+“We have added so much content that I wonder how good it still feels.” Thierry had no figure, just a doubt. I simulated a slow phone and watched a lesson open. The text arrived, then vanished for five seconds behind a spinning circle, then came back, at the top of the page.
+
+We were sending the right text at once, and taking it away to prepare it better. Now it stays. As for the home page, it no longer downloads the 134 lessons to say that there are 134 of them.
+
 ---
 
 ## Open epilogue
