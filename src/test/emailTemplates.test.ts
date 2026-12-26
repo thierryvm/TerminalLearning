@@ -4,6 +4,7 @@ import recovery from '~/supabase/email-templates/recovery.html?raw';
 import passwordChanged from '~/supabase/email-templates/password_changed.html?raw';
 import accountChanged from '~/supabase/email-templates/account_changed.html?raw';
 import { AUTH_COPY } from '@/app/i18n/auth';
+import { SUPPORT_COPY } from '@/app/i18n/support';
 
 /** The emails Supabase sends in our name: supabase/email-templates/README.md. */
 describe.each([
@@ -31,18 +32,17 @@ describe.each([
 });
 
 describe.each([
-  ['password_changed', passwordChanged],
-  ['account_changed', accountChanged],
-])('the %s alert', (_name, html) => {
+  ['password_changed', passwordChanged, (locale: 'fr' | 'en') => [AUTH_COPY[locale].login.signIn, AUTH_COPY[locale].login.forgotPassword]],
+  // A new password does not remove a Google or GitHub sign-in: it must not promise so.
+  ['account_changed', accountChanged, (locale: 'fr' | 'en') => [SUPPORT_COPY[locale].title]],
+])('the %s alert', (_name, html, buttons) => {
   const page = new DOMParser().parseFromString(html, 'text/html');
 
   it('says what to do in French, then in English, with the words of the site', () => {
     const parts = [...page.querySelectorAll('td[lang]')];
     expect(parts.map((part) => part.getAttribute('lang'))).toEqual(['fr', 'en']);
     for (const part of parts) {
-      const { login } = AUTH_COPY[part.getAttribute('lang') as 'fr' | 'en'];
-      expect(part.textContent).toContain(login.signIn);
-      expect(part.textContent).toContain(login.forgotPassword);
+      for (const button of buttons(part.getAttribute('lang') as 'fr' | 'en')) expect(part.textContent).toContain(button);
     }
   });
 

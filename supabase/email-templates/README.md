@@ -53,7 +53,7 @@ Supabase → Authentication → Emails → SMTP Settings. Its built-in sender is
 - Authentication → Multi-Factor: enrolment off while the site does not offer it. Someone who got into an account could otherwise lock its owner out with a second factor.
 - Authentication → Rate Limits, verifications: a school shares one IP address, so at least 50 per 5 minutes.
 - Authentication → Sign In / Providers → Email: OTP expiration 1800 seconds (30 minutes). On a shared computer, a link opened and not used stays in the browser's history until it expires.
-- Same page: minimum password length 16, no required characters. Length protects better than a mix, and four random words are easy to remember. The site says the same number (`MIN_PASSWORD_LENGTH` in `src/lib/auth/authMessages.ts`) and refuses long but obvious ones (`aaaa…`): change both together. Supabase alone would take those.
+- Same page: minimum password length 16, no required characters. Length protects better than a mix, and four random words are easy to remember. The site says the same number (`MIN_PASSWORD_LENGTH` in `src/lib/auth/authMessages.ts`) and refuses long but obvious ones (`aaaa…`). To lower the number or drop a requirement, change Supabase first, then the site; to ask for more, the site first. Otherwise the site advises a password that the server refuses.
 - Same page: manual linking off, secure email change on.
 - Authentication → URL Configuration: exact addresses only, never a wildcard. A sign-in code sent to an address we do not own gives the account away.
 - In Resend, leave click and open tracking off: tracking rewrites the link and records who opened it.
