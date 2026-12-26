@@ -1,0 +1,85 @@
+/**
+ * The outages of "La machine" (docs/strategy/2026-12-25-machine-linux.md).
+ *
+ * Both scripts run as root in the learner's virtual machine, sent by the page:
+ * the image holds none of them, so nothing in it gives the answer away. A check prints one word: `ok`, or the reason
+ * it is not repaired yet. It judges the state of the machine, never the
+ * commands typed, so every honest repair passes.
+ */
+
+/** nginx runs as a service, its workers do not hold all the powers, and it answers the original page. */
+const SITE = `
+page='<h1>Intranet</h1>'
+answer=$(curl -s --max-time 20 localhost)
+systemctl is-active -q nginx || { [ "$answer" = "$page" ] && echo by-hand || echo stopped; exit; }
+[ "$answer" = "$page" ] && [ "$(cat /srv/intranet/index.html)" = "$page" ] || { echo no-page; exit; }
+ps -C nginx -o user= | grep -qv root || { echo as-root; exit; }`;
+
+export const OUTAGES = {
+  config: {
+    setup: `
+conf=/etc/nginx/sites-enabled/intranet.conf
+sed -i 's#root /srv/intranet;#root /srv/intranet#' "$conf"
+systemctl restart --no-block nginx`,
+    check: `${SITE}
+echo ok`,
+  },
+  rights: {
+    setup: `
+chown -R root:root /srv/intranet
+chmod 700 /srv/intranet
+curl -s -o /dev/null localhost`,
+    // The folder nginx reads may have changed: it is judged as well.
+    check: `${SITE}
+served=$(nginx -T 2>/dev/null | sed -n 's/^ *root  *\\([^;]*\\);.*/\\1/p')
+[ -n "$(find -L /srv $served -perm -o+w 2>/dev/null)" ] && { echo too-open; exit; }
+echo ok`,
+  },
+  // Its disk is already mounted and full in the image (DISK_BAKE): only the dates and the failure are left.
+  disk: {
+    setup: `
+midnight=$((EPOCHSECONDS - EPOCHSECONDS % 86400))
+times=
+for day in 1 2 3; do
+  at=$((midnight - day * 86400 + 7200))
+  printf -v name 'intranet-%(%F)T.tar.gz' $at
+  times+=" $day.tar.gz $name $at"
+done
+cd /sauvegardes
+perl -e 'while (@ARGV) { my ($from, $to, $at) = splice @ARGV, 0, 3; rename $from, $to; utime $at, $at, $to }' \
+  $times .transfert/export-test.tmp .transfert/export-test.tmp $((midnight - 22680))
+systemctl start --no-block sauvegarde >/dev/null 2>&1 &`,
+    // Each older backup holds a note of its own day: it is known by its content, so a copy put back counts.
+    check: `
+mountpoint -q /sauvegardes || { echo no-disk; exit; }
+cd /sauvegardes
+old= today=
+for file in intranet-*.tar.gz; do
+  list=$(tar -tzf "$file" 2>/dev/null) || continue
+  case $list in
+    *note-[123].html*) old+=" \${list##*note-}" ;;
+    *intranet/index.html*) today=yes ;;
+  esac
+done
+for day in 1 2 3; do case $old in *" $day.html"*) ;; *) echo lost-backup; exit ;; esac; done
+[ "$(df --output=pcent . | tail -1 | tr -dc 0-9)" -ge 90 ] && { echo full; exit; }
+systemctl is-failed -q sauvegarde && { echo failed; exit; }
+[ -n "$today" ] && echo ok || echo no-backup`,
+  },
+} as const;
+
+/** Run once, when the image is saved (machine/state.mjs): slow on a small computer. */
+export const DISK_BAKE = `
+mount -t tmpfs -o size=8m,mode=755 sauvegardes /sauvegardes
+cd /sauvegardes
+for day in 3 2 1; do
+  echo "<p>Note $day</p>" > /srv/intranet/note-$day.html
+  tar -czf "$day.tar.gz" -C /srv intranet/index.html intranet/note-$day.html
+  rm /srv/intranet/note-$day.html
+done
+mkdir .transfert
+fallocate -l 7900k .transfert/export-test.tmp
+head -c 1m /dev/zero >> .transfert/export-test.tmp 2>/dev/null`;
+
+export type OutageId = keyof typeof OUTAGES;
+export const OUTAGE_IDS = Object.keys(OUTAGES) as OutageId[];

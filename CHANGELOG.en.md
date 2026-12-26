@@ -5,7 +5,7 @@
 
 ---
 
-## 🩹 25 December 2026 — Failures report themselves
+## 🩹 26 December 2026 — Failures report themselves
 
 *Python · admin panel · privacy · French and English*
 
@@ -13,7 +13,29 @@
 
 **The decision:** the page now counts these failures itself, for everyone, with or without an account. It notes the day, the page, the browser, the system and the type of error. Never who, nor what was typed. The admin panel shows them in plain words: what broke, whether it is serious, where, how many times.
 
-**The impact:** a button copies the technical details, ready to be used for the fix. The same log is ready for the Linux machine that is coming. The privacy page says what is counted. While trying it, we found a first defect: when the download of Python failed, the learner waited 90 seconds before knowing. They are now told at once.
+**The impact:** a button copies the technical details, ready to be used for the fix. The same log is ready for the Linux machine, to be connected next. The privacy page says what is counted. While trying it, we found a first defect: when the download of Python failed, the learner waited 90 seconds before knowing. They are now told at once.
+
+## 🔧 25 December 2026 — Three outages to repair on a real Linux
+
+*The machine · system administration · French and English*
+
+**The challenge:** repairing a server cannot be learned on a simulated terminal. The morning trial had shown that a real Debian could start in a web page. It still had to become an honest exercise.
+
+**The decision:** one page, `/app/machine`, and three outages: a site that no longer starts, access denied to everyone, a backup that fails. The machine is locked inside the page, with no access to the site or the Internet. The check looks at the state of the server, never at the commands typed, and refuses false good ideas such as `chmod 777`. The exercise gives no certificate.
+
+**Before opening:** AIs played the attackers, from the machine and then from its frame. The account, the progress and the tutor stayed out of reach. One sequence of characters could freeze the tab: fixed. The emulator was then moved to a corner with no page, from which it only reaches this site: even hacked, it would not reveal the student's IP address. Downloads of the image are limited per address.
+
+**The impact:** a student on the System admin path repairs a real server from the browser, with no account and nothing to install.
+
+## 🧰 25 December 2026 — Your own Linux, safe to break
+
+*What next · system administration · French and English*
+
+**The challenge:** the simulator teaches the commands, but a job is also learned on a real machine, with real outages.
+
+**The decision:** the "What next" page explains how to create a free virtual machine, with the same commands on Windows, macOS and Linux, then cause a first outage and repair it. SadServers, which offers real servers to troubleshoot, joins the recommended resources.
+
+**The impact:** a student can break everything without touching their computer. And a trial booted a real Debian inside a web page: it became the exercise above.
 
 ## 🔑 25 December 2026 — Forgotten password
 
@@ -41,7 +63,7 @@
 
 **The challenge:** our reels show a command, then the link of the account opened the home page. Someone who came for that command had to look for it themselves among all the modules.
 
-**The decision:** a separate page, `/reels`. At the top, a button to type your first command, without signing up. Below, the tips of the account, sorted by need, and each one opens the lesson that explains it, terminal included, even if its module is still locked. In the terminal, `Ctrl+A` and `Ctrl+E` go to the start and the end of the line, as in bash.
+**The decision:** a separate page, `/reels`. At the top, a button to type your first command, without signing up. Below, the tips of the account, sorted by need (those of January are already there), and each one opens the lesson that explains it, terminal included, even if its module is still locked. In the terminal, `Ctrl+A` and `Ctrl+E` go to the start and the end of the line, as in bash. The link of the Instagram profile lands straight on this page; the home page does not change for other visitors.
 
 **The impact:** from the phone to the right lesson, a single tap. A test checks that every lesson announced exists and does talk about the command of the reel.
 

@@ -1588,7 +1588,7 @@ export const curriculum: Module[] = [
           {
             type: 'info',
             content:
-              'Le premier caractère : `-` = fichier, `d` = répertoire. Ensuite : 3 groupes de 3 caractères pour le propriétaire, le groupe, et les autres. r=lecture, w=écriture, x=exécution.',
+              'Le premier caractère : `-` = fichier, `d` = répertoire. Ensuite : 3 groupes de 3 caractères pour le propriétaire, le groupe, et les autres. r=lecture, w=écriture, x=exécution. Sur un répertoire, `x` permet d\'y entrer.',
             contentByEnv: {
               windows: 'Chaque ligne donne un compte ou un groupe, puis ses droits : `(F)` contrôle total, `(M)` modification, `(RX)` lecture et exécution, `(R)` lecture seule. `(I)` signale un droit hérité du dossier parent.',
             },
