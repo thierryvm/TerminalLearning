@@ -13,6 +13,7 @@ import { consumeReturnLanguage, rememberReturnLanguage } from '../../i18n/return
 import { localizePath } from '../../i18n/paths';
 import { consumeReturnTo } from '../../../lib/auth/returnToStorage';
 import { authMessage, emailSchema, passwordProblem } from '../../../lib/auth/authMessages';
+import { rememberEmailReturn } from '../../../lib/auth/emailReturn';
 
 interface LoginModalProps {
   open: boolean;
@@ -47,6 +48,7 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
   const [gateTarget, setGateTarget] = useState<GateTarget | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const answerRef = useRef<HTMLDivElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const locale = useLocale();
   const { login: t, reset, errors } = AUTH_COPY[locale];
@@ -57,7 +59,7 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
   // Changing step removes the button that had the focus: without this it falls
   // out of the window, and a screen reader does not hear the new title.
   useEffect(() => {
-    if (open && !dialogRef.current?.contains(document.activeElement)) titleRef.current?.focus();
+    if (open && !dialogRef.current?.contains(document.activeElement)) (answerRef.current ?? titleRef.current)?.focus();
   }, [open, mode, gateTarget, success]);
 
   useEffect(() => {
@@ -130,6 +132,7 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
     setLoading(true);
     setError(null);
 
+    if (mode === 'signup') rememberEmailReturn(locale);
     const { error: authError } =
       mode === 'login'
         ? await supabase.auth.signInWithPassword({ email, password })
@@ -243,7 +246,7 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
         </div>
 
         {success ? (
-          <div className="text-center py-4">
+          <div ref={answerRef} tabIndex={-1} className="py-4 focus:outline-none">
             <p className="text-emerald-400 font-mono text-sm">
               {t.checkInbox}
             </p>

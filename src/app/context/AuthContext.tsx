@@ -64,8 +64,7 @@ interface AuthContextValue {
    *  Use this instead of `!loading` for redirect guards — `loading` can
    *  theoretically flap during token rotation, `initialized` never reverts. */
   initialized: boolean;
-  /** Everywhere by default; `here` leaves the other devices signed in. */
-  signOut: (options?: { here?: boolean }) => Promise<void>;
+  signOut: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -125,7 +124,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const signOut = useCallback(async ({ here = false } = {}) => {
+  const signOut = useCallback(async () => {
     // Local logout FIRST so it ALWAYS completes and the UI reacts instantly,
     // independent of the SDK chunk or teardown internals. The previous order
     // awaited `supabaseLoader` before `setSession(null)`, so a rejected loader
@@ -145,7 +144,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // pending. The global scope is required for OAuth.
     try {
       const { supabase } = await supabaseLoader;
-      if (supabase) await leaveDevice(supabase, here);
+      if (supabase) await leaveDevice(supabase);
     } catch (err) {
       console.error('[auth] signOut revocation threw (non-fatal):', err);
     }

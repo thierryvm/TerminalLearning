@@ -978,6 +978,10 @@ Thierry kept saying that a teacher should manage without writing to us. We had t
 
 The page was simple. The rest was less so: a link that reopens an account also interests someone who is not its owner. So it only opens where it was asked for, and it explains why when it refuses.
 
+Thierry tried it the same evening, with a real email. It worked. But it was in English, signed by a stranger, and the link clicked a second time only said “does not work here”. While looking for where that message came from, we found more than a matter of style: the sending service was the trial one, two emails an hour. No test could see it. Someone had to open their mailbox.
+
+So we set up the real sign-in server in a corner, to read our own emails. The link died five minutes after the request. By the time a student had found their mailbox password, it was over. We rebuilt the link, and dropped the rule we were so pleased with: it now opens anywhere.
+
 ### The silent failures (25 December 2026)
 
 “When there is an error, it comes up, simply.” Thierry was talking about Python, still brand new, and about the Linux machine that is coming. We looked: the terminal caught its own failures so politely that nobody else knew anything about them.

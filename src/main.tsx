@@ -1,5 +1,7 @@
 // First: moves a Moodle launch ticket out of the URL before the router and Sentry load.
 import './lib/lti/stashOnLoad.ts';
+// Same for the token of an email link.
+import './lib/auth/emailLink.ts';
 import { createRoot } from 'react-dom/client';
 import App from './app/App.tsx';
 import { isHomePath, preloadLanding } from './app/routes.ts';

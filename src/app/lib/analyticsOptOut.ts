@@ -31,11 +31,11 @@ export function setAnalyticsOff(off: boolean): boolean {
 
 /**
  * What Vercel receives for a visit: nothing from a device whose owner opted out, and never the id of a
- * certificate, which is a bearer link (migration 044), nor a `code` (sign-in return, class invitation).
+ * certificate, which is a bearer link (migration 044), nor a `code` (sign-in return, class invitation) or the token of an email link.
  */
 export function measured<E extends { url: string }>(event: E): E | null {
   if (isAnalyticsOff()) return null;
-  const url = event.url.replace(/\/attestation\/[^/?#]+/, '/attestation/[id]').replace(/([?&#]code=)[^&#]+/g, '$1[code]');
+  const url = event.url.replace(/\/attestation\/[^/?#]+/, '/attestation/[id]').replace(/([?&#](?:code|signup|recovery)=)[^&#]+/g, '$1[code]');
   return { ...event, url };
 }
 
