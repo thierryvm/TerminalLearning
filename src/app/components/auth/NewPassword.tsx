@@ -124,6 +124,12 @@ export function NewPassword({ link, opened, signedInAs, onDone, onRefused, onLea
       onRefused(here);
       return;
     }
+    // The address is only known now: the password must not be made of it.
+    const tooClose = passwordProblem(password, errors, true, account.email);
+    if (tooClose && hasPassword(account)) {
+      refuse(tooClose);
+      return;
+    }
     if (!hasPassword(account)) {
       setPasswordDue(null);
       setPassword('');

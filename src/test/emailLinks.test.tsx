@@ -125,6 +125,16 @@ describe('the link of our emails', () => {
     expect(screen.getByText('camille@example.test')).toBeInTheDocument();
   });
 
+  it('refuses the address of the account, known once the link has served, without using the link again', async () => {
+    await open(link('recovery'));
+    await type('recovery', 'camille@example.test');
+    expect(await screen.findByRole('alert')).toHaveTextContent(T.errors.weakPassword);
+    expect(changes()).toEqual([]);
+    await type('recovery');
+    await screen.findByRole('heading', { name: T.password.recovery.savedTitle });
+    expect(sent('/verify')).toHaveLength(1);
+  });
+
   it('asks for the password even in the browser where the account was created, then goes back to the class', async () => {
     localStorage.setItem('auth_recovery_to', `${Date.now()} /app/join?code=0a1b2c3d4e5f`);
     const where = await open(link('signup'));

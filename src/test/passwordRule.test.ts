@@ -28,6 +28,7 @@ describe('the rule for a new password', () => {
   it('refuses the address of the account, but not a word it shares with it', () => {
     expect(passwordProblem('camille.durand@example.test', T, true, 'camille.durand@example.test')).toBe(T.weakPassword);
     expect(passwordProblem('camille.durand2026', T, true, 'camille.durand@example.test')).toBe(T.weakPassword);
+    expect(passwordProblem('Camille Durand 2026', T, true, 'camille.durand+essai@example.test')).toBe(T.weakPassword);
     expect(passwordProblem('durand girafe nuage tasse', T, true, 'durand@example.test')).toBeNull();
     expect(passwordProblem('velo password girafe nuage', T, true)).toBeNull();
   });

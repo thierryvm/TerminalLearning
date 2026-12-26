@@ -31,11 +31,10 @@ function isTrivial(password: string, email: string): boolean {
   if (steps.every((step) => step === steps[0])) return true;
 
   const without = (text: string, piece: string) => text.split(piece).join('');
-  const address = email.trim().toLowerCase();
-  const name = address.split('@')[0];
-  let own = address ? without(lower, address) : lower;
+  const squeeze = (text: string) => text.toLowerCase().replace(/[\s.@_-]/g, '');
+  const name = squeeze(email.split('@')[0].split('+')[0]);
+  let own = without(squeeze(password), squeeze(email) || ' ');
   if (name.length >= 4) own = without(own, name);
-  own = own.replace(/[\s._-]/g, '');
   for (const piece of COMMON_PIECES) own = without(own, piece);
   return [...own.replace(/\d{3,}/g, '')].length < MIN_OWN_CHARS;
 }

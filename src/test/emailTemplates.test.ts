@@ -34,7 +34,7 @@ describe.each([
 describe.each([
   ['password_changed', passwordChanged, (locale: 'fr' | 'en') => [AUTH_COPY[locale].login.signIn, AUTH_COPY[locale].login.forgotPassword]],
   // A new password does not remove a Google or GitHub sign-in: it must not promise so.
-  ['account_changed', accountChanged, (locale: 'fr' | 'en') => [SUPPORT_COPY[locale].title]],
+  ['account_changed', accountChanged, (locale: 'fr' | 'en') => [AUTH_COPY[locale].login.forgotPassword, SUPPORT_COPY[locale].title]],
 ])('the %s alert', (_name, html, buttons) => {
   const page = new DOMParser().parseFromString(html, 'text/html');
 

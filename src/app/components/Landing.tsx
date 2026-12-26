@@ -30,10 +30,7 @@ import { Badge } from './ui/badge';
 // instead of surfacing React Router's default error screen — see the
 // `UserMenu-<hash>.js` "Failed to fetch dynamically imported module" report.
 const UserMenu = lazyWithRetry(() => import('./auth/UserMenu').then((m) => ({ default: m.UserMenu })));
-const loadLoginModal = () => import('./auth/LoginModal');
-const LoginModal = lazyWithRetry(() => loadLoginModal().then((m) => ({ default: m.LoginModal })));
-/** Fetched as soon as the visitor aims at the button. A failure is dealt with at the click. */
-const prepareLoginModal = () => { loadLoginModal().catch(() => {}); };
+const LoginModal = lazyWithRetry(() => import('./auth/LoginModal').then((m) => ({ default: m.LoginModal })));
 const PWAInstallModal = lazyWithRetry(() => import('./PWAInstallModal').then((m) => ({ default: m.PWAInstallModal })));
 // The motion tour sits below the fold: its code and CSS load after the hero.
 const Showreel = lazyWithRetry(() => import('./landing/Showreel').then((m) => ({ default: m.Showreel })));
@@ -100,10 +97,10 @@ export function EnglishLanding() {
   return <Landing locale="en" />;
 }
 
-/** Shown at once on a slow computer, where the sign-in window takes a moment to arrive. */
+/** Shown at once on a slow computer, where the sign-in window takes a moment to arrive. The page stays usable. */
 function OpeningWindow({ label }: { label: string }) {
   return (
-    <div role="status" className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+    <div role="status" className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
       <div className="w-8 h-8 border-2 border-emerald-500/30 border-t-emerald-400 rounded-full animate-spin motion-reduce:animate-none" />
       <span className="sr-only">{label}</span>
     </div>
@@ -249,8 +246,6 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
               variant="nav-link"
               size="link-inline"
               onClick={() => setLoginOpen(true)}
-              onPointerEnter={prepareLoginModal}
-              onFocus={prepareLoginModal}
               aria-label={t.nav.login}
               className="gap-1.5 text-sm font-mono font-normal min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 sm:h-auto"
             >
