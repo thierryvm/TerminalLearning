@@ -3997,8 +3997,9 @@ describe('sort, uniq, cut (Phase 5d, lot 1)', () => {
     expect(sh('sort -hr sizes.txt', 'linux', sizes)).toEqual(['3G', '2M', '10K', '1.5K', '1K', '500']);
     expect(sh("cut -d '' -f1 fruits.txt")).toEqual(FRUITS.split('\n'));
     for (const cmd of ['sort --help', 'uniq --help', 'cut --help']) {
-      const out = processCommand(home(), cmd, 'linux').lines;
-      expect(out.map((l) => l.type), cmd).toEqual(['info']);
+      // The short help of the command, no longer a line that sends to another page.
+      const said = processCommand(home(), cmd, 'linux').lines.map((l) => l.text);
+      expect(said[0], cmd).toMatch(new RegExp(`^${cmd.split(' ')[0].toUpperCase()} — `));
     }
     expect(processCommand(home(), 'Get-Content fruits.txt | Sort-Object { $_.Length + 1 }', 'windows').lines.map((l) => l.type)).toEqual(['info']);
   });
