@@ -5,6 +5,16 @@
 
 ---
 
+## 🎒 26 décembre 2026 — L'élève qui ne savait rien
+
+*Leçons · terminal · débutants · Linux, macOS et Windows · français et anglais*
+
+**Le défi :** nos propres tests réussissent toujours, parce qu'ils connaissent déjà les réponses. Un élève, lui, lit la leçon, essaie, se trompe. La première leçon ne disait pas où taper, le terminal annonçait des commandes qu'il ne connaissait pas, et `rm -i` effaçait sans poser sa question.
+
+**La décision :** une IA a joué le débutant sur les trois premiers modules, sous Linux et Windows : elle devait citer la phrase du cours qui justifiait chaque commande. Ses parcours, rejoués avec des gestes d'élève, ont montré douze défauts. Ils sont corrigés : `rm -i` et `Remove-Item -Confirm` demandent, `whatis`, `apropos` et `Get-Command` répondent, explorer pendant une mission ne compte plus comme une erreur. Deux exercices sonnaient faux : on vérifie maintenant le dossier d'un collègue avant de l'envoyer, et on cherche dans le manuel une option parce que le disque se remplit. La leçon sur les ports explique aussi `netstat`, vu dans les vidéos, et ce qu'il ne prouve pas.
+
+**L'impact :** un débutant sait où taper, et ce que le cours conseille fonctionne. Restent à passer au même crible les autres modules, et macOS, qui est simulé : nous n'avons pas de vrai Mac.
+
 ## 📖 26 décembre 2026 — Le manuel, en entier
 
 *Terminal · débutants · Linux, macOS et Windows · français et anglais*

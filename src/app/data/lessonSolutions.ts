@@ -22,8 +22,11 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
   'navigation/orientation': { all: ['help', 'help mkdir'] },
   'navigation/pwd': { all: ['pwd'], windows: ['Get-Location'] },
   'navigation/ls': { all: ['ls'], windows: ['Get-ChildItem'] },
-  'navigation/ls-la': { all: ['ls -la'], windows: ['Get-ChildItem -Force'] },
-  'navigation/command-anatomy': { all: ['man ls'], windows: ['Get-Help Get-ChildItem'] },
+  'navigation/ls-la': { all: ['ls -la projets'], windows: ['Get-ChildItem projets -Force'] },
+  'navigation/command-anatomy': {
+    all: ['man ls', 'ls -S Documents'],
+    windows: ['Get-Help Get-ChildItem', 'Get-ChildItem Documents -Name'],
+  },
   'navigation/cd': { all: ['cd Documents'], windows: ['cd Documents'] },
   'navigation/mission-navigation': {
     all: ['cd archives', 'cd 2024/clients', 'ls -a', 'pwd', 'cd ~'],

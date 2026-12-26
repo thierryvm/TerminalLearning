@@ -1,6 +1,7 @@
 /**
  * The commands that ask before they act, beside `ssh-keygen`: `apt` (« Do you
- * want to continue? »), `adduser`, `passwd` and `New-LocalUser`. Each question
+ * want to continue? »), `adduser`, `passwd`, `New-LocalUser`, and `rm -i` or
+ * `Remove-Item -Confirm` (removeDialog.ts). Each question
  * is asked on screen; then the line runs once, with the answers written as
  * options where the real program has some. A password is compared here, never
  * written, recorded or sent.
@@ -8,6 +9,7 @@
 import { APT_QUESTION } from './commands/apt';
 import { stripComment } from './commands/shellSyntax';
 import { keygenDialog, type Question, type Turn } from './keygenDialog';
+import { removeDialog } from './removeDialog';
 import { processCommand, type OutputLine, type TerminalEnv, type TerminalState } from './terminalEngine';
 
 const out = (text: string): OutputLine => ({ text, type: 'output' });
@@ -15,6 +17,8 @@ const LONE = /^\s*[^;&|<>`$()]*$/;
 const UPDATED = 'passwd: password updated successfully';
 
 export function shellDialog(state: TerminalState, line: string, env: TerminalEnv): Turn | null {
+  const removal = removeDialog(state, line, env);
+  if (removal) return removal;
   const typed = stripComment(line, env).trimEnd();
   if (!LONE.test(typed)) return null;
   const words = typed.trim().split(/\s+/);

@@ -38,6 +38,7 @@ import { runTar, runUnzip, runZip, type ArchiveDeps, type ArchiveResult } from '
 import { psNumber, runDf, runDu, type DiskDeps } from './commands/diskUsage';
 import { editorArguments, editorKind } from './commands/editorCommand';
 import { getHelp, manTarget, openManual, printHelp, type ManualAnswer } from './commands/manualCommand';
+import { apropos, getCommand, whatis, type Descriptions } from './commands/lookup';
 import { unplayedOption } from './commands/unplayedOptions';
 import { manualId } from './manual/index';
 import type { ManualPage } from './manual/types';
@@ -485,7 +486,7 @@ const COMPLETION_COMMANDS = [
 const COMPLETION_BY_ENV: Record<TerminalEnv, readonly string[]> = {
   linux: ['python3', 'apt', 'adduser', 'usermod', 'addgroup', 'deluser', 'getent'],
   macos: ['python3', 'brew', 'sysadminctl', 'dseditgroup', 'dscl', 'launchctl'],
-  windows: ['python', 'winget', 'edit'],
+  windows: ['python', 'winget', 'edit', 'notepad'],
 };
 
 /**
@@ -1537,7 +1538,7 @@ function cmdRm(state: TerminalState, args: string[], env?: TerminalEnv): { lines
     delete parent.children[name];
   }
   if (on('iI') && !force) {
-    errors.push({ text: "(Un vrai rm -i demande « rm: remove regular file 'x'? » avant chaque suppression. Ce terminal d'entraînement ne pose pas la question : il supprime.)", type: 'info' });
+    errors.push({ text: "(Un vrai rm -i pose une question avant chaque suppression. Ici, la question n'est posée que pour des fichiers, avec rm -i seul sur la ligne : cette fois, rm a supprimé sans demander.)", type: 'info' });
   }
   return { lines: errors, newRoot };
 }
@@ -4868,6 +4869,21 @@ const CMD_HELP: Record<string, CmdHelp> = {
       macos: ['date'],
     },
   },
+  'compress-archive': {
+    synopsis: 'Compress-Archive chemin archive.zip [-Force] [-Update]',
+    description: 'Range des fichiers ou un dossier dans une archive zip. D\'abord ce qu\'on range, puis le nom de l\'archive.',
+    examples: { windows: ['Compress-Archive photos photos.zip', 'Compress-Archive photos photos.zip -Force'] },
+  },
+  'expand-archive': {
+    synopsis: 'Expand-Archive archive.zip [dossier] [-Force]',
+    description: 'Sort les fichiers d\'une archive zip, dans le dossier que vous nommez.',
+    examples: { windows: ['Expand-Archive photos.zip copie'] },
+  },
+  'get-psdrive': {
+    synopsis: 'Get-PSDrive [nom]',
+    description: 'Affiche les lecteurs de la machine, avec la place prise et la place libre.',
+    examples: { windows: ['Get-PSDrive', 'Get-PSDrive C'] },
+  },
   pbcopy: {
     synopsis: 'pbcopy / pbpaste',
     description: 'Copie stdin vers / colle depuis le presse-papiers (macOS).',
@@ -4876,6 +4892,16 @@ const CMD_HELP: Record<string, CmdHelp> = {
     },
   },
 };
+
+/** One line per command of this system, for `whatis` and `apropos`. */
+const descriptions = (env: TerminalEnv): Descriptions =>
+  Object.entries(CMD_HELP)
+    .filter(([, entry]) => entry.examples?.[env] ?? entry.examples?.linux)
+    .map(([name, entry]) => [name, entry.description] as const);
+
+/** The cmdlets the list of `help` names, spelled as PowerShell spells them. */
+const listedCmdlets = (): string[] =>
+  [...new Set(getHelpText('windows').match(/\b[A-Z][a-z]+-[A-Z][A-Za-z]+\b/g) ?? [])].sort();
 
 // Alias map: maps PS cmdlet names / aliases back to CMD_HELP keys
 const CMD_HELP_ALIASES: Record<string, string> = {
@@ -4896,8 +4922,11 @@ const CMD_HELP_ALIASES: Record<string, string> = {
   'tee-object': 'tee',
 };
 
+/** Nouns written with two capitals, which the rule below would flatten. */
+const CASED: Record<string, string> = { 'get-childitem': 'Get-ChildItem', 'get-filehash': 'Get-FileHash' };
+
 function toPascalCase(s: string): string {
-  return s.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join('-');
+  return CASED[s] ?? s.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join('-');
 }
 
 function getHelpText(env: TerminalEnv = 'linux'): string {
@@ -6174,6 +6203,20 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
       return { lines: [{ text: `man: pas de page de manuel pour '${name}'`, type: 'error' }], newState, status: env === 'linux' ? 16 : 1 };
     }
 
+    case 'whatis':
+    case 'apropos': {
+      if (env === 'windows') return commandNotFound(parts[0], newState);
+      const answer = (cmd === 'whatis' ? whatis : apropos)(args.filter((a) => !a.startsWith('-')), descriptions(env));
+      return { lines: answer.lines, newState, status: answer.status };
+    }
+
+    case 'get-command':
+    case 'gcm': {
+      if (env !== 'windows') return commandNotFound(parts[0], newState);
+      const answer = getCommand(args, listedCmdlets());
+      return { lines: answer.lines, newState, status: answer.status };
+    }
+
     case 'get-help': {
       if (env !== 'windows') return commandNotFound(parts[0], newState);
       const full = args.length ? getHelp(args, stdoutIsTerminal, false) : null;
@@ -6306,6 +6349,11 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
     default: {
       const winResult = handleWindows(cmd, args, newState, env, winDeps);
       if (winResult !== null) return winResult;
+      if (cmd === 'netstat') {
+        const missing = commandNotFound(parts[0], newState);
+        const instead = env === 'macos' ? 'Le netstat de macOS n\'est pas simulé ici. Pour les ports ouverts, utilisez lsof.' : 'netstat n\'est plus installé d\'office sous Linux. La commande qui le remplace s\'appelle ss.';
+        return { ...missing, lines: [...missing.lines, { text: instead, type: 'info' }] };
+      }
       const program = env === 'windows' ? null : programInPath(parts[0], newState, env);
       if (program) return runScript(newState, { invoked: program, file: program, requireExec: true, args }, env);
       return commandNotFound(parts[0], newState);

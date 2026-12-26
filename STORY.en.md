@@ -978,6 +978,14 @@ Ours were ten lines long. We wrote them again, option by option, taking the list
 
 Complete instructions are a commitment. Once they say everything, each sentence becomes a promise to keep.
 
+### The student who knew nothing (26 December 2026)
+
+“When you run the tests, you already know every subject by heart.” Thierry was right, and it was awkward: hundreds of green checks, and not a single one made by someone discovering it all.
+
+So we asked a student to know nothing. An AI cannot do that, it does not forget. We gave it a rule: for each command, show the sentence of the course that justifies it. It passed everything, which proved nothing. It was its paths, walked again with hesitations and mistakes, that spoke. The course said “`rm -i` asks before deleting”. The terminal deleted.
+
+Then Thierry added that every exercise had to look like real life. Nobody lists a folder for the pleasure of typing two letters. You do it before sending it to someone.
+
 ---
 
 ## Open epilogue

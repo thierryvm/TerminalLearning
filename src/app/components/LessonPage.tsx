@@ -283,7 +283,7 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
       const messages = result.messages.map((l) => ({ ...l, text: stripInlineMarkdown(showAccount(say(l.text), account)) }));
       if (result.index === step && !result.completed && step < exerciseSteps(exercise).length) {
         const answer = stepAnswer(lessonKey, selectedEnv, step);
-        const kind = attemptKind({ command: ran, answer, env: selectedEnv, prevState, state, lines });
+        const kind = attemptKind({ command: ran, answer, env: selectedEnv, prevState, state, lines, mission: exercise.mission });
         const tries = stepHelp.tries + (kind === 'try' ? 1 : 0);
         const looks = stepHelp.looks + (kind === 'look' ? 1 : 0);
         const now = effort(tries, looks);

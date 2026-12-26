@@ -978,6 +978,14 @@ La nôtre tenait en dix lignes. On l'a réécrite, option par option, en relevan
 
 Une notice complète oblige. Dès qu'elle dit tout, chaque phrase devient une promesse à tenir.
 
+### L'élève qui ne savait rien (26 décembre 2026)
+
+« Toi, quand tu fais les tests, tu connais déjà tous les sujets par cœur. » Thierry avait raison, et c'était gênant : des centaines de vérifications au vert, et pas une seule faite par quelqu'un qui découvre.
+
+On a donc demandé à un élève de ne rien savoir. C'est impossible à une IA, qui n'oublie pas. On lui a imposé une règle : pour chaque commande, montrer la phrase du cours qui la justifie. Il a tout réussi, ce qui ne prouvait rien. Ce sont ses chemins, repris avec des hésitations et des erreurs, qui ont parlé. Le cours disait « `rm -i` demande avant d'effacer ». Le terminal effaçait.
+
+Puis Thierry a ajouté que chaque exercice devait ressembler à la vraie vie. Personne ne liste un dossier pour le plaisir de taper deux lettres. On le fait avant de l'envoyer à quelqu'un.
+
 ---
 
 ## Épilogue ouvert

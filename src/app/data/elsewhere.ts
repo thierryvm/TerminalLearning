@@ -59,6 +59,7 @@ export const ELSEWHERE: ReadonlyMap<string, Entry> = new Map<string, Entry>([
   ['tasklist', { home: 'Windows', linux: 'ps aux', macos: 'ps aux' }],
   ['ipconfig', { home: 'Windows', linux: 'ip a' }],
   ['edit', { home: 'Windows', linux: 'nano', macos: 'nano' }],
+  ['notepad', { home: 'Windows', linux: 'nano', macos: 'nano' }],
   ['query', { home: 'Windows', linux: 'who', macos: 'who' }],
   ['curl.exe', { home: 'Windows', linux: 'curl', macos: 'curl' }],
 ]);

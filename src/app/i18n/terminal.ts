@@ -392,6 +392,50 @@ const ENGINE: Entry[] = [
     'netstat {0} is not simulated here. Try netstat -ano.',
   ],
   [
+    'Get-Command {0} n\'est pas simulé ici. Essayez -Name, -Verb ou -Noun.',
+    'Get-Command {0} is not simulated here. Try -Name, -Verb or -Noun.',
+  ],
+  [
+    'Le dossier projets contient le travail qu\'un collègue vous a transmis.',
+    'The projets folder holds the work a colleague handed to you.',
+  ],
+  [
+    'Ce n\'est pas le dossier à vérifier : celui que votre collègue vous a transmis s\'appelle `projets`.',
+    'This is not the folder to check: the one your colleague handed to you is called `projets`.',
+  ],
+  [
+    'Compress-Archive chemin archive.zip [-Force] [-Update]',
+    'Compress-Archive path archive.zip [-Force] [-Update]',
+  ],
+  [
+    'Range des fichiers ou un dossier dans une archive zip. D\'abord ce qu\'on range, puis le nom de l\'archive.',
+    'Puts files or a folder into a zip archive. First what goes in, then the name of the archive.',
+  ],
+  [
+    'Expand-Archive archive.zip [dossier] [-Force]',
+    'Expand-Archive archive.zip [folder] [-Force]',
+  ],
+  [
+    'Sort les fichiers d\'une archive zip, dans le dossier que vous nommez.',
+    'Takes the files out of a zip archive, into the folder you name.',
+  ],
+  [
+    'Get-PSDrive [nom]',
+    'Get-PSDrive [name]',
+  ],
+  [
+    'Affiche les lecteurs de la machine, avec la place prise et la place libre.',
+    'Shows the drives of the machine, with the space used and the space left.',
+  ],
+  [
+    'Le netstat de macOS n\'est pas simulé ici. Pour les ports ouverts, utilisez lsof.',
+    'The netstat of macOS is not simulated here. For open ports, use lsof.',
+  ],
+  [
+    'netstat n\'est plus installé d\'office sous Linux. La commande qui le remplace s\'appelle ss.',
+    'netstat is no longer installed by default on Linux. The command that replaces it is called ss.',
+  ],
+  [
     'Trop de $(…) imbriqués pour ce terminal d\'entraînement.',
     'Too many nested $(…) for this practice terminal.',
   ],
@@ -444,8 +488,8 @@ const ENGINE: Entry[] = [
     '(A real tail -f stays open and prints the new lines as they come; Ctrl+C to quit it. Here, it gives the prompt back straight away.)',
   ],
   [
-    '(Un vrai rm -i demande « rm: remove regular file \'x\'? » avant chaque suppression. Ce terminal d\'entraînement ne pose pas la question : il supprime.)',
-    '(A real rm -i asks "rm: remove regular file \'x\'?" before each deletion. This practice terminal does not ask: it deletes.)',
+    '(Un vrai rm -i pose une question avant chaque suppression. Ici, la question n\'est posée que pour des fichiers, avec rm -i seul sur la ligne : cette fois, rm a supprimé sans demander.)',
+    '(A real rm -i asks a question before each deletion. Here, the question is only asked for files, with rm -i alone on the line: this time, rm deleted without asking.)',
   ],
   [
     'Ce terminal d\'entraînement s\'arrête à {0} mots pour une commande.',

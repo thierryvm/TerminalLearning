@@ -78,6 +78,16 @@ export const SECURITE_RESEAU_EN: ModuleBody = {
         },
         {
           content:
+            '**You will also come across `netstat`.** It is the old command: it answers the same questions as `ss`, but many recent Linux systems no longer install it.\n\n**“Has my computer been hacked?”** These commands show who is waiting and who is talking, not whether the machine has been hacked. Dozens of connections are normal (browser, updates, synchronisation), and well-made malware can go unnoticed. They help you spot a program or an address you do not recognise, so that you can then investigate.',
+          contentByEnv: {
+            macos:
+              '**You will also come across `netstat`.** macOS still ships it, to list connections, but `lsof` says more clearly which program is behind each one.\n\n**“Has my computer been hacked?”** These commands show who is waiting and who is talking, not whether the machine has been hacked. Dozens of connections are normal (browser, updates, synchronisation), and well-made malware can go unnoticed. They help you spot a program or an address you do not recognise, so that you can then investigate.',
+            windows:
+              '**You will also come across `netstat -ano`**, very common in videos. It is the classic command, still there on Windows: `-a` adds the ports that wait, `-n` keeps the numbers, `-o` gives the number of the program (`PID` column). `tasklist` or `Get-Process -Id 1234` then gives its name.\n\n**“Has my computer been hacked?”** These commands show who is waiting and who is talking, not whether the machine has been hacked. Dozens of connections are normal (browser, updates, synchronisation), and well-made malware can go unnoticed. They help you spot a program or an address you do not recognise, so that you can then investigate.',
+          },
+        },
+        {
+          content:
             '**A few ports to know.**\n• 22: SSH, the administrators\' door.\n• 80 and 443: websites.\n• 3306 and 5432: the MySQL and PostgreSQL databases.\n• 6379: Redis, a fast memory for websites. As installed, it asks for no password.\n• 3389: Windows remote desktop.',
         },
         {
@@ -105,7 +115,7 @@ export const SECURITE_RESEAU_EN: ModuleBody = {
           {
             instruction: 'Which program hides behind this port? Add its name to `constat.md`, just as the system shows it.',
             hint: 'One option of `ss` names the programs, provided you have administrator rights.',
-            hintByEnv: { macos: 'The name is in the first column of your list.', windows: 'Note the number in `OwningProcess`, then ask for the name of that process.' },
+            hintByEnv: { macos: 'The name is in the first column of your list.', windows: 'Note the number of the program (`OwningProcess`, or `PID`), then ask for the name of that process.' },
           },
         ],
         successMessage: 'Well done! Redis often keeps the sessions of the customers, and it was offered to every network. A port, a program, a sentence: that is a finding the client understands.',
