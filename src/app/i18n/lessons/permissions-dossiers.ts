@@ -50,14 +50,14 @@ export const FOLDER_PERMISSIONS_EN: ModuleBody['lessons'] = {
         content:
           'The opposite is even more surprising: if you can write in a folder, you can delete a file in it that you are not allowed to change, or even to read. This is why a folder that everyone can write to is dangerous: any account can delete your files, or replace them with its own.',
         contentByEnv: {
-          windows: 'Do not give `(M)` to `Everyone` on a folder “so that it works”. Everything you put there later will inherit this right: any account will be able to change or delete your files, even those that do not exist yet.',
+          windows: 'Do not give `(M)` to `Everyone` on a folder “so that it works”. Everything you create or copy there later will inherit this right: any account will be able to change or delete your files, even those that do not exist yet.',
         },
       },
       {
         content:
           'The digits are worked out as for a file. For a folder, three are almost always enough:\n• `7` (4+2+1): see, change and enter.\n• `5` (4+1): see and enter, without changing anything.\n• `0`: closed door.\nSo `755`: everything for you, the others visit. And `700`: you alone.',
         contentByEnv: {
-          windows: 'This terminal imitates an English Windows. On a Windows in another language, the groups have another name: in French, `Users` becomes `Utilisateurs`, `Administrators` becomes `Administrateurs`, `Everyone` becomes `Tout le monde`. Type the name that `icacls` displays on your PC.',
+          windows: 'This terminal imitates an English Windows. On a Windows in another language, the groups have another name: in French, `Users` becomes `Utilisateurs`, `Administrators` becomes `Administrateurs`, `Everyone` becomes `Tout le monde`, `Guests` becomes `Invités`. Type the name that `icacls` displays on your PC.',
         },
       },
       {

@@ -134,7 +134,7 @@ const sshKeyPrivate = (state: TerminalState): boolean => {
 };
 const windowsKeyAdvice = (state: TerminalState, command: string, lines: OutputLine[]): string | undefined => {
   if (sshKeyPrivate(state) || !/\bicacls\b/i.test(command)) return undefined;
-  if (!readsOwnKey(state)) return 'Vous ne pouvez plus lire votre propre clé. Remettez les droits du dossier avec `icacls $HOME\\.ssh\\id_ed25519 /reset`.';
+  if (!readsOwnKey(state)) return 'Vous ne pouvez plus lire votre propre clé. Annulez vos réglages : une action d\'`icacls` revient aux droits du dossier parent.';
   if (printedError(lines)) return 'La commande a échoué : vérifiez le chemin de la clé, `$HOME\\.ssh\\id_ed25519`, et le nom du groupe.';
   return /\/deny/i.test(command) ? 'Refuser ne suffit pas : le groupe reste dans la liste. Retirez-le plutôt.' : undefined;
 };
@@ -1624,7 +1624,7 @@ export const curriculum: Module[] = [
             type: 'code',
             content: '-  rw-  r--  r--\n│   │    │    └── Autres : lecture seule\n│   │    └─────── Groupe : lecture seule  \n│   └──────────── Propriétaire : lecture + écriture\n└──────────────── Type : fichier',
             contentByEnv: {
-              windows: 'TERMINAL-LAB\\user:(I)(F)\n│            │   │  └── Droit : contrôle total (F)\n│            │   └───── Hérité (I) du dossier parent\n│            └───────── Compte : user\n└────────────────────── Nom du PC : TERMINAL-LAB',
+              windows: 'TERMINAL-LAB\\user:(I)(F)\n│            │     │  └── Droit : contrôle total (F)\n│            │     └───── Hérité (I) du dossier parent\n│            └─────────── Compte : user\n└──────────────────────── Nom du PC : TERMINAL-LAB',
             },
             label: 'Décomposition',
           },
@@ -1641,7 +1641,7 @@ export const curriculum: Module[] = [
             content:
               '$ ls -l /etc/shadow\n-rw-r----- 1 root shadow    164 Mar 30 10:00 /etc/shadow\n\n$ groups\nuser sudo\n\n$ cat /etc/shadow\ncat: /etc/shadow: Permission denied\n# Vous n\'êtes ni root, ni membre du groupe shadow : pour vous, c\'est ---',
             contentByEnv: {
-              macos: '$ ls -l Documents/notes.txt\n-rw-r--r-- 1 user staff    143 Mar 30 10:00 Documents/notes.txt\n\n$ whoami\nuser\n# Le propriétaire est user, et c\'est vous : pour vous, c\'est rw-\n\n$ groups\nstaff admin\n# Un autre compte du groupe staff aurait droit à r--',
+              macos: '$ ls -l Documents/notes.txt\n-rw-r--r-- 1 user staff    143 Mar 30 10:00 Documents/notes.txt\n\n$ whoami\nuser\n# Le propriétaire est user, et c\'est vous : pour vous, c\'est rw-\n\n$ groups\nstaff admin\n# r-- vaut pour les autres comptes du groupe staff, s\'ils peuvent entrer dans Documents',
               windows: 'PS> whoami\nterminal-lab\\user\n\nPS> icacls Documents/notes.txt\nDocuments/notes.txt NT AUTHORITY\\SYSTEM:(I)(F)\n                    BUILTIN\\Administrators:(I)(F)\n                    TERMINAL-LAB\\user:(I)(F)\n\nSuccessfully processed 1 files; Failed processing 0 files\n# Une ligne à votre nom, avec (F) : vous pouvez tout faire\n# Aucune ligne pour un autre compte du PC : il ne peut pas ouvrir ce fichier',
             },
             label: 'Exemple : qui suis-je pour ce fichier ?',
@@ -1693,9 +1693,9 @@ export const curriculum: Module[] = [
           {
             type: 'info',
             content:
-              'Une écriture avec des lettres se lit de gauche à droite, « qui, quoi faire, quel droit » :\n• Qui : `u` le propriétaire (user), `g` le groupe, `o` les autres (others), `a` tout le monde (all).\n• Quoi faire : `+` ajouter, `-` retirer, `=` fixer exactement.\n• Quel droit : `r`, `w` ou `x`.\nSans la première lettre, `+x` vaut pour tout le monde.',
+              'Une écriture avec des lettres se lit de gauche à droite, « qui, quoi faire, quel droit » :\n• Qui : `u` le propriétaire (user), `g` le groupe, `o` les autres (others), `a` tout le monde (all).\n• Quoi faire : `+` ajouter, `-` retirer, `=` fixer exactement.\n• Quel droit : `r`, `w` ou `x`.\nSans la première lettre, `+x` vaut en général pour tout le monde ; `a+x` le garantit.',
             contentByEnv: {
-              windows: 'Une commande `icacls` se lit de gauche à droite : le fichier, l\'action, puis le compte et son droit, entre guillemets.\n• `/grant` accorde. Le droit s\'**ajoute** à ceux que le compte a déjà : pour en donner moins, retirez d\'abord le compte.\n• `/remove` retire le compte de la liste.\n• `/deny` refuse.\n• `/reset` efface vos réglages et revient aux droits du dossier parent.\nUn refus passe avant une autorisation : préférez retirer un droit plutôt que refuser.',
+              windows: 'Une commande `icacls` se lit de gauche à droite : le fichier, l\'action, puis le compte et son droit, entre guillemets.\n• `/grant` accorde. Le droit s\'**ajoute** à ceux que le compte a déjà : pour en donner moins, retirez d\'abord le compte.\n• `/remove` retire le compte de la liste. Une ligne marquée `(I)` ne part pas ainsi : elle vient du dossier parent, et c\'est là qu\'on la retire.\n• `/deny` refuse.\n• `/reset` efface vos réglages et revient aux droits du dossier parent.\nUn refus passe avant une autorisation : préférez retirer un droit plutôt que refuser.',
             },
           },
           {

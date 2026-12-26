@@ -27,7 +27,7 @@ export const MISSION_TERMINAL: readonly Entry[] = [
   ['Un refus passe avant tout : le groupe ne pourra pas ouvrir. Retirez-le de la liste avec `/remove`, puis donnez le bon droit.', 'A refusal comes before everything: the group will not be able to open it. Take it off the list with `/remove`, then give the right one.'],
   ['Le planning n\'a pas reçu le droit : son héritage est coupé. Remettez-le avec `/reset`.', 'The schedule did not receive the right: its inheritance is cut. Put it back with `/reset`.'],
   ['Rien à cet endroit : vérifiez le nom du dossier, `club`.', 'Nothing there: check the name of the folder, `club`.'],
-  ['Vous ne pouvez plus lire votre propre clé. Remettez les droits du dossier avec `icacls $HOME\\.ssh\\id_ed25519 /reset`.', 'You can no longer read your own key. Put back the rights of the folder with `icacls $HOME\\.ssh\\id_ed25519 /reset`.'],
+  ['Vous ne pouvez plus lire votre propre clé. Annulez vos réglages : une action d\'`icacls` revient aux droits du dossier parent.', 'You can no longer read your own key. Undo your settings: one `icacls` action goes back to the rights of the parent folder.'],
   ['La commande a échoué : vérifiez le chemin de la clé, `$HOME\\.ssh\\id_ed25519`, et le nom du groupe.', 'The command failed: check the path of the key, `$HOME\\.ssh\\id_ed25519`, and the name of the group.'],
   ['Refuser ne suffit pas : le groupe reste dans la liste. Retirez-le plutôt.', 'Refusing is not enough: the group stays in the list. Remove it instead.'],
   ['Pour ouvrir un dossier et lire ce qu\'il contient, le droit s\'écrit `(RX)`.', 'To open a folder and read what it contains, the right is written `(RX)`.'],

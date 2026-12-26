@@ -116,7 +116,7 @@ export const droitsDossiers: Lesson = {
       content:
         'L\'inverse surprend encore plus : si vous pouvez écrire dans un dossier, vous pouvez y supprimer un fichier que vous n\'avez pas le droit de modifier, ni même de lire. Voilà pourquoi un dossier ouvert à tous en écriture est dangereux : n\'importe quel compte peut effacer vos fichiers, ou les remplacer par les siens.',
       contentByEnv: {
-        windows: 'Ne donnez pas `(M)` à `Everyone` sur un dossier « pour que ça marche ». Tout ce que vous y rangerez plus tard héritera de ce droit : n\'importe quel compte pourra modifier ou supprimer vos fichiers, même ceux qui n\'existent pas encore.',
+        windows: 'Ne donnez pas `(M)` à `Everyone` sur un dossier « pour que ça marche ». Tout ce que vous y créerez ou copierez plus tard héritera de ce droit : n\'importe quel compte pourra modifier ou supprimer vos fichiers, même ceux qui n\'existent pas encore.',
       },
     },
     {
@@ -124,7 +124,7 @@ export const droitsDossiers: Lesson = {
       content:
         'Les chiffres se calculent comme pour un fichier. Pour un dossier, trois suffisent presque toujours :\n• `7` (4+2+1) : voir, changer et entrer.\n• `5` (4+1) : voir et entrer, sans rien changer.\n• `0` : porte fermée.\nAinsi `755` : tout pour vous, les autres visitent. Et `700` : vous seul.',
       contentByEnv: {
-        windows: 'Ce terminal imite un Windows en anglais. Sur un Windows français, les groupes portent un autre nom : `Users` devient `Utilisateurs`, `Administrators` devient `Administrateurs`, `Everyone` devient `Tout le monde`. Tapez le nom que `icacls` affiche sur votre PC.',
+        windows: 'Ce terminal imite un Windows en anglais. Sur un Windows français, les groupes portent un autre nom : `Users` devient `Utilisateurs`, `Administrators` devient `Administrateurs`, `Everyone` devient `Tout le monde`, `Guests` devient `Invités`. Tapez le nom que `icacls` affiche sur votre PC.',
       },
     },
     {

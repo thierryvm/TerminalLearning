@@ -42,7 +42,7 @@ export const PERMISSIONS_EN: ModuleBody = {
           content:
             '-  rw-  r--  r--\n│   │    │    └── Others: read only\n│   │    └─────── Group: read only  \n│   └──────────── Owner: read + write\n└──────────────── Type: file',
           contentByEnv: {
-            windows: 'TERMINAL-LAB\\user:(I)(F)\n│            │   │  └── Right: full control (F)\n│            │   └───── Inherited (I) from the parent folder\n│            └───────── Account: user\n└────────────────────── Name of the PC: TERMINAL-LAB',
+            windows: 'TERMINAL-LAB\\user:(I)(F)\n│            │     │  └── Right: full control (F)\n│            │     └───── Inherited (I) from the parent folder\n│            └─────────── Account: user\n└──────────────────────── Name of the PC: TERMINAL-LAB',
           },
           label: 'Breakdown',
         },
@@ -57,7 +57,7 @@ export const PERMISSIONS_EN: ModuleBody = {
           content:
             '$ ls -l /etc/shadow\n-rw-r----- 1 root shadow    164 Mar 30 10:00 /etc/shadow\n\n$ groups\nuser sudo\n\n$ cat /etc/shadow\ncat: /etc/shadow: Permission denied\n# You are neither root nor a member of the shadow group: for you, it is ---',
           contentByEnv: {
-            macos: '$ ls -l Documents/notes.txt\n-rw-r--r-- 1 user staff    143 Mar 30 10:00 Documents/notes.txt\n\n$ whoami\nuser\n# The owner is user, and that is you: for you, it is rw-\n\n$ groups\nstaff admin\n# Another account of the staff group would get r--',
+            macos: '$ ls -l Documents/notes.txt\n-rw-r--r-- 1 user staff    143 Mar 30 10:00 Documents/notes.txt\n\n$ whoami\nuser\n# The owner is user, and that is you: for you, it is rw-\n\n$ groups\nstaff admin\n# r-- applies to the other accounts of the staff group, if they can enter Documents',
             windows: 'PS> whoami\nterminal-lab\\user\n\nPS> icacls Documents/notes.txt\nDocuments/notes.txt NT AUTHORITY\\SYSTEM:(I)(F)\n                    BUILTIN\\Administrators:(I)(F)\n                    TERMINAL-LAB\\user:(I)(F)\n\nSuccessfully processed 1 files; Failed processing 0 files\n# One line in your name, with (F): you can do everything\n# No line for another account of the PC: it cannot open this file',
           },
           label: 'Example: who am I for this file?',
@@ -101,9 +101,9 @@ export const PERMISSIONS_EN: ModuleBody = {
         },
         {
           content:
-            'Letters are read from left to right, “who, what to do, which right”:\n• Who: `u` the owner (user), `g` the group, `o` the others, `a` everyone (all).\n• What to do: `+` add, `-` remove, `=` set exactly.\n• Which right: `r`, `w` or `x`.\nWithout the first letter, `+x` applies to everyone.',
+            'Letters are read from left to right, “who, what to do, which right”:\n• Who: `u` the owner (user), `g` the group, `o` the others, `a` everyone (all).\n• What to do: `+` add, `-` remove, `=` set exactly.\n• Which right: `r`, `w` or `x`.\nWithout the first letter, `+x` usually applies to everyone; `a+x` guarantees it.',
           contentByEnv: {
-            windows: 'An `icacls` command is read from left to right: the file, the action, then the account and its right, in quotes.\n• `/grant` grants. The right is **added** to those the account already has: to give less, remove the account first.\n• `/remove` takes the account off the list.\n• `/deny` refuses.\n• `/reset` erases your settings and goes back to the rights of the parent folder.\nA refusal comes before a permission: prefer removing a right to refusing it.',
+            windows: 'An `icacls` command is read from left to right: the file, the action, then the account and its right, in quotes.\n• `/grant` grants. The right is **added** to those the account already has: to give less, remove the account first.\n• `/remove` takes the account off the list. A line marked `(I)` does not go away like this: it comes from the parent folder, and that is where you remove it.\n• `/deny` refuses.\n• `/reset` erases your settings and goes back to the rights of the parent folder.\nA refusal comes before a permission: prefer removing a right to refusing it.',
           },
         },
         {
@@ -424,7 +424,7 @@ export const PERMISSIONS_EN: ModuleBody = {
         },
         {
           content:
-            '# Recommended permissions:\n# 600 (rw-------)  Private files (.ssh/id_ed25519, .env, configs)\n# 644 (rw-r--r--)  Public files (web pages, readable scripts)\n# 700 (rwx------)  Private directories (.ssh/)\n# 755 (rwxr-xr-x)  Public executable scripts, ordinary directories\n# 777 (rwxrwxrwx)  DANGER — everyone can do everything',
+            '# Recommended permissions:\n# 600 (rw-------)  Private files (.ssh/id_ed25519, .env, configs)\n# 644 (rw-r--r--)  Files that others read (web pages)\n# 700 (rwx------)  Private directories (.ssh/)\n# 755 (rwxr-xr-x)  Public executable scripts, ordinary directories\n# 777 (rwxrwxrwx)  DANGER — everyone can do everything',
           label: 'Permissions reference',
           contentByEnv: {
             windows:
