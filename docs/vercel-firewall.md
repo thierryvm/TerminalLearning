@@ -10,7 +10,7 @@
 | Team          | `team_1OqGNo4IePhrMgU0nfCnuqyK`         |
 | Project       | `prj_mfBbwmor5DhN57SEasB1RtYAFE5m`      |
 | WAF config    | `waf_YU6q43MK7LUx`                      |
-| Plan          | Hobby (3 règles personnalisées au maximum, 2 utilisées) |
+| Plan          | Hobby (3 règles personnalisées au maximum, 3 utilisées) |
 
 ## Endpoints API utilisés
 
@@ -80,6 +80,16 @@ Une centaine de requêtes par jour, aucune dans les statistiques. Le projet vise
 - **Rationale** : UAs utilisés presque exclusivement par des scanners offensifs. `curl`, `wget`, `python-requests` et navigateurs ne sont **pas** bloqués — devs et outils légitimes préservés.
 - **Limite connue** : case-sensitive. Un attaquant peut changer `sqlmap` en `SQLMAP` — c'est une limite de l'opérateur `sub`. Acceptable : la majorité des bots utilisent la casse par défaut.
 
+### Rule 3 — Limit Linux Machine Downloads
+
+Ajoutée le 25 décembre 2026, avec l'accord de Thierry, pour ouvrir `/app/machine`.
+
+- **Action** : `rate_limit`, fenêtre fixe, 40 requêtes par 10 minutes et par adresse IP, puis `429`
+- **Type** : `path` qui contient `/state.bin.zst`
+- **Raison** : cette image pèse 28 Mo et l'offre gratuite donne 100 Go par mois. 40 suffisent à une classe derrière une seule adresse, car le navigateur garde l'image une semaine.
+- **Limite connue** : une même adresse peut encore prendre environ 1,1 Go par 10 minutes, et beaucoup d'adresses à la fois passent la règle.
+- **Testée** depuis une seule connexion : `429` après 27 à 40 requêtes, aussi avec `%2E`, `%73`, des majuscules ou `?x=1`. Le pare-feu passe ensuite en `403` si on insiste. Les autres pages répondent `200`.
+
 ## Tests de validation (exécutés le 14 avril 2026)
 
 | Requête                              | Attendu | Obtenu        |
@@ -132,7 +142,7 @@ L'UI Vercel (`/[team]/terminal-learning/firewall`) permet aussi ces actions en 1
 
 ## Limitations du plan Hobby
 
-- **Règles personnalisées** : 3 au maximum, 2 utilisées
+- **Règles personnalisées** : 3 au maximum, 3 utilisées, dont la seule limite de débit permise
 - **Exceptions par IP** (bypass) : aucune sur Hobby
 - **OWASP, Traffic Sources, BotID Deep Analysis** : plans payants
 

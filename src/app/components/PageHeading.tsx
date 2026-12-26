@@ -1,10 +1,12 @@
 /**
  * The two headings shared by the pages of the app (profile, settings, classes,
- * administration): an icon on its lit tile, then the title. One place, so a new
- * page starts with the same look as the others.
+ * administration): the way back, an icon on its lit tile, then the title. One
+ * place, so a new page starts with the same look as the others.
  */
 import type { CSSProperties, ReactNode, Ref } from 'react';
 import type { LucideIcon } from 'lucide-react';
+
+import { BackLink } from './BackLink';
 
 /** Accent colours of the app tiles; without one, a tile takes the chosen system's colour. */
 export const ACCENT = {
@@ -33,21 +35,24 @@ interface PageHeadingProps {
 
 export function PageHeading({ icon: Icon, title, intro, badge, action }: PageHeadingProps) {
   return (
-    <header className="mb-8 flex flex-wrap items-start justify-between gap-4">
-      <div className="flex min-w-0 items-start gap-3 sm:gap-4">
-        <span className="tl-icon-tile size-11 rounded-xl" aria-hidden="true">
-          <Icon size={22} />
-        </span>
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <h1 className="tl-display tl-display-lit text-2xl sm:text-3xl font-semibold">{title}</h1>
-            {badge}
+    <>
+      <BackLink look="page" />
+      <header className="mb-8 flex flex-wrap items-start justify-between gap-4">
+        <div className="flex min-w-0 items-start gap-3 sm:gap-4">
+          <span className="tl-icon-tile size-11 rounded-xl" aria-hidden="true">
+            <Icon size={22} />
+          </span>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <h1 className="tl-display tl-display-lit text-2xl sm:text-3xl font-semibold">{title}</h1>
+              {badge}
+            </div>
+            {intro && <p className="mt-1 text-sm text-[var(--github-text-secondary)]">{intro}</p>}
           </div>
-          {intro && <p className="mt-1 text-sm text-[var(--github-text-secondary)]">{intro}</p>}
         </div>
-      </div>
-      {action}
-    </header>
+        {action}
+      </header>
+    </>
   );
 }
 

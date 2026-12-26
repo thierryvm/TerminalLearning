@@ -29,6 +29,15 @@
     }
   },
   "redirects": [
+    {
+      "source": "/",
+      "has": [
+        { "type": "query", "key": "utm_source", "value": "ig" },
+        { "type": "query", "key": "utm_content", "value": "link_in_bio" }
+      ],
+      "destination": "/reels",
+      "permanent": false
+    },
     { "source": "/app/learn/variables/raccourcis", "destination": "/app/learn/personnaliser/raccourcis", "permanent": true },
     { "source": "/app/learn/variables/invite", "destination": "/app/learn/personnaliser/invite", "permanent": true },
     { "source": "/app/learn/variables/themes", "destination": "/app/learn/personnaliser/themes", "permanent": true },
@@ -99,7 +108,7 @@
     { "source": "/en/app/epreuve/hacking-ethique-n3", "destination": "/en/app/epreuve/hacking-ethique-n3/index.html" },
     { "source": "/attestation/:id", "destination": "/attestation/index.html" },
     { "source": "/en/attestation/:id", "destination": "/en/attestation/index.html" },
-    { "source": "/((?!api|assets|python|manifest|favicon).*)", "destination": "/app-shell.html" }
+    { "source": "/((?!api|assets|python|vm/|manifest|favicon).*)", "destination": "/app-shell.html" }
   ],
   "headers": [
     {
@@ -154,6 +163,22 @@
     },
     {
       "source": "/python/(.*)/worker.mjs",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+    },
+    {
+      "source": "/vm/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=604800" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Cross-Origin-Resource-Policy", "value": "cross-origin" },
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "X-Robots-Tag", "value": "noindex" },
+        { "key": "Content-Security-Policy", "value": "sandbox allow-scripts; default-src 'none'; script-src 'self' https://terminallearning.dev/vm/ 'wasm-unsafe-eval'; connect-src 'self' https://terminallearning.dev/vm/; worker-src blob:; style-src 'self' https://terminallearning.dev/vm/ 'unsafe-inline'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'" },
+        { "key": "Connection-Allowlist", "value": "(response-origin)" }
+      ]
+    },
+    {
+      "source": "/vm/(.*)/(index.html|player.mjs|player.css|engine.js)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
     }
   ]

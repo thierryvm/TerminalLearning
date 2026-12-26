@@ -171,7 +171,7 @@ describe('AI settings: the same page in both languages', () => {
       expect(text, word).toContain(word);
     }
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('AI settings');
-    expect(screen.getByRole('link', { name: 'Back to the dashboard' }).getAttribute('href')).toBe('/en/app');
+    expect(screen.getByRole('link', { name: 'Back' }).getAttribute('href')).toBe('/en/app');
     expect(screen.getByRole('link', { name: 'AI section of the privacy policy' }).getAttribute('href')).toBe(
       '/en/privacy#ai-processing',
     );
@@ -186,7 +186,7 @@ describe('AI settings: the same page in both languages', () => {
   it('keeps the French links on the French page', async () => {
     settings('fr');
     await drawn();
-    expect(screen.getByRole('link', { name: 'Retour au tableau de bord' }).getAttribute('href')).toBe('/app');
+    expect(screen.getByRole('link', { name: 'Retour' }).getAttribute('href')).toBe('/app');
     expect(
       screen.getByRole('link', { name: 'section IA de la politique de confidentialité' }).getAttribute('href'),
     ).toBe('/privacy#ai-processing');

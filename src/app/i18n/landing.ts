@@ -416,6 +416,7 @@ export const LANDING_CONTENT_EN = {
         'A first lesson in real Python, run in your browser',
         'A broken computer to repair: network, services, disk, on Windows too',
         'A system to manage: software, accounts, groups, the nano and vim editors',
+        'A real Linux in your browser, with three outages to repair',
         'Sort, count, cut and compare text, with real questions',
         'In every module, a mission without a given command or a full project',
         'Your terminal your way: shortcuts, prompt, and a theme in your own colours',
@@ -477,10 +478,6 @@ export const LANDING_CONTENT_EN = {
         'Other course platforms (Canvas…)',
         'Recognised skill badges',
       ],
-    },
-    {
-      group: 'Being studied',
-      items: ['A real Linux machine in your browser, to practise on a real system (no date yet)'],
     },
   ],
   forTeachers: [

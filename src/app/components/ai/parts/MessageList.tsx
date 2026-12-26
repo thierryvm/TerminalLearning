@@ -25,8 +25,8 @@ interface Props {
 
 const mdComponents: Components = {
   // Strip-down: no images, no raw HTML, no anchors with target=_blank.
-  // sanitizeModelChunk already removes [text](url) from model output, so any
-  // <a> we render here came from the user's own typed message.
+  // sanitizeModelChunk removes [text](url), not a bare address nor a link by
+  // reference: this line is what keeps every one of them from being clickable.
   a: ({ children }) => <span className="underline">{children}</span>,
   // No image is ever rendered: an `![](https://…)` typed or pasted in a
   // message would make the browser call a third-party server (tracking pixel,

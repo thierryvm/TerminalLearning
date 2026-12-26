@@ -1,5 +1,5 @@
 import { Link, Navigate, useParams } from 'react-router';
-import { ChevronLeft, Terminal } from 'lucide-react';
+import { Terminal } from 'lucide-react';
 import { useEnvironment } from '../../context/EnvironmentContext';
 import { usePageSEO } from '../../hooks/useLessonSEO';
 import { commandPageSeo } from '../../data/pageSeo';
@@ -9,6 +9,7 @@ import { useAlternates } from '../../i18n/useAlternates';
 import { localizeFlatCommand } from '../../i18n/reference';
 import { REFERENCE_COPY } from '../../i18n/reference/copy';
 import { allCommands, commandSlug, commandSlug as toSlug, CommandDetails, findCommandBySlug, OS_META, type FlatCommand, type SelectedEnv } from './CommandDetails';
+import { BackLink } from '../BackLink';
 import { CommandLessons } from './CommandLessons';
 import { NotFound } from '../NotFound';
 
@@ -25,13 +26,15 @@ export function CommandPageContent({ cmd: source, selectedEnv }: { cmd: FlatComm
   return (
     <div className="min-h-full bg-[var(--github-bg)] text-[var(--github-text-primary)] p-6 lg:p-8 md:pr-32">
       <div className="max-w-3xl">
-        <Link
-          to={localizePath('/app/reference', locale)}
-          className="inline-flex items-center gap-1 min-h-11 text-sm text-[var(--github-text-secondary)] hover:text-[var(--github-text-primary)] rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
-        >
-          <ChevronLeft size={14} aria-hidden="true" />
-          {t.allCommands}
-        </Link>
+        <div className="flex items-start gap-5">
+          <BackLink look="page" />
+          <Link
+            to={localizePath('/app/reference', locale)}
+            className="inline-flex items-center min-h-11 text-sm text-[var(--github-text-secondary)] hover:text-[var(--github-text-primary)] rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
+          >
+            {t.allCommands}
+          </Link>
+        </div>
 
         <div className="flex items-center gap-3 mt-2 mb-6">
           <div className="p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/20">

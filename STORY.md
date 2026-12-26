@@ -952,6 +952,14 @@ En construisant ces écrans, on a joué le petit malin. Un professeur quitte une
 
 Il fallait aussi vérifier les écoles. On avait prévu un appel. Thierry a dit non : il ne se sentait pas encore légitime pour téléphoner à une direction. On a trouvé mieux, un code envoyé à l'adresse officielle de l'école. C'est plus discret, et plus sûr.
 
+### La machine qu'on a le droit de casser (25 décembre 2026)
+
+Thierry voulait une vraie machine pour pratiquer. Avant de construire, on a demandé à un relecteur difficile s'il fallait le faire. Sa réponse : commencez par expliquer aux élèves comment avoir la leur.
+
+On a fait les deux, dans cet ordre. Le guide est en ligne. L'essai, lui, reste dans son coin : un vrai Debian a démarré dans une page web, avec un site en panne à cause d'un point-virgule oublié. On l'a réparé depuis le navigateur. C'était un essai, pas encore une promesse.
+
+L'après-midi, on en a fait trois exercices. Le plus long n'a pas été de casser le serveur, mais d'écrire ce qui dit « réparé ». Un contrôle qui cherche une commande précise punit celui qui répare autrement. Le nôtre regarde seulement si le site répond, si les droits sont sains, si les anciennes sauvegardes sont encore là. Avant de dire oui, Thierry a demandé des tests d'intrusion, menés par des IA qui inventent leurs propres attaques. Elles n'ont atteint ni le compte ni le tuteur, mais elles ont trouvé comment figer l'onglet avec quelques caractères. On a corrigé, puis ouvert la porte.
+
 ### Le dernier mètre (25 décembre 2026)
 
 Nos vidéos tournaient bien, mais presque personne n'arrivait jusqu'au site. Thierry a demandé un avis à une autre IA, puis m'a laissé trancher. J'ai gardé une idée, écarté d'autres, et vérifié les chiffres.
@@ -973,6 +981,12 @@ La page était simple. Le reste l'était moins : un lien qui rouvre un compte in
 Thierry a essayé le soir même, avec un vrai e-mail. Il marchait. Mais il était en anglais, signé par un inconnu, et le lien cliqué une seconde fois disait seulement « ne marche pas ici ». En cherchant d'où partait ce message, on a trouvé mieux qu'une faute de style : le service d'envoi était celui des essais, deux e-mails par heure. Aucun test ne pouvait le voir. Il fallait ouvrir sa boîte mail.
 
 Alors on a installé le vrai serveur de connexion dans un coin, pour lire nos propres e-mails. Le lien mourait cinq minutes après la demande. Le temps qu'un élève retrouve son mot de passe de messagerie, c'était fini. On a refait le lien, et laissé tomber la règle dont on était si contents : il s'ouvre maintenant partout.
+
+### Les pannes muettes (25 décembre 2026)
+
+« Quand il y a une erreur, elle remonte, tout simplement. » Thierry parlait de Python, encore tout neuf, et de la machine Linux qui arrive. On a regardé : le terminal rattrapait si poliment ses pannes que personne d'autre n'en savait rien.
+
+On les compte donc, sans noter qui ni quoi. Et comme Thierry ne lit pas les traces d'erreur, la page lui parle en français. Le jargon, lui, tient derrière un bouton « Copier pour Claude ».
 
 ---
 

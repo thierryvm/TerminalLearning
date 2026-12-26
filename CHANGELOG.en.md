@@ -5,7 +5,7 @@
 
 ---
 
-## ✉️ 25 December 2026 — Emails in our own name
+## ✉️ 26 December 2026 — Emails in our own name
 
 *Accounts · French and English*
 
@@ -14,6 +14,58 @@
 **The decision:** emails now leave in the name of Terminal Learning, in French then in English, through a real sending service. The link now opens on any device, and is only used once the password is typed: the school's antivirus can no longer use it up before the student. When it refuses, the page says why.
 
 **The impact:** a student who creates an account from their teacher's invitation finds that invitation again after confirming their address, in the same browser. They can also confirm on their phone. And if someone else had created an account with your address, the password you type when you confirm is the one that counts: theirs does not work.
+
+## 🛡️ 26 December 2026 — The tutor's filter lets real questions through
+
+*AI tutor · security · French and English*
+
+**The challenge:** AIs attacked the tutor the way they had attacked the machine. The answers on screen stayed safe. But the filter in front of it was wrong both ways: it refused “How do I cancel the previous command?”, and let through orders hidden behind another wording, another language or an encoding.
+
+**The decision:** the filter now looks for a whole phrase, in French, English, Dutch and German, even when look-alike letters or invisible characters disguise it. A question that contains an access key is no longer sent: the page says to remove the key. Code shown in the answers is no longer damaged.
+
+**The limit:** no filter stops everything. The tutor's own instructions come first in making it refuse, and it can do nothing in a student's account.
+
+## 🩹 26 December 2026 — Failures report themselves
+
+*Python · admin panel · privacy · French and English*
+
+**The challenge:** Python runs in each person's browser. When it did not load, the learner saw a message, and we saw nothing. Nobody writes to report a failure: they try again, or they leave.
+
+**The decision:** the page now counts these failures itself, for everyone, with or without an account. It notes the day, the page, the browser, the system and the type of error. Never who, nor what was typed. The admin panel shows them in plain words: what broke, whether it is serious, where, how many times.
+
+**The impact:** a button copies the technical details, ready to be used for the fix. The same log is ready for the Linux machine, to be connected next. The privacy page says what is counted. While trying it, we found a first defect: when the download of Python failed, the learner waited 90 seconds before knowing. They are now told at once.
+
+## ↩️ 25 December 2026 — “Back” returns to the page before
+
+*Navigation · computer and phone · French and English*
+
+**The challenge:** “My reports” had no button to go back. Elsewhere, “Back” led to the dashboard or the home page, even when you came from another page.
+
+**The decision:** one single “Back”, the same everywhere. It returns to the page you have just left, one step, at the spot where you left it. On a phone, it stays at the top of the screen, beside the menu. If the page was opened directly, from an email for example, it leads to the page just above. And the phone menu closes when you choose a page in it.
+
+**The impact:** no more dead ends. A test reads the list of pages and refuses one without its “Back”.
+
+## 🔧 25 December 2026 — Three outages to repair on a real Linux
+
+*The machine · system administration · French and English*
+
+**The challenge:** repairing a server cannot be learned on a simulated terminal. The morning trial had shown that a real Debian could start in a web page. It still had to become an honest exercise.
+
+**The decision:** one page, `/app/machine`, and three outages: a site that no longer starts, access denied to everyone, a backup that fails. The machine is locked inside the page, with no access to the site or the Internet. The check looks at the state of the server, never at the commands typed, and refuses false good ideas such as `chmod 777`. The exercise gives no certificate.
+
+**Before opening:** AIs played the attackers, from the machine and then from its frame. The account, the progress and the tutor stayed out of reach. One sequence of characters could freeze the tab: fixed. The emulator was then moved to a corner with no page, from which it only reaches this site: even hacked, it would not reveal the student's IP address. Downloads of the image are limited per address.
+
+**The impact:** a student on the System admin path repairs a real server from the browser, with no account and nothing to install.
+
+## 🧰 25 December 2026 — Your own Linux, safe to break
+
+*What next · system administration · French and English*
+
+**The challenge:** the simulator teaches the commands, but a job is also learned on a real machine, with real outages.
+
+**The decision:** the "What next" page explains how to create a free virtual machine, with the same commands on Windows, macOS and Linux, then cause a first outage and repair it. SadServers, which offers real servers to troubleshoot, joins the recommended resources.
+
+**The impact:** a student can break everything without touching their computer. And a trial booted a real Debian inside a web page: it became the exercise above.
 
 ## 🔑 25 December 2026 — Forgotten password
 
@@ -41,7 +93,7 @@
 
 **The challenge:** our reels show a command, then the link of the account opened the home page. Someone who came for that command had to look for it themselves among all the modules.
 
-**The decision:** a separate page, `/reels`. At the top, a button to type your first command, without signing up. Below, the tips of the account, sorted by need, and each one opens the lesson that explains it, terminal included, even if its module is still locked. In the terminal, `Ctrl+A` and `Ctrl+E` go to the start and the end of the line, as in bash.
+**The decision:** a separate page, `/reels`. At the top, a button to type your first command, without signing up. Below, the tips of the account, sorted by need (those of January are already there), and each one opens the lesson that explains it, terminal included, even if its module is still locked. In the terminal, `Ctrl+A` and `Ctrl+E` go to the start and the end of the line, as in bash. The link of the Instagram profile lands straight on this page; the home page does not change for other visitors.
 
 **The impact:** from the phone to the right lesson, a single tap. A test checks that every lesson announced exists and does talk about the command of the reel.
 

@@ -50,7 +50,6 @@ const LINKS = {
 };
 
 const fr = {
-  back: 'Retour',
   title: 'Politique de confidentialité',
   updated: 'Dernière mise à jour : 25 décembre 2026',
   s1: {
@@ -131,7 +130,7 @@ const fr = {
         Data Privacy Framework) pour l'encadrement des transferts hors UE.
       </>
     ) as ReactNode,
-    supabaseTitle: 'Supabase (comptes & synchronisation) — uniquement si tu crées un compte',
+    supabaseTitle: 'Supabase (comptes, synchronisation et comptage des pannes)',
     supabase: (
       <>
         Si tu crées un compte, l'authentification (email / OAuth GitHub / Google)
@@ -144,7 +143,8 @@ const fr = {
         sont encadrés par les clauses contractuelles types de l'UE (2021/914),
         conformément à son{' '}
         <A href={LINKS.supabaseDpa}>accord de traitement des données</A>.
-        Aucune donnée n'est transmise à Supabase tant que tu n'as pas créé de compte.
+        Sans compte, ton navigateur n'y envoie que deux choses : le comptage des pannes
+        décrit plus bas et, si tu ouvres une attestation, son numéro pour la vérifier.
         Les e-mails de ton compte (confirmer ton adresse, choisir un nouveau mot de passe)
         partent via <A href={LINKS.resend}>Resend</A> (Resend Inc., États-Unis, adhérent au cadre de
         protection des données UE–États-Unis), qui reçoit pour cela ton adresse e-mail et le message.
@@ -170,7 +170,11 @@ const fr = {
         de la vitesse des pages, sans cookie non plus) et Sentry (suivi des erreurs techniques
         et d'un échantillon des temps de chargement ; les rapports passent par notre propre
         domaine, sont reçus dans l'UE et sont purgés des informations personnelles comme
-        les adresses e-mail, les clés et les jetons).
+        les adresses e-mail, les clés et les jetons). Quand Python ou la machine Linux tombe en
+        panne dans ton navigateur, notre base, chez Supabase, compte aussi la panne : le jour, la
+        page, le navigateur, le système et le type d'erreur. Nous n'enregistrons avec ces
+        compteurs ni ton compte, ni ton adresse IP, ni ce que tu as tapé. Ils sont effacés
+        après environ 90 jours.
       </>
     ) as ReactNode,
     optOut: {
@@ -373,7 +377,6 @@ const fr = {
 export type PrivacyCopy = typeof fr;
 
 const en: PrivacyCopy = {
-  back: 'Back',
   title: 'Privacy policy',
   // The French page is the reference text: say so where a reader looks for the date.
   updated: 'Last updated: 25 December 2026. Translated from the French version, which prevails.',
@@ -455,7 +458,7 @@ const en: PrivacyCopy = {
         Data Privacy Framework, which governs transfers outside the EU.
       </>
     ),
-    supabaseTitle: 'Supabase (accounts & sync) — only if you create an account',
+    supabaseTitle: 'Supabase (accounts, sync and failure counters)',
     supabase: (
       <>
         If you create an account, authentication (email / GitHub / Google OAuth)
@@ -468,7 +471,8 @@ const en: PrivacyCopy = {
         are governed by the EU standard contractual clauses (2021/914),
         in accordance with its{' '}
         <A href={LINKS.supabaseDpa}>data processing addendum</A>.
-        No data is sent to Supabase until you have created an account.
+        Without an account, your browser only sends it two things: the failure counters
+        described below and, if you open a certificate, its number to check it.
         Your account emails (confirming your address, choosing a new password)
         are sent through <A href={LINKS.resend}>Resend</A> (Resend Inc., United States, a participant in the
         EU–U.S. Data Privacy Framework), which receives your email address and the message for that purpose.
@@ -494,7 +498,11 @@ const en: PrivacyCopy = {
         of page speed, with no cookie either) and Sentry (tracking of technical errors
         and of a sample of loading times; reports go through our own
         domain, are received in the EU and are stripped of personal information such as
-        email addresses, keys and tokens).
+        email addresses, keys and tokens). When Python or the Linux machine breaks down in
+        your browser, our database, at Supabase, also counts the failure: the day, the
+        page, the browser, the system and the type of error. We record neither your account,
+        nor your IP address, nor what you typed with these counters. They are erased
+        after about 90 days.
       </>
     ),
     optOut: {

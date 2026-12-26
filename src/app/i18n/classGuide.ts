@@ -23,7 +23,6 @@ export interface GuideStep {
 export interface ClassGuideCopy {
   seo: { title: string; description: string };
   navAria: string;
-  back: string;
   eyebrow: string;
   title: string;
   intro: string;
@@ -43,7 +42,6 @@ const fr: ClassGuideCopy = {
       'Le guide pour les enseignants : commencer sans compte, demander l’espace enseignant, créer une classe, donner un parcours en devoir, suivre et évaluer les élèves. Étape par étape, gratuit.',
   },
   navAria: 'Navigation du guide pour les enseignants',
-  back: 'Accueil',
   eyebrow: 'Guide pour les enseignants',
   title: 'Utiliser Terminal Learning avec sa classe',
   intro:
@@ -149,7 +147,6 @@ const en: ClassGuideCopy = {
       'The guide for teachers: start without accounts, ask for the teacher space, create a class, set a path as an assignment, follow and assess your students. Step by step, free of charge.',
   },
   navAria: 'Navigation of the guide for teachers',
-  back: 'Home',
   eyebrow: 'Guide for teachers',
   title: 'Using Terminal Learning with your class',
   intro:

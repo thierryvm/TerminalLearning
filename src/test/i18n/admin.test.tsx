@@ -58,6 +58,9 @@ const analytics = vi.hoisted(() => ({
   error: null as Error | null,
   refresh: vi.fn(async () => {}),
 }));
+const failures = vi.hoisted(() => ({ rows: [] as FailureRow[], loading: false, failed: false }));
+vi.mock('@/lib/hooks/useFailures', () => ({ useFailures: () => failures }));
+
 vi.mock('@/lib/hooks/useAdminAnalytics', () => ({ useAdminAnalytics: () => analytics }));
 
 const waiting = vi.hoisted(() => ({ count: 0 as number | null }));
@@ -75,6 +78,7 @@ vi.mock('@/lib/hooks/useInstitutions', () => ({
   useInstitutions: () => ({ loading: false, failed: false, schools: [], busy: false }),
 }));
 
+import type { FailureRow } from '@/lib/failures/journal';
 import { AdminPanel } from '../../app/components/AdminPanel';
 import { AdminTicketsPage } from '../../app/components/admin/AdminTicketsPage';
 import { StaffQuickActions } from '../../app/components/dashboard/StaffQuickActions';
@@ -370,8 +374,16 @@ describe('« Panneau administrateur »: same page, other words', () => {
   it('draws the figures, the heatmap and the coming widgets', async () => {
     analytics.stats = stats;
     analytics.heatmap = [{ day: new Date().toISOString().slice(0, 10), completions: 7 }];
+    failures.rows = [{
+      day: '2026-12-25', system: 'python', kind: 'load_failed', place: 'donnees/python', browser: 'Firefox 147', os: 'Windows',
+      detail: 'TypeError', times: 3,
+    }];
     const { text, words, frWords } = await sameInBoth('admin');
     expect(frWords).toContain('Panneau administrateur');
+    expect(frWords).toContain('Python ne s\'est pas chargé');
+    expect(text).toContain('Python did not load');
+    expect(text).toContain('3 times, last on 25 December 2026');
+    expect(text).toContain('Copy for Claude');
     expect(frWords).toContain('1 234'.replace(' ', '\u202f'));
     expect(text).toContain('Administrator panel');
     expect(text).toContain('Supervision and monitoring of the platform.');

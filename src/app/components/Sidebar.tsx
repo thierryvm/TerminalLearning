@@ -444,6 +444,7 @@ export function Sidebar({ isOpen, onClose, news = NO_NEWS }: SidebarProps) {
           <UserMenu
             syncStatus={syncStatus}
             secondaryItems={secondaryItems}
+            onNavigate={onClose}
             extraActions={
               <Button
                 asChild

@@ -12,3 +12,7 @@ interface ImportMetaEnv {
 
 /** Version of Pyodide in node_modules (vite.config.ts, vitest.config.ts). */
 declare const __PYODIDE_VERSION__: string;
+
+/** The virtual machine of /app/machine (vite.config.ts, scripts/build-machine.mjs). */
+declare const __MACHINE_READY__: boolean;
+declare const __MACHINE_MEMORY_MB__: number;
