@@ -3406,7 +3406,10 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
       const pattern = whole ?? psParam(args, '-pattern') ?? args.find((a) => !a.startsWith('-') && !(cmd === 'findstr' && a.startsWith('/'))) ?? '';
       const ignoreCase = cmd === 'findstr' ? args.some((a) => a.toLowerCase() === '/i') : !args.some((a) => /^-ca/i.test(a));
       const several = cmd === 'findstr' ? undefined : patternList(text, pattern);
-      const compiled = grepPattern(several ?? [pattern], { dialect: 'js', ignoreCase });
+      // `-SimpleMatch`: a dot or a bracket is only itself.
+      const simple = cmd !== 'findstr' && args.some((a) => /^-si(m(p(l(e(m(a(t(ch?)?)?)?)?)?)?)?)?$/i.test(a));
+      const sought = (several ?? [pattern]).map((p) => (simple ? p.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&') : p));
+      const compiled = grepPattern(sought, { dialect: 'js', ignoreCase });
       if (!compiled.ok) return same([{ text: `${cmd === 'findstr' ? 'findstr' : 'Select-String'}: ${compiled.error}`, type: 'error' }]);
       const regex = new RegExp(compiled.source, compiled.flags);
       if (!input.every((line) => affordsPattern(compiled.source, line.length))) return { ...same([{ text: 'Ce motif peut demander un temps énorme sur ce texte : ce terminal d\'entraînement ne l\'essaie pas. Écrivez-le plus simplement.', type: 'info' }]), status: 2 };
@@ -4346,8 +4349,8 @@ const CMD_HELP: Record<string, CmdHelp> = {
     description: 'Extrait une colonne de chaque ligne.',
     options: ['-d  le caractère qui sépare les colonnes', '-f  le numéro de la colonne'],
     examples: {
-      linux: ['cut -d , -f 1 clients.csv'],
-      macos: ['cut -d , -f 1 clients.csv'],
+      linux: ['cut -d , -f 1 clients.csv', "cut -d ';' -f 2 prix.csv"],
+      macos: ['cut -d , -f 1 clients.csv', "cut -d ';' -f 2 prix.csv"],
     },
   },
   sed: {
@@ -4387,6 +4390,15 @@ const CMD_HELP: Record<string, CmdHelp> = {
       linux: ['find . -name "*.txt"', 'find . -type f -name "*.md"'],
       macos: ['find . -name "*.txt"', 'find . -type f -name "*.md"'],
       windows: ['Get-ChildItem -Recurse -Filter *.txt'],
+    },
+  },
+  base64: {
+    synopsis: 'base64 [-d] fichier',
+    description: 'Encode un fichier en texte Base64, ou le décode.',
+    options: ['-d  décoder : retrouver le texte d\'origine'],
+    examples: {
+      linux: ['base64 notes.txt', 'base64 -d secret.b64'],
+      macos: ['base64 notes.txt', 'base64 -d secret.b64'],
     },
   },
   sha256sum: {
@@ -4431,10 +4443,10 @@ const CMD_HELP: Record<string, CmdHelp> = {
   chmod: {
     synopsis: 'chmod mode fichier',
     description: 'Change les permissions d\'un fichier ou répertoire.',
-    options: ['755  rwxr-xr-x (exécutable)', '644  rw-r--r-- (lecture)', '+x  ajouter l\'exécution'],
+    options: ['755  rwxr-xr-x (exécutable)', '644  rw-r--r-- (lecture)', '600  rw------- (toi seul)', '+x  ajouter l\'exécution', 'u g o  le propriétaire, le groupe, les autres ; + ajoute un droit, - le retire'],
     examples: {
-      linux: ['chmod 755 script.sh', 'chmod +x script.sh'],
-      macos: ['chmod 755 script.sh', 'chmod +x script.sh'],
+      linux: ['chmod 755 script.sh', 'chmod +x script.sh', 'chmod g-w notes.txt'],
+      macos: ['chmod 755 script.sh', 'chmod +x script.sh', 'chmod g-w notes.txt'],
       windows: ['# Permissions gérées via ACL sous Windows', 'icacls fichier.txt /grant User:F'],
     },
   },
@@ -4660,11 +4672,12 @@ const CMD_HELP: Record<string, CmdHelp> = {
     },
   },
   dig: {
-    synopsis: 'dig nom',
+    synopsis: 'dig nom [type]',
     description: 'Interroge le DNS en détail.',
+    options: ['TXT  les textes publiés par le domaine (sans type : son adresse)'],
     examples: {
-      linux: ['dig example.com'],
-      macos: ['dig example.com'],
+      linux: ['dig example.com', 'dig example.com TXT'],
+      macos: ['dig example.com', 'dig example.com TXT'],
     },
   },
   ssh: {
@@ -4697,9 +4710,10 @@ const CMD_HELP: Record<string, CmdHelp> = {
   'ssh-keyscan': {
     synopsis: 'ssh-keyscan [-t type] serveur',
     description: 'Copie la clé publique qu\'un serveur SSH présente.',
+    options: ['| ssh-keygen -lf -  calcule son empreinte'],
     examples: {
-      linux: ['ssh-keyscan -t ed25519 serveur.example.com'],
-      macos: ['ssh-keyscan -t ed25519 serveur.example.com'],
+      linux: ['ssh-keyscan -t ed25519 serveur.example.com', 'ssh-keyscan -t ed25519 serveur.example.com | ssh-keygen -lf -'],
+      macos: ['ssh-keyscan -t ed25519 serveur.example.com', 'ssh-keyscan -t ed25519 serveur.example.com | ssh-keygen -lf -'],
     },
   },
   lsof: {
@@ -4961,12 +4975,16 @@ function getHelpText(env: TerminalEnv = 'linux'): string {
 
   const specialByEnv: Record<TerminalEnv, string[]> = {
     linux: [
+      `  ${'commande > fichier'.padEnd(COL)}Écrire le résultat dans un fichier (>> pour ajouter)`,
+      `  ${'commande1 | commande2'.padEnd(COL)}Donner le résultat de l'une à l'autre`,
       `  ${'man [commande]'.padEnd(COL)}Manuel d'une commande`,
       `  ${'help [commande]'.padEnd(COL)}Aide sur une commande`,
       `  ${'about'.padEnd(COL)}Informations sur le projet`,
       `  ${'hall-of-fame'.padEnd(COL)}Liste des contributeurs`,
     ],
     macos: [
+      `  ${'commande > fichier'.padEnd(COL)}Écrire le résultat dans un fichier (>> pour ajouter)`,
+      `  ${'commande1 | commande2'.padEnd(COL)}Donner le résultat de l'une à l'autre`,
       `  ${'help [commande]'.padEnd(COL)}Aide sur une commande`,
       `  ${'about'.padEnd(COL)}Informations sur le projet`,
     ],
@@ -5021,7 +5039,7 @@ function getHelpText(env: TerminalEnv = 'linux'): string {
 }
 
 /** Commands whose real program answers `--help`, and that have no full manual here yet: the short help, not an error that sends back to `--help`. */
-const SHORT_HELP = new Set(['awk', 'chgrp', 'chmod', 'chown', 'cut', 'df', 'diff', 'du', 'env', 'find', 'gzip', 'head', 'less', 'ln', 'ps', 'sed', 'sort', 'source', 'tail', 'tar', 'tee', 'uniq', 'wc']);
+const SHORT_HELP = new Set(['awk', 'base64', 'chgrp', 'chmod', 'chown', 'cut', 'df', 'diff', 'du', 'env', 'find', 'gzip', 'head', 'less', 'ln', 'ps', 'sed', 'sort', 'source', 'tail', 'tar', 'tee', 'uniq', 'wc']);
 
 function shortHelp(cmd: string, args: string[], env: TerminalEnv): ManualAnswer | null {
   if (env === 'windows' || !SHORT_HELP.has(cmd)) return null;

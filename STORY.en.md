@@ -988,6 +988,8 @@ Then Thierry added that every exercise had to look like real life. Nobody lists 
 
 The student then went on to the job paths: cybersecurity, ethical hacking. It passed everywhere. And in the hacking exam, it was given an authorisation for one client, then sent to search the site of another. The first rule of the trade, broken by the exercise that teaches it.
 
+Then Thierry pointed out that he had asked for all three systems. The exams had only been sat on Linux, and the report said so in one line. On Windows, one exam was enough to show what that hid: the student was asked for Linux commands, and the “Review” link opened the Windows lesson.
+
 ---
 
 ## Open epilogue

@@ -21,16 +21,21 @@ Douze défauts confirmés et corrigés, plus deux exercices rendus réalistes (`
 
 ## Lot 2 : parcours « Cybersécurité » et « Hacking éthique »
 
-Leçons sous Linux, Windows et macOS (celles dont le texte diffère de Linux), épreuves sous Linux. Aucun élève bloqué.
+Leçons sous Linux, Windows et macOS (celles dont le texte diffère de Linux), puis les cinq épreuves sur les trois systèmes. Aucun élève bloqué dans les leçons ; sous Windows, l'élève n'a trouvé ni dans le cours ni dans l'aide de quoi faire dix des cinquante-deux tâches d'épreuve.
 
 - `Set-ExecutionPolicy` sans `-Scope` est refusé, comme sur un PC sans droits d'administrateur (message repris de PowerShell 7, pas rejoué sur un vrai Windows).
 - Durcissement SSH : pas d'étape de rechargement ajoutée (macOS et Windows n'en ont pas besoin) ; le message de fin le dit sous Linux.
 - Le site des épreuves de hacking reste `boulangerie.example`, désormais annoncé comme le site d'essai du client, compris dans l'autorisation.
 - `redis`, `redis-ser` et `redis-server` sont acceptés : `lsof` coupe le nom.
+- Épreuves de serveur : les liens « Revoir » ouvrent la leçon en version Linux (`?env=linux`, pour cet onglet seulement, sans toucher au réglage enregistré). Un module « passerelle Linux » pour les élèves Windows est écarté : la leçon Linux existe déjà.
+- Les manuels complets (`chmod`, `sed`, cmdlets sans page) restent au chantier de l'aide (`2026-12-26-aide-complete.md`) ; seuls des résumés courts ont été complétés ici.
+- Passe clavier au navigateur (Tab, flèches, coller, Ctrl+C) sur quelques commandes : rien trouvé.
 
 ## Reste
 
-- Les épreuves sous Windows et macOS, et les leçons macOS dont le texte est identique à Linux.
+- Les leçons macOS dont le texte est identique à Linux.
+- Sous Windows, `Where-Object` ne filtre pas la sortie de `Group-Object` dans le simulateur.
+- `help Measure-Object` et d'autres cmdlets listés par `help` n'ont pas d'aide.
 - « Connexions » et « Force brute » (Windows) racontent la même intrusion de deux façons (bureau à distance, puis SSH) : les journaux sont à redessiner.
 - Le journal de l'épreuve cybersécurité niveau 3 n'a aucune ligne « invalid user » : un script qui lit la 11e colonne passe.
 - Ensuite le reste de l'application, sous Linux, Windows et macOS. macOS est simulé : rien n'est vérifié sur un vrai Mac.

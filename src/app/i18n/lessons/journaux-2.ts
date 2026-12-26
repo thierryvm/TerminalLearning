@@ -43,6 +43,14 @@ export const JOURNAUX_2_EN: ModuleBody['lessons'] = {
         content:
           'Professionals give each attack technique a common name, in a public and free catalogue: MITRE ATT&CK. Brute force has the number `T1110` there. Writing it in your report avoids any confusion between two teams.',
       },
+      {
+        content:
+          '**Above a threshold.** To keep only what comes back at least ten times, filter the count after `uniq -c`: `awk \'$1 >= 10 { print $2 }\'`. The first column is the count, the second the value counted. In a script, the apostrophes of `awk` clash with those around the line: write the file with `nano` instead.',
+        contentByEnv: {
+          windows:
+            '**Above a threshold.** Rank with `Sort-Object Count -Descending`: what is over the threshold sits at the top. The `Count` column gives the count, `Name` the value counted.',
+        },
+      },
     ],
     exercise: {
       instruction: 'The `deploy` account fell during the night. How? Search `journaux/ssh.log`: how many failed attempts, from where, and which one succeeded.',

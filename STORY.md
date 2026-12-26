@@ -988,6 +988,8 @@ Puis Thierry a ajouté que chaque exercice devait ressembler à la vraie vie. Pe
 
 L'élève est ensuite parti du côté des métiers : la cybersécurité, le hacking éthique. Il a réussi partout. Et à l'épreuve de hacking, on lui donnait une autorisation pour un client, puis on l'envoyait fouiller le site d'un autre. La première règle du métier, enfreinte par l'exercice qui l'enseigne.
 
+Puis Thierry a rappelé qu'il avait demandé les trois systèmes. Les épreuves n'avaient été passées que sous Linux, et le compte rendu le disait en une ligne. Sous Windows, il a suffi d'une épreuve pour voir ce que ça cachait : on demandait à l'élève des commandes Linux, et le lien « Revoir » lui ouvrait la leçon Windows.
+
 ---
 
 ## Épilogue ouvert

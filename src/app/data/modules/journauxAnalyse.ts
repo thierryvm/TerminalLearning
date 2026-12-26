@@ -80,6 +80,15 @@ export const forceBrute: Lesson = {
       content:
         'Les professionnels donnent un nom commun à chaque technique d\'attaque, dans un catalogue public et gratuit : MITRE ATT&CK. La force brute y porte le numéro `T1110`. L\'écrire dans votre rapport évite toute confusion entre deux équipes.',
     },
+    {
+      type: 'tip',
+      content:
+        '**Au-dessus d\'un seuil.** Pour ne garder que ce qui revient au moins dix fois, filtrez le compte après `uniq -c` : `awk \'$1 >= 10 { print $2 }\'`. La première colonne est le compte, la deuxième la valeur comptée. Dans un script, les apostrophes de `awk` gênent celles qui entourent la ligne : écrivez alors le fichier avec `nano`.',
+      contentByEnv: {
+        windows:
+          '**Au-dessus d\'un seuil.** Classez avec `Sort-Object Count -Descending` : ce qui dépasse le seuil est en haut. La colonne `Count` donne le compte, `Name` la valeur comptée.',
+      },
+    },
   ],
   exercise: {
     instruction: 'Le compte `deploy` est tombé pendant la nuit. Comment ? Fouillez `journaux/ssh.log` : combien d\'essais ratés, depuis où, et lequel a réussi.',

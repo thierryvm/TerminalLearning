@@ -15,7 +15,9 @@
 
 **The impact:** a beginner knows where to type, and what the course advises works. The other modules still have to go through the same sieve, and so does macOS, which is simulated: we have no real Mac.
 
-**Then the cybersecurity and ethical hacking paths:** the same student followed them, exams included on Linux. It was never stuck, but found exercises that praised a wrong result and messages that did not tell the truth. Fixed: the sentence without quotes that passed on Windows, the execution policy accepted without administrator rights, `git rm --cached` required by an exam without being taught, the searched site that was not in the authorisation, and the SSH hardening that did not say it still has to be applied.
+**Then the cybersecurity and ethical hacking paths:** the same student followed them, exams included. It was never stuck, but found exercises that praised a wrong result and messages that did not tell the truth. Fixed: the sentence without quotes that passed on Windows, the execution policy accepted without administrator rights, `git rm --cached` required by an exam without being taught, the searched site that was not in the authorisation, and the SSH hardening that did not say it still has to be applied.
+
+**The exams on all three systems:** sat again on Windows and on macOS (simulated). Server exams run on Linux, and “Review” led to the lesson of the learner’s own system, with other commands: the lesson now opens in its Linux version, without changing their setting. Restarting SSH made the web server vanish from `ps`. The help knows `base64`, shows `>` and `|`, and says more about `chmod`, `cut`, `dig` and `ssh-keyscan`.
 
 ## 📖 26 December 2026 — The manual, in full
 

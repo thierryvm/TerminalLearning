@@ -33,6 +33,19 @@ function loadEnvironment(): SelectedEnvironment {
   return 'linux';
 }
 
+/**
+ * `?env=` sets the system of one tab, without saving it: an exam taken on a
+ * Linux server opens its lessons to review in their Linux version.
+ */
+function envFromUrl(): SelectedEnvironment | null {
+  try {
+    const raw = new URLSearchParams(window.location.search).get('env');
+    return isValidEnv(raw) ? raw : null;
+  } catch {
+    return null; // No window at build time.
+  }
+}
+
 /** Persist env to localStorage. No-op on failure (private browsing etc.). */
 function saveEnvironment(env: SelectedEnvironment): void {
   try {
@@ -55,7 +68,7 @@ const EnvironmentContext = createContext<EnvironmentContextValue | null>(null);
  * no commands, no sensitive information.
  */
 export function EnvironmentProvider({ children }: { children: ReactNode }) {
-  const [selectedEnv, setSelectedEnvState] = useState<SelectedEnvironment>(loadEnvironment);
+  const [selectedEnv, setSelectedEnvState] = useState<SelectedEnvironment>(() => envFromUrl() ?? loadEnvironment());
 
   const setEnvironment = useCallback((env: SelectedEnvironment) => {
     if (!isValidEnv(env)) return; // Guard against invalid values
