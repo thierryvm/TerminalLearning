@@ -15,7 +15,6 @@ export type OsId = 'windows' | 'macos' | 'linux';
 export interface NextStepsCopy {
   seo: { title: string; description: string };
   navAria: string;
-  back: string;
   eyebrow: string;
   title: string;
   intro: string;
@@ -52,7 +51,6 @@ const fr: NextStepsCopy = {
       "Tu as pratiqué dans le simulateur : voici comment ouvrir le vrai terminal de ton ordinateur (Windows, macOS, Linux), tes cinq premières minutes sans risque, les différences qui comptent et où continuer gratuitement.",
   },
   navAria: 'Navigation de la page Et après',
-  back: 'Retour aux leçons',
   eyebrow: 'Et après ?',
   title: 'Passer au vrai terminal, sans stress',
   intro:
@@ -141,13 +139,18 @@ const fr: NextStepsCopy = {
     ],
   },
   further: {
-    title: '4. Où continuer, gratuitement',
+    title: '5. Où continuer, gratuitement',
     intro: 'Terminal Learning t’amène au niveau intermédiaire. Pour la suite, ces ressources libres sont sérieuses :',
     links: [
       {
         href: 'https://overthewire.org/wargames/bandit/',
         label: 'OverTheWire : Bandit',
         body: 'Un jeu de niveaux dans un vrai Linux à distance (en anglais). Idéal après le module Réseau & SSH.',
+      },
+      {
+        href: 'https://sadservers.com/',
+        label: 'SadServers',
+        body: 'De vrais serveurs Linux en panne, à réparer dans ton navigateur (en anglais). Compte et partie gratuite, avec une limite par jour.',
       },
       {
         href: 'https://missing.csail.mit.edu/',
@@ -181,7 +184,6 @@ const en: NextStepsCopy = {
       'You have practised in the simulator: here is how to open the real terminal on your computer (Windows, macOS, Linux), your first five risk-free minutes, the differences that matter and where to carry on for free.',
   },
   navAria: 'What next page navigation',
-  back: 'Back to the lessons',
   eyebrow: 'What next?',
   title: 'Moving to the real terminal, stress-free',
   intro:
@@ -270,13 +272,18 @@ const en: NextStepsCopy = {
     ],
   },
   further: {
-    title: '4. Where to carry on, for free',
+    title: '5. Where to carry on, for free',
     intro: 'Terminal Learning takes you to an intermediate level. For what comes next, these free resources are serious:',
     links: [
       {
         href: 'https://overthewire.org/wargames/bandit/',
         label: 'OverTheWire: Bandit',
         body: 'A game of levels on a real remote Linux. Ideal after the Network & SSH module (“Réseau & SSH”).',
+      },
+      {
+        href: 'https://sadservers.com/',
+        label: 'SadServers',
+        body: 'Real broken Linux servers to repair in your browser. An account and a free tier, with a daily limit.',
       },
       {
         href: 'https://missing.csail.mit.edu/',

@@ -6,6 +6,7 @@ import { Input } from '../ui/input';
 import { AgeGateStep } from './AgeGateStep';
 import { FIELD_CLASS, SUBMIT_CLASS, TEXT_LINK_CLASS } from './fieldStyles';
 import { PasswordResetRequest } from './PasswordResetRequest';
+import { SuggestedPassword } from './SuggestedPassword';
 import { getAgeBlockedUntil, isAgeVerified } from '../../../lib/auth/ageGate';
 import { AUTH_COPY } from '../../i18n/auth';
 import { useLocale } from '../../i18n/locale';
@@ -14,6 +15,7 @@ import { PRIVACY_PATH, TERMS_PATH } from '../../i18n/legalPages';
 import { localizePath } from '../../i18n/paths';
 import { consumeReturnTo } from '../../../lib/auth/returnToStorage';
 import { authMessage, emailSchema, passwordProblem } from '../../../lib/auth/authMessages';
+import { rememberEmailReturn } from '../../../lib/auth/emailReturn';
 
 interface LoginModalProps {
   open: boolean;
@@ -48,9 +50,13 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
   const [gateTarget, setGateTarget] = useState<GateTarget | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const answerRef = useRef<HTMLDivElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
+  const pressedOutside = useRef(false);
+  const suggestedRef = useRef('');
   const locale = useLocale();
-  const { login: t, reset, errors } = AUTH_COPY[locale];
+  const { login: t, reset, password: newPassword, errors } = AUTH_COPY[locale];
   const title = { login: t.titleLogin, signup: t.titleSignup, reset: reset.title }[mode];
 
   useFocusTrap(open, dialogRef);
@@ -58,7 +64,7 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
   // Changing step removes the button that had the focus: without this it falls
   // out of the window, and a screen reader does not hear the new title.
   useEffect(() => {
-    if (open && !dialogRef.current?.contains(document.activeElement)) titleRef.current?.focus();
+    if (open && !dialogRef.current?.contains(document.activeElement)) (answerRef.current ?? titleRef.current)?.focus();
   }, [open, mode, gateTarget, success]);
 
   useEffect(() => {
@@ -104,6 +110,8 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
   const switchMode = (next: Mode) => {
     setSuccess(false);
     setError(null);
+    // Suggested for a new account, it could no longer be read on the way back.
+    if (password === suggestedRef.current) setPassword('');
     setMode(next);
 
     if (next !== 'signup') {
@@ -115,10 +123,16 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
     setGateTarget(needed ? 'signup' : null);
   };
 
+  const fillPassword = (suggested: string) => {
+    suggestedRef.current = suggested;
+    setPassword(suggested);
+    setError(null);
+  };
+
   const validate = (): string | null => {
     const emailResult = emailSchema.safeParse(email);
     if (!emailResult.success) return t.invalidEmail;
-    return passwordProblem(password, errors, mode === 'signup');
+    return passwordProblem(password, errors, mode === 'signup', email);
   };
 
   const handleEmailAuth = async (e: React.FormEvent) => {
@@ -126,11 +140,16 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
     if (!supabase) return;
 
     const validationError = validate();
-    if (validationError) { setError(validationError); return; }
+    if (validationError) {
+      setError(validationError);
+      (validationError === t.invalidEmail ? emailRef : passwordRef).current?.focus();
+      return;
+    }
 
     setLoading(true);
     setError(null);
 
+    if (mode === 'signup') rememberEmailReturn(locale);
     const { error: authError } =
       mode === 'login'
         ? await supabase.auth.signInWithPassword({ email, password })
@@ -218,7 +237,10 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
       // The card centers with my-auto, so a card taller than the screen
       // (keyboard open, age gate) scrolls from its top instead of being cut.
       className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/60 backdrop-blur-sm pt-[var(--inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]"
-      onClick={(e) => { if (e.target === e.currentTarget) handleClose(); }}
+      // A press that starts in a field and ends out here (selecting text with
+      // the mouse) also sends a click here: only a press begun outside closes.
+      onPointerDown={(e) => { pressedOutside.current = e.target === e.currentTarget; }}
+      onClick={(e) => { if (e.target === e.currentTarget && pressedOutside.current) handleClose(); }}
     >
       <div
         ref={dialogRef}
@@ -244,7 +266,7 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
         </div>
 
         {success ? (
-          <div className="text-center py-4">
+          <div ref={answerRef} tabIndex={-1} className="py-4 focus:outline-none">
             <p className="text-emerald-400 font-mono text-sm">
               {t.checkInbox}
             </p>
@@ -349,6 +371,7 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
             {/* Email / password form */}
             <form onSubmit={handleEmailAuth} noValidate className="space-y-3">
               <Input
+                ref={emailRef}
                 type="email"
                 name="email"
                 autoComplete="email"
@@ -371,12 +394,18 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
                 autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                 placeholder={t.passwordPlaceholder}
                 aria-label={t.passwordPlaceholder}
-                aria-describedby={error ? 'login-error' : undefined}
+                aria-describedby={[mode === 'signup' && 'login-password-rule', error && 'login-error'].filter(Boolean).join(' ') || undefined}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className={FIELD_CLASS}
                 required
               />
+              {mode === 'signup' && (
+                <>
+                  <p id="login-password-rule" className="text-xs text-[var(--github-text-secondary)]">{newPassword.rule}</p>
+                  <SuggestedPassword value={password} onSuggest={fillPassword} disabled={loading} />
+                </>
+              )}
 
               {mode === 'login' && (
                 <p className="text-right -mt-1">

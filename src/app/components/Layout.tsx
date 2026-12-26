@@ -1,8 +1,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router';
+import { BackLink } from './BackLink';
 import { BrandLogo } from './BrandLogo';
 import { Sidebar, MenuButton } from './Sidebar';
 import { useLocale } from '../i18n/locale';
+import { frenchPath } from '../i18n/paths';
 import { APP_COPY } from '../i18n/app';
 import { useLessonWorkOwner } from '../hooks/useLessonWorkOwner';
 import { useEnvironment } from '../context/EnvironmentContext';
@@ -15,6 +17,9 @@ export function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const t = APP_COPY[useLocale()].sidebar;
   const main = useMainScrollRestoration();
+  const { pathname } = useLocation();
+  // The dashboard is where every page comes back to: it has no « Retour » of its own.
+  const isDashboard = /^\/app\/?$/.test(frenchPath(pathname));
   const news = useMenuNews();
   useRoomAboveKeyboard();
   useLessonWorkOwner();
@@ -52,9 +57,10 @@ export function Layout() {
         {/* Mobile top bar */}
         <div className={`${ownTopBar ? 'hidden' : 'lg:hidden'} shrink-0 h-14 border-b border-[var(--github-border-primary)] bg-[var(--github-border-secondary)] flex items-center gap-3 px-3`}>
           <MenuButton onClick={() => setSidebarOpen(true)} news={news} />
-          <span className="flex items-center gap-2.5 text-sm text-[var(--github-text-primary)] font-mono">
+          {!isDashboard && <BackLink look="bar" />}
+          <span className={`flex min-w-0 items-center gap-2.5 text-sm text-[var(--github-text-primary)] font-mono ${isDashboard ? '' : 'ml-auto'}`}>
             <BrandLogo />
-            Terminal Learning
+            <span className="truncate">Terminal Learning</span>
           </span>
         </div>
 
@@ -69,6 +75,10 @@ export function Layout() {
   );
 }
 
+// Kept outside the component: the layout goes away on a public page (/privacy)
+// or in the other language, and « Retour » must still find the old position.
+const scrollPositions = new Map<string, number>();
+
 /**
  * The app scrolls inside <main>, not the window, so the root ScrollRestoration
  * does not see it. Same rule here: a new page opens at the top, Back/Forward
@@ -78,7 +88,6 @@ function useMainScrollRestoration() {
   const main = useRef<HTMLElement>(null);
   const location = useLocation();
   const navigationType = useNavigationType();
-  const positions = useRef(new Map<string, number>());
 
   // Remember where the reader is, while they scroll. The key switches in the
   // layout effect below, before the browser clamps the old page's position
@@ -87,7 +96,7 @@ function useMainScrollRestoration() {
   useEffect(() => {
     const el = main.current;
     if (!el) return;
-    const onScroll = () => positions.current.set(currentKey.current, el.scrollTop);
+    const onScroll = () => scrollPositions.set(currentKey.current, el.scrollTop);
     el.addEventListener('scroll', onScroll, { passive: true });
     return () => el.removeEventListener('scroll', onScroll);
   }, []);
@@ -96,7 +105,7 @@ function useMainScrollRestoration() {
     currentKey.current = location.key;
     const el = main.current;
     if (!el || location.hash) return; // a page with an #anchor scrolls to it itself
-    const target = navigationType === 'POP' ? (positions.current.get(location.key) ?? 0) : 0;
+    const target = navigationType === 'POP' ? (scrollPositions.get(location.key) ?? 0) : 0;
     el.scrollTop = target;
     if (target === 0) return;
     // Lazy pages arrive a moment later: retry until the page is tall enough (1 s at most).

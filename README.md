@@ -135,7 +135,7 @@ Full security policy and vulnerability reporting: [SECURITY.md](SECURITY.md). In
 | **Maintenance** | 🔄 Ongoing | Security audits (OWASP/CSP/RLS), Sentry monitoring, dependency updates |
 | **Phase 6** | 🔮 Planned | Terminal multi-session (tabs) |
 | **Phase 8** | ✅ Done | Ticket system — reports sent from the app, with written replies |
-| **Phase 9** | 🔄 In progress | Admin panel — usage figures, a year of activity, user reports, schools and their Moodle registration are live for the maintainer; the security center is planned |
+| **Phase 9** | 🔄 In progress | Admin panel — usage figures, a year of activity, user reports, a log of the failures of Python, schools and their Moodle registration are live for the maintainer; the security center is planned |
 | **Phase 10** | 🔮 Planned | Automated content — new commands unlocked every 2 weeks |
 
 Full details in [docs/ROADMAP.md](docs/ROADMAP.md).

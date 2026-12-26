@@ -1,10 +1,10 @@
 import type { ComponentType } from 'react';
 import { Link } from 'react-router';
-import { ArrowLeft, Landmark, ScrollText } from 'lucide-react';
+import { Landmark, ScrollText } from 'lucide-react';
+import { BackLink } from './BackLink';
 import { BrandLogo } from './BrandLogo';
 import { LegalFooterNote } from './LegalFooterNote';
 import { ScrollToTop } from './ScrollToTop';
-import { Button } from './ui/button';
 import { usePageSEO } from '../hooks/useLessonSEO';
 import type { LegalCopy } from '../i18n/legalMarkup';
 import { LEGAL_NOTICE_COPY } from '../i18n/legalNotice';
@@ -26,17 +26,15 @@ function LegalPage({ path, copy, Icon }: { path: string; copy: Record<Locale, Le
   return (
     <div lang={locale} className="min-h-dvh bg-[var(--github-bg)] text-[var(--github-text-primary)]">
       <nav className="border-b border-[var(--github-border-primary)]/50 px-6 pb-4 pt-[max(1rem,var(--inset-top))] flex items-center justify-between max-w-4xl mx-auto">
-        <div className="flex items-center gap-2.5">
+        <Link
+          to={localizePath('/', locale)}
+          className="flex items-center gap-2.5 min-h-11 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+        >
           <BrandLogo />
           <span className="font-mono text-sm text-[var(--github-text-primary)]">Terminal Learning</span>
-        </div>
+        </Link>
         <div className="flex items-center gap-3">
-          <Button asChild variant="nav-link" size="link-inline" className="text-sm gap-2">
-            <Link to={localizePath('/', locale)}>
-              <ArrowLeft size={14} aria-hidden="true" />
-              {ui.back}
-            </Link>
-          </Button>
+          <BackLink look="nav" />
           <LanguageSwitch />
         </div>
       </nav>

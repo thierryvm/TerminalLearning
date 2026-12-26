@@ -32,7 +32,6 @@ const LINKS = {
 };
 
 const fr = {
-  back: 'Retour',
   title: 'Politique de confidentialité',
   updated: 'Dernière mise à jour : 26 décembre 2026',
   s1: {
@@ -99,11 +98,12 @@ const fr = {
     purposesTitle: 'Pourquoi, sur quelle base et combien de temps',
     purposes: [
       <><B>Ton compte</B>, ta progression, tes classes, tes épreuves, tes attestations et tes signalements : pour rendre le service que tu demandes en créant un compte (exécution du contrat, c'est-à-dire des <P to="/conditions">conditions d'utilisation</P>). Gardés jusqu'à la suppression de ton compte, sauf ce que tu effaces avant et les exceptions du §6.</>,
+      <><B>Les e-mails de ton compte</B> (confirmer ton adresse, choisir un nouveau mot de passe, alertes de sécurité) : même base. Resend en garde une trace 30 jours.</>,
       <><B>L'e-mail qui nous prévient d'un signalement</B> : même base. L'administrateur l'efface de sa boîte quand le signalement est réglé, ou quand tu demandes la suppression de ton compte.</>,
       <><B>La date de l'écran d'âge</B> : pour ne pas ouvrir de compte à un enfant de moins de 13 ans et pouvoir le prouver (intérêt légitime). Gardée avec ton compte.</>,
       <><B>Les journaux techniques de l'hébergeur</B>, dont l'adresse IP : pour garder le site disponible et repousser les attaques (intérêt légitime). Leur durée est fixée par Vercel ; nous n'en faisons pas de copie.</>,
       <><B>La mesure d'audience et de vitesse</B> : pour savoir quelles pages servent et lesquelles sont lentes (intérêt légitime). Tu peux en sortir d'un clic au §3.</>,
-      <><B>Les rapports d'erreur</B> : pour trouver et réparer les pannes (intérêt légitime). Gardés 30 jours.</>,
+      <><B>Les rapports d'erreur</B> : pour trouver et réparer les pannes (intérêt légitime). Gardés 30 jours. Les compteurs de pannes, sans nom ni adresse IP, sont effacés après environ 90 jours.</>,
       <><B>Le journal des rôles</B> : pour savoir qui a donné ou retiré un accès aux données d'élèves (intérêt légitime). Gardé tant que le site existe, sans nom ni adresse.</>,
       <><B>Le tuteur IA</B> : sur ton consentement, valable 12 mois (voir §4).</>,
       <><B>Les dons</B> : pour savoir ce que le projet reçoit et respecter la loi (intérêt légitime et obligations légales). Gardés le temps que la loi l'exige.</>,
@@ -136,7 +136,7 @@ const fr = {
         ces données pour ses propres besoins, comme la sécurité de sa plateforme, et en est alors responsable.
       </>
     ) as ReactNode,
-    supabaseTitle: 'Supabase (comptes & synchronisation) — uniquement si tu crées un compte',
+    supabaseTitle: 'Supabase (comptes, synchronisation et comptage des pannes)',
     supabase: (
       <>
         Si tu crées un compte, l'authentification (email / OAuth GitHub / Google)
@@ -151,7 +151,11 @@ const fr = {
         sont encadrés par les clauses contractuelles types de l'UE (2021/914),
         conformément à son{' '}
         <A href={LINKS.supabaseDpa}>accord de traitement des données</A>.
-        Aucune donnée n'est transmise à Supabase tant que tu n'as pas créé de compte.
+        Sans compte, ton navigateur n'y envoie que deux choses : le comptage des pannes
+        décrit plus bas et, si tu ouvres une attestation, son numéro pour la vérifier.
+        Les e-mails de ton compte (confirmer ton adresse, choisir un nouveau mot de passe)
+        partent via <A href={LINKS.resend}>Resend</A> (Plus Five Five, Inc., États-Unis, adhérent au cadre de
+        protection des données UE–États-Unis), qui reçoit pour cela ton adresse e-mail et le message, et les garde 30 jours.
       </>
     ) as ReactNode,
     supportTitle: 'Ko-fi et GitHub Sponsors (soutien) — uniquement si tu cliques',
@@ -177,7 +181,11 @@ const fr = {
         les adresses e-mail, les clés et les jetons). Pour ne pas compter deux fois la même visite, Vercel
         calcule une empreinte à partir de la requête et l'efface après 24 heures. Sentry (Functional
         Software, Inc., États-Unis, adhérent au Data Privacy Framework) garde les rapports 30 jours
-        et peut aussi les traiter aux États-Unis.
+        et peut aussi les traiter aux États-Unis. Quand Python ou la machine Linux tombe en
+        panne dans ton navigateur, notre base, chez Supabase, compte aussi la panne : le jour, la
+        page, le navigateur, le système et le type d'erreur. Nous n'enregistrons avec ces
+        compteurs ni ton compte, ni ton adresse IP, ni ce que tu as tapé. Ils sont effacés
+        après environ 90 jours.
       </>
     ) as ReactNode,
     optOut: {
@@ -296,7 +304,7 @@ const fr = {
         d'un refus à l'écran d'âge, l'épreuve de parcours en cours (tes commandes et ton nom dans le terminal, gardés 30 jours
         pour la reprendre) et, si tu utilises le tuteur IA, ton consentement, le fournisseur et le modèle choisis, et ta clé
         en mode par défaut. Dans le <C>sessionStorage</C>, effacé à la fermeture de l'onglet :
-        la validation de l'écran d'âge, le terminal des leçons commencées (tes commandes, ce qu'il affiche et ton nom dans le terminal, pour le retrouver en revenant d'une autre page) et, si tu arrives depuis Moodle, le ticket de connexion le temps de relier ton compte. Si tu as oublié ton mot de passe, ton adresse et le numéro de ton compte y restent aussi ; la langue et la page où tu allais sont gardées dans le <C>localStorage</C>, car le lien reçu ouvre un nouvel onglet. Dans <C>IndexedDB</C> : ta clé, si tu as choisi le mode chiffré.
+        la validation de l'écran d'âge, le terminal des leçons commencées (tes commandes, ce qu'il affiche et ton nom dans le terminal, pour le retrouver en revenant d'une autre page) et, si tu arrives depuis Moodle, le ticket de connexion le temps de relier ton compte. Si tu demandes un nouveau mot de passe, ton adresse y reste aussi. Quand tu demandes ce lien ou que tu crées un compte, la langue et la page où tu allais sont gardées dans le <C>localStorage</C>, car l'e-mail ouvre un nouvel onglet. Dans <C>IndexedDB</C> : ta clé, si tu as choisi le mode chiffré.
         Si tu arrives depuis Moodle, de petits cookies techniques de 10 minutes au plus servent à vérifier que la connexion vient bien de ton navigateur, puis sont effacés ou expirent.
         Rien de tout cela ne sert à te suivre : c'est ce qu'il faut pour rendre le service que tu demandes, et c'est pourquoi le site n'affiche pas de bandeau de consentement. Ce qui est dans le <C>localStorage</C> y reste jusqu'à ce que tu l'effaces dans ton navigateur, sauf quand une durée est indiquée. Ce qui quitte ton appareil est décrit aux §2 et §3.
       </>
@@ -384,7 +392,6 @@ const fr = {
 export type PrivacyCopy = typeof fr;
 
 const en: PrivacyCopy = {
-  back: 'Back',
   title: 'Privacy policy',
   // The French page is the reference text: say so where a reader looks for the date.
   updated: 'Last updated: 26 December 2026. Translated from the French version, which prevails.',
@@ -452,11 +459,12 @@ const en: PrivacyCopy = {
     purposesTitle: 'Why, on what basis and for how long',
     purposes: [
       <><B>Your account</B>, your progress, your classes, your exams, your certificates and your reports: to provide the service you ask for when you create an account (performance of the contract, that is, the <P to="/en/conditions">terms of use</P>). Kept until your account is deleted, except what you erase before and the exceptions in §6.</>,
+      <><B>Your account emails</B> (confirming your address, choosing a new password, security alerts): same basis. Resend keeps a record of them for 30 days.</>,
       <><B>The email that tells us about a report</B>: same basis. The administrator erases it from their mailbox when the report is settled, or when you ask for your account to be deleted.</>,
       <><B>The date of the age screen</B>: to avoid opening an account for a child under 13, and be able to prove it (legitimate interest). Kept with your account.</>,
       <><B>The technical logs of the host</B>, including the IP address: to keep the site available and fend off attacks (legitimate interest). Vercel sets how long they last; we make no copy of them.</>,
       <><B>The audience and speed measurement</B>: to know which pages are useful and which are slow (legitimate interest). You can leave it with one click in §3.</>,
-      <><B>The error reports</B>: to find and repair failures (legitimate interest). Kept for 30 days.</>,
+      <><B>The error reports</B>: to find and repair failures (legitimate interest). Kept for 30 days. The failure counters, with no name or IP address, are erased after about 90 days.</>,
       <><B>The log of roles</B>: to know who gave or removed an access to students' data (legitimate interest). Kept for as long as the site exists, with no name or address.</>,
       <><B>The AI tutor</B>: on your consent, valid for 12 months (see §4).</>,
       <><B>Donations</B>: to know what the project receives and to comply with the law (legitimate interest and legal obligations). Kept for as long as the law requires.</>,
@@ -489,7 +497,7 @@ const en: PrivacyCopy = {
         this data for its own needs, such as the security of its platform, and is then the controller.
       </>
     ),
-    supabaseTitle: 'Supabase (accounts & sync) — only if you create an account',
+    supabaseTitle: 'Supabase (accounts, sync and failure counters)',
     supabase: (
       <>
         If you create an account, authentication (email / GitHub / Google OAuth)
@@ -504,7 +512,11 @@ const en: PrivacyCopy = {
         are governed by the EU standard contractual clauses (2021/914),
         in accordance with its{' '}
         <A href={LINKS.supabaseDpa}>data processing addendum</A>.
-        No data is sent to Supabase until you have created an account.
+        Without an account, your browser only sends it two things: the failure counters
+        described below and, if you open a certificate, its number to check it.
+        Your account emails (confirming your address, choosing a new password)
+        are sent through <A href={LINKS.resend}>Resend</A> (Plus Five Five, Inc., United States, a participant in the
+        EU–U.S. Data Privacy Framework), which receives your email address and the message for that purpose, and keeps them for 30 days.
       </>
     ),
     supportTitle: 'Ko-fi and GitHub Sponsors (support) — only if you click',
@@ -530,7 +542,11 @@ const en: PrivacyCopy = {
         email addresses, keys and tokens). To avoid counting the same visit twice, Vercel
         computes a fingerprint from the request and erases it after 24 hours. Sentry (Functional
         Software, Inc., United States, which adheres to the Data Privacy Framework) keeps the reports for 30 days
-        and may also process them in the United States.
+        and may also process them in the United States. When Python or the Linux machine breaks down in
+        your browser, our database, at Supabase, also counts the failure: the day, the
+        page, the browser, the system and the type of error. We record neither your account,
+        nor your IP address, nor what you typed with these counters. They are erased
+        after about 90 days.
       </>
     ),
     optOut: {
@@ -649,7 +665,7 @@ const en: PrivacyCopy = {
         of a refusal at the age screen, the path exam in progress (your commands and your name in the terminal, kept for 30 days
         so you can resume it) and, if you use the AI tutor, your consent, the provider and model you chose, and your key
         in the default mode. In <C>sessionStorage</C>, erased when the tab is closed:
-        the validation of the age screen, the terminal of the lessons you started (your commands, what it shows and your name in the terminal, so you find it again after visiting another page) and, if you arrive from Moodle, the sign-in ticket while you link your account. If you forgot your password, your address and your account number stay there too; the language and the page you were going to are kept in <C>localStorage</C>, because the link you receive opens a new tab. In <C>IndexedDB</C>: your key, if you chose the encrypted mode.
+        the validation of the age screen, the terminal of the lessons you started (your commands, what it shows and your name in the terminal, so you find it again after visiting another page) and, if you arrive from Moodle, the sign-in ticket while you link your account. If you ask for a new password, your address stays there too. When you ask for that link or create an account, the language and the page you were going to are kept in <C>localStorage</C>, because the email opens a new tab. In <C>IndexedDB</C>: your key, if you chose the encrypted mode.
         If you arrive from Moodle, small technical cookies lasting 10 minutes at most check that the sign-in really comes from your browser, then are erased or expire.
         None of this is used to track you: it is what it takes to provide the service you ask for, and that is why the site shows no consent banner. What is in <C>localStorage</C> stays there until you erase it in your browser, unless a duration is given. What leaves your device is described in §2 and §3.
       </>

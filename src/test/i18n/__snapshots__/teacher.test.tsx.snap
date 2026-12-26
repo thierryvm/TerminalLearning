@@ -4,7 +4,6 @@ exports[`teacher space: every text has its English > leaves every French word as
 {
   "classPage": {
     "allDone": "Tout est terminé",
-    "back": "Mes classes",
     "cancel": "Annuler",
     "cancelRemoveAria": [
       "Annuler le retrait de 1",

@@ -1,8 +1,9 @@
 import type { CSSProperties } from 'react';
 import { Link, useParams } from 'react-router';
 import {
-  ArrowLeft, ArrowRight, BookOpen, Check, Compass, ExternalLink, Hourglass, Scale, Target,
+  ArrowRight, BookOpen, Check, Compass, ExternalLink, Hourglass, Scale, Target,
 } from 'lucide-react';
+import { BackLink } from '../BackLink';
 import { BrandLogo } from '../BrandLogo';
 import { curriculum } from '../../data/curriculum';
 import { findCareerPath, type CareerPath } from '../../data/careerPaths';
@@ -23,6 +24,7 @@ import { Button } from '../ui/button';
 import { useOptionalEnvironment } from '../../context/EnvironmentContext';
 import { ENV_GLOW } from '../landing/envGlow';
 import { NotFound } from '../NotFound';
+import { MACHINE_READY } from '@/lib/machine/ready';
 import { CompetencyFramework } from './CompetencyFramework';
 import { WhatWhenWhy } from './WhatWhenWhy';
 
@@ -39,10 +41,10 @@ function stepModules(path: CareerPath) {
 }
 
 /**
- * Header shared by the index and each path, with a crawlable link back. The page
+ * Header shared by the index and each path, with the way back. The page
  * takes the colour of the chosen system, like the landing (absent at build time).
  */
-export function PathsShell({ back, backLabel, navAria, children }: { back: string; backLabel: string; navAria?: string; children: React.ReactNode }) {
+export function PathsShell({ navAria, children }: { navAria?: string; children: React.ReactNode }) {
   const locale = useLocale();
   const t = PATHS_COPY[locale];
   const env = useOptionalEnvironment();
@@ -58,13 +60,7 @@ export function PathsShell({ back, backLabel, navAria, children }: { back: strin
           <span className="font-mono text-sm text-[var(--github-text-primary)]">Terminal Learning</span>
         </Link>
         <div className="flex items-center gap-3">
-          <Link
-            to={localizePath(back, locale)}
-            className={`inline-flex items-center gap-2 min-h-11 text-sm text-[var(--github-text-secondary)] hover:text-[var(--github-text-primary)] ${linkFocus}`}
-          >
-            <ArrowLeft size={14} aria-hidden="true" />
-            {backLabel}
-          </Link>
+          <BackLink look="nav" />
           <LanguageSwitch />
         </div>
       </nav>
@@ -92,7 +88,7 @@ export function CareerPathIndexContent() {
   // Prerendered HTML has no followed path (server snapshot); the badge appears after hydration.
   const followed = useCareerPath();
   return (
-    <PathsShell back="/" backLabel={t.home}>
+    <PathsShell>
       <PathsHero eyebrow={t.jobsCount(careerPathsIn(locale).length)} title={t.indexTitle}>
         <p className="text-[var(--github-text-secondary)] leading-relaxed max-w-2xl">{t.indexIntro}</p>
       </PathsHero>
@@ -211,7 +207,7 @@ export function CareerPathContent({ path: source }: { path: CareerPath }) {
   const lessons = path.steps.reduce((n, s) => n + s.lessons.length, 0);
   const firstLesson = path.steps[0] && `/app/learn/${path.steps[0].moduleId}/${path.steps[0].lessons[0]}`;
   return (
-    <PathsShell back="/parcours" backLabel={t.allPaths}>
+    <PathsShell>
       <PathsHero eyebrow={t.eyebrow} title={path.title}>
         <p className="text-lg text-[var(--github-text-secondary)] mb-4 max-w-2xl">{path.audience}</p>
         <p className="text-[var(--github-text-primary)] leading-relaxed mb-6 max-w-2xl">{path.intro}</p>
@@ -355,6 +351,15 @@ export function CareerPathContent({ path: source }: { path: CareerPath }) {
         <p className="text-[var(--github-text-secondary)] text-sm mb-5 max-w-2xl">
           {t.nextIntro}
         </p>
+        {MACHINE_READY && path.slug === 'admin-systeme-devops' && (
+          <Link
+            to={localizePath('/app/machine', locale)}
+            className="tl-card tl-card-link mb-3 flex flex-col rounded-2xl p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]"
+          >
+            <span className="font-medium text-emerald-400">{t.machine}</span>
+            <span className="text-[var(--github-text-secondary)] text-sm mt-1">{t.machineNote}</span>
+          </Link>
+        )}
         <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {path.next.map((res) => (
             <li key={res.url}>
@@ -374,6 +379,9 @@ export function CareerPathContent({ path: source }: { path: CareerPath }) {
             </li>
           ))}
         </ul>
+        <Button asChild variant="ghost-gh" className="mt-6 min-h-11">
+          <Link to={localizePath('/parcours', locale)}>{t.allPaths}</Link>
+        </Button>
       </section>
     </PathsShell>
   );

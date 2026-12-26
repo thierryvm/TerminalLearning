@@ -171,7 +171,7 @@ describe('AI settings: the same page in both languages', () => {
       expect(text, word).toContain(word);
     }
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('AI settings');
-    expect(screen.getByRole('link', { name: 'Back to the dashboard' }).getAttribute('href')).toBe('/en/app');
+    expect(screen.getByRole('link', { name: 'Back' }).getAttribute('href')).toBe('/en/app');
     expect(screen.getByRole('link', { name: 'AI section of the privacy policy' }).getAttribute('href')).toBe(
       '/en/privacy#ai-processing',
     );
@@ -186,7 +186,7 @@ describe('AI settings: the same page in both languages', () => {
   it('keeps the French links on the French page', async () => {
     settings('fr');
     await drawn();
-    expect(screen.getByRole('link', { name: 'Retour au tableau de bord' }).getAttribute('href')).toBe('/app');
+    expect(screen.getByRole('link', { name: 'Retour' }).getAttribute('href')).toBe('/app');
     expect(
       screen.getByRole('link', { name: 'section IA de la politique de confidentialité' }).getAttribute('href'),
     ).toBe('/privacy#ai-processing');
@@ -269,5 +269,19 @@ describe('AI settings: the English address', () => {
     expect(Array.from(consent('en').container.querySelectorAll('code')).map((c) => c.textContent)).toContain('/en/app/settings');
     cleanup();
     expect(Array.from(consent('fr').container.querySelectorAll('code')).map((c) => c.textContent)).toContain('/app/settings');
+  });
+});
+
+describe('the note about one key per device', () => {
+  it.each(['fr', 'en'] as const)('shows while no key is saved, and goes once one is (%s)', async (locale) => {
+    const note = AI_SETTINGS_COPY[locale].deviceNote;
+    settings(locale);
+    await drawn();
+    expect(screen.getByText(note)).toBeTruthy();
+    cleanup();
+    await saveKey('openrouter', FAKE_KEY);
+    settings(locale);
+    await screen.findByText(AI_SETTINGS_COPY[locale].configured);
+    expect(screen.queryByText(note)).toBeNull();
   });
 });

@@ -9,7 +9,6 @@ export const TERMS_PATH = '/conditions';
 export const PUBLIABLE_URL = 'https://publiable.dev/';
 
 export const LEGAL_LINKS: Record<Locale, {
-  back: string;
   scrollTop: string;
   footer: string;
   navAria: string;
@@ -19,7 +18,6 @@ export const LEGAL_LINKS: Record<Locale, {
   tool: { before: string; name: string; after: string };
 }> = {
   fr: {
-    back: 'Retour',
     scrollTop: 'Retour en haut',
     footer: ' · Projet open source · MIT License',
     navAria: 'Pages légales',
@@ -33,7 +31,6 @@ export const LEGAL_LINKS: Record<Locale, {
     },
   },
   en: {
-    back: 'Back',
     scrollTop: 'Back to top',
     footer: ' · Open source project · MIT License',
     navAria: 'Legal pages',

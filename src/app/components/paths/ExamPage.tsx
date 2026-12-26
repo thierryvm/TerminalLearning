@@ -38,6 +38,7 @@ import { terminalAccount } from '@/lib/username';
 import { TerminalEmulator } from '../TerminalEmulator';
 import { NotFound } from '../NotFound';
 import { ExamTaskHelp } from './ExamTaskHelp';
+import { BackLink } from '../BackLink';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { Progress } from '../ui/progress';
@@ -244,6 +245,7 @@ function LevelExam({ exam }: { exam: Exam }) {
         <title>{`${t.seoTitle(level, exam.title[locale])} · Terminal Learning`}</title>
       </Helmet>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <BackLink look="page" />
         <p className="text-xs font-mono uppercase tracking-wider text-emerald-400 mb-1">{t.kicker(level)}</p>
         <h1 className="text-2xl sm:text-3xl font-semibold mb-3">{exam.title[locale]}</h1>
         <p className="text-sm text-[var(--github-text-secondary)] max-w-3xl mb-4">{exam.intro[locale]}</p>

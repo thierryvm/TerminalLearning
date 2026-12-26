@@ -1,0 +1,6 @@
+[Unit]
+Description=Nightly backup of the intranet
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/sauvegarde

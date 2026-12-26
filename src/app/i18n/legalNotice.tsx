@@ -9,6 +9,7 @@ import { A, B, Mail, P, type LegalCopy } from './legalMarkup';
 
 const REPO = 'https://github.com/thierryvm/TerminalLearning';
 const LICENSE = `${REPO}/blob/main/LICENSE`;
+const RELEASES = `${REPO}/releases`;
 const ADVISORY = `${REPO}/security/advisories/new`;
 
 const fr: LegalCopy = {
@@ -42,6 +43,7 @@ const fr: LegalCopy = {
       title: '4. Propriété intellectuelle',
       body: [
         <>Le code et les leçons sont publiés sous <A href={LICENSE}>licence MIT</A> : tu peux les réutiliser, même modifiés, à condition de garder la mention de la licence et de son auteur.</>,
+        <>La machine Linux contient des programmes libres, dont Debian, qui gardent leurs propres licences. Leur code source est publié <A href={RELEASES}>avec elle</A>.</>,
         <>Linux, macOS, Windows, PowerShell, Git, GitHub, Moodle et les autres noms cités sont les marques de leurs propriétaires. Terminal Learning n'est ni affilié à eux ni approuvé par eux.</>,
       ],
     },
@@ -96,6 +98,7 @@ const en: LegalCopy = {
       title: '4. Intellectual property',
       body: [
         <>The code and the lessons are published under the <A href={LICENSE}>MIT license</A>: you can reuse them, even modified, as long as you keep the notice of the license and its author.</>,
+        <>The Linux machine contains free software, Debian included, which keeps its own licences. Its source code is published <A href={RELEASES}>with it</A>.</>,
         <>Linux, macOS, Windows, PowerShell, Git, GitHub, Moodle and the other names mentioned are the trademarks of their owners. Terminal Learning is neither affiliated with them nor endorsed by them.</>,
       ],
     },

@@ -68,7 +68,7 @@ const fr: LegalCopy = {
     {
       title: '7. Un terminal pour apprendre, pas une garantie',
       body: [
-        <>Le terminal du site est une simulation. <B>Sur ton propre ordinateur, une commande peut supprimer des fichiers pour de bon</B> : lis-la avant de l'exécuter, garde une copie de ce qui compte et, au travail ou à l'école, demande l'accord du responsable.</>,
+        <>Le terminal des leçons est une simulation, et la machine Linux reste enfermée dans ton navigateur : tu peux tout y casser. <B>Sur ton propre ordinateur, une commande peut supprimer des fichiers pour de bon</B> : lis-la avant de l'exécuter, garde une copie de ce qui compte et, au travail ou à l'école, demande l'accord du responsable.</>,
         <>Nous relisons et testons les leçons, mais une erreur ou une panne reste possible. Les attestations montrent les leçons et les épreuves vérifiées par notre serveur : ce ne sont ni des diplômes, ni des certifications officielles, ni la promesse d'un emploi.</>,
         <>Les sites vers lesquels nous faisons des liens ont leurs propres règles.</>,
       ],
@@ -183,7 +183,7 @@ const en: LegalCopy = {
     {
       title: '7. A terminal for learning, not a guarantee',
       body: [
-        <>The terminal of the site is a simulation. <B>On your own computer, a command can delete files for good</B>: read it before you run it, keep a copy of what matters and, at work or at school, ask the person in charge first.</>,
+        <>The terminal of the lessons is a simulation, and the Linux machine stays locked inside your browser: you can break anything in it. <B>On your own computer, a command can delete files for good</B>: read it before you run it, keep a copy of what matters and, at work or at school, ask the person in charge first.</>,
         <>We review and test the lessons, but an error or a failure is always possible. Certificates show the lessons and exams verified by our server: they are neither diplomas, nor official certifications, nor the promise of a job.</>,
         <>The sites we link to have their own rules.</>,
       ],

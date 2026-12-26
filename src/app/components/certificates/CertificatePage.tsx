@@ -10,6 +10,7 @@ import { useNoIndex } from '@/app/hooks/useNoIndex';
 import { Helmet } from 'react-helmet-async';
 import { Link, useParams } from 'react-router';
 import { Printer, ShieldCheck } from 'lucide-react';
+import { BackLink } from '../BackLink';
 import { BrandLogo } from '../BrandLogo';
 
 import { curriculum } from '@/app/data/curriculum';
@@ -52,7 +53,10 @@ export function CertificatePage() {
           <BrandLogo />
           <span className="font-mono text-sm">{p.home}</span>
         </Link>
-        <LanguageSwitch />
+        <div className="flex items-center gap-3">
+          <BackLink look="nav" />
+          <LanguageSwitch />
+        </div>
       </nav>
 
       <main className="max-w-3xl mx-auto px-6 py-10 print:py-0">

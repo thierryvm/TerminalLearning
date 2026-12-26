@@ -15,6 +15,102 @@
 
 **L'impact :** une phrase fausse a disparu. Sans compte, nous disions ne rien collecter, alors que l'hébergeur reçoit l'adresse IP, comme pour tout site. L'accueil n'affiche plus « Conforme RGPD », une promesse que seul un juriste pourrait confirmer. Une école sait qu'il faut un accord écrit avant de commencer.
 
+## 🎲 26 décembre 2026 — « Propose-moi un mot de passe »
+
+*Comptes · à l'inscription et au changement de mot de passe*
+
+**Le défi :** seize caractères, c'est solide, mais il faut encore avoir une idée. Beaucoup finissent par reprendre un mot de passe qui sert déjà ailleurs.
+
+**La décision :** un bouton tire cinq mots au hasard, les met dans la case et les montre en clair, à copier ou à noter. Le tirage se fait dans le navigateur : rien n'est envoyé ni gardé.
+
+**L'impact :** un mot de passe unique en un clic, plus facile à recopier qu'une suite de signes.
+
+## 🔑 26 décembre 2026 — S'inscrire sans se fâcher
+
+*Comptes · ordinateur et téléphone · français et anglais*
+
+**Le défi :** on a créé un compte en direct, avec un vrai e-mail. La date de naissance s'ouvrait sur un calendrier de 2026, à remonter mois par mois. Le site demandait 8 caractères, puis refusait le mot de passe sans dire qu'il en fallait 16. Et sélectionner ce mot de passe à la souris fermait la fenêtre.
+
+**La décision :** la date s'écrit dans trois cases, jour, mois, année. La règle du mot de passe est affichée avant d'écrire : 16 caractères, avec ou sans symboles, et une astuce, quatre mots au hasard. Les suites évidentes sont refusées, même longues. La fenêtre ne se ferme plus par accident, et un signe montre qu'elle arrive quand l'ordinateur est lent.
+
+**L'impact :** l'e-mail qui confirme un nouveau mot de passe arrive en français puis en anglais. Il dit quoi faire si ce n'est pas toi.
+
+## 🪜 26 décembre 2026 — Des marches moins hautes, et un /etc qui existe
+
+*Leçons et terminal · suite de l'audit complet*
+
+**Le défi :** trois exercices passaient d'un coup de la théorie à la commande la plus difficile. Et `ls /etc` répondait que le dossier n'existait pas.
+
+**La décision :** les conditions, les calculs et les droits spéciaux commencent par une première étape plus simple. Le terminal Linux montre quelques vrais fichiers système et garde `/root` fermé. Le Mac n'a que son fichier `hosts`.
+
+**L'impact :** on peut regarder autour de soi avant de chercher la bonne commande, comme sur une vraie machine.
+
+- L’écran de l’âge ne dit plus « demandée une seule fois » : la date peut être redemandée dans un nouvel onglet.
+- Panneau administrateur : les deux cartes pas encore branchées le disent en clair.
+- Paramètres IA : tant qu’aucune clé n’est enregistrée, une phrase dit qu’elle se pose sur chaque appareil.
+
+## ✉️ 26 décembre 2026 — Des e-mails à notre nom
+
+*Comptes · français et anglais*
+
+**Le défi :** les e-mails du compte arrivaient en anglais, signés « Supabase Auth », par un service d'essai limité à deux envois par heure. Une classe qui s'inscrit en même temps serait restée à la porte. Et un lien qui avait déjà servi répondait seulement « ne marche pas ici ».
+
+**La décision :** les e-mails partent maintenant au nom de Terminal Learning, en français puis en anglais, par un vrai service d'envoi. Le lien s'ouvre maintenant sur n'importe quel appareil, et ne sert qu'une fois le mot de passe écrit : l'antivirus de l'école ne peut plus l'user avant l'élève. Quand il refuse, la page dit pourquoi.
+
+**L'impact :** l'élève qui crée son compte depuis l'invitation de son professeur retrouve cette invitation après avoir confirmé son adresse, dans le même navigateur. Il peut aussi confirmer sur son téléphone. Et si quelqu'un d'autre avait créé un compte avec ton adresse, c'est le mot de passe que tu écris en confirmant qui compte : le sien ne marche pas.
+
+## 🛡️ 26 décembre 2026 — Le filtre du tuteur laisse passer les vraies questions
+
+*Tuteur IA · sécurité · français et anglais*
+
+**Le défi :** des IA ont attaqué le tuteur comme elles avaient attaqué la machine. Les réponses affichées sont restées sûres. Mais le filtre placé devant lui se trompait dans les deux sens : il refusait « Comment on annule la commande en cours ? », et laissait passer des ordres cachés derrière une autre tournure, une autre langue ou un codage.
+
+**La décision :** le filtre cherche maintenant une phrase entière, en français, en anglais, en néerlandais et en allemand, même masquée par des lettres jumelles ou des caractères invisibles. Une question qui contient une clé d'accès n'est plus envoyée : la page dit de retirer la clé. Le code affiché dans les réponses n'est plus abîmé.
+
+**La limite :** aucun filtre n'arrête tout. Ce sont d'abord les consignes du tuteur qui le font refuser, et il ne peut rien faire dans le compte d'un élève.
+
+## 🩹 26 décembre 2026 — Les pannes remontent toutes seules
+
+*Python · espace admin · vie privée · français et anglais*
+
+**Le défi :** Python tourne dans le navigateur de chacun. Quand il ne se chargeait pas, l'élève voyait un message, et nous, rien. Personne n'écrit pour signaler une panne : on relance, ou on s'en va.
+
+**La décision :** la page compte maintenant ces pannes elle-même, pour tout le monde, avec ou sans compte. Elle note le jour, la page, le navigateur, le système et le type d'erreur. Jamais qui, ni ce qui a été tapé. L'espace admin les affiche en mots simples : ce qui a cassé, si c'est grave, où, combien de fois.
+
+**L'impact :** un bouton copie le détail technique, prêt à servir pour la correction. Le même journal est prêt pour la machine Linux, à relier ensuite. La page de confidentialité dit ce qui est compté. En l'essayant, on a trouvé un premier défaut : quand le téléchargement de Python échouait, l'élève attendait 90 secondes avant de le savoir. Il est prévenu tout de suite.
+
+## ↩️ 25 décembre 2026 — « Retour » ramène à la page d'avant
+
+*Navigation · ordinateur et téléphone · français et anglais*
+
+**Le défi :** « Mes signalements » n'avait aucun bouton pour revenir en arrière. Ailleurs, « Retour » menait au tableau de bord ou à l'accueil, même quand on venait d'une autre page.
+
+**La décision :** un seul « Retour », le même partout. Il ramène à la page qu'on vient de quitter, d'un seul pas, à l'endroit où on l'avait laissée. Sur téléphone, il reste en haut de l'écran, à côté du menu. Si la page a été ouverte directement, depuis un e-mail par exemple, il mène à la page juste au-dessus. Et le menu du téléphone se referme quand on y choisit une page.
+
+**L'impact :** plus de page sans issue. Un test lit la liste des pages et refuse celle qui n'a pas son « Retour ».
+
+## 🔧 25 décembre 2026 — Trois pannes à réparer sur un vrai Linux
+
+*La machine · administration système · français et anglais*
+
+**Le défi :** réparer un serveur ne s'apprend pas sur un terminal simulé. L'essai du matin avait montré qu'un vrai Debian pouvait démarrer dans une page web. Restait à en faire un exercice honnête.
+
+**La décision :** une page, `/app/machine`, et trois pannes : un site qui ne démarre plus, un accès refusé à tout le monde, une sauvegarde qui échoue. La machine est enfermée dans la page, sans accès au site ni à Internet. Le contrôle regarde l'état du serveur, jamais les commandes tapées, et refuse les fausses bonnes idées comme `chmod 777`. L'exercice ne donne aucune attestation.
+
+**Avant d'ouvrir :** des IA ont joué les attaquants, depuis la machine puis depuis son cadre. Le compte, la progression et le tuteur sont restés hors d'atteinte. Une suite de caractères pouvait figer l'onglet : c'est corrigé. L'émulateur a ensuite été isolé dans un coin sans page, d'où il ne joint que ce site : même piraté, il ne révélerait pas l'adresse IP de l'élève. Les téléchargements de l'image sont limités par adresse.
+
+**L'impact :** un élève du parcours Admin système répare un vrai serveur depuis son navigateur, sans compte ni installation.
+
+## 🧰 25 décembre 2026 — Ton propre Linux, à casser sans risque
+
+*Et après · administration système · français et anglais*
+
+**Le défi :** le simulateur apprend les commandes, mais un métier s'apprend aussi sur une vraie machine, avec de vraies pannes.
+
+**La décision :** la page « Et après » explique comment créer une machine virtuelle gratuite, avec les mêmes commandes sous Windows, macOS et Linux, puis provoquer une première panne et la réparer. SadServers, qui propose de vrais serveurs à dépanner, rejoint les ressources conseillées.
+
+**L'impact :** un élève peut tout casser sans toucher à son ordinateur. Et un essai a fait démarrer un vrai Debian dans une page web : c'est devenu l'exercice ci-dessus.
+
 ## 🔑 25 décembre 2026 — Mot de passe oublié
 
 *Comptes · sécurité · français et anglais*
@@ -41,7 +137,7 @@
 
 **Le défi :** nos reels montrent une commande, puis le lien du compte ouvrait l'accueil. Celui qui venait pour cette commande devait la chercher lui-même parmi tous les modules.
 
-**La décision :** une page à part, `/reels`. En haut, un bouton pour taper sa première commande, sans inscription. Dessous, les astuces du compte, rangées par besoin, et chacune ouvre la leçon qui l'explique, terminal compris, même si son module est encore fermé. Dans le terminal, `Ctrl+A` et `Ctrl+E` mènent au début et à la fin de la ligne, comme dans bash.
+**La décision :** une page à part, `/reels`. En haut, un bouton pour taper sa première commande, sans inscription. Dessous, les astuces du compte, rangées par besoin (celles de janvier y sont déjà), et chacune ouvre la leçon qui l'explique, terminal compris, même si son module est encore fermé. Dans le terminal, `Ctrl+A` et `Ctrl+E` mènent au début et à la fin de la ligne, comme dans bash. Le lien du profil Instagram arrive directement sur cette page ; l'accueil ne change pas pour les autres visiteurs.
 
 **L'impact :** du téléphone à la bonne leçon, un seul geste. Un test vérifie que chaque leçon annoncée existe et parle bien de la commande du reel.
 

@@ -1,6 +1,6 @@
 # Processus : demande de données RGPD
 
-> Audience : super admin. Relu le 26 décembre 2026 d'après les migrations 001 à 062.
+> Audience : super admin. Relu le 26 décembre 2026 d'après les migrations 001 à 064.
 > Base légale : RGPD, articles 15 (accès), 16 (rectification), 17 (effacement), 20 (portabilité).
 > Délai : un mois. Deux mois de plus si la demande est complexe, à condition de prévenir la personne pendant le premier mois (article 12).
 

@@ -12,7 +12,6 @@ import type { Locale } from './locale';
 export interface AiSettingsCopy {
   /** Locale given to `toLocaleDateString`. */
   dateLocale: string;
-  backAria: string;
   title: string;
   introBefore: string;
   privacyLink: string;
@@ -31,6 +30,8 @@ export interface AiSettingsCopy {
   forget: string;
   modelNotSaved: string;
   payNote: string;
+  /** Shown while no key is saved here: a key never follows from one device to another. */
+  deviceNote: string;
   /** For a key saved before its provider was withdrawn from the tutor. */
   withdrawn: Readonly<Record<'openai' | 'gemini', string>>;
   consentTitle: string;
@@ -46,7 +47,6 @@ export interface AiSettingsCopy {
 export const AI_SETTINGS_COPY: Record<Locale, AiSettingsCopy> = {
   fr: {
     dateLocale: 'fr-FR',
-    backAria: 'Retour au tableau de bord',
     title: 'Paramètres IA',
     introBefore:
       'Gestion locale de tes clés API et de ton consentement pour le tuteur IA. Rien ne quitte ce navigateur depuis cette page, sauf si tu demandes le crédit d’une clé : elle part alors chez son fournisseur, sans passer par nos serveurs. Détails complets dans la ',
@@ -66,6 +66,8 @@ export const AI_SETTINGS_COPY: Record<Locale, AiSettingsCopy> = {
     modelNotSaved:
       'Ton choix n’a pas pu être enregistré : ce navigateur bloque le stockage local. Le modèle coché reste celui qui est utilisé.',
     payNote: 'Tu paies les questions avec ta propre clé, au tarif du fournisseur.',
+    deviceNote:
+      'Une clé reste sur l’appareil où tu l’ajoutes : ajoute-la aussi sur ton téléphone ou ton ordinateur. La déconnexion efface une clé non chiffrée.',
     withdrawn: {
       openai:
         'OpenAI refuse les appels faits depuis un navigateur : cette clé ne peut pas servir ici, tu peux l’oublier. Les modèles GPT passent par OpenRouter.',
@@ -84,7 +86,6 @@ export const AI_SETTINGS_COPY: Record<Locale, AiSettingsCopy> = {
   },
   en: {
     dateLocale: 'en-GB',
-    backAria: 'Back to the dashboard',
     title: 'AI settings',
     introBefore:
       'Manage your API keys and your consent for the AI tutor locally. Nothing leaves this browser from this page, unless you ask for the credit of a key: it then goes to its provider, without passing through our servers. Full details in the ',
@@ -104,6 +105,8 @@ export const AI_SETTINGS_COPY: Record<Locale, AiSettingsCopy> = {
     modelNotSaved:
       'Your choice could not be saved: this browser blocks local storage. The selected model is still the one in use.',
     payNote: 'You pay for the questions with your own key, at the provider’s rate.',
+    deviceNote:
+      'A key stays on the device where you add it: add it on your phone or computer too. Signing out erases an unencrypted key.',
     withdrawn: {
       openai:
         'OpenAI refuses calls made from a browser: this key cannot be used here, you can forget it. GPT models go through OpenRouter.',

@@ -41,6 +41,8 @@ interface UserMenuProps {
   extraActions?: ReactNode;
   /** Liens secondaires (déjà role-gated par l'appelant) dans le dropdown. */
   secondaryItems?: UserMenuSecondaryItem[];
+  /** A page was chosen: the drawer that holds this menu on a phone closes. */
+  onNavigate?: () => void;
 }
 
 const SYNC_CONFIG: Record<UserMenuProps['syncStatus'], { label: 'local' | 'syncing' | 'synced' | 'syncError'; dot: string; text: string }> = {
@@ -53,7 +55,7 @@ const SYNC_CONFIG: Record<UserMenuProps['syncStatus'], { label: 'local' | 'synci
 // UserAvatar extracted to ./UserAvatar.tsx (THI-42 PR #1) so ProfilePage can
 // reuse the same OAuth avatar rendering with identical sizing semantics.
 
-export function UserMenu({ syncStatus, variant = 'card', extraActions, secondaryItems = [] }: UserMenuProps) {
+export function UserMenu({ syncStatus, variant = 'card', extraActions, secondaryItems = [], onNavigate }: UserMenuProps) {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const locale = useLocale();
@@ -89,6 +91,11 @@ export function UserMenu({ syncStatus, variant = 'card', extraActions, secondary
       document.removeEventListener('pointerdown', onPointer);
     };
   }, [open]);
+
+  const leave = () => {
+    setOpen(false);
+    onNavigate?.();
+  };
 
   const handleSignOut = async () => {
     setOpen(false);
@@ -133,6 +140,7 @@ export function UserMenu({ syncStatus, variant = 'card', extraActions, secondary
           </Button>
           <Link
             to={to('/app/settings')}
+            onClick={onNavigate}
             aria-label={t.aiSettings}
             title={t.aiSettings}
             className="flex items-center justify-center shrink-0 size-11 rounded-md bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 hover:text-emerald-300 border border-emerald-500/20 hover:border-emerald-500/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
@@ -174,7 +182,7 @@ export function UserMenu({ syncStatus, variant = 'card', extraActions, secondary
     <div className="py-1" role="none">
       {secondaryItems.map((item) =>
         item.to ? (
-          <Link key={item.label} to={item.to} role="menuitem" onClick={() => setOpen(false)} className={itemClass}>
+          <Link key={item.label} to={item.to} role="menuitem" onClick={leave} className={itemClass}>
             <span className="shrink-0 text-[var(--github-text-secondary)]" aria-hidden="true">{item.icon}</span>
             {item.label}
             {item.badge && (
@@ -205,7 +213,7 @@ export function UserMenu({ syncStatus, variant = 'card', extraActions, secondary
       <Link
         to={to('/app/profile')}
         role="menuitem"
-        onClick={() => setOpen(false)}
+        onClick={leave}
         className={itemClass}
       >
         <CircleUser size={14} aria-hidden="true" className="shrink-0" />

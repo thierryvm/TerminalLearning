@@ -12,7 +12,6 @@ export const REELS_PATH = '/reels';
 export interface ReelsCopy {
   seo: { title: string; description: string };
   navAria: string;
-  back: string;
   eyebrow: string;
   title: string;
   intro: string;
@@ -35,7 +34,6 @@ const fr: ReelsCopy = {
       'Les astuces de terminal vues sur Instagram, chacune avec sa leçon et un terminal pour l’essayer dans le navigateur. Gratuit, sans inscription.',
   },
   navAria: 'Navigation de la page des reels',
-  back: 'Accueil',
   eyebrow: 'Tu viens d’Instagram ?',
   title: 'L’astuce du reel, à toi de la taper',
   intro: 'Un terminal t’attend dans ton navigateur. C’est une simulation : tu peux te tromper, ton ordinateur ne risque rien.',
@@ -46,7 +44,9 @@ const fr: ReelsCopy = {
   groups: {
     type: 'Taper moins',
     files: 'Chercher, ranger, sauvegarder',
+    text: 'Écrire, comparer, compter',
     git: 'Rattraper le coup avec Git',
+    run: 'Lancer une commande',
     server: 'Surveiller une machine',
   },
   tips: {
@@ -60,6 +60,18 @@ const fr: ReelsCopy = {
     backup: { need: 'Pas encore de sauvegarde ?', effect: 'Range tout un dossier dans un seul fichier compressé.' },
     restore: { need: 'Fichier vidé par erreur ?', effect: 'Reprend la version gardée par Git. Tes changements non enregistrés sont perdus.' },
     stash: { need: 'Une urgence en plein travail ?', effect: 'Met tes changements de côté ; git stash pop les ramène.' },
+    find: { need: 'Un fichier perdu, et juste le début de son nom ?', effect: 'Le cherche dans tous les sous-dossiers. Garde les guillemets.' },
+    mkdir: { need: 'Des dossiers à créer un par un ?', effect: 'Crée tout le chemin d’un coup, sans rien effacer.' },
+    ask: { need: 'Peur de supprimer le mauvais fichier ?', effect: 'Demande avant chaque fichier : y supprime, n garde.' },
+    append: { need: 'Une ligne à ajouter sans perdre le reste ?', effect: 'Deux chevrons ajoutent à la fin. Un seul remplace tout le fichier.' },
+    diff: { need: 'Ça marchait hier ?', effect: 'Ne montre que les lignes qui ont changé.' },
+    total: { need: 'Une colonne à additionner ?', effect: 'Additionne la deuxième colonne d’un fichier CSV.' },
+    undo: { need: 'Commit parti trop vite ?', effect: 'Annule le dernier commit et garde ton travail. Seulement s’il n’est pas encore envoyé.' },
+    secret: { need: 'Un mot de passe dans ton projet ?', effect: 'Git ignore ce fichier dès maintenant. Déjà envoyé ? Change le mot de passe.' },
+    script: { need: 'Ton script répond « Permission denied » ?', effect: 'Donne une fois le droit de le lancer, puis le lance.' },
+    background: { need: 'Une commande qui bloque ton terminal ?', effect: 'Travaille en arrière-plan. jobs la montre, fg la ramène.' },
+    errors: { need: 'La réponse noyée dans les erreurs ?', effect: 'Cache les messages d’erreur. Lis-les une fois avant.' },
+    follow: { need: 'Un journal à surveiller ?', effect: 'Affiche chaque nouvelle ligne en direct. Ctrl + C pour arrêter.' },
     count: { need: 'Qui frappe à la porte de ton serveur ?', effect: 'Compte chaque adresse, la plus insistante en haut.' },
     kill: { need: 'Port déjà utilisé ?', effect: 'Arrête le programme qui l’occupe. Son numéro se lit avec ps.' },
   },
@@ -74,7 +86,6 @@ const en: ReelsCopy = {
       'The terminal tips seen on Instagram, each with its lesson and a terminal to try it in your browser. Free, no sign-up.',
   },
   navAria: 'Reels page navigation',
-  back: 'Home',
   eyebrow: 'Coming from Instagram?',
   title: 'The tip from the reel, now type it yourself',
   intro: 'A terminal is waiting in your browser. It is a simulation: you can make mistakes, your computer is safe.',
@@ -85,7 +96,9 @@ const en: ReelsCopy = {
   groups: {
     type: 'Type less',
     files: 'Search, sort, back up',
+    text: 'Write, compare, add up',
     git: 'Undo a mistake with Git',
+    run: 'Run a command',
     server: 'Keep an eye on a machine',
   },
   tips: {
@@ -99,6 +112,18 @@ const en: ReelsCopy = {
     backup: { need: 'No backup yet?', effect: 'Packs a whole folder into a single compressed file.' },
     restore: { need: 'Emptied a file by mistake?', effect: 'Takes back the version kept by Git. Your unsaved changes are lost.' },
     stash: { need: 'An emergency in the middle of your work?', effect: 'Sets your changes aside; git stash pop brings them back.' },
+    find: { need: 'A lost file, and only the start of its name?', effect: 'Looks for it in every subfolder. Keep the quotes.' },
+    mkdir: { need: 'Folders to create one by one?', effect: 'Creates the whole path at once, and erases nothing.' },
+    ask: { need: 'Afraid of deleting the wrong file?', effect: 'Asks before each file: y deletes, n keeps.' },
+    append: { need: 'A line to add without losing the rest?', effect: 'Two arrows add at the end. A single one replaces the whole file.' },
+    diff: { need: 'It worked yesterday?', effect: 'Shows only the lines that changed.' },
+    total: { need: 'A column to add up?', effect: 'Adds up the second column of a CSV file.' },
+    undo: { need: 'Committed too fast?', effect: 'Undoes the last commit and keeps your work. Only if you have not pushed it yet.' },
+    secret: { need: 'A password in your project?', effect: 'Git ignores this file from now on. Already pushed? Change the password.' },
+    script: { need: 'Your script says “Permission denied”?', effect: 'Gives it the right to run, once, then runs it.' },
+    background: { need: 'A command that blocks your terminal?', effect: 'Works in the background. jobs shows it, fg brings it back.' },
+    errors: { need: 'The answer drowned in errors?', effect: 'Hides the error messages. Read them once first.' },
+    follow: { need: 'A log to watch?', effect: 'Shows each new line live. Ctrl + C to stop.' },
     count: { need: 'Who keeps knocking on your server?', effect: 'Counts every address, the most insistent one on top.' },
     kill: { need: 'Port already in use?', effect: 'Stops the program that holds it. Read its number with ps.' },
   },

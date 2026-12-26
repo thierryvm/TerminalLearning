@@ -32,7 +32,7 @@ describe('the root folder', () => {
   it('mkdir / says the root exists and creates nothing', () => {
     const r = run(['mkdir /']);
     expect(r.lines).toEqual(['mkdir: cannot create directory ‘/’: File exists']);
-    expect(run(['mkdir /', 'ls /']).lines).toEqual(['home  tmp']);
+    expect(run(['mkdir /', 'ls /']).lines).toEqual(['etc  home  root  tmp']);
   });
   it('mkdir -p / is silent', () => {
     expect(run(['mkdir -p /']).lines).toEqual([]);

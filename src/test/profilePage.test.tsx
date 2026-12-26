@@ -64,7 +64,7 @@ import { ProfilePage } from '../app/components/ProfilePage';
 function renderProfile() {
   return render(
     <HelmetProvider>
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/app/profile']}>
         <ProfilePage />
       </MemoryRouter>
     </HelmetProvider>
@@ -158,10 +158,10 @@ describe('ProfilePage — authenticated user', () => {
     expect(settingsLink).toHaveAttribute('href', '/app/settings');
   });
 
-  it('renders back-link to /app dashboard', () => {
+  it('opens the dashboard from « Retour » when there is no page before', () => {
     authState.user = { email: 'back@example.com', user_metadata: {}, app_metadata: {} };
     renderProfile();
-    const backLink = screen.getByRole('link', { name: /retour au tableau de bord/i });
+    const backLink = screen.getByRole('link', { name: 'Retour' });
     expect(backLink).toBeInTheDocument();
     expect(backLink).toHaveAttribute('href', '/app');
   });
