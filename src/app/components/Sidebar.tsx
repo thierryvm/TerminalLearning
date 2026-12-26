@@ -5,8 +5,9 @@ import { useUserRole } from '../../lib/hooks/useUserRole';
 import { NO_NEWS, type MenuNews } from '../../lib/hooks/useMenuNews';
 import {
   LayoutDashboard, BookOpen, Settings,
-  ChevronDown, ChevronRight, CheckCircle2, Circle, X, Menu, Home, Lock, School, ShieldCheck, ShieldUser, LifeBuoy, Inbox, MessageSquareText,
+  ChevronDown, ChevronRight, CheckCircle2, Circle, X, Menu, Home, Lock, School, Server, ShieldCheck, ShieldUser, LifeBuoy, Inbox, MessageSquareText,
 } from 'lucide-react';
+import { MACHINE_READY } from '@/lib/machine/ready';
 import { BrandLogo } from './BrandLogo';
 import { UserMenu, type UserMenuSecondaryItem } from './auth/UserMenu';
 import { useAuth } from '../context/AuthContext';
@@ -34,6 +35,8 @@ interface SidebarProps {
   isOpen: boolean;
   onClose: () => void;
   news?: MenuNews;
+  /** A Linux machine waits on its page (MachineHost). */
+  machineRunning?: boolean;
 }
 
 // État d'expansion effectif d'un module : un override utilisateur explicite prime,
@@ -75,7 +78,7 @@ function SidebarSectionLabel({ children, className = '' }: { children: ReactNode
   );
 }
 
-export function Sidebar({ isOpen, onClose, news = NO_NEWS }: SidebarProps) {
+export function Sidebar({ isOpen, onClose, news = NO_NEWS, machineRunning = false }: SidebarProps) {
   const navigate = useNavigate();
   const locale = useLocale();
   const t = APP_COPY[locale].sidebar;
@@ -282,6 +285,28 @@ export function Sidebar({ isOpen, onClose, news = NO_NEWS }: SidebarProps) {
             <BookOpen size={16} />
             {t.reference}
           </NavLink>
+          {MACHINE_READY && (
+            <NavLink
+              to={to('/app/machine')}
+              onClick={onClose}
+              className={({ isActive }) =>
+                `flex items-center gap-2.5 min-h-11 px-3 py-2 rounded-lg text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 ${
+                  isActive
+                    ? 'tl-side-active'
+                    : 'text-[var(--github-text-secondary)] hover:bg-[var(--github-border-secondary)] hover:text-[var(--github-text-primary)]'
+                }`
+              }
+            >
+              <Server size={16} />
+              {t.machine}
+              {machineRunning && (
+                <span className="ml-auto flex items-center gap-1.5 text-xs text-emerald-400">
+                  <span className="size-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+                  {t.machineOpen}
+                </span>
+              )}
+            </NavLink>
+          )}
           {/* Feedback 15/12 : « Mes classes » caché dans le menu avatar passait
               inaperçu. Pour un enseignant, c'est une destination principale. */}
           {canSeeTeacherEntry && (

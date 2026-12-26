@@ -155,7 +155,8 @@ describe('no page without a way back', () => {
   const pages = [...new Set([...routes.matchAll(/Component: (\w+)/g)].map((m) => m[1]))].filter((name) => !WITHOUT.includes(name));
 
   it.each(pages)('%s', (name) => {
-    const file = name === 'CareerPathIndex' ? 'CareerPathPage' : name;
+    // Drawn by another file: the machine lives in the layout, to outlive its page.
+    const file = { CareerPathIndex: 'CareerPathPage', MachinePage: 'MachineHost' }[name] ?? name;
     expect(sources.get(file), `${name} : ajoute <BackLink /> ou <PageHeading />`).toMatch(HOLDS_IT);
   });
 

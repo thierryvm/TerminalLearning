@@ -15,6 +15,16 @@ systemctl is-active -q nginx || { [ "$answer" = "$page" ] && echo by-hand || ech
 [ "$answer" = "$page" ] && [ "$(cat /srv/intranet/index.html)" = "$page" ] || { echo no-page; exit; }
 ps -C nginx -o user= | grep -qv root || { echo as-root; exit; }`;
 
+/**
+ * A machine that wakes up after a pause believes that its processor was stuck, and
+ * the kernel wrote it in the middle of the learner's line (seen by Thierry, 26/12/2026).
+ * The watch goes off, and the kernel keeps its messages for the journal.
+ */
+export const QUIET = `
+echo 0 > /proc/sys/kernel/watchdog
+echo 1 > /sys/module/rcupdate/parameters/rcu_cpu_stall_suppress
+dmesg -n 1`;
+
 export const OUTAGES = {
   config: {
     setup: `

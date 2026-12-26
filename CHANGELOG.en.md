@@ -5,6 +5,18 @@
 
 ---
 
+## 🧭 26 December 2026 — The Linux machine in the menu, and still open when you come back
+
+*The machine · menu and dashboard · French and English*
+
+**The challenge:** the real Linux machine was online, but its only link was hidden at the bottom of the System admin path. The first person to try it on a phone could not find it. And leaving to read a lesson meant starting all over again.
+
+**The decision:** “Linux machine” joins the menu, on computers and phones. The dashboard and the Cybersecurity path lead there too. A machine that was started stays open while you read a lesson: you find it as you left it. It pauses out of sight, and the site warns you before erasing it.
+
+**The impact:** you can read, come back and carry on with the repair. An accent chosen with a long press on a phone now reaches the machine. When a whole class downloads the machine at once and reaches the limit, the page says to wait ten minutes, instead of blaming the connection. And if the machine breaks down, we see it in the admin area, without knowing whose it was.
+
+**Fixed the same day:** on a slow connection, the page announced a failed download while it was still moving. It now waits, carries on from where it stopped and says so. Each outage names the lessons to read first, opened in their Linux version, and says where to start. An alarm message from the kernel no longer shows up in the middle of the line.
+
 ## 🪜 26 December 2026 — Lower steps, and an /etc that exists
 
 *Lessons and terminal · following the full audit*
@@ -47,7 +59,7 @@
 
 **The decision:** the page now counts these failures itself, for everyone, with or without an account. It notes the day, the page, the browser, the system and the type of error. Never who, nor what was typed. The admin panel shows them in plain words: what broke, whether it is serious, where, how many times.
 
-**The impact:** a button copies the technical details, ready to be used for the fix. The same log is ready for the Linux machine, to be connected next. The privacy page says what is counted. While trying it, we found a first defect: when the download of Python failed, the learner waited 90 seconds before knowing. They are now told at once.
+**The impact:** a button copies the technical details, ready to be used for the fix. The same log follows the Linux machine too. The privacy page says what is counted. While trying it, we found a first defect: when the download of Python failed, the learner waited 90 seconds before knowing. They are now told at once.
 
 ## ↩️ 25 December 2026 — “Back” returns to the page before
 

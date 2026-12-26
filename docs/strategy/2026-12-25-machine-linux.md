@@ -66,4 +66,20 @@ Demandés par Thierry, menés par des IA qui inventent leurs charges : d'abord e
 - **Sans conséquence** : un élève peut faire afficher « Réparé ! » à sa propre page ; rien n'est enregistré.
 - **Téléchargements** : 40 par adresse et par 10 minutes ([`docs/vercel-firewall.md`](../vercel-firewall.md)). Cela ralentit un abus, sans l'empêcher depuis beaucoup d'adresses à la fois : 28 Mo par premier lancement, 100 Go par mois offerts. En dernier recours, `published` à `false` ferme la page.
 
-Reste à faire : un essai sur un vrai iPhone.
+## Après l'ouverture (26 décembre 2026)
+
+Thierry l'a essayée sur son iPhone : elle démarre et répond. Ses remarques ont changé trois choses.
+
+- **La trouver** : elle est dans le menu, le tableau de bord et les parcours Admin système et Cybersécurité.
+- **La garder** : elle vit dans la mise en page de l'application (`MachineHost.tsx`, affiché par `Layout.tsx`), pas dans sa page. On lit une leçon, on revient, elle est là. Sortir de l'application ou changer de langue l'efface, et le site prévient avant (`KeepMachine.tsx`). Hors de vue, elle est en pause : son processeur ne travaille plus, son horloge est remise à l'heure au retour.
+- **Écrire avec un accent** : xterm ignorait les lettres envoyées sans touche, comme un accent choisi par un appui long. L'écran les envoie lui-même (`touch.ts`).
+
+Le même jour, il l'a essayée sur son ordinateur, avec une connexion lente et l'environnement macOS. Ses remarques ont changé cinq choses.
+
+- **« Le téléchargement a échoué » à 23 %** : le petit cadre de l'écran et les 28 Mo partaient ensemble, et la page abandonnait si le cadre arrivait après 30 secondes. Reproduit en production avec un cadre retardé. Le cadre vient maintenant seul, en premier, puis la machine. Un téléchargement figé ou coupé reprend au dernier octet reçu (`download.ts`), et la page dit quand la connexion est lente.
+- **« Où est la leçon ? »** : les leçons utiles sont nommées avant le démarrage, puis à côté du terminal. Elles s'ouvrent en version Linux, sans changer le système choisi par l'élève (`lendEnvironment`). Chaque panne dit par où commencer, sans donner la réparation.
+- **`watchdog: BUG: soft lockup` au milieu de sa ligne** : au réveil d'une machine mise en pause, Linux croit que son processeur s'est bloqué. Reproduit avec une pause de 50 secondes. La page coupe cette surveillance et garde les messages du noyau hors du terminal (`QUIET`, `outages.ts`).
+- **Coller** : Ctrl+V ne colle pas dans un terminal Linux, et c'est gardé. La page donne Ctrl+Maj+V.
+- **Version d'essai du site** : la machine ne démarre pas sur un aperçu Vercel. La page le dit et donne le lien du vrai site.
+
+À faire dans les PR suivantes : les pages de `man`, absentes de l'image `2026-12-25` ; une étape du parcours Admin système qui mène à chaque panne après ses leçons, et l'ouverture des pannes selon les leçons faites.

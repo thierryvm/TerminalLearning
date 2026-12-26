@@ -1,21 +1,33 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { HelmetProvider } from 'react-helmet-async';
-import { MemoryRouter } from 'react-router';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { createMemoryRouter, RouterProvider, useLocation } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { MachinePage } from '@/app/components/machine/MachinePage';
+import { EnvironmentProvider, useEnvironment } from '@/app/context/EnvironmentContext';
+import { STALL_MS } from '@/app/components/machine/download';
+import { MachineHost } from '@/app/components/machine/MachineHost';
 import { MACHINE_URL } from '@/app/components/machine/useMachine';
 import { LocaleProvider, type Locale } from '@/app/i18n/locale';
-import { OUTAGES } from '@/lib/machine/outages';
+import { OUTAGES, QUIET } from '@/lib/machine/outages';
 
-const ready = vi.hoisted(() => ({ MACHINE_READY: true }));
+const report = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/failures/report', () => ({ reportFailure: report }));
+const ready = vi.hoisted(() => ({ MACHINE_READY: true, ON_PREVIEW: false }));
 vi.mock('@/lib/machine/ready', () => ready);
 
-const open = (locale: Locale = 'fr') =>
-  render(
-    <HelmetProvider>
-      <MemoryRouter><LocaleProvider locale={locale}><MachinePage /></LocaleProvider></MemoryRouter>
-    </HelmetProvider>,
+/** The layout's part: the machine beside the pages, seen on its own page only. */
+function Shell({ locale }: { locale: Locale }) {
+  return (
+    <EnvironmentProvider>
+      <LocaleProvider locale={locale}><MachineHost visible={useLocation().pathname === '/app/machine'} onRun={onRun} /><Env /></LocaleProvider>
+    </EnvironmentProvider>
   );
+}
+const Env = () => <p data-testid="env">{useEnvironment().selectedEnv}</p>;
+const onRun = vi.fn();
+let router: ReturnType<typeof createMemoryRouter>;
+const open = (locale: Locale = 'fr') => {
+  router = createMemoryRouter([{ path: '*', element: <Shell locale={locale} /> }], { initialEntries: ['/app/machine'] });
+  render(<RouterProvider router={router} />);
+};
 
 /** Starts the first outage; the frame is played by the test. */
 function start() {
@@ -31,9 +43,10 @@ function start() {
 describe('MachinePage', () => {
   beforeEach(() => {
     ready.MACHINE_READY = true;
+    report.mockClear();
     vi.stubGlobal('fetch', vi.fn(async () => new Response(new Uint8Array(4))));
   });
-  afterEach(() => { vi.unstubAllGlobals(); });
+  afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
   it('stays closed while no image is published', () => {
     ready.MACHINE_READY = false;
@@ -57,7 +70,7 @@ describe('MachinePage', () => {
     await say({ type: 'loaded' });
     await waitFor(() => expect(post).toHaveBeenCalledOnce());
     const [message, , transfer] = post.mock.calls[0] as unknown as [{ state: ArrayBuffer }, string, ArrayBuffer[]];
-    expect(message).toMatchObject({ type: 'start', script: OUTAGES.config.setup });
+    expect(message).toMatchObject({ type: 'start', script: QUIET + OUTAGES.config.setup });
     expect(message.state.byteLength).toBe(4);
     expect(transfer).toEqual([message.state]);
     expect(button).toHaveProperty('disabled', true);
@@ -90,9 +103,99 @@ describe('MachinePage', () => {
     await waitFor(() => expect(post).toHaveBeenCalledOnce());
     await say({ type: 'failed' });
     expect(screen.getByRole('alert').textContent).toMatch(/est téléchargée, mais elle n’a pas démarré/);
+    expect(report.mock.calls).toEqual([['machine', 'start_failed', '']]);
     expect(document.querySelector('iframe')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
     expect(document.querySelector('iframe')).not.toBeNull();
+  });
+
+  it.each([429, 403])('tells to wait when the firewall answers %i, and reports nothing', async (status) => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status })));
+    const { say } = start();
+    await say({ type: 'loaded' });
+    expect((await screen.findByRole('alert')).textContent).toMatch(/Attends dix minutes/);
+    expect(report).not.toHaveBeenCalled();
+  });
+
+  it('waits for a frame that is slow to come, and downloads the machine only then', async () => {
+    vi.useFakeTimers();
+    const { say } = start();
+    await act(async () => { await vi.advanceTimersByTimeAsync(45_000); });
+    expect(fetch).not.toHaveBeenCalled();
+    expect(screen.queryByRole('alert')).toBeNull();
+    await say({ type: 'loaded' });
+    vi.useRealTimers();
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+
+  it('carries on a download that went silent, from the last byte, and says that the connection is slow', async () => {
+    vi.useFakeTimers();
+    const asked: (string | null)[] = [];
+    const flow = (signal: AbortSignal) => new ReadableStream({
+      start(control) {
+        control.enqueue(new Uint8Array(3));
+        signal.addEventListener('abort', () => control.error(signal.reason));
+      },
+    });
+    vi.stubGlobal('fetch', vi.fn(async (_: string, { headers, signal }: { headers: HeadersInit; signal: AbortSignal }) => {
+      asked.push(new Headers(headers).get('Range'));
+      return asked.length === 1 ? new Response(flow(signal)) : new Response(new Uint8Array(2), { status: 206 });
+    }));
+    const { post, say } = start();
+    await say({ type: 'loaded' });
+    await act(async () => { await vi.advanceTimersByTimeAsync(STALL_MS); });
+    expect(screen.getByText(/Ta connexion est lente/)).toBeTruthy();
+    await act(async () => { await vi.advanceTimersByTimeAsync(2_000); });
+    vi.useRealTimers();
+    await waitFor(() => expect(post).toHaveBeenCalledOnce());
+    expect(asked).toEqual([null, 'bytes=3-']);
+    expect((post.mock.calls[0][0] as { state: ArrayBuffer }).state.byteLength).toBe(5);
+    expect(report).not.toHaveBeenCalled();
+  });
+
+  it('names the lessons before the start, and opens them in their Linux version', async () => {
+    localStorage.setItem('tl-environment', 'windows');
+    open();
+    fireEvent.click(screen.getAllByRole('link', { name: 'Relancer un service' })[0]);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/app/learn/depannage/services'));
+    expect(await screen.findByTestId('env')).toHaveProperty('textContent', 'linux');
+    // Lent, not chosen: the learner stays on Windows.
+    expect(localStorage.getItem('tl-environment')).toBe('windows');
+  });
+
+  it('reports a download that breaks, by the name of its error alone', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('https://example.org/private'); }));
+    const { say } = start();
+    await say({ type: 'loaded' });
+    await act(async () => { await vi.advanceTimersByTimeAsync(10_000); });
+    vi.useRealTimers();
+    expect((await screen.findByRole('alert')).textContent).toMatch(/Vérifie ta connexion/);
+    expect(report.mock.calls).toEqual([['machine', 'load_failed', 'TypeError']]);
+  });
+
+  it('reports a start that never ends', async () => {
+    vi.useFakeTimers();
+    const { say } = start();
+    await say({ type: 'preparing' });
+    act(() => { vi.advanceTimersByTime(90_000); });
+    vi.useRealTimers();
+    expect(report.mock.calls).toEqual([['machine', 'load_timeout', '']]);
+  });
+
+  it('reports a check without an answer, not a learner who leaves', async () => {
+    vi.useFakeTimers();
+    const { say } = start();
+    await say({ type: 'ready' });
+    const button = screen.getByRole('button', { name: 'Vérifier la réparation' });
+    fireEvent.click(button);
+    await act(async () => { vi.advanceTimersByTime(60_000); });
+    expect(report.mock.calls).toEqual([['machine', 'check_failed']]);
+    fireEvent.click(button);
+    cleanup();
+    vi.advanceTimersByTime(200_000);
+    vi.useRealTimers();
+    expect(report).toHaveBeenCalledOnce();
   });
 
   it('survives a frame that repeats itself', async () => {
@@ -109,6 +212,7 @@ describe('MachinePage', () => {
     await say({ type: 'loaded' });
     expect(post).toHaveBeenCalledOnce();
     expect((await screen.findByRole('alert')).textContent).toMatch(/s’est arrêtée/);
+    expect(report.mock.calls).toEqual([['machine', 'crashed', '']]);
   });
 
   it('gives the keyboard once: a frame cannot take it back', async () => {
@@ -125,7 +229,8 @@ describe('MachinePage', () => {
 
   it('says so when the machine cannot be downloaded', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: 404 })));
-    start();
+    const { say } = start();
+    await say({ type: 'loaded' });
     expect((await screen.findByRole('alert')).textContent).toMatch(/téléchargement .* a échoué/);
   });
 
@@ -137,6 +242,35 @@ describe('MachinePage', () => {
     }
     fireEvent.click(screen.getByRole('button', { name: 'Voir une réparation possible' }));
     expect(screen.getByText('sudo nginx -t')).toBeTruthy();
+  });
+
+  it('keeps the same machine while the learner reads a lesson', async () => {
+    const { frame, post, say } = start();
+    await say({ type: 'ready' });
+    const confirm = vi.spyOn(window, 'confirm');
+    await act(() => router.navigate('/app/learn/administration/services'));
+    expect(document.querySelector('iframe')).toBe(frame);
+    expect(frame.closest('[inert]')).not.toBeNull();
+    expect(post).toHaveBeenLastCalledWith({ type: 'sleep', on: true }, '*', []);
+    await act(() => router.navigate('/app/machine'));
+    expect(document.querySelector('iframe')).toBe(frame);
+    expect(frame.closest('[inert]')).toBeNull();
+    expect(post).toHaveBeenLastCalledWith({ type: 'sleep', on: false }, '*', []);
+    expect(confirm).not.toHaveBeenCalled();
+    expect(onRun).toHaveBeenLastCalledWith(true);
+  });
+
+  it('asks before a page that would end the machine', async () => {
+    const { say } = start();
+    await say({ type: 'ready' });
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    await act(() => router.navigate('/et-apres'));
+    expect(confirm).toHaveBeenCalledOnce();
+    expect(router.state.location.pathname).toBe('/app/machine');
+    expect(window.dispatchEvent(new Event('beforeunload', { cancelable: true }))).toBe(false);
+    confirm.mockReturnValue(true);
+    await act(() => router.navigate('/en/app'));
+    expect(router.state.location.pathname).toBe('/en/app');
   });
 
   it('asks before throwing a machine away', async () => {

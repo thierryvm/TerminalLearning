@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import type { MachineCopy, OutageCopy } from '@/app/i18n/machine';
 import type { Locale } from '@/app/i18n/locale';
 import { localizePath } from '@/app/i18n/paths';
+import { useEnvironment } from '@/app/context/EnvironmentContext';
 import { CommandList } from '../NextStepsCommands';
 import { linkFocus } from '../nextStepsShared';
 import { Button } from '../ui/button';
@@ -11,6 +12,26 @@ import { Card } from '../ui/card';
 
 const quiet = 'text-sm leading-relaxed text-[var(--github-text-secondary)]';
 const label = 'text-sm font-semibold text-[var(--github-text-primary)]';
+
+/** The lessons that teach what the outage asks: named before the start, one click away during it. */
+export function OutageLessons({ t, outage, locale }: { t: MachineCopy; outage: OutageCopy; locale: Locale }) {
+  const { selectedEnv, lendEnvironment } = useEnvironment();
+  return (
+    <Card variant="tl-surface" className="p-4 space-y-2 min-w-0">
+      <h3 className={label}>{t.read}</h3>
+      <ul className={`${quiet} list-disc pl-5 space-y-1`}>
+        {outage.lessons.map((lesson) => (
+          <li key={lesson.to}>
+            {/* The machine is a Linux: the Windows or macOS version of a lesson would teach other commands. */}
+            <Link to={localizePath(lesson.to, locale)} onClick={() => lendEnvironment('linux')} className={`text-emerald-400 underline underline-offset-2 ${linkFocus}`}>{lesson.label}</Link>
+          </li>
+        ))}
+      </ul>
+      {selectedEnv !== 'linux' && <p className={quiet}>{t.linux}</p>}
+      <p className={quiet}>{t.kept}</p>
+    </Card>
+  );
+}
 
 export function OutageBrief({ t, outage }: { t: MachineCopy; outage: OutageCopy }) {
   return (
@@ -24,9 +45,14 @@ export function OutageBrief({ t, outage }: { t: MachineCopy; outage: OutageCopy 
         <p className={quiet}>{outage.goal}</p>
       </div>
       <div>
+        <h3 className={label}>{t.first}</h3>
+        <p className={quiet}>{outage.first}</p>
+      </div>
+      <div>
         <h3 className={label}>{t.know}</h3>
         <ul className={`${quiet} list-disc pl-5 space-y-1 break-words`}>
           {outage.know.map((fact) => <li key={fact}>{fact}</li>)}
+          <li>{t.home}</li>
         </ul>
       </div>
     </Card>
@@ -34,7 +60,7 @@ export function OutageBrief({ t, outage }: { t: MachineCopy; outage: OutageCopy 
 }
 
 /** Three hints, then the whole repair: one more step at each click. */
-export function OutageHelp({ t, outage, locale }: { t: MachineCopy; outage: OutageCopy; locale: Locale }) {
+export function OutageHelp({ t, outage }: { t: MachineCopy; outage: OutageCopy }) {
   const [step, setStep] = useState(0);
   const solved = step > outage.hints.length;
   const solution = useRef<HTMLDivElement>(null);
@@ -60,15 +86,6 @@ export function OutageHelp({ t, outage, locale }: { t: MachineCopy; outage: Outa
           {step < outage.hints.length ? t.hint(step + 1) : t.showSolution}
         </Button>
       )}
-      <p className={quiet}>
-        {t.review}{' '}
-        {outage.lessons.map((lesson, i) => (
-          <span key={lesson.to}>
-            {i > 0 && ', '}
-            <Link to={localizePath(lesson.to, locale)} target="_blank" className={`text-emerald-400 underline underline-offset-2 ${linkFocus}`}>{lesson.label}<span className="sr-only"> {t.newTab}</span></Link>
-          </span>
-        ))}
-      </p>
     </div>
   );
 }

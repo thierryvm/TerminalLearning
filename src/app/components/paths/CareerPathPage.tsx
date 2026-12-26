@@ -28,6 +28,9 @@ import { MACHINE_READY } from '@/lib/machine/ready';
 import { CompetencyFramework } from './CompetencyFramework';
 import { WhatWhenWhy } from './WhatWhenWhy';
 
+/** The jobs that repair servers or read their logs. */
+const MACHINE_PATHS = ['admin-systeme-devops', 'cybersecurite'];
+
 const linkFocus =
   'rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]';
 
@@ -351,7 +354,7 @@ export function CareerPathContent({ path: source }: { path: CareerPath }) {
         <p className="text-[var(--github-text-secondary)] text-sm mb-5 max-w-2xl">
           {t.nextIntro}
         </p>
-        {MACHINE_READY && path.slug === 'admin-systeme-devops' && (
+        {MACHINE_READY && MACHINE_PATHS.includes(path.slug) && (
           <Link
             to={localizePath('/app/machine', locale)}
             className="tl-card tl-card-link mb-3 flex flex-col rounded-2xl p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]"

@@ -42,6 +42,20 @@ test('the machine starts, sees that the outage is still there, and has no way ou
     expect(await worker.evaluate(left)).toEqual([]);
   }
 
+  // A lesson, then back: the same machine, with what was typed in it. An accent comes as on a phone, without a key.
+  await frame.locator('textarea').focus();
+  await page.keyboard.type('echo ');
+  await page.keyboard.insertText('é');
+  await page.keyboard.type('t > note.txt\n');
+  await page.getByRole('link', { name: 'Référence', exact: true }).click();
+  await expect(page).toHaveURL(/reference/);
+  await expect(page.getByText('ouverte', { exact: true })).toBeVisible();
+  await page.goBack();
+  await frame.locator('textarea').focus();
+  await page.keyboard.type('clear; wc -m note.txt; cat note.txt\n');
+  // Three characters, the end of the line included: nothing lost, nothing twice.
+  await expect(frame.locator('.xterm-rows')).toContainText(/3 note\.txt\s*ét/);
+
   // A loop that prints for ever, with sequences that cost xterm a lot: the tab stays alive.
   await frame.evaluate(() => {
     const clock = window as unknown as { late: number };

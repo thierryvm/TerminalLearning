@@ -5,6 +5,18 @@
 
 ---
 
+## 🧭 26 décembre 2026 — La machine Linux dans le menu, et toujours ouverte au retour
+
+*La machine · menu et tableau de bord · français et anglais*
+
+**Le défi :** la vraie machine Linux était en ligne, mais son seul lien se cachait en bas du parcours Admin système. Le premier à l'essayer sur son téléphone ne l'a pas trouvée. Et s'il partait lire une leçon, il devait tout redémarrer.
+
+**La décision :** « Machine Linux » entre dans le menu, sur ordinateur et sur téléphone. Le tableau de bord et le parcours Cybersécurité y mènent aussi. Une machine démarrée reste ouverte pendant qu'on lit une leçon : on la retrouve comme on l'a laissée. Elle se met en pause hors de vue, et le site prévient avant de l'effacer.
+
+**L'impact :** on peut lire, revenir et continuer sa réparation. Un accent choisi par un appui long sur le téléphone arrive maintenant dans la machine. Quand toute une classe télécharge la machine en même temps et atteint la limite, la page dit d'attendre dix minutes, au lieu d'accuser la connexion. Et si la machine tombe en panne, on le voit dans l'espace admin, sans savoir chez qui.
+
+**Corrigé le même jour :** avec une connexion lente, la page annonçait un téléchargement échoué alors qu'il avançait. Elle attend maintenant, reprend où il s'est coupé et le dit. Chaque panne nomme les leçons à lire avant, ouvertes en version Linux, et dit par où commencer. Un message d'alarme du noyau ne s'affiche plus au milieu de la ligne.
+
 ## 🪜 26 décembre 2026 — Des marches moins hautes, et un /etc qui existe
 
 *Leçons et terminal · suite de l'audit complet*
@@ -47,7 +59,7 @@
 
 **La décision :** la page compte maintenant ces pannes elle-même, pour tout le monde, avec ou sans compte. Elle note le jour, la page, le navigateur, le système et le type d'erreur. Jamais qui, ni ce qui a été tapé. L'espace admin les affiche en mots simples : ce qui a cassé, si c'est grave, où, combien de fois.
 
-**L'impact :** un bouton copie le détail technique, prêt à servir pour la correction. Le même journal est prêt pour la machine Linux, à relier ensuite. La page de confidentialité dit ce qui est compté. En l'essayant, on a trouvé un premier défaut : quand le téléchargement de Python échouait, l'élève attendait 90 secondes avant de le savoir. Il est prévenu tout de suite.
+**L'impact :** un bouton copie le détail technique, prêt à servir pour la correction. Le même journal suit aussi la machine Linux. La page de confidentialité dit ce qui est compté. En l'essayant, on a trouvé un premier défaut : quand le téléchargement de Python échouait, l'élève attendait 90 secondes avant de le savoir. Il est prévenu tout de suite.
 
 ## ↩️ 25 décembre 2026 — « Retour » ramène à la page d'avant
 

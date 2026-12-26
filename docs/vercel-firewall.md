@@ -87,7 +87,8 @@ Ajoutée le 25 décembre 2026, avec l'accord de Thierry, pour ouvrir `/app/machi
 - **Action** : `rate_limit`, fenêtre fixe, 40 requêtes par 10 minutes et par adresse IP, puis `429`
 - **Type** : `path` qui contient `/state.bin.zst`
 - **Raison** : cette image pèse 28 Mo et l'offre gratuite donne 100 Go par mois. 40 suffisent à une classe derrière une seule adresse, car le navigateur garde l'image une semaine.
-- **Limite connue** : une même adresse peut encore prendre environ 1,1 Go par 10 minutes, et beaucoup d'adresses à la fois passent la règle.
+- **Limite connue** : une même adresse peut encore prendre environ 1,1 Go d'image par 10 minutes, et beaucoup d'adresses à la fois passent la règle. Elle ne couvre que l'image : les autres fichiers de `/vm/` (environ 65 Mo) et de `/python/` n'ont pas de limite, l'offre gratuite n'en permet qu'une. À surveiller dans la consommation Vercel.
+- **Côté élève** : la page reconnaît le `429` et le `403`, et dit d'attendre dix minutes (`download.ts`).
 - **Testée** depuis une seule connexion : `429` après 27 à 40 requêtes, aussi avec `%2E`, `%73`, des majuscules ou `?x=1`. Le pare-feu passe ensuite en `403` si on insiste. Les autres pages répondent `200`.
 
 ## Tests de validation (exécutés le 14 avril 2026)

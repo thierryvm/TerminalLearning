@@ -14,7 +14,7 @@ import type { FromMachine, ToMachine } from '../messages';
 import type { FromEngine, ToEngine } from './engine';
 import { createPrinter } from './printer';
 import { createAnswerReader, encodeRequest } from './serial';
-import { setUpTouch } from './touch';
+import { readTouchLetters, setUpTouch } from './touch';
 
 // Opened outside our page (its address typed by hand), it stays an empty screen.
 const page = window.parent;
@@ -88,11 +88,13 @@ async function start(script: string, state: ArrayBuffer) {
   term.onData((text) => send(0, new TextEncoder().encode(text)));
   term.onResize(() => void run(size()));
   new ResizeObserver(() => fit.fit()).observe(document.body);
-  // A hidden tab must not keep the processor busy.
-  document.addEventListener('visibilitychange', () => {
-    tellEngine({ type: 'hold', why: 'hidden', on: document.hidden });
-    if (!document.hidden) void run(clock());
-  });
+  document.addEventListener('visibilitychange', () => sleep('hidden', document.hidden));
+}
+
+/** A machine nobody sees must not keep the processor busy. Its clock is set again when it wakes up. */
+function sleep(why: 'hidden' | 'away', on: boolean) {
+  tellEngine({ type: 'hold', why, on });
+  if (!on) void run(clock());
 }
 
 // Shift+Tab gives the keyboard back to the page: a terminal keeps every other key.
@@ -110,9 +112,11 @@ window.addEventListener('message', ({ source, data }: MessageEvent<ToMachine>) =
     asked = true;
     tell({ type: 'preparing' });
     start(data.script, data.state).catch(fail);
-  } else if (data.type === 'run' && engine) void run(data.script).then((text) => tell({ type: 'answer', id: data.id, text }));
+  } else if (data.type === 'sleep' && engine) sleep('away', data.on);
+  else if (data.type === 'run' && engine) void run(data.script).then((text) => tell({ type: 'answer', id: data.id, text }));
 });
 setUpTouch(term);
+readTouchLetters(term);
 const fail = () => tell({ type: 'failed' });
 window.addEventListener('unhandledrejection', fail);
 // The page gives the focus to the frame, the frame gives it to the terminal.

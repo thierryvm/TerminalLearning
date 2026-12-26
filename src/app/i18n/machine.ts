@@ -13,6 +13,7 @@ export interface OutageCopy {
   ticket: string;
   goal: string;
   know: string[];
+  first: string;
   hints: [string, string, string];
   solution: { cmd: string; why: string }[];
   /** The words a check can print, besides `ok`. */
@@ -26,6 +27,7 @@ export interface MachineCopy {
   title: string;
   intro: string;
   closed: string;
+  preview: string;
   back: string;
   facts: string[];
   small: string;
@@ -33,16 +35,18 @@ export interface MachineCopy {
   start: string;
   size: (mb: number) => string;
   loading: (percent: number) => string;
+  slow: string;
   preparing: string;
   ready: string;
-  newTab: string;
-  failed: Record<'download' | 'start' | 'stopped', string>;
+  failed: Record<'download' | 'busy' | 'start' | 'stopped', string>;
   retry: string;
   frame: string;
   leave: string;
   ticket: string;
   goal: string;
   know: string;
+  first: string;
+  home: string;
   check: string;
   checking: string;
   unknown: string;
@@ -53,7 +57,9 @@ export interface MachineCopy {
   hintLabel: (n: number) => string;
   solution: string;
   showSolution: string;
-  review: string;
+  read: string;
+  linux: string;
+  kept: string;
   another: string;
   again: string;
   confirm: string;
@@ -65,10 +71,11 @@ const fr: MachineCopy = {
   title: 'La machine',
   intro: 'Un vrai Linux démarre dans cette page, avec une panne dedans. À toi de la trouver et de la réparer.',
   closed: 'La machine n’est pas encore ouverte. Elle arrive bientôt.',
+  preview: 'Tu es sur une version d’essai du site : la machine ne peut pas y démarrer. Ouvre-la sur le vrai site :',
   back: 'Voir le parcours Administration système',
   facts: [
-    'C’est un vrai Debian, pas le terminal d’entraînement des leçons. Il répond en anglais, comme beaucoup de serveurs.',
-    'Tu ne peux rien abîmer : la machine vit dans cette page et disparaît quand tu la fermes.',
+    'C’est toujours un Linux (un vrai Debian), même si tu apprends sur macOS ou Windows. Il répond en anglais, comme beaucoup de serveurs.',
+    'Tu ne peux rien abîmer : la machine vit dans cet onglet et disparaît quand tu le fermes.',
     'Elle n’a pas accès à Internet : apt ne peut rien télécharger.',
     'Elle est plus lente qu’un vrai serveur. Une commande peut prendre plusieurs secondes.',
     'Rien n’est enregistré : cet exercice ne compte ni dans ta progression ni dans ton attestation.',
@@ -78,20 +85,23 @@ const fr: MachineCopy = {
   start: 'Démarrer la machine',
   size: (mb) => `Environ ${mb} Mo à télécharger la première fois.`,
   loading: (percent) => `Téléchargement de la machine : ${percent} %`,
-  preparing: 'La machine se réveille et la panne se met en place…',
+  slow: 'Ta connexion est lente. Laisse cette page ouverte : si le téléchargement se coupe, il reprend tout seul où il en était.',
+  preparing: 'Téléchargement terminé. La machine s’allume et la panne se met en place : compte dix à trente secondes.',
   ready: 'La machine est prête. Le clavier est dans son terminal.',
-  newTab: '(nouvel onglet)',
   failed: {
-    download: 'Le téléchargement de la machine a échoué. Vérifie ta connexion, puis réessaie.',
+    download: 'Le téléchargement de la machine a échoué. Vérifie ta connexion, puis réessaie : il reprendra où il en était.',
+    busy: 'La machine a été téléchargée trop de fois depuis ta connexion, peut-être par d’autres personnes du même réseau. Attends dix minutes, puis réessaie.',
     start: 'La machine est téléchargée, mais elle n’a pas démarré. Réessaie, ou essaie un autre navigateur à jour, sur un ordinateur.',
     stopped: 'La machine s’est arrêtée. Réessaie : elle repartira de la panne du début.',
   },
   retry: 'Réessayer',
   frame: 'Terminal de la machine virtuelle',
-  leave: 'Une longue réponse s’ouvre dans un lecteur : les flèches la parcourent, y compris vers la droite, et q la ferme. Au clavier, Maj + Tab sort du terminal.',
+  leave: 'Une longue réponse s’ouvre dans un lecteur : les flèches la parcourent, y compris vers la droite, et q la ferme. Pour coller : Ctrl + Maj + V, ou Cmd + V sur un Mac. Pour copier : sélectionne le texte, puis clic droit. Au clavier, Maj + Tab sort du terminal.',
   ticket: 'Le message reçu',
   goal: 'C’est réparé quand',
   know: 'Ce que tu sais du serveur',
+  first: 'Par où commencer',
+  home: 'Le dossier où tu arrives est vide : ls n’y affiche rien, et c’est normal.',
   check: 'Vérifier la réparation',
   checking: 'Vérification…',
   unknown: 'Pas encore réparé.',
@@ -102,7 +112,9 @@ const fr: MachineCopy = {
   hintLabel: (n) => `Indice ${n}`,
   solution: 'Une réparation possible',
   showSolution: 'Voir une réparation possible',
-  review: 'Pour revoir la théorie :',
+  read: 'À lire avant',
+  linux: 'La machine est toujours un Linux. Ces leçons s’ouvrent donc en version Linux, et ton système revient quand tu les quittes.',
+  kept: 'La machine reste ouverte pendant que tu lis : reviens par « Machine Linux », dans le menu.',
   another: 'Choisir une autre panne',
   again: 'Recommencer cette panne',
   confirm: 'La machine actuelle sera effacée. Continuer ?',
@@ -117,6 +129,7 @@ const fr: MachineCopy = {
         'Il lit tous les fichiers du dossier /etc/nginx/sites-enabled. Si tu fais une copie, range-la ailleurs, dans ton dossier personnel par exemple.',
         'Ton compte peut utiliser sudo, sans mot de passe.',
       ],
+      first: 'Vois la panne de tes yeux : tape curl localhost, puis Entrée. curl demande la page de l’intranet, comme le ferait un navigateur. Demande ensuite dans quel état est le service.',
       hints: [
         'Demande d’abord à systemctl dans quel état se trouve le service.',
         'Le journal du service donne un nom de fichier et un numéro de ligne. L’oubli se trouve souvent une ou deux lignes plus haut.',
@@ -151,6 +164,7 @@ const fr: MachineCopy = {
         'Le serveur web lit ces fichiers avec le compte www-data.',
         'Ses erreurs sont écrites dans /var/log/nginx/error.log.',
       ],
+      first: 'Vois la panne de tes yeux : tape curl localhost, puis Entrée. curl demande la page de l’intranet, comme le ferait un navigateur. Cherche ensuite la raison du refus dans les erreurs du serveur.',
       hints: [
         'Le service tourne : le problème est ailleurs. Lis la fin de son journal d’erreurs.',
         'Regarde les droits du dossier de l’intranet lui-même, pas seulement ceux des fichiers qu’il contient.',
@@ -173,6 +187,7 @@ const fr: MachineCopy = {
       lessons: [
         { to: '/app/learn/permissions/comprendre-permissions', label: 'Comprendre les permissions' },
         { to: '/app/learn/permissions/chmod', label: 'Changer les droits avec chmod' },
+        { to: '/app/learn/journaux/lire-un-journal', label: 'Lire un journal' },
       ],
     },
     disk: {
@@ -185,6 +200,7 @@ const fr: MachineCopy = {
         'Le service s’appelle sauvegarde. Il fait son travail, puis s’arrête : c’est normal.',
         'Tu peux le relancer toi-même avec systemctl.',
       ],
+      first: 'Regarde ce qui existe déjà : tape ls -l /sauvegardes, puis Entrée. Demande ensuite dans quel état est le service.',
       hints: [
         'Lis le journal du service avec journalctl : il dit pourquoi l’écriture a échoué.',
         'Mesure la place qui reste sur ce disque, puis cherche ce qui la prend. Un simple ls ne montre pas tout.',
@@ -209,6 +225,7 @@ const fr: MachineCopy = {
       lessons: [
         { to: '/app/learn/fichiers/espace-disque', label: 'Trouver ce qui prend de la place' },
         { to: '/app/learn/journaux/lire-un-journal', label: 'Lire un journal' },
+        { to: '/app/learn/depannage/services', label: 'Relancer un service' },
       ],
     },
   },
@@ -219,10 +236,11 @@ const en: MachineCopy = {
   title: 'The machine',
   intro: 'A real Linux starts in this page, with something broken inside. Find it and repair it.',
   closed: 'The machine is not open yet. It is coming soon.',
+  preview: 'You are on a test version of the site: the machine cannot start here. Open it on the real site:',
   back: 'See the System administration path',
   facts: [
-    'This is a real Debian, not the practice terminal of the lessons.',
-    'You cannot damage anything: the machine lives in this page and disappears when you close it.',
+    'It is always a Linux (a real Debian), even if you learn on macOS or Windows.',
+    'You cannot damage anything: the machine lives in this tab and disappears when you close it.',
     'It has no Internet access: apt cannot download anything.',
     'It is slower than a real server. A command can take several seconds.',
     'Nothing is saved: this exercise counts neither in your progress nor in your certificate.',
@@ -232,20 +250,23 @@ const en: MachineCopy = {
   start: 'Start the machine',
   size: (mb) => `About ${mb} MB to download the first time.`,
   loading: (percent) => `Downloading the machine: ${percent}%`,
-  preparing: 'The machine is waking up and the outage is being set up…',
+  slow: 'Your connection is slow. Keep this page open: if the download stops, it carries on by itself from where it was.',
+  preparing: 'Download finished. The machine is starting and the outage is being set up: allow ten to thirty seconds.',
   ready: 'The machine is ready. The keyboard is in its terminal.',
-  newTab: '(new tab)',
   failed: {
-    download: 'The machine could not be downloaded. Check your connection, then try again.',
+    download: 'The machine could not be downloaded. Check your connection, then try again: it will carry on from where it was.',
+    busy: 'The machine was downloaded too many times from your connection, maybe by other people on the same network. Wait ten minutes, then try again.',
     start: 'The machine is downloaded, but it did not start. Try again, or try another up-to-date browser, on a computer.',
     stopped: 'The machine stopped. Try again: it will start over from the outage.',
   },
   retry: 'Try again',
   frame: 'Terminal of the virtual machine',
-  leave: 'A long answer opens in a reader: the arrows move through it, to the right too, and q closes it. On the keyboard, Shift + Tab leaves the terminal.',
+  leave: 'A long answer opens in a reader: the arrows move through it, to the right too, and q closes it. To paste: Ctrl + Shift + V, or Cmd + V on a Mac. To copy: select the text, then right-click. On the keyboard, Shift + Tab leaves the terminal.',
   ticket: 'The message you received',
   goal: 'It is repaired when',
   know: 'What you know about the server',
+  first: 'Where to start',
+  home: 'The folder you start in is empty: ls prints nothing there, and that is normal.',
   check: 'Check the repair',
   checking: 'Checking…',
   unknown: 'Not repaired yet.',
@@ -256,7 +277,9 @@ const en: MachineCopy = {
   hintLabel: (n) => `Hint ${n}`,
   solution: 'One possible repair',
   showSolution: 'Show one possible repair',
-  review: 'To go over the theory:',
+  read: 'Read this first',
+  linux: 'The machine is always a Linux. So these lessons open in their Linux version, and your system comes back when you leave them.',
+  kept: 'The machine stays open while you read: come back with “Linux machine”, in the menu.',
   another: 'Choose another outage',
   again: 'Start this outage over',
   confirm: 'The current machine will be erased. Continue?',
@@ -271,6 +294,7 @@ const en: MachineCopy = {
         'It reads every file of the folder /etc/nginx/sites-enabled. If you make a copy, keep it elsewhere, in your home folder for example.',
         'Your account can use sudo, without a password.',
       ],
+      first: 'See the outage for yourself: type curl localhost, then Enter. curl asks for the page of the intranet, as a browser would. Then ask what state the service is in.',
       hints: [
         'First, ask systemctl what state the service is in.',
         'The service log gives a file name and a line number. What is missing is often one or two lines higher.',
@@ -305,6 +329,7 @@ const en: MachineCopy = {
         'The web server reads these files with the www-data account.',
         'Its errors are written in /var/log/nginx/error.log.',
       ],
+      first: 'See the outage for yourself: type curl localhost, then Enter. curl asks for the page of the intranet, as a browser would. Then look for the reason in the errors of the server.',
       hints: [
         'The service is running: the problem is elsewhere. Read the end of its error log.',
         'Look at the permissions of the intranet folder itself, not only those of the files inside.',
@@ -327,6 +352,7 @@ const en: MachineCopy = {
       lessons: [
         { to: '/app/learn/permissions/comprendre-permissions', label: 'Understand permissions' },
         { to: '/app/learn/permissions/chmod', label: 'Change permissions with chmod' },
+        { to: '/app/learn/journaux/lire-un-journal', label: 'Read a log' },
       ],
     },
     disk: {
@@ -339,6 +365,7 @@ const en: MachineCopy = {
         'The service is called sauvegarde. It does its work, then stops: that is normal.',
         'You can start it yourself with systemctl.',
       ],
+      first: 'Look at what is already there: type ls -l /sauvegardes, then Enter. Then ask what state the service is in.',
       hints: [
         'Read the service log with journalctl: it says why the writing failed.',
         'Measure the space left on that disk, then look for what takes it. A plain ls does not show everything.',
@@ -363,6 +390,7 @@ const en: MachineCopy = {
       lessons: [
         { to: '/app/learn/fichiers/espace-disque', label: 'Find what takes up space' },
         { to: '/app/learn/journaux/lire-un-journal', label: 'Read a log' },
+        { to: '/app/learn/depannage/services', label: 'Restart a service' },
       ],
     },
   },
