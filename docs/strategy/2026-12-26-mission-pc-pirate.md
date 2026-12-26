@@ -11,6 +11,12 @@
 - **Clé USB** : `/media/user/…`, `/Volumes/…` ou `E:`.
 - **Limites** : pas de `Get-CimInstance Win32_StartupCommand` ni de registre, pas d'analyse antivirus simulée. `ip link set` ne coupe qu'une carte.
 
-## Proposé pour la suite
+## Essai par deux élèves débutants (26 décembre 2026)
 
-La même affaire jouée des deux côtés : l'élève du Hacking éthique entre dans une machine fictive avec l'accord de son propriétaire, puis celui de la Cybersécurité retrouve ses traces, minute par minute, sur la même machine. À décider avec Thierry.
+Mission réussie sans aide sous Linux et sous Windows. Leurs erreurs volontaires ont montré des messages trompeurs, corrigés : « Réinitialiser » proposé après une bonne action, `date >` qui efface le nom sans explication, un programme arrêté sans le dire, une réponse qui ne marchait que depuis le dossier personnel, les vérifications hors ligne comptées comme des échecs. La théorie dit aussi que ne rien voir dans la liste des ports ne prouve rien.
+
+Gardé exprès : une heure tapée à la main est acceptée, car une montre donne aussi l'heure. Le fichier de démarrage pointe vers un programme absent du PC simulé.
+
+## La suite
+
+La même affaire jouée des deux côtés : l'élève du Hacking éthique entre dans une machine fictive avec l'accord de son propriétaire, puis celui de la Cybersécurité retrouve ses traces, minute par minute, sur la même machine. Demandé par Thierry (« les 2 parcours dans les 2 sens ») : à commencer quand cette mission est en ligne.

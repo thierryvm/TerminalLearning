@@ -52,9 +52,9 @@ function deviceRows(state: TerminalState): string[][] {
 
 export function runNmcli(state: TerminalState, args: string[]): Switched {
   const option = args.find((a) => a.startsWith('-'));
-  if (option) return noted(state, `nmcli ${option} n'est pas simulé ici. Essayez : nmcli device`);
+  if (option) return noted(state, `nmcli ${option} n'est pas simulé ici. Essayez : nmcli networking`);
   const [object = '', verb, value] = args;
-  if (!object) return noted(state, 'Ici, nmcli se tape avec un mot de plus. Essayez : nmcli device');
+  if (!object) return noted(state, 'Ici, nmcli se tape avec un mot de plus. Essayez : nmcli networking');
   if (word(object, 'networking')) {
     if (verb === undefined) return shown(state, [enabled(!offOf(state).networking)]);
     if (word(verb, 'on')) return shown(withOff(state, { networking: false }), []);
@@ -73,7 +73,7 @@ export function runNmcli(state: TerminalState, args: string[]): Switched {
   if (word(object, 'device')) {
     if (verb === undefined || word(verb, 'status')) return shown(state, table(deviceRows(state)));
     const connects = word(verb, 'connect');
-    if (!connects && !(word(verb, 'disconnect') && verb.length > 1)) return noted(state, `nmcli device ${verb} n'est pas simulé ici. Essayez : nmcli device`);
+    if (!connects && !(word(verb, 'disconnect') && verb.length > 1)) return noted(state, `nmcli device ${verb} n'est pas simulé ici. Essayez : nmcli networking`);
     if (value === undefined) return failed(state, 2, 'Error: No interface specified.');
     const card = physical(state).find((c) => cardName(state, c, 'linux') === value);
     if (!card) return failed(state, 10, `Error: Device '${value}' not found.`, ...(connects ? [] : ['Error: not all devices found.']));
@@ -82,7 +82,7 @@ export function runNmcli(state: TerminalState, args: string[]): Switched {
       ? shown(setCard(state, card.kind, true), [`Device '${value}' successfully activated with '5fa1c2d0-0000-4000-8000-000000000001'.`])
       : shown(setCard(state, card.kind, false), [`Device '${value}' successfully disconnected.`]);
   }
-  if (['general', 'connection', 'agent', 'monitor'].some((o) => word(object, o))) return noted(state, `nmcli ${object} n'est pas simulé ici. Essayez : nmcli device`);
+  if (['general', 'connection', 'agent', 'monitor'].some((o) => word(object, o))) return noted(state, `nmcli ${object} n'est pas simulé ici. Essayez : nmcli networking`);
   return failed(state, 2, NOT_UNDERSTOOD(object));
 }
 

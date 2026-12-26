@@ -69,7 +69,8 @@ function invadedPc(state: TerminalState, env: TerminalEnv = 'linux'): TerminalSt
   s = withOwnFiles(s, env, PAPERS, 'Documents');
   s = withOwnFiles(s, env, { [`${INTRUDER.name}-installation.${env === 'windows' ? 'exe' : env === 'macos' ? 'dmg' : 'run'}`]: `[installateur de ${INTRUDER.name}]` }, 'Downloads');
   s = withOwnFiles(s, env, { [startupName(env, 'photosync')]: startupText(env, 'photosync'), [intruderFile(env)]: INTRUDER_TEXT(env) }, STARTUP[env]);
-  return { ...s, processes: processes(env), activity: machine({ boot: at(18, 8, 30), now: at(18, 14, 20), cards: [wifi], sockets: sockets(env) }) };
+  // No scheduled task: the example ones of the simulator would look like a second intruder.
+  return { ...s, crontabRemoved: true, processes: processes(env), activity: machine({ boot: at(18, 8, 30), now: at(18, 14, 20), cards: [wifi], sockets: sockets(env) }) };
 }
 
 const note = (key: string): string =>

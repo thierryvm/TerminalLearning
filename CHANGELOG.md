@@ -13,7 +13,7 @@
 
 **La décision :** une mission joue la scène sur Linux, macOS et Windows, dans l'ordre conseillé par les autorités : couper le réseau sans éteindre, noter l'intrus et l'heure, l'arrêter, mettre la preuve de côté, sauver ses données sur une clé USB. La théorie dit le reste, qui se fait hors du terminal : prévenir la banque et la police depuis un autre appareil, changer ses mots de passe, réinstaller. Elle termine les parcours Cybersécurité et Hacking éthique : ici la victime, là l'attaquant.
 
-**L'impact :** le terminal sait maintenant couper et rallumer le réseau (`nmcli`, `networksetup`, `Disable-NetAdapter`), et plus rien ne sort une fois coupé. Il lit aussi une clé USB, `E:` compris. La page Référence passe à 110 commandes.
+**L'impact :** le terminal sait maintenant couper et rallumer le réseau (`nmcli`, `networksetup`, `Disable-NetAdapter`), et plus rien ne sort une fois coupé. Il lit aussi une clé USB, `E:` compris. La page Référence passe à 110 commandes. Partout, quand un conseil dit déjà comment réparer une étape, le terminal ne propose plus de tout réinitialiser.
 
 **La limite :** la leçon le dit clairement, le terminal ne prouve pas qu'un PC est redevenu propre. Seule une réinstallation le remet à neuf.
 

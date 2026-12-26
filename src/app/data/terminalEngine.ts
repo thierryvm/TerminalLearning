@@ -4628,9 +4628,9 @@ const CMD_HELP: Record<string, CmdHelp> = {
   },
   nmcli: {
     synopsis: 'nmcli networking on|off',
-    description: 'Montre les cartes réseau, et coupe ou rétablit le réseau.',
+    description: 'Dit si le réseau est allumé, le coupe ou le rétablit.',
     examples: {
-      linux: ['nmcli device', 'nmcli networking off'],
+      linux: ['nmcli networking', 'nmcli networking off', 'nmcli device'],
     },
   },
   networksetup: {

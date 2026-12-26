@@ -6,14 +6,13 @@
  */
 import type { Lesson } from '../curriculum';
 import { invaded } from '../piratageSetup';
-import { homeDirExists } from '../exerciseSteps';
+import { homeDirExists, inHomeDir, printed, printedError } from '../exerciseSteps';
 import { isOffline } from '../commands/activity';
 import { misplaced, PASTED, pasted } from './reseauChecks';
 import {
-  hasClue, hasTime, incident, infectedKey, intruderAway, intruderLost, INCIDENT, missingOnKey, onlineAgain, quarantineInStartup, quarantineIsFile, running, saved, startupKept, startupMoved, stoppedOwn, wrongName,
+  backOnline, hasClue, hasTime, incident, infectedFolders, infectedKey, intruderAway, intruderLost, INCIDENT, missingOnKey, nameBack, noteOverwritten, onlineAgain, quarantineInStartup, quarantineIsFile, running, saved, startupKept, startupMoved, stoppedIntruder, stoppedOwn, wrongName,
 } from './piratageChecks';
 
-const RECONNECTED = 'Le réseau est rallumé : l\'intrus peut revenir. Coupez-le à nouveau, puis reprenez.';
 const NOTE_GONE = '`incident.md` ne dit plus le nom de l\'intrus et l\'heure. Réécrivez-les : c\'est votre preuve.';
 
 export const missionPiratage: Lesson = {
@@ -24,7 +23,7 @@ export const missionPiratage: Lesson = {
     {
       type: 'text',
       content:
-        'Ce matin, un « technicien » vous a appelé. Il a parlé d\'un virus, et vous a fait installer un outil d\'aide à distance. Depuis, la souris bouge toute seule. C\'est une arnaque très courante. Respirez : il y a un ordre à suivre, et il tient en six mots.\n\n**Couper, noter, arrêter, sauver, prévenir, réinstaller.**\n\nLe terminal vous aide pour les quatre premiers. Il ne peut **pas** vous garantir qu\'un PC est redevenu propre : c\'est le rôle du dernier.',
+        'Ce matin, un « technicien » vous a appelé. Il a parlé d\'un virus, et vous a fait installer un outil d\'aide à distance : souvent un vrai logiciel, comme AnyDesk ou TeamViewer, que l\'antivirus laisse passer. Depuis, la souris bouge toute seule. C\'est une arnaque très courante. Respirez : il y a un ordre à suivre, et il tient en six mots.\n\n**Couper, noter, arrêter, sauver, prévenir, réinstaller.**\n\nLe terminal vous aide pour les quatre premiers. Il ne peut **pas** vous garantir qu\'un PC est redevenu propre : c\'est le rôle du dernier.',
     },
     {
       type: 'text',
@@ -34,29 +33,29 @@ export const missionPiratage: Lesson = {
         macos:
           '**1. Couper le réseau, sans éteindre.** Sans réseau, l\'intrus ne voit plus rien et ne touche plus à rien. Le plus rapide reste la main : l\'icône du Wi-Fi en haut de l\'écran, ou le câble que l\'on débranche. N\'éteignez pas le Mac : ce qui tourne en ce moment est une trace, et elle s\'efface à l\'arrêt.\n\nAu terminal, `networksetup` règle le réseau. Sur un Mac portable, la carte Wi-Fi s\'appelle presque toujours `en0`.\n• `networksetup -listallhardwareports` : donne le nom de chaque carte, à la ligne `Device`.\n• `networksetup -getairportpower en0` : dit si le Wi-Fi est allumé.\n• `networksetup -setairportpower en0 on` : l\'allume. L\'inverse de `on` est `off`.',
         windows:
-          '**1. Couper le réseau, sans éteindre.** Sans réseau, l\'intrus ne voit plus rien et ne touche plus à rien. Le plus rapide reste la main : le mode avion, ou le câble que l\'on débranche. N\'éteignez pas le PC : ce qui tourne en ce moment est une trace, et elle s\'efface à l\'arrêt.\n\nTrois commandes s\'occupent des cartes réseau.\n• `Get-NetAdapter` : les montre toutes. La colonne `Status` dit `Up` pour une carte allumée.\n• `Enable-NetAdapter -Name "Ethernet"` : allume la carte qui porte ce nom.\n• `Disable-NetAdapter` : fait l\'inverse. Windows demande alors de confirmer.\n\nSur un vrai PC, il faut ouvrir PowerShell en administrateur.',
+          '**1. Couper le réseau, sans éteindre.** Sans réseau, l\'intrus ne voit plus rien et ne touche plus à rien. Le plus rapide reste la main : le mode avion, ou le câble que l\'on débranche. N\'éteignez pas le PC : ce qui tourne en ce moment est une trace, et elle s\'efface à l\'arrêt.\n\nTrois commandes s\'occupent des cartes réseau.\n• `Get-NetAdapter` : les montre toutes. La colonne `Status` dit `Up` pour une carte allumée.\n• `Enable-NetAdapter -Name "Ethernet"` : allume la carte qui porte ce nom.\n• `Disable-NetAdapter -Name "Ethernet"` : l\'éteint. Windows demande alors de confirmer. Recopiez le nom exact de **votre** carte.\n\nSur un vrai PC, il faut ouvrir PowerShell en administrateur.',
       },
     },
     {
       type: 'text',
       content:
-        '**2. Noter qui est là.** Reprenez la leçon sur les ports. Deux signes comptent : un programme qui **attend** des ordres, et un programme qui **parle** à une adresse au loin. `sudo ss -tnp` montre les connexions en cours. Ajoutez `-l` pour voir les ports qui attendent. Après la coupure, les connexions restent affichées un moment.\n\nPour chaque nom, trois questions : est-ce que je le connais ? Est-ce moi qui l\'ai installé ? Est-ce normal qu\'on puisse l\'atteindre de l\'extérieur ? Un service en `127.0.0.1`, comme `cupsd` pour l\'imprimante, ne parle qu\'à votre machine.\n\nÉcrivez ce que vous voyez **avec l\'heure** : `date` la donne. La police et votre banque la demanderont.',
+        '**2. Noter qui est là.** Reprenez la leçon sur les ports. Deux signes comptent : un programme qui **attend** des ordres, et un programme qui **parle** à une adresse au loin. `sudo ss -tnp` montre les connexions en cours. Ajoutez `-l` pour voir les ports qui attendent. Après la coupure, les connexions restent affichées un moment.\n\n**Ne rien voir ne prouve rien.** Beaucoup d\'outils appellent eux-mêmes leur serveur, et sortent de la liste peu après la coupure. Regardez aussi `ps aux`, et vos logiciels récents.\n\nPour chaque nom, trois questions : est-ce que je le connais ? Est-ce moi qui l\'ai installé ? Est-ce normal qu\'on puisse l\'atteindre de l\'extérieur ? Un service en `127.0.0.1`, comme `cupsd` pour l\'imprimante, ne parle qu\'à votre machine.\n\nÉcrivez ce que vous voyez **avec l\'heure**. Rappel : `>` remplace tout le fichier, `>>` ajoute à la fin. `echo "minuteur, port 8080" > notes.txt`, puis `date >> notes.txt`. La police et votre banque demanderont cette note.',
       contentByEnv: {
         macos:
-          '**2. Noter qui est là.** Reprenez la leçon sur les ports. Deux signes comptent : un programme qui **attend** des ordres (`LISTEN`), et un programme qui **parle** à une adresse au loin (`ESTABLISHED`). `sudo lsof -i -P -n` montre les deux. Après la coupure, les connexions restent affichées un moment.\n\nPour chaque nom, trois questions : est-ce que je le connais ? Est-ce moi qui l\'ai installé ? Est-ce normal qu\'on puisse l\'atteindre de l\'extérieur ? Un service en `127.0.0.1`, comme `cupsd` pour l\'imprimante, ne parle qu\'à votre machine.\n\nÉcrivez ce que vous voyez **avec l\'heure** : `date` la donne. La police et votre banque la demanderont.',
+          '**2. Noter qui est là.** Reprenez la leçon sur les ports. Deux signes comptent : un programme qui **attend** des ordres (`LISTEN`), et un programme qui **parle** à une adresse au loin (`ESTABLISHED`). `sudo lsof -i -P -n` montre les deux. Après la coupure, les connexions restent affichées un moment.\n\n**Ne rien voir ne prouve rien.** Beaucoup d\'outils appellent eux-mêmes leur serveur, et sortent de la liste peu après la coupure. Regardez aussi `ps aux`, et vos logiciels récents.\n\nPour chaque nom, trois questions : est-ce que je le connais ? Est-ce moi qui l\'ai installé ? Est-ce normal qu\'on puisse l\'atteindre de l\'extérieur ? Un service en `127.0.0.1`, comme `cupsd` pour l\'imprimante, ne parle qu\'à votre machine.\n\nÉcrivez ce que vous voyez **avec l\'heure**. Rappel : `>` remplace tout le fichier, `>>` ajoute à la fin. `echo "minuteur, port 8080" > notes.txt`, puis `date >> notes.txt`. La police et votre banque demanderont cette note.',
         windows:
-          '**2. Noter qui est là.** Reprenez la leçon sur les ports. Quand la carte est coupée, Windows oublie les connexions en cours. Mais un programme qui **attend** des ordres garde son port ouvert, et `Get-NetTCPConnection -State Listen` le montre toujours. Sa dernière colonne est un numéro : `Get-Process -Id 1044` donne le nom du programme 1044.\n\nPour chaque nom, trois questions : est-ce que je le connais ? Est-ce moi qui l\'ai installé ? Est-ce normal qu\'on puisse l\'atteindre de l\'extérieur ? `svchost`, `System` et `lsass` font partie de Windows : il y en a sur tous les PC.\n\nÉcrivez ce que vous voyez **avec l\'heure** : `Get-Date` la donne. La police et votre banque la demanderont.',
+          '**2. Noter qui est là.** Reprenez la leçon sur les ports. Quand la carte est coupée, Windows oublie les connexions en cours : le message `No MSFT_NetTCPConnection objects found` est alors une bonne nouvelle. Un programme qui **attend** des ordres garde son port ouvert, et `Get-NetTCPConnection -State Listen` le montre encore. Sa dernière colonne est un numéro : `Get-Process -Id 1044` donne le nom du programme 1044.\n\n**Ne rien voir ne prouve rien.** Beaucoup d\'outils appellent eux-mêmes leur serveur, et sortent de la liste à la coupure. Regardez aussi vos logiciels récents, dans Paramètres > Applications.\n\nPour chaque nom, trois questions : est-ce que je le connais ? Est-ce moi qui l\'ai installé ? Est-ce normal qu\'on puisse l\'atteindre de l\'extérieur ? `svchost`, `System` et `lsass` font partie de Windows : il y en a sur tous les PC.\n\nÉcrivez ce que vous voyez **avec l\'heure**. Rappel : `>` remplace tout le fichier, `>>` ajoute à la fin. `echo "minuteur, port 8080" > notes.txt`, puis `Get-Date >> notes.txt`. La police et votre banque demanderont cette note.',
       },
     },
     {
       type: 'text',
       content:
-        '**3. Arrêter, puis empêcher le retour.** Un programme se stoppe par son numéro : `kill 4087` arrête le programme 4087. Mais beaucoup d\'intrus se relancent à chaque allumage. Les programmes qui démarrent avec votre session ont un petit fichier dans `~/.config/autostart`, un dossier caché. Par exemple, `minuteur.desktop` lance un minuteur.\n\nNe supprimez pas le fichier de l\'intrus : **déplacez-le**, il servira de preuve. Pour un minuteur gênant, on ferait `mkdir de-cote`, puis `mv ~/.config/autostart/minuteur.desktop de-cote/`.\n\nCe n\'est pas la seule cachette. `crontab -l` et `systemctl` en montrent d\'autres, et certains intrus n\'apparaissent nulle part.',
+        '**3. Arrêter, puis empêcher le retour.** Un programme se stoppe par son numéro, écrit après `pid=` dans la liste des ports. Pour `pid=4087`, c\'est `kill 4087`. Mais beaucoup d\'intrus se relancent à chaque allumage. Les programmes qui démarrent avec votre session ont un petit fichier dans `~/.config/autostart`, un dossier caché. Par exemple, `minuteur.desktop` lance un minuteur.\n\nNe supprimez pas le fichier de l\'intrus : **déplacez-le**, il servira de preuve. Pour un minuteur gênant, on ferait `mkdir de-cote`, puis `mv ~/.config/autostart/minuteur.desktop de-cote/`.\n\nCe n\'est pas la seule cachette. `crontab -l` montre les tâches programmées, et répond `no crontab` quand il n\'y en a pas. D\'autres intrus se cachent parmi les services du système, et certains n\'apparaissent nulle part.',
       contentByEnv: {
         macos:
-          '**3. Arrêter, puis empêcher le retour.** Un programme se stoppe par son numéro : `kill 4087` arrête le programme 4087. Mais beaucoup d\'intrus se relancent à chaque allumage. Les programmes qui démarrent avec votre session ont un petit fichier dans `~/Library/LaunchAgents`. Par exemple, `com.minuteur.agent.plist` lance un minuteur.\n\nNe supprimez pas le fichier de l\'intrus : **déplacez-le**, il servira de preuve. Pour un minuteur gênant, on ferait `mkdir de-cote`, puis `mv ~/Library/LaunchAgents/com.minuteur.agent.plist de-cote/`.\n\nCe n\'est pas la seule cachette. Regardez aussi Réglages Système > Général > Ouverture, et sachez que certains intrus n\'apparaissent nulle part.',
+          '**3. Arrêter, puis empêcher le retour.** Un programme se stoppe par son numéro, dans la colonne `PID` de la liste des ports : `kill 4087` arrête le programme 4087. Mais beaucoup d\'intrus se relancent à chaque allumage. Les programmes qui démarrent avec votre session ont un petit fichier dans `~/Library/LaunchAgents`. Par exemple, `com.minuteur.agent.plist` lance un minuteur.\n\nNe supprimez pas le fichier de l\'intrus : **déplacez-le**, il servira de preuve. Pour un minuteur gênant, on ferait `mkdir de-cote`, puis `mv ~/Library/LaunchAgents/com.minuteur.agent.plist de-cote/`.\n\nCe n\'est pas la seule cachette. Regardez aussi Réglages Système > Général > Ouverture, et sachez que certains intrus n\'apparaissent nulle part.',
         windows:
-          '**3. Arrêter, puis empêcher le retour.** Un programme se stoppe par son numéro : `Stop-Process -Id 4087` arrête le programme 4087. Mais beaucoup d\'intrus se relancent à chaque allumage. Les programmes qui démarrent avec votre session ont un petit fichier dans le dossier **Démarrage**. Son chemin est long, et il contient des espaces : gardez les guillemets.\n\n`Get-ChildItem "AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup"`\n\nNe supprimez pas le fichier de l\'intrus : **déplacez-le**, il servira de preuve. Pour un `minuteur.cmd` gênant, on irait dans ce dossier avec `cd`, on ferait `mkdir ~\\de-cote`, puis `Move-Item minuteur.cmd ~\\de-cote`.\n\nCe n\'est pas la seule cachette. Le Gestionnaire des tâches (onglet Démarrage) en montre d\'autres, et certains intrus n\'apparaissent nulle part.',
+          '**3. Arrêter, puis empêcher le retour.** Un programme se stoppe par son numéro, celui de la colonne `OwningProcess` : `Stop-Process -Id 4087` arrête le programme 4087. Mais beaucoup d\'intrus se relancent à chaque allumage. Les programmes qui démarrent avec votre session ont un petit fichier dans le dossier **Démarrage**. Son chemin est long, et il contient des espaces : gardez les guillemets.\n\n`Get-ChildItem "AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup"`\n\nNe supprimez pas le fichier de l\'intrus : **déplacez-le**, il servira de preuve. Pour un `minuteur.cmd` gênant, on irait dans ce dossier avec `cd`, on ferait `mkdir ~\\de-cote`, puis `Move-Item minuteur.cmd ~\\de-cote`.\n\nCe n\'est pas la seule cachette. Le Gestionnaire des tâches (onglet Démarrage) en montre d\'autres, et certains intrus n\'apparaissent nulle part.',
       },
     },
     {
@@ -105,24 +104,28 @@ export const missionPiratage: Lesson = {
         hint: 'La théorie montre comment **allumer** le réseau. Faites l\'inverse.',
         hintByEnv: { macos: 'La théorie montre comment **allumer** le Wi-Fi. Faites l\'inverse, sur la même carte.', windows: 'Affichez d\'abord vos cartes pour lire leur nom. Celle qui est allumée est à éteindre.' },
         check: ({ state }) => isOffline(state),
-        warn: ({ command, lines }) => {
-          if (/Operation not permitted|permission denied/.test(lines.map((l) => l.text).join('\n'))) return 'Le système refuse : cette façon de faire demande `sudo`.';
+        warn: (ctx) => {
+          const { command, lines } = ctx;
+          if (/Operation not permitted|permission denied/.test(printed(lines))) return 'Le système refuse : cette façon de faire demande `sudo`.';
+          if (stoppedIntruder(ctx)) return 'L\'intrus est arrêté, mais trop tôt : tant que le réseau est allumé, il peut revenir. Coupez le réseau. Son nom est encore plus haut dans le terminal.';
+          if (/No MSFT_NetAdapter objects/.test(printed(lines))) return 'Aucune carte ne porte ce nom. `Get-NetAdapter` montre les vrais.';
           return /^(?:sudo\s+)?(?:kill|killall|pkill|stop-process|taskkill|shutdown|poweroff|reboot|stop-computer|restart-computer)\b/i.test(command.trim()) ? 'Pas encore. D\'abord le réseau : tant qu\'il est allumé, l\'intrus peut réagir.' : undefined;
         },
       },
       {
         instruction: `**Noter.** Un programme que vous ne connaissez pas attend des ordres venus de l'extérieur. Écrivez son nom **et l'heure** dans \`${INCIDENT}\`, dans votre dossier personnel.`,
-        hint: 'Listez les ports qui attendent, avec leur programme. Écartez vos logiciels, et ce qui reste sur `127.0.0.1`.',
+        hint: 'Listez les ports qui attendent, avec leur programme. Ignorez firefox, photosync, et tout ce qui est sur `127.0.0.1` : celui qui reste est l\'intrus.',
         hintByEnv: { windows: 'Listez les ports qui attendent, puis demandez le nom de chaque numéro. Écartez ce qui fait partie de Windows.' },
         check: (ctx) => !onlineAgain(ctx) && hasClue(ctx),
         warn: (ctx) => {
-          if (onlineAgain(ctx)) return RECONNECTED;
+          if (onlineAgain(ctx)) return backOnline(ctx);
           const text = incident(ctx);
           if (pasted(text)) return PASTED;
           const wrong = wrongName(text);
           if (wrong === 'known') return 'Ce logiciel est à vous : le message d\'accueil le dit. Ne gardez que l\'intrus.';
           if (wrong === 'system') return 'Ce programme fait partie du système. Ne gardez que l\'intrus.';
-          if (/tele\s?aide/i.test(text) && !hasTime(text)) return 'C\'est lui ! Il manque l\'heure, comme 14:20 : ajoutez-la dans le fichier.';
+          if (/tele\s?aide/i.test(text) && !hasTime(text)) return ctx.env === 'windows' ? 'C\'est lui ! Il manque l\'heure. `Get-Date` la donne, et `>>` l\'ajoute sans effacer le nom.' : 'C\'est lui ! Il manque l\'heure. `date` la donne, et `>>` l\'ajoute sans effacer le nom.';
+          if (noteOverwritten(ctx)) return 'L\'heure est là, mais le nom a disparu : un seul `>` remplace tout le fichier. Ajoutez le nom avec `>>`.';
           if (text.trim()) return 'Il manque le nom du programme, tel que le système l\'affiche.';
           return misplaced(ctx, INCIDENT) ?? (running(ctx) ? undefined : 'Vous l\'avez arrêté avant de le noter : il n\'est plus dans la liste. Relisez son nom plus haut dans le terminal, ou cliquez sur « Réinitialiser ».');
         },
@@ -131,15 +134,15 @@ export const missionPiratage: Lesson = {
         instruction: '**Arrêter.** L\'intrus est repéré et noté. Arrêtez-le.',
         hint: 'Il faut son numéro : il était dans la même liste que son nom.',
         check: (ctx) => !onlineAgain(ctx) && hasClue(ctx) && !running(ctx),
-        warn: (ctx) => (onlineAgain(ctx) ? RECONNECTED : !hasClue(ctx) ? NOTE_GONE : stoppedOwn(ctx) ? 'Ce programme-là est à vous, et l\'intrus tourne encore. Relisez son numéro dans la liste des ports.' : undefined),
+        warn: (ctx) => (onlineAgain(ctx) ? backOnline(ctx) : !hasClue(ctx) ? NOTE_GONE : stoppedOwn(ctx) ? 'Vous venez d\'arrêter un programme à vous. Rien de grave : il repartira au prochain allumage. L\'intrus, lui, tourne encore. Relisez son numéro dans la liste des ports.' : undefined),
       },
       {
         instruction: '**Mettre de côté.** À chaque allumage, il reviendrait. Trouvez le fichier qui le relance, et rangez-le dans un nouveau dossier `quarantaine`, dans votre dossier personnel.',
         hint: 'Regardez dans le dossier des programmes qui démarrent avec votre session. Créez le dossier avant de déplacer le fichier.',
         check: (ctx) => !onlineAgain(ctx) && intruderAway(ctx) && startupKept(ctx),
         warn: (ctx) => {
-          if (onlineAgain(ctx)) return RECONNECTED;
-          if (quarantineIsFile(ctx)) return '`quarantaine` est devenu un fichier : le dossier n\'existait pas. Redonnez son nom à ce fichier, créez le dossier, puis rangez-le dedans.';
+          if (onlineAgain(ctx)) return backOnline(ctx);
+          if (quarantineIsFile(ctx)) return `\`quarantaine\` est devenu un fichier : le dossier n'existait pas. Redonnez-lui son nom avec \`${nameBack(ctx)}\`, créez le dossier dans votre dossier personnel, puis rangez-le dedans.`;
           if (intruderLost(ctx)) return 'Le fichier de l\'intrus est supprimé, et la preuve avec. Cliquez sur « Réinitialiser » pour le retrouver, puis déplacez-le.';
           if (quarantineInStartup(ctx)) return 'Ce dossier `quarantaine` est à l\'intérieur du dossier de démarrage. Sortez-le de là : sa place est dans votre dossier personnel.';
           if (!startupKept(ctx)) return 'Vous avez aussi déplacé le fichier de photosync, votre copie de photos. Remettez-le à sa place.';
@@ -152,14 +155,16 @@ export const missionPiratage: Lesson = {
         hint: 'L\'adresse de la clé est dans le message d\'accueil. Une copie de dossier demande une option.',
         check: (ctx) => !onlineAgain(ctx) && saved(ctx) && !infectedKey(ctx),
         warn: (ctx) => {
-          if (onlineAgain(ctx)) return RECONNECTED;
-          if (infectedKey(ctx)) return 'L\'intrus est monté sur la clé avec le reste. Supprimez-le de la clé, et ne copiez que vos deux dossiers.';
+          if (onlineAgain(ctx)) return backOnline(ctx);
+          if (infectedKey(ctx)) return `L'intrus est arrivé sur la clé avec le reste. Supprimez-y ceci : ${infectedFolders(ctx)}. Ne copiez que vos deux dossiers.`;
           const missing = missingOnKey(ctx);
+          if (missing !== 'papers' && /\bpictures\b/i.test(ctx.command)) return 'Le dossier `Pictures` est vide : vos photos sont dans `photos`.';
+          if (missing === 'all' && printedError(ctx.lines) && !inHomeDir(ctx.state)) return 'Vous êtes dans un autre dossier. `photos` et `Documents` sont dans votre dossier personnel : revenez-y avec `cd ~`.';
           return missing === 'all' ? (/^(?:sudo\s+)?(?:cp|copy|copy-item|mv|move|move-item|rsync)\b/i.test(ctx.command.trim()) ? 'Aucun de vos fichiers n\'est arrivé sur la clé. Vérifiez son adresse, puis l\'option qui copie un dossier avec son contenu.' : undefined) : missing === 'photos' ? 'Vos documents sont sur la clé. Il manque les photos.' : missing === 'papers' ? 'Vos photos sont sur la clé. Il manque les documents.' : 'La copie n\'est pas complète : il manque des fichiers sur la clé.';
         },
       },
     ],
     setup: invaded,
-    successMessage: 'Bravo, vous avez repris la main ! L\'intrus est coupé, noté, arrêté, et vos photos sont à l\'abri. Sur un vrai PC, il reste deux gestes : prévenir depuis votre téléphone, puis réinstaller avant de rebrancher le réseau.',
+    successMessage: 'Bravo, vous avez repris la main ! L\'intrus est coupé, noté, arrêté, et vos photos et vos documents sont à l\'abri. Sur un vrai PC, il reste deux gestes : prévenir depuis votre téléphone, puis réinstaller avant de rebrancher le réseau.',
   },
 };

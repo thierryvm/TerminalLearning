@@ -13,7 +13,7 @@
 
 **The decision:** a mission plays the scene on Linux, macOS and Windows, in the order the authorities advise: cut the network without switching off, note the intruder and the time, stop it, set the evidence aside, save your data on a USB key. The theory gives the rest, which happens outside the terminal: warn the bank and the police from another device, change your passwords, reinstall. It ends the Cybersecurity and Ethical hacking paths: the victim in one, the attacker in the other.
 
-**The impact:** the terminal can now cut the network and turn it back on (`nmcli`, `networksetup`, `Disable-NetAdapter`), and nothing leaves once it is cut. It also reads a USB key, `E:` included. The Reference page goes up to 110 commands.
+**The impact:** the terminal can now cut the network and turn it back on (`nmcli`, `networksetup`, `Disable-NetAdapter`), and nothing leaves once it is cut. It also reads a USB key, `E:` included. The Reference page goes up to 110 commands. Everywhere, when an advice already says how to repair a step, the terminal no longer suggests starting all over.
 
 **The limit:** the lesson says it clearly, the terminal does not prove that a PC is clean again. Only a reinstall makes it as new.
 

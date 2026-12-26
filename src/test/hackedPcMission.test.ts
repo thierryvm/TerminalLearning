@@ -4,6 +4,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { curriculum, type EnvId, type Exercise } from '@/app/data/curriculum';
+import { attemptKind } from '@/app/data/exerciseHelp';
+import { recoveryFor } from '@/app/data/exerciseRecovery';
 import { progressExercise } from '@/app/data/exerciseSteps';
 import { LESSON_SOLUTIONS } from '@/app/data/lessonSolutions';
 import { createInitialState, getPrompt, processCommand, type TerminalState } from '@/app/data/terminalEngine';
@@ -29,7 +31,7 @@ function play(env: EnvId, cmds: string[], account?: string) {
     warn = exercise.steps?.[index]?.warn?.(ctx);
     shown = lines.map((l) => l.text).join('\n');
   }
-  return { index, warn, shown, prompt: getPrompt(state, env) };
+  return { index, warn, shown, state, prompt: getPrompt(state, env) };
 }
 
 describe('the right ways', () => {
@@ -84,7 +86,8 @@ describe('what the learner sees', () => {
 
 describe('the wrong turns', () => {
   it('stopping the program first is too early', () => {
-    expect(play('linux', ['kill 3120'])).toMatchObject({ index: 0, warn: says('D\'abord le réseau') });
+    expect(play('linux', ['kill 3120'])).toMatchObject({ index: 0, warn: says('arrêté, mais trop tôt') });
+    expect(play('linux', ['kill 9999'])).toMatchObject({ index: 0, warn: says('D\'abord le réseau') });
     expect(play('linux', ['ip link set wlan0 down'])).toMatchObject({ index: 0, warn: says('sudo') });
   });
   it('but it is no dead end', () => {
@@ -124,13 +127,13 @@ describe('the wrong turns', () => {
   it.each(ALL)('%s — the whole home folder takes the intruder along', (env) => {
     const key = { linux: '/media/user/CLE-USB', macos: '/Volumes/CLE-USB', windows: 'E:\\' }[env];
     const all = env === 'windows' ? `Copy-Item C:\\Users\\user\\* ${key} -Recurse` : `cp -r ~/* ${key}`;
-    expect(play(env, [...solution(env).slice(0, 4), all])).toMatchObject({ index: 4, warn: says('monté sur la clé') });
+    expect(play(env, [...solution(env).slice(0, 4), all])).toMatchObject({ index: 4, warn: says('`Downloads`') });
     const clean = env === 'windows' ? 'Remove-Item E:\\Downloads, E:\\quarantaine -Recurse' : `rm -r ${key}/Downloads ${key}/quarantaine`;
     expect(play(env, [...solution(env).slice(0, 4), all, clean]).index).toBe(5);
   });
   it('the wrong program is stopped, or the right one too early', () => {
     const [cut, note, stop] = solution('linux');
-    expect(play('linux', [cut, note, 'kill 2304'])).toMatchObject({ index: 2, warn: says('est à vous') });
+    expect(play('linux', [cut, note, 'kill 2304'])).toMatchObject({ index: 2, warn: says('un programme à vous') });
     expect(play('linux', [cut, stop, 'ss -tlnp'])).toMatchObject({ index: 1, warn: says('avant de le noter') });
   });
   it.each(ALL)('%s — a quarantine made inside the startup folder', (env) => {
@@ -150,5 +153,54 @@ describe('the wrong turns', () => {
   it('half a copy is not a copy', () => {
     expect(play('linux', [...solution('linux').slice(0, 4), 'cp -r photos /media/user/CLE-USB'])).toMatchObject({ index: 4, warn: says('manque les documents') });
     expect(play('linux', [...solution('linux').slice(0, 4), 'cp photos/mariage.jpg /media/user/CLE-USB'])).toMatchObject({ index: 4, warn: says('pas complète') });
+  });
+});
+
+/** What two beginners met on 26 December 2026. */
+describe('a beginner on the right way is never sent back', () => {
+  const STARTUP = { linux: '.config/autostart', macos: 'Library/LaunchAgents', windows: '"AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup"' };
+  it.each(ALL)('%s — the shown answer works from another folder, and with the folder already made', (env) => {
+    const answers = solution(env);
+    for (const [step, before] of [[1, ['cd Documents']], [3, ['mkdir quarantaine']], [3, [`cd ${STARTUP[env]}`, 'mkdir ~/quarantaine']], [4, [`cd ${STARTUP[env]}`]]] as Array<[number, string[]]>) {
+      const { index, state } = play(env, [...answers.slice(0, step), ...before]);
+      expect(index, before.join()).toBe(step);
+      expect(recoveryFor(exercise, step, answers[step], env, state), before.join()).toBeNull();
+    }
+  });
+  it.each(ALL)('%s — checking that the network is cut is no failed try', (env) => {
+    const answers = solution(env);
+    const { state } = play(env, [answers[0]]);
+    const checks = env === 'windows' ? ['ping example.com', 'curl https://example.com', 'Resolve-DnsName example.com', 'Get-NetTCPConnection -State Established'] : ['ping -c 1 example.com', 'curl https://example.com', 'dig example.com'];
+    for (const command of checks) {
+      const { lines, newState } = processCommand(state, command, env);
+      expect(attemptKind({ command, answer: answers[1], env, prevState: state, state: newState, lines }), command).toBe('look');
+    }
+  });
+  it('the network back on is said once, then at each action', () => {
+    const [cut] = solution('linux');
+    expect(play('linux', [cut, 'nmcli networking on', 'ls']).warn).toBeUndefined();
+    expect(play('linux', [cut, 'nmcli networking on', 'mkdir quarantaine']).warn).toContain('rallumé');
+  });
+  it('the time replaced the name', () => {
+    expect(play('linux', ['nmcli networking off', 'echo teleaide > incident.md', 'date > incident.md'])).toMatchObject({ index: 1, warn: says('le nom a disparu') });
+    expect(play('windows', ['Disable-NetAdapter Wi-Fi', 'echo teleaide > incident.md', 'Get-Date > incident.md'])).toMatchObject({ index: 1, warn: says('le nom a disparu') });
+  });
+  it.each(ALL)('%s — the renamed file gets its name back with the command given', (env) => {
+    const start = solution(env).slice(0, 3);
+    const file = { linux: 'teleaide.desktop', macos: 'com.teleaide.agent.plist', windows: 'teleaide.cmd' }[env];
+    const lost = [...start, `cd ${STARTUP[env]}`, `mv ${file} quarantaine`];
+    const { index, warn } = play(env, lost);
+    expect(index).toBe(3);
+    const back = /`(mv quarantaine [^`]+)`/.exec(warn ?? '')?.[1] ?? '';
+    expect(play(env, [...lost, back, 'mkdir ~/quarantaine', `mv ${file} ~/quarantaine`]).index).toBe(4);
+  });
+  it('no scheduled task looks like a second intruder', () => {
+    expect(play('linux', ['crontab -l']).shown).toBe('no crontab for user');
+  });
+  it('Windows: the card of the example, the empty folder, the wrong place', () => {
+    expect(play('windows', ['Disable-NetAdapter -Name "Ethernet"'])).toMatchObject({ index: 0, warn: says('Get-NetAdapter') });
+    const start = solution('windows').slice(0, 4);
+    expect(play('windows', [...start, 'Copy-Item Pictures E:\\ -Recurse'])).toMatchObject({ index: 4, warn: says('est vide') });
+    expect(play('windows', [...start, 'cd Downloads', 'Copy-Item photos E:\\ -Recurse'])).toMatchObject({ index: 4, warn: says('cd ~') });
   });
 });

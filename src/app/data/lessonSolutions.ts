@@ -461,9 +461,9 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
     windows: ['echo "Port ouvert à tous : 3306" > audit.md', 'echo "Mauvaise empreinte : stock.librairie.example" >> audit.md', 'echo "Expéditeur non autorisé : 198.51.100.9" >> audit.md', 'New-NetFirewallRule -DisplayName "Bloquer 3306" -Direction Inbound -Protocol TCP -LocalPort 3306 -Action Block'],
   },
   'securite-reseau/pc-pirate': {
-    linux: ['nmcli networking off', 'echo "14:25 : teleaide attend des ordres" > incident.md', 'kill 3120', 'mkdir quarantaine && mv .config/autostart/teleaide.desktop quarantaine/', 'cp -r photos Documents /media/user/CLE-USB/'],
-    macos: ['networksetup -setairportpower en0 off', 'echo "14:25 : teleaide attend des ordres" > incident.md', 'kill 3120', 'mkdir quarantaine && mv Library/LaunchAgents/com.teleaide.agent.plist quarantaine/', 'cp -r photos Documents /Volumes/CLE-USB/'],
-    windows: ['Disable-NetAdapter -Name "Wi-Fi"', 'echo "14:25 : teleaide attend des ordres" > incident.md', 'Stop-Process -Id 3120', 'mkdir quarantaine; Move-Item "AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\teleaide.cmd" quarantaine', 'Copy-Item photos, Documents E:\\ -Recurse'],
+    linux: ['nmcli networking off', 'echo "teleaide attend des ordres" > ~/incident.md && date >> ~/incident.md', 'kill 3120', 'mkdir -p ~/quarantaine && mv ~/.config/autostart/teleaide.desktop ~/quarantaine/', 'cp -r ~/photos ~/Documents /media/user/CLE-USB/'],
+    macos: ['networksetup -setairportpower en0 off', 'echo "teleaide attend des ordres" > ~/incident.md && date >> ~/incident.md', 'kill 3120', 'mkdir -p ~/quarantaine && mv ~/Library/LaunchAgents/com.teleaide.agent.plist ~/quarantaine/', 'cp -r ~/photos ~/Documents /Volumes/CLE-USB/'],
+    windows: ['Disable-NetAdapter -Name "Wi-Fi"', 'echo "teleaide attend des ordres" > ~\\incident.md; Get-Date >> ~\\incident.md', 'Stop-Process -Id 3120', 'mkdir -Force ~\\quarantaine; Move-Item "~\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\teleaide.cmd" ~\\quarantaine', 'Copy-Item -Recurse ~\\photos E:\\; Copy-Item -Recurse ~\\Documents E:\\'],
   },
   'variables/shell-history': {
     linux: ['cat /home/alice/.bash_history', 'sudo chmod 600 /home/alice/.bash_history', 'ls -l /home/alice/.bash_history'],
