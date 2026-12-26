@@ -145,7 +145,7 @@ export const AI_TUTOR_COPY: Record<Locale, AiTutorCopy> = {
       encrypt: 'Chiffrer cette clé avec une passphrase',
       encryptHint: '(recommandé pour les clés payantes)',
       logoutNote:
-        'Chiffrée, ta clé reste sur cet appareil après une déconnexion. Non chiffrée, la déconnexion l’efface. Garde-en une copie dans un gestionnaire de mots de passe : souvent, le fournisseur ne la montre qu’une fois.',
+        'Chiffrée, ta clé reste sur cet appareil après une déconnexion. Non chiffrée, la déconnexion l’efface. Garde-en une copie dans un gestionnaire de mots de passe : souvent, le fournisseur ne la montre qu’une fois. Sans compte, elle reste jusqu’à ce que tu l’oublies.',
       passphraseLabel: (min) => `Passphrase (≥ ${min} caractères)`,
       confirmLabel: 'Confirme la passphrase',
       lostWarning:
@@ -258,7 +258,7 @@ export const AI_TUTOR_COPY: Record<Locale, AiTutorCopy> = {
       encrypt: 'Encrypt this key with a passphrase',
       encryptHint: '(recommended for paid keys)',
       logoutNote:
-        'Encrypted, your key stays on this device after you sign out. Unencrypted, signing out erases it. Keep a copy in a password manager: providers often show it only once.',
+        'Encrypted, your key stays on this device after you sign out. Unencrypted, signing out erases it. Keep a copy in a password manager: providers often show it only once. Without an account, it stays until you forget it.',
       passphraseLabel: (min) => `Passphrase (≥ ${min} characters)`,
       confirmLabel: 'Confirm the passphrase',
       lostWarning:

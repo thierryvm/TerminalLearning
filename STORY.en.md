@@ -992,7 +992,7 @@ So we count them, without noting who or what. And as Thierry does not read error
 
 The same evening, we went back to what was left. Three exercises asked for too high a jump, so each got a first step. And the simulator, whose lessons spoke of `/etc/os-release`, answered elsewhere that `/etc` did not exist. It does now, in a small version, with a `/root` that stays shut.
 
-One last detail of the day: signing out erased an unencrypted tutor key without saying anything. The erasure stayed, because devices get shared. The site now warns first, and lets you turn back.
+One last detail of the day: signing out erased an unencrypted tutor key without saying anything. The erasure stayed, because devices get shared. The account menu now warns first, and lets you turn back.
 
 ---
 

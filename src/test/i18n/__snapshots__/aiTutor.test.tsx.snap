@@ -42,7 +42,7 @@ exports[`AI tutor: every text has its English > leaves every French word as it w
     "footBefore": "Ta clé reste sur ce navigateur uniquement. Aucun serveur Terminal Learning ne la voit. Les questions sont envoyées **directement** au provider choisi. Plus de détails dans la ",
     "formAria": "Configuration de la clé OpenRouter",
     "keyLabel": "Clé API OpenRouter",
-    "logoutNote": "Chiffrée, ta clé reste sur cet appareil après une déconnexion. Non chiffrée, la déconnexion l’efface. Garde-en une copie dans un gestionnaire de mots de passe : souvent, le fournisseur ne la montre qu’une fois.",
+    "logoutNote": "Chiffrée, ta clé reste sur cet appareil après une déconnexion. Non chiffrée, la déconnexion l’efface. Garde-en une copie dans un gestionnaire de mots de passe : souvent, le fournisseur ne la montre qu’une fois. Sans compte, elle reste jusqu’à ce que tu l’oublies.",
     "lostWarning": "⚠️ La passphrase ne peut **pas** être récupérée. Si tu la perds, tu devras supprimer la clé chiffrée et en saisir une nouvelle.",
     "mismatch": "Cette clé ne correspond pas au provider OpenRouter (préfixe attendu : sk-or-).",
     "passphraseLabel": "Passphrase (≥ 8 caractères)",

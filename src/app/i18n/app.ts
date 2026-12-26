@@ -48,7 +48,9 @@ const fr = {
     signingOut: 'Déconnexion…',
     signOut: 'Se déconnecter',
     eraseWarning:
-      'La déconnexion efface de cet appareil les clés du tuteur IA non chiffrées. Pour en garder une : annule, puis colle-la de nouveau dans les paramètres IA en cochant « Chiffrer cette clé ».',
+      'Tu es encore connecté. La déconnexion efface de cet appareil les clés du tuteur IA non chiffrées.',
+    eraseKeepHint:
+      'Pour en garder une : annule, puis colle-la de nouveau dans les paramètres IA en cochant « Chiffrer cette clé ». Il te faut la clé sous la main.',
     eraseConfirm: 'Effacer et se déconnecter',
     eraseCancel: 'Annuler',
     account: (name: string, sync: string) => `Compte de ${name} — ${sync}`,
@@ -300,7 +302,9 @@ const en: AppCopy = {
     signingOut: 'Signing out…',
     signOut: 'Sign out',
     eraseWarning:
-      'Signing out erases unencrypted AI tutor keys from this device. To keep one: cancel, then paste it again in the AI settings with “Encrypt this key” ticked.',
+      'You are still signed in. Signing out erases unencrypted AI tutor keys from this device.',
+    eraseKeepHint:
+      'To keep one: cancel, then paste it again in the AI settings with “Encrypt this key” ticked. You need the key at hand.',
     eraseConfirm: 'Erase and sign out',
     eraseCancel: 'Cancel',
     account: (name, sync) => `${name}'s account — ${sync}`,

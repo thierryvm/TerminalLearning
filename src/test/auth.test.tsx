@@ -136,6 +136,29 @@ describe('UserMenu sign-out with an unencrypted AI key', () => {
     expect(screen.queryByText(/efface de cet appareil les clés/i)).not.toBeInTheDocument();
     expect(mockSignOut).not.toHaveBeenCalled();
     expect(localStorage.getItem('ai_key_openrouter')).not.toBeNull();
+    expect(screen.getByRole('menuitem', { name: /^se déconnecter$/i })).toHaveFocus();
+  });
+
+  it('ignores the second click of a double-click', () => {
+    askSignOut();
+    fireEvent.click(screen.getByRole('menuitem', { name: /effacer et se déconnecter/i }), { detail: 2 });
+    expect(mockSignOut).not.toHaveBeenCalled();
+  });
+
+  it('starts from the plain button again after Escape', () => {
+    askSignOut();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    fireEvent.click(screen.getByRole('button', { name: /compte de test/i }));
+    expect(screen.getByRole('menuitem', { name: /^se déconnecter$/i })).toBeInTheDocument();
+    expect(screen.queryByText(/efface de cet appareil les clés/i)).not.toBeInTheDocument();
+  });
+
+  it('gives no re-paste advice for a key of a withdrawn provider', () => {
+    localStorage.clear();
+    localStorage.setItem('ai_key_openai', 'sk-FAKE_TEST_KEY_DO_NOT_USE');
+    askSignOut();
+    expect(screen.getByText(/efface de cet appareil les clés/i)).toBeInTheDocument();
+    expect(screen.queryByText(/colle-la de nouveau/i)).not.toBeInTheDocument();
   });
 
   it('signs out once the erasure is confirmed', async () => {

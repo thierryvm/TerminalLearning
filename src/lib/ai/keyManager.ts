@@ -324,8 +324,8 @@ export async function forgetKey(provider: Provider): Promise<void> {
 }
 
 /** True when a key is stored unencrypted: the next signout erases it. */
-export function hasPlainKey(): boolean {
-  return PROVIDERS.some((p) => readPlainKey(p) !== null);
+export function hasPlainKey(providers: readonly Provider[] = PROVIDERS): boolean {
+  return providers.some((p) => readPlainKey(p) !== null);
 }
 
 /**
