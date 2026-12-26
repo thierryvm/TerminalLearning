@@ -5,6 +5,16 @@
 
 ---
 
+## 👁️ 26 décembre 2026 — Un œil pour relire son mot de passe
+
+*Comptes · connexion, inscription et nouveau mot de passe*
+
+**Le défi :** seize caractères cachés derrière des points, c'est facile à rater. En essayant l'inscription, Thierry a cherché l'œil, et il n'y en avait pas.
+
+**La décision :** le même œil dans les trois cases. Il montre ou cache aussi les mots proposés, et se referme tout seul à l'envoi, pour que le navigateur ne garde pas le mot de passe parmi les réponses ordinaires.
+
+**L'impact :** on vérifie avant d'envoyer, au lieu de deviner après un refus.
+
 ## 🎲 26 décembre 2026 — « Propose-moi un mot de passe »
 
 *Comptes · à l'inscription et au changement de mot de passe*

@@ -64,8 +64,6 @@ export interface AuthCopy {
     copyLabel: string;
     copied: string;
     copyRefused: string;
-    hide: string;
-    show: string;
     keep: string;
     filled: string;
     replaced: string;
@@ -179,8 +177,8 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       account: 'Compte :',
       replaces: (address) => `Un compte est déjà ouvert ici (${address}). Il laissera la place à celui de l’e-mail.`,
       rule: 'Au moins 16 caractères, avec ou sans symboles. Le plus simple à retenir : plusieurs mots au hasard, que tu n’utilises nulle part ailleurs.',
-      show: 'Afficher',
-      hide: 'Masquer',
+      show: 'Voir le mot de passe',
+      hide: 'Cacher le mot de passe',
       savedElsewhere: 'Tes autres appareils ont été déconnectés.',
       continue: 'Continuer',
       noneTitle: 'Te voilà de retour',
@@ -195,8 +193,6 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       copyLabel: 'Copier le mot de passe',
       copied: 'Copié',
       copyRefused: 'Ton navigateur refuse la copie. Sélectionne les mots, puis copie-les.',
-      hide: 'Cacher les mots',
-      show: 'Revoir les mots',
       keep: 'Il est déjà dans la case. Avant de continuer, note-le sans accents et avec ses tirets, ou garde-le dans un gestionnaire de mots de passe. Sur un ordinateur partagé, ne le copie pas : note-le.',
       filled: 'Un mot de passe est proposé. Il est dans la case, et écrit juste en dessous.',
       replaced: 'Un autre mot de passe a pris la place du précédent, dans la case et en dessous.',
@@ -309,8 +305,8 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       account: 'Account:',
       replaces: (address) => `An account is already open here (${address}). It will give way to the one from the email.`,
       rule: 'At least 16 characters, with or without symbols. The easiest to remember: several random words that you do not use anywhere else.',
-      show: 'Show',
-      hide: 'Hide',
+      show: 'Show the password',
+      hide: 'Hide the password',
       savedElsewhere: 'Your other devices have been signed out.',
       continue: 'Continue',
       noneTitle: 'Welcome back',
@@ -325,8 +321,6 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       copyLabel: 'Copy the password',
       copied: 'Copied',
       copyRefused: 'Your browser does not allow the copy. Select the words, then copy them.',
-      hide: 'Hide the words',
-      show: 'Show the words',
       keep: 'It is already in the box. Before you go on, write it down with its hyphens, or keep it in a password manager. On a shared computer, do not copy it: write it down.',
       filled: 'A password is suggested. It is in the box, and written just below.',
       replaced: 'Another password has taken the place of the previous one, in the box and below.',

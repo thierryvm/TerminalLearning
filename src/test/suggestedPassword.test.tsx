@@ -1,18 +1,18 @@
 import { useState } from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { SuggestedPassword } from '@/app/components/auth/SuggestedPassword';
+import { PasswordField } from '@/app/components/auth/PasswordField';
 import { AUTH_COPY } from '@/app/i18n/auth';
 
-const T = AUTH_COPY.fr.suggest;
+const { suggest: T, password: EYE } = AUTH_COPY.fr;
 
 function Field() {
   const [value, setValue] = useState('');
   return (
-    <>
-      <input aria-label="field" value={value} onChange={(e) => setValue(e.target.value)} />
-      <SuggestedPassword value={value} onSuggest={setValue} />
-    </>
+    <form onSubmit={(e) => e.preventDefault()}>
+      <PasswordField id="pw" aria-label="field" autoComplete="new-password" value={value} onType={setValue} onSuggest={setValue} />
+      <button type="submit">send</button>
+    </form>
   );
 }
 
@@ -24,6 +24,47 @@ const status = () => screen.getByRole('status');
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+});
+
+describe('the eye of a password field', () => {
+  it('starts closed, opens and closes', () => {
+    render(<Field />);
+    fireEvent.change(field(), { target: { value: 'my own words' } });
+    expect(field()).toHaveAttribute('type', 'password');
+    press(EYE.show);
+    expect(field()).toHaveAttribute('type', 'text');
+    press(EYE.hide);
+    expect(field()).toHaveAttribute('type', 'password');
+    expect(field()).toHaveValue('my own words');
+  });
+
+  it('keeps what can be read away from the correction and spelling services', () => {
+    render(<Field />);
+    press(EYE.show);
+    expect(field()).toHaveAttribute('spellcheck', 'false');
+    expect(field()).toHaveAttribute('autocorrect', 'off');
+    expect(field()).toHaveAttribute('autocapitalize', 'none');
+  });
+
+  it('closes when the form is sent', () => {
+    render(<Field />);
+    press(T.ask);
+    expect(field()).toHaveAttribute('type', 'text');
+    fireEvent.click(screen.getByText('send'));
+    expect(field()).toHaveAttribute('type', 'password');
+    expect(field().value.split('-')).toHaveLength(5);
+  });
+
+  it('closes on a password typed in place of the suggested one, unless it was opened on purpose', () => {
+    render(<Field />);
+    press(T.ask);
+    fireEvent.change(field(), { target: { value: 'm' } });
+    expect(field()).toHaveAttribute('type', 'password');
+    press(EYE.show);
+    press(T.ask);
+    fireEvent.change(field(), { target: { value: 'my' } });
+    expect(field()).toHaveAttribute('type', 'text');
+  });
 });
 
 describe('the suggested password', () => {
@@ -56,10 +97,11 @@ describe('the suggested password', () => {
     render(<Field />);
     press(T.ask);
     const password = field().value;
-    press(T.hide);
+    press(EYE.hide);
     expect(screen.queryByText(password)).not.toBeInTheDocument();
-    expect(field().value).toBe(password);
-    press(T.show);
+    expect(field()).toHaveValue(password);
+    expect(field()).toHaveAttribute('type', 'password');
+    press(EYE.show);
     expect(screen.getByText(password)).toBeInTheDocument();
   });
 
