@@ -184,7 +184,8 @@ export function NewPassword({ link, opened, signedInAs, onDone, onRefused, onLea
 
   return (
     <AuthPage title={words.title}>
-      <form onSubmit={(e) => void save(e)} noValidate className="space-y-4">
+      {/* `post`: sent by a script instead of our handler, the password stays out of the address. */}
+      <form method="post" onSubmit={(e) => void save(e)} noValidate className="space-y-4">
         <p className="text-sm text-[var(--github-text-primary)]">{words.intro}</p>
         {user && (
           <p className="text-sm text-[var(--github-text-secondary)]">

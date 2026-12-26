@@ -9,7 +9,7 @@
  * is therefore deliberately left ungated.
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 
 const mockSignUp = vi.fn().mockResolvedValue({ error: null });
@@ -158,6 +158,34 @@ describe('signup path', () => {
     expect(password).toHaveFocus();
     expect(password).toHaveAccessibleDescription(/Au moins 16 caractères.*16 caractères/s);
     expect(mockSignUp).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['sign-in', mockSignInWithPassword, /^se connecter$/i],
+    ['sign-up', mockSignUp, /^créer le compte$/i],
+  ] as const)('keeps the password closed for the whole %s request', async (form, request, send) => {
+    let answer = (_: { error: null }) => {};
+    request.mockReturnValueOnce(new Promise((resolve) => { answer = resolve; }));
+    markAgeVerified();
+    renderModal();
+    if (form === 'sign-up') goToSignup();
+    const password = screen.getByPlaceholderText(/mot de passe/i);
+    fireEvent.change(screen.getByPlaceholderText(/email/i), { target: { value: 'user@test.com' } });
+    fireEvent.change(password, { target: { value: 'girafe nuage tasse velo' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Voir le mot de passe' }));
+    expect(password).toHaveAttribute('type', 'text');
+    fireEvent.click(screen.getByRole('button', { name: send }));
+    await waitFor(() => expect(request).toHaveBeenCalledOnce());
+    // Past the moment when a form refused at once gives the password back.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+    expect(password).toHaveAttribute('type', 'password');
+    expect(screen.getByRole('button', { name: 'Voir le mot de passe' })).toBeDisabled();
+    await act(async () => answer({ error: null }));
+  });
+
+  it('never lets a script send the password in the address', () => {
+    renderModal();
+    expect(screen.getByPlaceholderText(/mot de passe/i).closest('form')).toHaveAttribute('method', 'post');
   });
 
   it('keeps the suggested words readable when the address is refused', async () => {

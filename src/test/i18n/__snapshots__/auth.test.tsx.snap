@@ -133,10 +133,10 @@ exports[`sign-in and help: every text has its English > leaves every French word
       "copied": "Copié",
       "copy": "Copier",
       "copyLabel": "Copier le mot de passe",
-      "copyRefused": "Ton navigateur refuse la copie. Sélectionne les mots, puis copie-les.",
-      "filled": "Un mot de passe est proposé. Il est dans la case, et écrit juste en dessous.",
+      "copyRefused": "Ton navigateur refuse la copie. Si les mots sont cachés, montre-les avec l'œil, puis sélectionne-les et copie-les.",
+      "filled": "Un mot de passe est proposé. Il est dans la case. Le bouton de l'œil montre ou cache les mots.",
       "keep": "Il est déjà dans la case. Avant de continuer, note-le sans accents et avec ses tirets, ou garde-le dans un gestionnaire de mots de passe. Sur un ordinateur partagé, ne le copie pas : note-le.",
-      "replaced": "Un autre mot de passe a pris la place du précédent, dans la case et en dessous.",
+      "replaced": "Un autre mot de passe a pris la place du précédent dans la case.",
     },
   },
   "support": {

@@ -369,7 +369,8 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
             </div>
 
             {/* Email / password form */}
-            <form onSubmit={handleEmailAuth} noValidate className="space-y-3">
+            {/* `post`: sent by a script instead of our handler, the password stays out of the address. */}
+            <form method="post" onSubmit={handleEmailAuth} noValidate className="space-y-3">
               <Input
                 ref={emailRef}
                 type="email"

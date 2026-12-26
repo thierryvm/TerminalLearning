@@ -67,6 +67,21 @@ describe('the eye of a password field', () => {
     expect(screen.getByText(field().value)).toBeInTheDocument();
   });
 
+  it('leaves nothing listening on the form it is taken out of', () => {
+    const Box = ({ id }: { id: string }) => <PasswordField key={id} id={id} aria-label="field" autoComplete="new-password" value="" onType={() => {}} />;
+    const { container, rerender } = render(<form><Box id="first" /></form>);
+    const form = container.querySelector('form')!;
+    const added = vi.spyOn(form, 'addEventListener');
+    const removed = vi.spyOn(form, 'removeEventListener');
+    rerender(<form><Box id="second" /></form>);
+    rerender(<form />);
+    const listeners = (spy: typeof added | typeof removed) => spy.mock.calls.filter(([event]) => event === 'submit');
+    expect(listeners(added)).toHaveLength(1);
+    // The first box and the second one.
+    expect(listeners(removed)).toHaveLength(2);
+    expect(listeners(removed)[1][1]).toBe(listeners(added)[0][1]);
+  });
+
   it('closes on a password typed in place of the suggested one, unless it was opened on purpose', () => {
     render(<Field />);
     press(T.ask);
