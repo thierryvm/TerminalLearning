@@ -5,6 +5,16 @@
 
 ---
 
+## 🎲 26 décembre 2026 — « Propose-moi un mot de passe »
+
+*Comptes · à l'inscription et au changement de mot de passe*
+
+**Le défi :** seize caractères, c'est solide, mais il faut encore avoir une idée. Beaucoup finissent par reprendre un mot de passe qui sert déjà ailleurs.
+
+**La décision :** un bouton tire cinq mots au hasard, les met dans la case et les montre en clair, à copier ou à noter. Le tirage se fait dans le navigateur : rien n'est envoyé ni gardé.
+
+**L'impact :** un mot de passe unique en un clic, plus facile à recopier qu'une suite de signes.
+
 ## 🔑 26 décembre 2026 — S'inscrire sans se fâcher
 
 *Comptes · ordinateur et téléphone · français et anglais*

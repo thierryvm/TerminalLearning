@@ -37,7 +37,7 @@ exports[`sign-in and help: every text has its English > leaves every French word
       "samePassword": "C’est déjà ton mot de passe actuel. Choisis-en un autre.",
       "sessionOver": "Le lien a expiré. Demande-en un nouveau.",
       "tooMany": "Trop d’essais. Attends quelques minutes, puis recommence.",
-      "weakPassword": "Ce mot de passe est trop facile à deviner. Prends plutôt quatre mots au hasard.",
+      "weakPassword": "Ce mot de passe est trop facile à deviner. Prends plutôt plusieurs mots au hasard.",
       "wrongCredentials": "Adresse ou mot de passe incorrect.",
     },
     "failedLink": {
@@ -96,7 +96,7 @@ exports[`sign-in and help: every text has its English > leaves every French word
         "title": "Choisis un nouveau mot de passe",
       },
       "replaces": [Function],
-      "rule": "Au moins 16 caractères, avec ou sans symboles. Le plus simple à retenir : quatre mots au hasard, que tu n’utilises nulle part ailleurs.",
+      "rule": "Au moins 16 caractères, avec ou sans symboles. Le plus simple à retenir : plusieurs mots au hasard, que tu n’utilises nulle part ailleurs.",
       "savedElsewhere": "Tes autres appareils ont été déconnectés.",
       "show": "Afficher",
       "signup": {
@@ -118,6 +118,19 @@ exports[`sign-in and help: every text has its English > leaves every French word
       "sentOnce": "Ouvre-le sur l’appareil que tu veux. Il ne sert qu’une fois.",
       "sentTitle": "Regarde ta boîte mail",
       "title": "Mot de passe oublié",
+    },
+    "suggest": {
+      "another": "Un autre",
+      "anotherLabel": "Un autre mot de passe",
+      "ask": "Propose-moi un mot de passe",
+      "copied": "Copié",
+      "copy": "Copier",
+      "copyLabel": "Copier le mot de passe",
+      "copyRefused": "Ton navigateur refuse la copie. Sélectionne les mots, puis copie-les.",
+      "filled": "Un mot de passe est proposé. Il est dans la case, et écrit juste en dessous.",
+      "hide": "Masquer",
+      "hideLabel": "Masquer le mot de passe proposé",
+      "keep": "Il est déjà dans la case. Avant de continuer, note-le sans accents et avec ses tirets, ou garde-le dans un gestionnaire de mots de passe. Sur un ordinateur partagé, ne le copie pas : note-le.",
     },
   },
   "support": {

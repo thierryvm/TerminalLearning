@@ -125,6 +125,16 @@ describe('the link of our emails', () => {
     expect(screen.getByText('camille@example.test')).toBeInTheDocument();
   });
 
+  it('saves the password it suggested, drawn without a request', async () => {
+    await open(link('recovery'));
+    fireEvent.click(await screen.findByRole('button', { name: T.suggest.ask }));
+    const shown = (await screen.findByText(/^[a-z]+(-[a-z]+){4}$/)).textContent;
+    expect(calls.filter((call) => call.method !== 'GET')).toEqual([]);
+    fireEvent.click(screen.getByRole('button', { name: T.password.recovery.button }));
+    await screen.findByRole('heading', { name: T.password.recovery.savedTitle });
+    expect(changes().map((call) => call.body)).toEqual([expect.objectContaining({ password: shown })]);
+  });
+
   it('refuses the address of the account, known once the link has served, without using the link again', async () => {
     await open(link('recovery'));
     await type('recovery', 'camille@example.test');

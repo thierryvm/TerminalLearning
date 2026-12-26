@@ -55,6 +55,20 @@ export interface AuthCopy {
     none: string;
     notMine: string;
   };
+  /** The button that proposes a password, under the field of a new one. */
+  suggest: {
+    ask: string;
+    another: string;
+    anotherLabel: string;
+    copy: string;
+    copyLabel: string;
+    copied: string;
+    copyRefused: string;
+    hide: string;
+    hideLabel: string;
+    keep: string;
+    filled: string;
+  };
   failedLink: {
     title: string;
     reason: string;
@@ -163,7 +177,7 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       },
       account: 'Compte :',
       replaces: (address) => `Un compte est déjà ouvert ici (${address}). Il laissera la place à celui de l’e-mail.`,
-      rule: 'Au moins 16 caractères, avec ou sans symboles. Le plus simple à retenir : quatre mots au hasard, que tu n’utilises nulle part ailleurs.',
+      rule: 'Au moins 16 caractères, avec ou sans symboles. Le plus simple à retenir : plusieurs mots au hasard, que tu n’utilises nulle part ailleurs.',
       show: 'Afficher',
       hide: 'Masquer',
       savedElsewhere: 'Tes autres appareils ont été déconnectés.',
@@ -171,6 +185,19 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       noneTitle: 'Te voilà de retour',
       none: 'Ce compte n’a pas de mot de passe, et celui que tu viens d’écrire n’est pas gardé : on y entre avec GitHub ou Google. La prochaine fois, utilise ce bouton.',
       notMine: 'Ce n’est pas mon compte : me déconnecter',
+    },
+    suggest: {
+      ask: 'Propose-moi un mot de passe',
+      another: 'Un autre',
+      anotherLabel: 'Un autre mot de passe',
+      copy: 'Copier',
+      copyLabel: 'Copier le mot de passe',
+      copied: 'Copié',
+      copyRefused: 'Ton navigateur refuse la copie. Sélectionne les mots, puis copie-les.',
+      hide: 'Masquer',
+      hideLabel: 'Masquer le mot de passe proposé',
+      keep: 'Il est déjà dans la case. Avant de continuer, note-le sans accents et avec ses tirets, ou garde-le dans un gestionnaire de mots de passe. Sur un ordinateur partagé, ne le copie pas : note-le.',
+      filled: 'Un mot de passe est proposé. Il est dans la case, et écrit juste en dessous.',
     },
     failedLink: {
       title: 'Ce lien n’est plus valable',
@@ -185,7 +212,7 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       passwordTooLong: 'Ce mot de passe est trop long : raccourcis-le.',
       wrongCredentials: 'Adresse ou mot de passe incorrect.',
       notConfirmed: 'Ton adresse n’est pas encore confirmée : clique sur le lien reçu par e-mail.',
-      weakPassword: 'Ce mot de passe est trop facile à deviner. Prends plutôt quatre mots au hasard.',
+      weakPassword: 'Ce mot de passe est trop facile à deviner. Prends plutôt plusieurs mots au hasard.',
       samePassword: 'C’est déjà ton mot de passe actuel. Choisis-en un autre.',
       tooMany: 'Trop d’essais. Attends quelques minutes, puis recommence.',
       sessionOver: 'Le lien a expiré. Demande-en un nouveau.',
@@ -279,7 +306,7 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       },
       account: 'Account:',
       replaces: (address) => `An account is already open here (${address}). It will give way to the one from the email.`,
-      rule: 'At least 16 characters, with or without symbols. The easiest to remember: four random words that you do not use anywhere else.',
+      rule: 'At least 16 characters, with or without symbols. The easiest to remember: several random words that you do not use anywhere else.',
       show: 'Show',
       hide: 'Hide',
       savedElsewhere: 'Your other devices have been signed out.',
@@ -287,6 +314,19 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       noneTitle: 'Welcome back',
       none: 'This account has no password, and the one you have just typed is not kept: you sign in with GitHub or Google. Next time, use that button.',
       notMine: 'This is not my account: sign out',
+    },
+    suggest: {
+      ask: 'Suggest a password',
+      another: 'Another one',
+      anotherLabel: 'Another one, a different password',
+      copy: 'Copy',
+      copyLabel: 'Copy the password',
+      copied: 'Copied',
+      copyRefused: 'Your browser does not allow the copy. Select the words, then copy them.',
+      hide: 'Hide',
+      hideLabel: 'Hide the suggested password',
+      keep: 'It is already in the box. Before you go on, write it down with its hyphens, or keep it in a password manager. On a shared computer, do not copy it: write it down.',
+      filled: 'A password is suggested. It is in the box, and written just below.',
     },
     failedLink: {
       title: 'This link is no longer valid',
@@ -301,7 +341,7 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       passwordTooLong: 'This password is too long: make it shorter.',
       wrongCredentials: 'Wrong address or password.',
       notConfirmed: 'Your address is not confirmed yet: click the link received by email.',
-      weakPassword: 'This password is too easy to guess. Take four random words instead.',
+      weakPassword: 'This password is too easy to guess. Take several random words instead.',
       samePassword: 'This is already your current password. Choose another one.',
       tooMany: 'Too many attempts. Wait a few minutes, then try again.',
       sessionOver: 'The link has expired. Ask for a new one.',

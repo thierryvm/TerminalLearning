@@ -1000,6 +1000,8 @@ The email arrived within a second. Everything else got stuck: his birth date to 
 
 We fixed them all in the same go. The password rule led to a real discussion: without a required symbol, is it still solid? Yes, if it is long. Four random words are worth more than a short twisted one that ends up written on a piece of paper.
 
+You still have to find those words. Thierry suggested that the site do it: a button draws five at random. Five and not four, because the list is public, and the password has to hold even against someone who knows it.
+
 ---
 
 ## Open epilogue

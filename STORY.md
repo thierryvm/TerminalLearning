@@ -1000,6 +1000,8 @@ L'e-mail est arrivé en une seconde. C'est tout le reste qui a coincé : sa date
 
 On a tout corrigé dans la foulée. La règle du mot de passe a donné lieu à une vraie discussion : sans symbole obligatoire, est-ce encore solide ? Oui, si c'est long. Quatre mots au hasard valent mieux qu'un petit mot tordu qu'on finit par écrire sur un papier.
 
+Encore faut-il les trouver, ces mots. Thierry a proposé que le site s'en charge : un bouton en tire cinq au hasard. On en a compté cinq et pas quatre, parce que la liste est publique et qu'il faut tenir même face à quelqu'un qui la connaît.
+
 ---
 
 ## Épilogue ouvert

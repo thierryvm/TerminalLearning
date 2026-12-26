@@ -5,6 +5,16 @@
 
 ---
 
+## 🎲 26 December 2026 — "Suggest a password"
+
+*Accounts · when signing up and when changing a password*
+
+**The challenge:** sixteen characters is solid, but you still need an idea. Many people end up reusing a password that already serves elsewhere.
+
+**The decision:** a button draws five random words, puts them in the box and shows them in full, to copy or write down. The draw happens in the browser: nothing is sent or kept.
+
+**The impact:** a unique password in one click, easier to copy out than a string of signs.
+
 ## 🔑 26 December 2026 — Signing up without losing your temper
 
 *Accounts · computer and phone · French and English*

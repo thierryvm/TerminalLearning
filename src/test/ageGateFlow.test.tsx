@@ -118,6 +118,21 @@ describe('signup path', () => {
     );
   });
 
+  it('creates the account with the password it suggested, and suggests none to sign in', async () => {
+    renderModal();
+    expect(screen.queryByRole('button', { name: /propose-moi/i })).not.toBeInTheDocument();
+    goToSignup();
+    answerGate(ADULT_DOB);
+
+    fireEvent.change(await screen.findByPlaceholderText(/email/i), { target: { value: 'user@test.com' } });
+    fireEvent.click(screen.getByRole('button', { name: /propose-moi/i }));
+    const shown = await screen.findByText(/^[a-z]+(-[a-z]+){4}$/);
+    fireEvent.click(screen.getByRole('button', { name: /créer le compte/i }));
+
+    await waitFor(() => expect(mockSignUp).toHaveBeenCalledOnce());
+    expect(mockSignUp).toHaveBeenCalledWith(expect.objectContaining({ password: shown.textContent }));
+  });
+
   it('refuses the account under 13 and never reaches the form', async () => {
     renderModal();
     goToSignup();

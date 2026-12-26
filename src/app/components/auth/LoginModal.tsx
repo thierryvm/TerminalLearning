@@ -6,6 +6,7 @@ import { Input } from '../ui/input';
 import { AgeGateStep } from './AgeGateStep';
 import { FIELD_CLASS, SUBMIT_CLASS, TEXT_LINK_CLASS } from './fieldStyles';
 import { PasswordResetRequest } from './PasswordResetRequest';
+import { SuggestedPassword } from './SuggestedPassword';
 import { getAgeBlockedUntil, isAgeVerified } from '../../../lib/auth/ageGate';
 import { AUTH_COPY } from '../../i18n/auth';
 import { useLocale } from '../../i18n/locale';
@@ -116,6 +117,11 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
     const { needed, blocked } = readGateState();
     setBlockedUntil(blocked);
     setGateTarget(needed ? 'signup' : null);
+  };
+
+  const fillPassword = (suggested: string) => {
+    setPassword(suggested);
+    setError(null);
   };
 
   const validate = (): string | null => {
@@ -390,7 +396,10 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
                 required
               />
               {mode === 'signup' && (
-                <p id="login-password-rule" className="text-xs text-[var(--github-text-secondary)]">{newPassword.rule}</p>
+                <>
+                  <p id="login-password-rule" className="text-xs text-[var(--github-text-secondary)]">{newPassword.rule}</p>
+                  <SuggestedPassword value={password} onSuggest={fillPassword} disabled={loading} />
+                </>
               )}
 
               {mode === 'login' && (
