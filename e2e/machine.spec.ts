@@ -49,10 +49,15 @@ test('the machine starts, sees that the outage is still there, and has no way ou
   await page.keyboard.type('echo ');
   await page.keyboard.insertText('é');
   await page.keyboard.type('t > note.txt\n');
+  // On a phone, the menu waits behind its button.
+  const menu = page.getByRole('button', { name: 'Ouvrir le menu de navigation' });
+  if (await menu.isVisible()) await menu.click();
   await page.getByRole('link', { name: 'Référence', exact: true }).click();
   await expect(page).toHaveURL(/reference/);
+  if (await menu.isVisible()) await menu.click();
   await expect(page.getByText('ouverte', { exact: true })).toBeVisible();
-  await page.goBack();
+  await page.getByRole('link', { name: /^Machine Linux/ }).click();
+  await expect(page).toHaveURL(/machine/);
   await frame.locator('textarea').focus();
   await page.keyboard.type('clear; wc -m note.txt; cat note.txt\n');
   // Three characters, the end of the line included: nothing lost, nothing twice.
