@@ -12,7 +12,6 @@ import type { Locale } from './locale';
 export interface AiSettingsCopy {
   /** Locale given to `toLocaleDateString`. */
   dateLocale: string;
-  backAria: string;
   title: string;
   introBefore: string;
   privacyLink: string;
@@ -46,7 +45,6 @@ export interface AiSettingsCopy {
 export const AI_SETTINGS_COPY: Record<Locale, AiSettingsCopy> = {
   fr: {
     dateLocale: 'fr-FR',
-    backAria: 'Retour au tableau de bord',
     title: 'Paramètres IA',
     introBefore:
       'Gestion locale de tes clés API et de ton consentement pour le tuteur IA. Rien ne quitte ce navigateur depuis cette page, sauf si tu demandes le crédit d’une clé : elle part alors chez son fournisseur, sans passer par nos serveurs. Détails complets dans la ',
@@ -84,7 +82,6 @@ export const AI_SETTINGS_COPY: Record<Locale, AiSettingsCopy> = {
   },
   en: {
     dateLocale: 'en-GB',
-    backAria: 'Back to the dashboard',
     title: 'AI settings',
     introBefore:
       'Manage your API keys and your consent for the AI tutor locally. Nothing leaves this browser from this page, unless you ask for the credit of a key: it then goes to its provider, without passing through our servers. Full details in the ',

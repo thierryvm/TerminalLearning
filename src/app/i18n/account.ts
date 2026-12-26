@@ -28,7 +28,6 @@ export interface AccountCopy {
     network: string;
     pageTitle: string;
     pageDescription: string;
-    backDashboard: string;
     heading: string;
     intro: string;
     introSoon: string;
@@ -136,7 +135,6 @@ export const ACCOUNT_COPY: Record<Locale, AccountCopy> = {
       network: 'Erreur réseau, réessayez.',
       pageTitle: 'Mon profil — Terminal Learning',
       pageDescription: 'Profil utilisateur Terminal Learning — identité, environnement, paramètres IA.',
-      backDashboard: 'Retour au tableau de bord',
       heading: 'Mon profil',
       intro: 'Informations de compte, environnement actif et paramètres.',
       introSoon: 'Export de données et suppression de compte bientôt disponibles.',
@@ -249,7 +247,6 @@ export const ACCOUNT_COPY: Record<Locale, AccountCopy> = {
       network: 'Network error, try again.',
       pageTitle: 'My profile — Terminal Learning',
       pageDescription: 'Terminal Learning user profile — identity, environment, AI settings.',
-      backDashboard: 'Back to the dashboard',
       heading: 'My profile',
       intro: 'Account information, active environment and settings.',
       introSoon: 'Data export and account deletion coming soon.',

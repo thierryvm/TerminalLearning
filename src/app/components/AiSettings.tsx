@@ -33,7 +33,7 @@ import {
 import { Link } from 'react-router';
 import { Helmet } from 'react-helmet-async';
 import { Button } from './ui/button';
-import { ArrowLeft, Bot, KeyRound, ShieldCheck, Trash2 } from 'lucide-react';
+import { Bot, KeyRound, ShieldCheck, Trash2 } from 'lucide-react';
 
 import {
   AI_SESSION_CLEARED_EVENT,
@@ -230,14 +230,6 @@ export function AiSettings() {
         <title>{`${t.title} — Terminal Learning`}</title>
       </Helmet>
       <div className="mx-auto max-w-4xl px-6 py-8">
-        <Link
-          to={localizePath('/app', locale)}
-          className="inline-flex items-center gap-1.5 text-xs font-mono text-[var(--github-text-secondary)] hover:text-[var(--github-text-primary)] transition-colors mb-4 -mx-2 px-2 py-3 min-h-11 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
-        >
-          <ArrowLeft size={12} aria-hidden="true" />
-          {t.backAria}
-        </Link>
-
         <PageHeading
           icon={Bot}
           title={t.title}

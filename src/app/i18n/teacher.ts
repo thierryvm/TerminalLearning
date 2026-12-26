@@ -39,7 +39,6 @@ export interface TeacherCopy {
   };
   classPage: {
     metaTitle: (className: string | null) => string;
-    back: string;
     loading: string;
     notFoundHeading: string;
     notFoundText: string;
@@ -154,7 +153,6 @@ export const TEACHER_COPY: Record<Locale, TeacherCopy> = {
     classPage: {
       metaTitle: (className) =>
         `${className ? `${className} — Suivi de classe` : 'Suivi de classe'} — Terminal Learning`,
-      back: 'Mes classes',
       loading: 'Chargement de la classe…',
       notFoundHeading: 'Classe introuvable',
       notFoundText: "Cette classe n'existe pas, ou tu n'en es pas l'enseignant.",
@@ -285,7 +283,6 @@ export const TEACHER_COPY: Record<Locale, TeacherCopy> = {
     classPage: {
       metaTitle: (className) =>
         `${className ? `${className} — Class tracking` : 'Class tracking'} — Terminal Learning`,
-      back: 'My classes',
       loading: 'Loading the class…',
       notFoundHeading: 'Class not found',
       notFoundText: 'This class does not exist, or you are not its teacher.',

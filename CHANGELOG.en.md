@@ -15,6 +15,16 @@
 
 **The impact:** a button copies the technical details, ready to be used for the fix. The same log is ready for the Linux machine, to be connected next. The privacy page says what is counted. While trying it, we found a first defect: when the download of Python failed, the learner waited 90 seconds before knowing. They are now told at once.
 
+## ↩️ 25 December 2026 — “Back” returns to the page before
+
+*Navigation · computer and phone · French and English*
+
+**The challenge:** “My reports” had no button to go back. Elsewhere, “Back” led to the dashboard or the home page, even when you came from another page.
+
+**The decision:** one single “Back”, the same everywhere. It returns to the page you have just left, one step, at the spot where you left it. On a phone, it stays at the top of the screen, beside the menu. If the page was opened directly, from an email for example, it leads to the page just above. And the phone menu closes when you choose a page in it.
+
+**The impact:** no more dead ends. A test reads the list of pages and refuses one without its “Back”.
+
 ## 🔧 25 December 2026 — Three outages to repair on a real Linux
 
 *The machine · system administration · French and English*
