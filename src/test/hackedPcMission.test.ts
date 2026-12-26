@@ -40,6 +40,7 @@ describe('the right ways', () => {
     const [cut, note, stop, move] = solution('linux');
     expect(play('linux', [cut, note, stop, move, 'cp -r photos Documents /media/lea/CLE-USB/'], 'lea').index).toBe(5);
     expect(play('linux', ['ls /media/lea'], 'lea').shown).toContain('CLE-USB');
+    expect(play('linux', ['df -h'], 'lea').shown).toContain('/media/lea/CLE-USB');
   });
   it('Linux: every way to cut the network counts', () => {
     for (const cut of ['nmcli radio wifi off', 'nmcli n off', 'nmcli device disconnect wlan0', 'sudo ip link set wlan0 down', 'sudo ip link set dev wlan0 down']) expect(play('linux', [cut]).index, cut).toBe(1);
@@ -53,6 +54,7 @@ describe('the right ways', () => {
   it('one line of the list and the time are a good note', () => {
     expect(play('linux', ['nmcli networking off', 'ss -tlnp | grep 5900 > incident.md', 'echo 14h25 >> incident.md']).index).toBe(2);
     expect(play('linux', ['nmcli networking off', 'date > incident.md', 'echo "teleaide, port 5900" >> incident.md']).index).toBe(2);
+    expect(play('windows', ['Disable-NetAdapter Wi-Fi', 'echo "14:25 teleaide.exe attend des ordres" > incident.md']).index).toBe(2);
     expect(play('windows', ['Disable-NetAdapter Wi-Fi', 'Get-Date > incident.md', 'echo "teleaide, port 5900" >> incident.md']).index).toBe(2);
   });
   it('an archive on the key is a copy too', () => {

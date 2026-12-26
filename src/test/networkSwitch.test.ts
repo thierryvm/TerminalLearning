@@ -61,6 +61,35 @@ describe('Linux', () => {
     expect(run('linux', [off, 'curl http://1.1.1.1'])).toMatchObject({ text: "curl: (7) Failed to connect to 1.1.1.1 port 80 after 0 ms: Couldn't connect to server", status: 7 });
     expect(run('linux', [off, 'ping -c1 127.0.0.1']).text).toContain('0% packet loss');
   });
+  it('ssh and its family stop too', () => {
+    const off = 'nmcli networking off';
+    expect(run('linux', [off, 'ssh user@serveur.example.com'])).toMatchObject({ text: 'ssh: Could not resolve hostname serveur.example.com: Temporary failure in name resolution', status: 255 });
+    expect(run('linux', [off, 'scp Documents/notes.txt user@203.0.113.5:/tmp'])).toMatchObject({ text: 'ssh: connect to host 203.0.113.5 port 22: Network is unreachable\nscp: Connection closed', status: 255 });
+    expect(run('linux', [off, 'ssh-keyscan -t ed25519 github.com'])).toMatchObject({ text: 'getaddrinfo github.com: Temporary failure in name resolution', status: 1 });
+    expect(run('linux', [off, 'ssh-keyscan -t ed25519 203.0.113.5'])).toMatchObject({ text: "connect (`203.0.113.5'): Network is unreachable", status: 1 });
+    expect(run('linux', [off, 'ssh-copy-id user@203.0.113.5']).text).toContain('ERROR: ssh: connect to host 203.0.113.5 port 22: Network is unreachable');
+    expect(run('linux', [off, 'nmcli networking on', 'scp Documents/notes.txt user@203.0.113.5:/tmp']).text).toContain('100%');
+  });
+  it('git keeps working here, and says why it cannot reach the server', () => {
+    const off = 'nmcli networking off';
+    const url = 'https://github.com/lea/site.git';
+    expect(run('linux', [off, `git clone ${url}`])).toMatchObject({ text: `Cloning into 'site'...\nfatal: unable to access '${url}/': Could not resolve host: github.com`, status: 128 });
+    expect(run('linux', [off, `git clone ${url}`, 'ls site']).text).toContain('No such file');
+    const repo = [`git clone ${url}`, 'cd site', off];
+    expect(run('linux', [...repo, 'git push'])).toMatchObject({ text: `fatal: unable to access '${url}/': Could not resolve host: github.com`, status: 128 });
+    expect(run('linux', [...repo, 'git fetch']).status).toBe(128);
+    expect(run('linux', [...repo, 'git pull']).status).toBe(1);
+    expect(run('linux', [...repo, 'git status']).text).toContain('On branch main');
+    expect(run('linux', [...repo, 'git remote set-url origin git@github.com:lea/site.git', 'git fetch']).text.split('\n').slice(0, 2)).toEqual(['ssh: Could not resolve hostname github.com: Temporary failure in name resolution', 'fatal: Could not read from remote repository.']);
+  });
+  it('nothing gets installed', () => {
+    const off = 'nmcli networking off';
+    expect(run('linux', [off, 'sudo apt install -y sl'])).toMatchObject({ text: expect.stringMatching(/Err:1 .* sl amd64 5\.02-1\n {2}Temporary failure resolving 'archive\.ubuntu\.com'\nE: Failed to fetch http:\/\/archive\.ubuntu\.com\/ubuntu\/pool\/universe\/s\/sl\/sl_5\.02-1_amd64\.deb {2}Temporary/), status: 100 });
+    expect(run('linux', [off, 'sudo apt install -y sl', 'sl']).text).not.toMatch(/====/);
+    expect(run('linux', [off, 'sudo apt update'])).toMatchObject({ text: expect.stringContaining('W: Some index files failed to download.'), status: 0 });
+    expect(run('macos', ['networksetup -setairportpower en0 off', 'brew install jq']).text).toBe('Le réseau est coupé : rien ne peut être téléchargé.');
+    expect(run('windows', ['Disable-NetAdapter Wi-Fi', 'winget install jq']).text).toBe('Le réseau est coupé : rien ne peut être téléchargé.');
+  });
   it('the connections stay listed for a while, as on a real one', () => {
     expect(run('linux', ['nmcli networking off', 'ss -tnp']).text).toContain('198.51.100.23:443');
   });

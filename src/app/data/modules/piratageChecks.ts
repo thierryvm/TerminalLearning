@@ -19,9 +19,12 @@ const TIME = /(?<![\d.:])(?:[01]?\d|2[0-3])\s?[:hH]\s?[0-5]\d(?!\d)/;
 /** A name in the note that is not the intruder's. */
 export const wrongName = (text: string): 'known' | 'system' | undefined =>
   KNOWN.some((n) => mentions(text, n)) ? 'known' : ['cupsd', 'svchost', 'init', 'bash', 'powershell'].some((n) => mentions(text, n)) ? 'system' : undefined;
+/** Windows shows a program with or without `.exe`. */
+export const namesIntruder = (text: string): boolean => mentions(text, INTRUDER.name) || mentions(text, `${INTRUDER.name}.exe`);
+export const hasTime = (text: string): boolean => TIME.test(text);
 export const hasClue = (ctx: Ctx): boolean => {
   const text = incident(ctx);
-  return mentions(text, INTRUDER.name) && TIME.test(text) && !wrongName(text) && !pasted(text);
+  return namesIntruder(text) && TIME.test(text) && !wrongName(text) && !pasted(text);
 };
 export const running = ({ state }: Ctx): boolean => processRunning(state, INTRUDER.name);
 /** The command stopped one of the learner's own programs. */

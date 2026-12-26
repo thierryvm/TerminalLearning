@@ -114,7 +114,8 @@ describe('objects of PowerShell', () => {
   ])('%s', (line, expected) => expect(run('windows', [...files, line]).shown).toEqual(expected));
 
   it.each([
-    ['(Get-ChildItem env:).Count', ['5']],
+    // PATH, USERNAME, USERPROFILE, COMPUTERNAME, OS, APPDATA, LOCALAPPDATA: those this terminal knows.
+    ['(Get-ChildItem env:).Count', ['7']],
     ['(gc f.txt) -join ";"', ['b x;a x;c']],
     ["(gc f.txt) -match 'x'", ['b x', 'a x']],
     ['(Test-Path f.txt)', ['True']],

@@ -4,6 +4,7 @@ import { cleanName } from './dns';
 import { publicAddress } from './publicNames';
 import { fingerprintLine, hostKey } from './sshKeygen';
 import type { TextToolResult } from './textTools';
+import { keyscanTrouble } from './unreachable';
 
 /**
  * The key a server shows before anyone logs in: `ssh-keyscan` copies it, and
@@ -44,6 +45,12 @@ export function runSshKeyscan(state: TerminalState, args: string[]): TextToolRes
   const lines: OutputLine[] = [];
   let status = 0;
   for (const host of names) {
+    const trouble = keyscanTrouble(state, host);
+    if (trouble) {
+      lines.push({ text: trouble, type: 'error' });
+      status = 1;
+      continue;
+    }
     const key = keyOf(state, host);
     if (!key) {
       lines.push({ text: `getaddrinfo ${host}: Name or service not known`, type: 'error' });

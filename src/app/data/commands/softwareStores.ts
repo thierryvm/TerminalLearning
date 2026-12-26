@@ -1,5 +1,6 @@
 import type { TextToolResult } from './textTools';
 import type { OutputLine, TerminalState } from './types';
+import { isOffline } from './activity';
 
 /**
  * Homebrew on macOS and winget on Windows, for a few well-known programs.
@@ -31,6 +32,8 @@ const FORMULAE: Readonly<Record<string, Formula>> = {
   'visual-studio-code': { version: '1.96.2', about: 'Open-source code editor', size: '', app: 'Visual Studio Code.app' },
   vlc: { version: '3.0.21', about: 'Multimedia player', size: '', app: 'VLC.app' },
 };
+/** The shops are online. Their exact words without a network were not captured: a plain sentence says it instead. */
+const CUT_OFF = says('Le réseau est coupé : rien ne peut être téléchargé.');
 const own = <T,>(table: Readonly<Record<string, T>>, key: string): T | undefined => (Object.prototype.hasOwnProperty.call(table, key) ? table[key] : undefined);
 /** The version on the machine; an older one than the shop's waits for an update. */
 const versionOf = (state: TerminalState, name: string, latest: string): string => state.packages?.installed[name]?.version ?? latest;
@@ -49,6 +52,7 @@ export function runBrew(state: TerminalState, args: string[], asRoot: boolean): 
   const cellar = (n: string, version = FORMULAE[n].version) => `/opt/homebrew/Cellar/${n}/${version}`;
   const old = here.filter((n) => versionOf(state, n, FORMULAE[n].version) !== FORMULAE[n].version).sort();
   const jump = (n: string) => `${versionOf(state, n, '')} -> ${FORMULAE[n].version}`;
+  if (isOffline(state) && ['update', 'install', 'upgrade', 'search'].includes(verb)) return only(1, CUT_OFF);
   switch (verb) {
     case 'update': {
       const fresh = state.packages ? { ...state, packages: { ...state.packages, fresh: true } } : state;
@@ -162,6 +166,7 @@ export function runWinget(state: TerminalState, args: string[]): Result {
   const one = (from: string[]) => from.filter((n) => [n, APPS[n].name, APPS[n].moniker].some((t) => t.toLowerCase() === query));
   const pick = (from: string[]) => (one(from).length ? one(from) : like(from));
   const several = (found: string[]) => [out('Multiple packages found matching input criteria. Please refine the input.'), ...appTable(found, true)];
+  if (isOffline(state) && ['search', 'find', 'show', 'install', 'add', 'upgrade', 'update'].includes(verb)) return only(1, CUT_OFF);
   switch (verb) {
     case 'search': case 'find': {
       if (!query) return only(1, err('Required argument not provided: \'query\''));

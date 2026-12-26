@@ -1,9 +1,10 @@
 import type { TerminalState, TerminalEnv, CommandOutput, OutputLine } from './types';
 import { homeOf } from './macHome';
 import { addressOf, namesAreCut, runDig, runNslookup, runResolveDnsName } from './dns';
-import { hostOfUrl, isIPv4, publicAddress, schemeOfUrl } from './publicNames';
+import { hostOfUrl, isIPv4, schemeOfUrl } from './publicNames';
 import { firstContact, runSshKeyscan } from './remoteHosts';
 import { answers, silentPing } from './reach';
+import { cannotLeave, noSuchHost, portOf, sshTrouble } from './unreachable';
 import { isOffline } from './activity';
 import { askSite, ownServer, refusesHttps, SITE_HOST, type SiteAnswer } from './localSite';
 
@@ -31,23 +32,6 @@ const VALUE_OPTIONS: Record<string, Set<string>> = {
 
 /** The schemes this `curl` speaks, among those a learner may type. */
 const CURL_SCHEMES = new Set(['http', 'https', 'ftp', 'ftps', 'file', 'sftp', 'scp', 'ws', 'wss']);
-
-/** A lesson's own DNS does not cut the learner off: only a name that can never exist fails to connect. */
-const noSuchHost = (state: TerminalState, host: string): boolean =>
-  host !== '' && addressOf(state, host) === undefined && (namesAreCut(state) || publicAddress(host, state.hostname) === undefined);
-
-/** Every card is off and the learner asks for an address outside: the request cannot leave the machine. */
-const cannotLeave = (state: TerminalState, host: string): boolean => {
-  const address = isOffline(state) ? addressOf(state, host) : undefined;
-  return address !== undefined && !answers(state, address);
-};
-const portOf = (url: string): string => /^[^/]*:(\d+)/.exec(url.replace(/^[a-z]+:\/\//i, ''))?.[1] ?? (schemeOfUrl(url) === 'https' ? '443' : '80');
-
-/** What `ssh` says of a name that does not exist, as each system words it. */
-function unresolved(host: string, env: TerminalEnv): string {
-  const why = env === 'windows' ? 'No such host is known. ' : env === 'macos' ? 'nodename nor servname provided, or not known' : 'Name or service not known';
-  return `ssh: Could not resolve hostname ${host}: ${why}`;
-}
 
 /** The server an `scp` operand names (`bob@serveur:/tmp`); a Windows drive (`C:\`) is not one. */
 const scpHost = (operand: string): string | undefined => /^(?:[^/\\:@]+@)?([^/\\:@]{2,}):/.exec(operand)?.[1];
@@ -457,11 +441,11 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
     case 'ssh': {
       const target = operands('ssh', args)[0] ?? '';
       if (!target) return { lines: [{ text: 'Usage: ssh user@hostname', type: 'error' }], newState };
-      const asked = firstContact(newState, target);
-      if (asked) return { ...asked, newState };
       const host = target.slice(target.indexOf('@') + 1);
-      if (noSuchHost(newState, host)) return { lines: [{ text: unresolved(host, env), type: 'error' }], newState, status: 255 };
-      if (cannotLeave(newState, host)) return { lines: [{ text: `ssh: connect to host ${host} port 22: Network is unreachable`, type: 'error' }], newState, status: 255 };
+      const trouble = sshTrouble(newState, host, env);
+      const asked = isOffline(newState) && trouble ? undefined : firstContact(newState, target);
+      if (asked) return { ...asked, newState };
+      if (trouble) return { lines: [{ text: trouble, type: 'error' }], newState, status: 255 };
       return {
         lines: [
           { text: `ssh: connexion simulée vers ${target}`, type: 'info' },
@@ -479,9 +463,8 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
       const target = args.find((a) => !a.startsWith('-') && a.includes('@')) ?? args.find((a) => !a.startsWith('-'));
       if (!target) return { lines: [{ text: 'Usage: /usr/bin/ssh-copy-id [-i [identity_file]] [-p port] [user@]hostname', type: 'error' }], newState };
       const server = target.slice(target.indexOf('@') + 1);
-      if (noSuchHost(newState, server)) {
-        return { lines: [{ text: `/usr/bin/ssh-copy-id: ERROR: ${unresolved(server, env)}`, type: 'error' }], newState, status: 1 };
-      }
+      const trouble = sshTrouble(newState, server, env);
+      if (trouble) return { lines: [{ text: `/usr/bin/ssh-copy-id: ERROR: ${trouble}`, type: 'error' }], newState, status: 1 };
       return {
         lines: [
           { text: `/usr/bin/ssh-copy-id: INFO: Source of key(s) to be installed: "${homeOf(env)}/.ssh/id_ed25519.pub"`, type: 'output' },
@@ -506,9 +489,9 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
       if (missing.length) {
         return { lines: missing.map((f) => ({ text: `scp: stat local "${f}": No such file or directory`, type: 'error' as const })), newState, status: 255 };
       }
-      const gone = files.map(scpHost).find((h) => h !== undefined && noSuchHost(newState, h));
-      if (gone !== undefined) {
-        return { lines: [{ text: unresolved(gone, env), type: 'error' }, { text: 'scp: Connection closed', type: 'error' }], newState, status: 255 };
+      const trouble = files.map((f) => { const h = scpHost(f); return h && sshTrouble(newState, h, env); }).find(Boolean);
+      if (trouble) {
+        return { lines: [{ text: trouble, type: 'error' }, { text: 'scp: Connection closed', type: 'error' }], newState, status: 255 };
       }
       const recursive = args.some((a) => /^-[a-zA-Z0-9]*r/.test(a));
       const folder = recursive ? undefined : files.slice(0, -1).find((f) => !f.includes(':') && io?.isFolder(newState, f));

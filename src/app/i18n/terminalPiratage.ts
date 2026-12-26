@@ -16,6 +16,7 @@ export const HACKED_PC_TERMINAL: readonly Entry[] = [
   ['(simulation : ce terminal a répondu Y pour vous. Sur un vrai PC, tapez Y puis Entrée)', '(simulation: this terminal answered Y for you. On a real PC, type Y then Enter)'],
   ['Montre les cartes réseau, et coupe ou rétablit le réseau.', 'Shows the network cards, and cuts or restores the network.'],
   ['Les réglages du réseau d\'un Mac. Coupe ou rallume le Wi-Fi.', 'The network settings of a Mac. Turns the Wi-Fi off or on again.'],
+  ['Le réseau est coupé : rien ne peut être téléchargé.', 'The network is cut: nothing can be downloaded.'],
   // The mission
   [
     'Votre PC, un après-midi. La souris bouge toute seule. Vos logiciels de tous les jours : firefox et photosync, qui copie vos photos en ligne. Une clé USB vierge est branchée : {0}',

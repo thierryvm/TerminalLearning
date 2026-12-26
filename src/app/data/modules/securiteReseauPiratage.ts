@@ -10,7 +10,7 @@ import { homeDirExists } from '../exerciseSteps';
 import { isOffline } from '../commands/activity';
 import { misplaced, PASTED, pasted } from './reseauChecks';
 import {
-  hasClue, incident, infectedKey, intruderAway, intruderLost, INCIDENT, missingOnKey, onlineAgain, quarantineInStartup, quarantineIsFile, running, saved, startupKept, startupMoved, stoppedOwn, wrongName,
+  hasClue, hasTime, incident, infectedKey, intruderAway, intruderLost, INCIDENT, missingOnKey, onlineAgain, quarantineInStartup, quarantineIsFile, running, saved, startupKept, startupMoved, stoppedOwn, wrongName,
 } from './piratageChecks';
 
 const RECONNECTED = 'Le réseau est rallumé : l\'intrus peut revenir. Coupez-le à nouveau, puis reprenez.';
@@ -122,7 +122,7 @@ export const missionPiratage: Lesson = {
           const wrong = wrongName(text);
           if (wrong === 'known') return 'Ce logiciel est à vous : le message d\'accueil le dit. Ne gardez que l\'intrus.';
           if (wrong === 'system') return 'Ce programme fait partie du système. Ne gardez que l\'intrus.';
-          if (/tele\s?aide/i.test(text)) return 'C\'est lui ! Il manque l\'heure, comme 14:20 : ajoutez-la dans le fichier.';
+          if (/tele\s?aide/i.test(text) && !hasTime(text)) return 'C\'est lui ! Il manque l\'heure, comme 14:20 : ajoutez-la dans le fichier.';
           if (text.trim()) return 'Il manque le nom du programme, tel que le système l\'affiche.';
           return misplaced(ctx, INCIDENT) ?? (running(ctx) ? undefined : 'Vous l\'avez arrêté avant de le noter : il n\'est plus dans la liste. Relisez son nom plus haut dans le terminal, ou cliquez sur « Réinitialiser ».');
         },

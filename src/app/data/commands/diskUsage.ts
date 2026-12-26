@@ -1,3 +1,4 @@
+import { currentAccount } from './account';
 import type { DirectoryNode, FSNode, OutputLine, TerminalEnv } from './types';
 import { fileBytes } from './fileBytes';
 import { humanSize } from './lsOptions';
@@ -119,7 +120,7 @@ const DISKS: Record<TerminalEnv, { total: number; system: number }> = {
 const KEY_TOTAL = 28.9 * GIB;
 interface PluggedKey { path: string[]; node: DirectoryNode; used: number }
 function pluggedKeys(root: DirectoryNode, env: TerminalEnv): PluggedKey[] {
-  const at = env === 'linux' ? ['media', 'user'] : env === 'macos' ? ['Volumes'] : [];
+  const at = env === 'linux' ? ['media', currentAccount()] : env === 'macos' ? ['Volumes'] : [];
   let folder: FSNode | undefined = root;
   for (const name of at) folder = folder?.type === 'directory' ? folder.children[name] : undefined;
   if (folder?.type !== 'directory') return [];
