@@ -1002,6 +1002,8 @@ We fixed them all in the same go. The password rule led to a real discussion: wi
 
 You still have to find those words. Thierry suggested that the site do it: a button draws five at random. Five and not four, because the list is public, and the password has to hold even against someone who knows it.
 
+It was barely online when he tried it and sent back a screenshot, with an arrow on the box: "Isn't there an eye missing, to see the password?" There was. At sign-up, we were asking people to type sixteen characters without letting them read those back.
+
 ### A machine you have to earn (26 December 2026)
 
 The Linux machine was open, and Thierry tried it on his PC. A download stuck at 23%, a missing manual page, an alarm in the middle of his line. Then, once it had all started, a terminal that was waiting. “I do not know what for.”

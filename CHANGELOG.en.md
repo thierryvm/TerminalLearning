@@ -17,6 +17,18 @@
 
 ---
 
+## 👁️ 26 December 2026 — An eye to read your password back
+
+*Accounts · signing in, signing up and choosing a new password*
+
+**The challenge:** sixteen characters hidden behind dots are easy to get wrong. While trying the sign-up, Thierry looked for the eye, and there was none.
+
+**The decision:** the same eye in all three boxes. It also shows or hides the suggested words, and closes while the form is being sent, so that the browser does not keep the password among ordinary answers.
+
+**The impact:** you check before sending, instead of guessing after a refusal.
+
+---
+
 ## 🎲 26 December 2026 — The outage changes at each start
 
 *The machine · French and English*

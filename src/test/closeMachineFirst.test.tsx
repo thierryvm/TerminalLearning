@@ -74,7 +74,7 @@ describe('a secret and the Linux machine', () => {
 
   it('covers every secret field of the application', () => {
     // Outside the layout, where the machine is closed, or a terminal that is a simulation.
-    const without = ['auth/LoginModal.tsx', 'auth/NewPassword.tsx', 'TerminalEmulator.tsx'];
+    const without = ['auth/PasswordField.tsx', 'TerminalEmulator.tsx'];
     const files = import.meta.glob<string>('../app/components/**/*.tsx', { query: '?raw', import: 'default', eager: true });
     const holders = Object.entries(files).filter(([path, code]) => /[^`]type=(["']password["']|\{[^}]*['"`]password['"`])/.test(code) && !without.some((w) => path.endsWith(`/${w}`)));
     expect(holders.length).toBeGreaterThanOrEqual(3);
@@ -83,7 +83,8 @@ describe('a secret and the Linux machine', () => {
 
   it('keeps the forms of the account out of the application, where a machine can run', () => {
     const files = import.meta.glob<string>('../app/components/**/*.tsx', { query: '?raw', import: 'default', eager: true });
-    const users = Object.entries(files).filter(([, code]) => /<(LoginModal|NewPassword|FailedLink)\b/.test(code)).map(([path]) => path.split('/').pop());
-    expect(users.sort()).toEqual(['AuthCallback.tsx', 'FailedLink.tsx', 'Landing.tsx']);
+    const users = (tag: RegExp) => Object.entries(files).filter(([, code]) => tag.test(code)).map(([path]) => path.split('/').pop()).sort();
+    expect(users(/<PasswordField\b/)).toEqual(['LoginModal.tsx', 'NewPassword.tsx']);
+    expect(users(/<(LoginModal|NewPassword|FailedLink)\b/)).toEqual(['AuthCallback.tsx', 'FailedLink.tsx', 'Landing.tsx']);
   });
 });
