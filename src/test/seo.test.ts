@@ -277,7 +277,7 @@ describe('Security -- Content Security Policy', () => {
   });
   it('the virtual machine runs in a sandbox: no origin, this site alone, framed by this site alone', () => {
     const csp = cspOf('/vm/(.*)');
-    expect(csp).toBe("sandbox allow-scripts; default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'");
+    expect(csp).toBe("sandbox allow-scripts; default-src 'none'; script-src 'self' https://terminallearning.dev/vm/ 'wasm-unsafe-eval'; connect-src 'self' https://terminallearning.dev/vm/; worker-src blob:; style-src 'self' https://terminallearning.dev/vm/ 'unsafe-inline'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'");
     expect(csp).not.toContain('allow-same-origin');
     // What a CSP does not cover (WebRTC, <link rel=prerender>) is closed by the browser itself, Chrome and Edge 152 or later.
     expect(cspOf('/vm/(.*)', 'Connection-Allowlist')).toBe('(response-origin)');

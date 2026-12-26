@@ -164,7 +164,7 @@
         { "key": "Cross-Origin-Resource-Policy", "value": "cross-origin" },
         { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
         { "key": "X-Robots-Tag", "value": "noindex" },
-        { "key": "Content-Security-Policy", "value": "sandbox allow-scripts; default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'" },
+        { "key": "Content-Security-Policy", "value": "sandbox allow-scripts; default-src 'none'; script-src 'self' https://terminallearning.dev/vm/ 'wasm-unsafe-eval'; connect-src 'self' https://terminallearning.dev/vm/; worker-src blob:; style-src 'self' https://terminallearning.dev/vm/ 'unsafe-inline'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'" },
         { "key": "Connection-Allowlist", "value": "(response-origin)" }
       ]
     },

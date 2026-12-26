@@ -15,7 +15,8 @@ const TYPES: Record<string, string> = {
 const { headers } = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8')) as
   { headers: { source: string; headers: { key: string; value: string }[] }[] };
 const headersOf = (source: string) => Object.fromEntries(
-  (headers.find((rule) => rule.source === source)?.headers ?? []).map(({ key, value }) => [key, value]));
+  // Safari 26 does not know the 'self' of a frame without origin: the policy names the site, which is this server here.
+  (headers.find((rule) => rule.source === source)?.headers ?? []).map(({ key, value }) => [key, value.replaceAll('https://terminallearning.dev', `http://localhost:${PORT}`)]));
 const GUARDED = ['python', 'vm'].map((folder) => ({ folder: join(ROOT, folder), headers: headersOf(`/${folder}/(.*)`) }));
 
 const isFile = (path: string) => statSync(path, { throwIfNoEntry: false })?.isFile() ?? false;
