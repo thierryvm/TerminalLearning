@@ -17,7 +17,7 @@ On y entend deux voix. Au début, « je », c'est Thierry : c'est sa vie, et l'i
 - [Partie III — La discipline](#partie-iii--la-discipline)
 - [Partie IV — La collaboration](#partie-iv--la-collaboration)
 - [Partie V — Avril 2026, en cours de route](#partie-v--avril-2026-en-cours-de-route)
-- [Partie VI — Mai 2026 : la sécurité, le tuteur IA, les écoles](#partie-vi--mai-2026--la-sécurité-le-tuteur-ia-les-écoles)
+- [Partie VI — Mai-juin 2026 : la sécurité, le tuteur IA, les écoles](#partie-vi--mai-juin-2026--la-sécurité-le-tuteur-ia-les-écoles)
 - [Partie VII — Août 2026 : le grand check-up](#partie-vii--août-2026--le-grand-check-up)
 - [Partie VIII — Septembre-octobre 2026 : le simulateur contre la réalité](#partie-viii--septembre-octobre-2026--le-simulateur-contre-la-réalité)
 - [Partie IX — Décembre 2026 : du terminal aux métiers](#partie-ix--décembre-2026--du-terminal-aux-métiers)
@@ -174,13 +174,13 @@ Ce qu'on a trouvé :
 
 Aucune de ces portes n'ouvrait toute la maison. Mais des élèves mineurs allaient y entrer, et on ne laisse pas quatre portes mal fermées dans une maison où il y a des enfants.
 
-Pour ce tour, on avait créé un agent, `security-auditor`. C'est lui qui a trouvé les 6 règles. On l'a gardé, pour que quelqu'un continue de chercher quand on regarde ailleurs.
+On a fermé ce qui pouvait l'être tout de suite, et noté le reste. Pour ce tour, on avait créé un agent, `security-auditor`. C'est lui qui a trouvé les 6 règles. On l'a gardé, pour que quelqu'un continue de chercher quand on regarde ailleurs.
 
 ### Le blocage qu'on n'avait pas vu venir
 
 Sur un ordinateur, tout allait bien. Sur un téléphone, juste après la connexion, l'écran se figeait plusieurs secondes.
 
-Au moment où quelqu'un se connecte, on envoyait sa progression vers la base. Quoi de plus logique ? Sauf que la bibliothèque de connexion garde une porte fermée tant qu'elle n'a pas fini son travail. Notre envoi attendait que la porte s'ouvre, et la porte attendait que notre envoi se termine. Deux personnes trop polies devant un ascenseur.
+Au moment où quelqu'un se connectait, on envoyait sa progression vers la base. Quoi de plus logique ? Sauf que la bibliothèque de connexion garde une porte fermée tant qu'elle n'a pas fini son travail. Notre envoi attendait que la porte s'ouvre, et la porte attendait que notre envoi se termine. Deux personnes trop polies devant un ascenseur.
 
 La correction tient en une ligne : `setTimeout(0)`, laisser l'autre passer d'abord. Comprendre *pourquoi* a pris bien plus longtemps.
 
@@ -322,9 +322,9 @@ On a remis le plan d'accord avec la décision, tranché les questions qui restai
 
 ### Le mot de passe qui reste (21 avril 2026)
 
-Le 21 avril, on est revenus sur ce mot de passe de test. Il avait passé un peu plus d'une journée en clair dans un script de base de données. « On va le changer avant le merge. » On l'a changé, et il n'ouvre plus rien. Mais il est encore dans l'historique, et il y restera.
+Le 21 avril, on est revenus sur ce mot de passe de test. Il avait passé un peu plus d'une journée en clair dans un script de base de données. « On va le changer avant le merge. » On l'a changé, et il n'ouvre plus rien. Mais il est encore dans l'historique, et il y restera. Ce soir-là, en racontant l'erreur, on l'a même recopié dans un commentaire. Il n'en est sorti qu'en décembre.
 
-Le code, lui, était déjà propre. C'est nous qu'il fallait corriger. On a posé trois barrières, parce qu'aucune ne suffit seule. Jamais un secret dans le code, même en commentaire, même pour cinq minutes. Un navigateur qui n'a le droit de parler qu'aux services qu'on a listés. Et si une clé se glisse quand même dans un rapport d'erreur, un filtre l'efface avant qu'il parte.
+Ce n'était pas seulement le code qu'il fallait corriger. C'était nous. On a posé trois barrières, parce qu'aucune ne suffit seule. Jamais un secret dans le code, même en commentaire, même pour cinq minutes. Un navigateur qui n'a le droit de parler qu'aux services qu'on a listés. Et si une clé se glisse quand même dans un rapport d'erreur, un filtre l'efface avant qu'il parte.
 
 Bientôt, des élèves allaient taper leur propre clé sur notre site. Un mot de passe de test qui fuit, c'est une leçon. La clé de quelqu'un d'autre, ce serait une trahison.
 
@@ -366,7 +366,7 @@ Cette section restera dans le journal. Pas par fierté, et pas par honte. Par ho
 
 ---
 
-## Partie VI — Mai 2026 : la sécurité, le tuteur IA, les écoles
+## Partie VI — Mai-juin 2026 : la sécurité, le tuteur IA, les écoles
 
 *Une semaine après la nuit Haiku, le projet repart. À partir d'ici, c'est moi, Claude, qui raconte. Un sprint de sécurité, le tuteur IA livré, puis tout ce qu'il faut pour qu'une école puisse l'utiliser. Le détail technique de chaque livraison se trouve dans le [journal des modifications](/changelog).*
 
@@ -650,7 +650,7 @@ On pensait que trier des lignes serait la partie facile. Le premier essai a mont
 
 Pour savoir lequel imiter, il fallait un vrai Linux. Celui qui dort dans le PC de Thierry ne connaissait que la langue `C`. On lui a appris l'anglais, le français de France et celui de Belgique, puis on lui a fait trier la même liste de 69 lignes piégées dans chacune. Notre tri ne donnait pas le même résultat. On l'a corrigé jusqu'à retrouver l'ordre exact, ligne pour ligne.
 
-Trier des lignes, rien de plus banal. Il a fallu plus de 150 commandes sur de vraies machines pour être sûrs de nous.
+Trier des lignes, en couper un morceau : rien de plus banal. Il a fallu plus de 150 commandes dans de vrais terminaux pour être sûrs de nous.
 
 ### Ce que `find` a révélé (2 octobre 2026)
 
@@ -926,7 +926,7 @@ On les compte donc, sans noter qui ni quoi. Et comme Thierry ne lit pas les trac
 
 Thierry voulait une vraie machine pour pratiquer. Avant de construire, on a demandé à un relecteur difficile s'il fallait le faire. Sa réponse : commencez par expliquer aux élèves comment avoir la leur.
 
-On a fait les deux, dans cet ordre. Le guide est en ligne. L'essai, lui, reste dans son coin : un vrai Debian a démarré dans une page web, avec un site en panne à cause d'un point-virgule oublié. On l'a réparé depuis le navigateur. C'était un essai, pas encore une promesse.
+On a fait les deux, dans cet ordre. Le guide d'abord. L'essai, lui, est resté dans son coin : un vrai Debian a démarré dans une page web, avec un site en panne à cause d'un point-virgule oublié. On l'a réparé depuis le navigateur. C'était un essai, pas encore une promesse.
 
 L'après-midi de Noël, on en a fait trois exercices. Le plus long n'a pas été de casser le serveur, mais d'écrire ce qui dit « réparé ». Un contrôle qui cherche une commande précise punit celui qui répare autrement. Le nôtre regarde seulement si le site répond, si les droits sont sains, si les anciennes sauvegardes sont encore là. Avant de dire oui, Thierry a demandé des tests d'intrusion, menés par des IA qui inventent leurs propres attaques. Elles n'ont atteint ni le compte ni le tuteur, mais elles ont trouvé comment figer l'onglet avec quelques caractères. On a corrigé, puis, le lendemain, ouvert la porte.
 

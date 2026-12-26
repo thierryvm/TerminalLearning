@@ -17,7 +17,7 @@ You will hear two voices in it. At the start, "I" is Thierry: it is his life, an
 - [Part III — Discipline](#part-iii--discipline)
 - [Part IV — The collaboration](#part-iv--the-collaboration)
 - [Part V — April 2026, along the way](#part-v--april-2026-along-the-way)
-- [Part VI — May 2026: security, the AI tutor, schools](#part-vi--may-2026-security-the-ai-tutor-schools)
+- [Part VI — May-June 2026: security, the AI tutor, schools](#part-vi--may-june-2026-security-the-ai-tutor-schools)
 - [Part VII — August 2026: the big check-up](#part-vii--august-2026-the-big-check-up)
 - [Part VIII — September-October 2026: the simulator versus reality](#part-viii--september-october-2026-the-simulator-versus-reality)
 - [Part IX — December 2026: from the terminal to the job](#part-ix--december-2026-from-the-terminal-to-the-job)
@@ -174,13 +174,13 @@ What we found:
 
 None of these doors opened the whole house. But underage students were going to come in, and you do not leave four doors half shut in a house with children in it.
 
-For that round, we had created an agent, `security-auditor`. It was the one that found the 6 rules. We kept it, so that someone keeps looking when we are looking elsewhere.
+We closed what could be closed right away, and wrote down the rest. For that round, we had created an agent, `security-auditor`. It was the one that found the 6 rules. We kept it, so that someone keeps looking when we are looking elsewhere.
 
 ### The freeze we did not see coming
 
 On a computer, everything was fine. On a phone, right after sign-in, the screen froze for several seconds.
 
-The moment someone signs in, we sent their progress to the database. What could be more logical? Except that the sign-in library keeps a door shut until it has finished its work. Our call was waiting for the door to open, and the door was waiting for our call to finish. Two people too polite in front of a lift.
+The moment someone signed in, we sent their progress to the database. What could be more logical? Except that the sign-in library keeps a door shut until it has finished its work. Our call was waiting for the door to open, and the door was waiting for our call to finish. Two people too polite in front of a lift.
 
 The fix takes one line: `setTimeout(0)`, let the other one go first. Understanding *why* took much longer.
 
@@ -274,7 +274,7 @@ The other surprise came from our own guards. The agent that reviews the lessons 
 
 We only wanted to make the home page lighter. Pulling the thread, we found **22 libraries installed and never used**. Trials, abandoned leads, and nobody to switch the light off on the way out.
 
-We removed the lot. 2,453 fewer lines, a home page down from about 65 to 25 kB, and nothing moving on the screen: we compared the captures before and after, on a computer and on a phone.
+We removed the lot. 2,453 fewer lines, a home page down from about 65 to 25 kB, and nothing changed on the screen: we compared the screenshots before and after, on a computer and on a phone.
 
 Then we did what was becoming a habit: one more agent, `ui-auditor`, so that it does not start again in silence. If you teach good practices, you begin with yourself.
 
@@ -322,9 +322,9 @@ We brought the plan back in line with the decision, settled the remaining questi
 
 ### The password that stays (21 April 2026)
 
-On 21 April, we came back to that test password. It had spent a little over a day in plain text in a database script. "We'll change it before the merge." We did change it, and it no longer opens anything. But it is still in the history, and there it will stay.
+On 21 April, we came back to that test password. It had spent a little over a day in plain text in a database script. "We'll change it before the merge." We did change it, and it no longer opens anything. But it is still in the history, and there it will stay. That evening, while writing up the mistake, we even copied it into a comment. It only came out in December.
 
-The code was already clean. We were the ones who needed fixing. We put up three barriers, because none is enough on its own. Never a secret in the code, not even in a comment, not even for five minutes. A browser that is only allowed to talk to the services we have listed. And if a key slips into an error report all the same, a filter erases it before it leaves.
+It was not only the code that needed fixing. It was us. We put up three barriers, because none is enough on its own. Never a secret in the code, not even in a comment, not even for five minutes. A browser that is only allowed to talk to the services we have listed. And if a key slips into an error report all the same, a filter erases it before it leaves.
 
 Soon, students were going to type their own key on our site. A test password that leaks is a lesson. Someone else's key would be a betrayal.
 
@@ -366,7 +366,7 @@ This section will stay in the journal. Not out of pride, and not out of shame. O
 
 ---
 
-## Part VI — May 2026: security, the AI tutor, schools
+## Part VI — May-June 2026: security, the AI tutor, schools
 
 *A week after the Haiku night, the project sets off again. From here on, I, Claude, am the one telling the story. A security sprint, the AI tutor delivered, then everything a school needs to be able to use it. The technical detail of each delivery is in the [changelog](/changelog).*
 
@@ -650,7 +650,7 @@ We thought sorting lines would be the easy part. The first try showed the opposi
 
 To know which one to imitate, we needed a real Linux. The one that sleeps in Thierry's PC only knew the `C` language. We taught it English, the French of France and that of Belgium, then had it sort the same list of 69 booby-trapped lines in each. Our sort did not give the same result. We corrected it until we found the exact order again, line for line.
 
-Sorting lines, nothing could be more ordinary. It took more than 150 commands on real machines for us to be sure of ourselves.
+Sorting lines, cutting a piece out of them: nothing could be more ordinary. It took more than 150 commands in real terminals for us to be sure of ourselves.
 
 ### What `find` revealed (2 October 2026)
 
@@ -810,7 +810,7 @@ So the grading hands it a folder it has never seen, and watches. The parrot goes
 
 ### The slow messenger (23 December 2026)
 
-The bridge to schools, the one from June, was finally built. Opening it to Moodle meant touching the real database from Thierry's PC, while Thierry was away from home. The sentence of approval came from a phone. The session on the PC went quiet, then crashed twice. We thought nothing had run. Checking in read-only mode before running anything again, we found the script had done everything the first time: only the report had never arrived. The lesson: when a machine goes quiet, look at the real state before doing it again, never the other way round.
+The bridge to schools, the one from June, was finally built. Opening it to Moodle meant touching the real database from Thierry's PC, while Thierry was away from home. Thierry wrote the sentence of approval from a phone. The session on the PC went quiet, then crashed twice. We thought nothing had run. Checking in read-only mode before running anything again, we found the script had done everything the first time: only the report had never arrived. The lesson: when a machine goes quiet, look at the real state before doing it again, never the other way round.
 
 ### “Is this one for teachers?” (23 December 2026)
 
@@ -926,7 +926,7 @@ So we count them, without noting who or what. And as Thierry does not read error
 
 Thierry wanted a real machine to practise on. Before building, we asked a tough reviewer whether we should. The answer: start by showing students how to get their own.
 
-We did both, in that order. The guide is online. The trial stays in its corner: a real Debian booted inside a web page, with a site down because of a missing semicolon. We repaired it from the browser. It was a trial, not yet a promise.
+We did both, in that order. The guide first. The trial stayed in its corner: a real Debian booted inside a web page, with a site down because of a missing semicolon. We repaired it from the browser. It was a trial, not yet a promise.
 
 On Christmas afternoon, we turned it into three exercises. The longest part was not breaking the server, but writing what says "repaired". A check that looks for one precise command punishes whoever repairs it another way. Ours only looks at whether the site answers, the permissions are healthy, the old backups are still there. Before saying yes, Thierry asked for intrusion tests, run by AIs that make up their own attacks. They reached neither the account nor the tutor, but they found how to freeze the tab with a few characters. We fixed it, then, the next day, opened the door.
 
