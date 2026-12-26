@@ -135,6 +135,8 @@ export interface TerminalState {
   /** The name the learner's session shows instead of `user` (`commands/account.ts`); absent for a guest. */
   account?: string;
   hostname: string;
+  /** Set by `umask` (absent = 022, `commands/modeBits.ts`). */
+  umask?: number;
   envVars: Record<string, string>;
   /** Variables set without `export` (`X=5`, PowerShell's `$x = 5`): this shell sees them, not the programs it starts. */
   shellVars?: Record<string, string>;

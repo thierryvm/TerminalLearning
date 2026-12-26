@@ -185,6 +185,11 @@ function getHistory(state: TerminalState, args: string[]): OutputLine[] {
 /** New-Item's `-Force`, or a prefix of it (`-f` is enough: no other New-Item parameter starts with f). */
 const FORCE_PARAM = /^-f(o(r(ce?)?)?)?$/i;
 
+/** `Set-ExecutionPolicy` without `-Scope`, in a window that is not an administrator's. */
+const LOCAL_MACHINE_DENIED = [
+  "Set-ExecutionPolicy: Access to the path 'C:\\Program Files\\PowerShell\\7\\powershell.config.json' is denied.",
+  'To change the execution policy for the default (LocalMachine) scope, start PowerShell with the "Run as administrator" option. To change the execution policy for the current user, run "Set-ExecutionPolicy -Scope CurrentUser".',
+];
 const EXECUTION_POLICIES = ['Restricted', 'AllSigned', 'RemoteSigned', 'Unrestricted', 'Bypass', 'Undefined', 'Default'];
 
 /** A cmdlet's lines, failed when one of them is an error. */
@@ -703,6 +708,8 @@ export function handleWindows(
           newState,
         };
       }
+      // The whole PC belongs to the administrator, and a simulated window never is one.
+      if (/^localmachine$/i.test(scope)) return { lines: LOCAL_MACHINE_DENIED.map((text) => ({ text, type: 'error' })), newState, status: 1 };
       // Real PowerShell prints nothing on success; the info line says what changed.
       return {
         lines: [{ text: `Politique d'exécution définie sur ${policy} (portée ${scope}). Vérifiez avec Get-ExecutionPolicy.`, type: 'info' }],
@@ -739,7 +746,7 @@ export function handleWindows(
       if (!node) {
         return { lines: [{ text: `Get-Acl: Cannot find path '${deps.winPath(newState, target)}' because it does not exist.`, type: 'error' }], newState, status: 1 };
       }
-      return { lines: aclEntries(newState, node).map((e, i) => ({ text: i ? `      ${e}` : `${target}  ${e}`, type: 'output' })), newState };
+      return { lines: aclEntries(newState, node, deps.resolve(newState, target)).map((e, i) => ({ text: i ? `      ${e}` : `${target}  ${e}`, type: 'output' })), newState };
     }
 
     // ── Get-FileHash: the PowerShell sha256sum → psCrypto.ts ──────────────────
@@ -846,10 +853,12 @@ export function handleWindows(
 
     case 'takeown': {
       if (env !== 'windows') return null;
-      const fileArg = args.find((a) => !a.startsWith('/'));
+      const named = args.findIndex((a) => /^\/f$/i.test(a));
+      const fileArg = named < 0 ? undefined : args[named + 1];
+      if (named < 0 && args[0] && !args[0].startsWith('/')) return { lines: [{ text: `ERROR: Invalid argument/option - '${args[0]}'.\nType "TAKEOWN /?" for usage.`, type: 'error' }], newState, status: 1 };
       if (!fileArg) return { lines: [{ text: 'ERROR: Invalid syntax. Mandatory option /F missing.\nType "TAKEOWN /?" for usage.', type: 'error' }], newState, status: 1 };
       if (!nodeAt(newState.root, deps.resolve(newState, fileArg))) return { lines: [{ text: 'ERROR: The system cannot find the file specified.', type: 'error' }], newState, status: 1 };
-      return { lines: [{ text: `SUCCESS: The file (or folder): "${fileArg ?? '.'}" now owned by "${newState.user}".`, type: 'success' }], newState };
+      return { lines: [{ text: `SUCCESS: The file (or folder): "${fileArg}" now owned by "${newState.user}".`, type: 'success' }], newState };
     }
 
     // ── jobs equivalents ──────────────────────────────────────────────────────
