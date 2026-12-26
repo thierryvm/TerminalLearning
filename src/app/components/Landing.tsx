@@ -30,7 +30,10 @@ import { Badge } from './ui/badge';
 // instead of surfacing React Router's default error screen — see the
 // `UserMenu-<hash>.js` "Failed to fetch dynamically imported module" report.
 const UserMenu = lazyWithRetry(() => import('./auth/UserMenu').then((m) => ({ default: m.UserMenu })));
-const LoginModal = lazyWithRetry(() => import('./auth/LoginModal').then((m) => ({ default: m.LoginModal })));
+const loadLoginModal = () => import('./auth/LoginModal');
+const LoginModal = lazyWithRetry(() => loadLoginModal().then((m) => ({ default: m.LoginModal })));
+/** Fetched as soon as the visitor aims at the button. A failure is dealt with at the click. */
+const prepareLoginModal = () => { loadLoginModal().catch(() => {}); };
 const PWAInstallModal = lazyWithRetry(() => import('./PWAInstallModal').then((m) => ({ default: m.PWAInstallModal })));
 // The motion tour sits below the fold: its code and CSS load after the hero.
 const Showreel = lazyWithRetry(() => import('./landing/Showreel').then((m) => ({ default: m.Showreel })));
@@ -43,6 +46,7 @@ import { CLASS_GUIDE_LINK, CLASS_GUIDE_PATH } from '../i18n/classGuideLink';
 import { localizePath } from '../i18n/paths';
 import { localizeCareerPath } from '../i18n/careerPaths';
 import { useCareerPath } from '../lib/careerPathChoice';
+import { APP_COPY } from '../i18n/app';
 import { LANDING_COPY, getLandingContent, getCareerPaths } from '../i18n/landing';
 import { usePageSEO } from '../hooks/useLessonSEO';
 import { PAGE_SEO } from '../data/pageSeo';
@@ -97,6 +101,15 @@ export function EnglishLanding() {
 }
 
 /** Landing page — public entry point at "/" ("/en" in English) */
+/** Shown at once on a slow computer, where the sign-in window takes a moment to arrive. */
+function OpeningWindow({ label }: { label: string }) {
+  return (
+    <div role="status" aria-label={label} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+      <div className="w-8 h-8 border-2 border-emerald-500/30 border-t-emerald-400 rounded-full animate-spin" />
+    </div>
+  );
+}
+
 export function Landing({ locale = 'fr' }: { locale?: Locale }) {
   const t = LANDING_COPY[locale];
   const followedPath = useCareerPath();
@@ -177,7 +190,7 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
       {/* Mount LoginModal only after the user opens it — keeps the lazy
           chunk out of the landing critical path (THI-118). */}
       {loginOpen && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<OpeningWindow label={APP_COPY[locale].loading} />}>
           <LoginModal open={loginOpen} onClose={() => setLoginOpen(false)} />
         </Suspense>
       )}
@@ -235,6 +248,8 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
               variant="nav-link"
               size="link-inline"
               onClick={() => setLoginOpen(true)}
+              onPointerEnter={prepareLoginModal}
+              onFocus={prepareLoginModal}
               aria-label={t.nav.login}
               className="gap-1.5 text-sm font-mono font-normal min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 sm:h-auto"
             >

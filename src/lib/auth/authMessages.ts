@@ -7,14 +7,32 @@ type Messages = AuthCopy['errors'];
 const MAX_PASSWORD_BYTES = 72;
 
 export const emailSchema = z.string().email();
-const passwordSchema = z.string().min(8);
-const newPasswordSchema = passwordSchema.refine((p) => new TextEncoder().encode(p).length <= MAX_PASSWORD_BYTES);
 
-/** Null when the password can be sent. */
+/** Same number as Supabase → Authentication → Email → Minimum password length. */
+export const MIN_PASSWORD_LENGTH = 16;
+
+/** Long but guessed at once: `aaaa…`, `motdepassemotdepasse`, `1234567890123456`, `abcdefghijklmnop`. */
+function isTrivial(password: string): boolean {
+  const chars = [...password.toLowerCase()];
+  if (new Set(chars).size < 5) return true;
+  const half = Math.floor(chars.length / 2);
+  for (let period = 1; period <= Math.max(half, 10); period += 1) {
+    if (chars.every((char, i) => char === chars[i % period])) return true;
+  }
+  const steps = chars.slice(1).map((char, i) => (char.codePointAt(0) ?? 0) - (chars[i].codePointAt(0) ?? 0));
+  return steps.every((step) => step === steps[0]);
+}
+
+/**
+ * Null when the password can be sent. An account opened before the rule keeps
+ * its shorter password: the length is only asked of a new one.
+ */
 export function passwordProblem(password: string, t: Messages, isNew: boolean): string | null {
-  if (!passwordSchema.safeParse(password).success) return t.passwordTooShort;
-  if (isNew && !newPasswordSchema.safeParse(password).success) return t.passwordTooLong;
-  return null;
+  if (!password) return t.passwordMissing;
+  if (!isNew) return null;
+  if (password.length < MIN_PASSWORD_LENGTH) return t.passwordTooShort;
+  if (new TextEncoder().encode(password).length > MAX_PASSWORD_BYTES) return t.passwordTooLong;
+  return isTrivial(password) ? t.weakPassword : null;
 }
 
 /** Codes of the sign-in service that call for a different action from the visitor. */
