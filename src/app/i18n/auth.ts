@@ -17,6 +17,8 @@ export interface AuthCopy {
     noAccount: string;
     signIn: string;
     createAccount: string;
+    /** Under the sign-in form: creating an account accepts the terms. */
+    terms: { before: string; link: string; between: string; privacy: string; after: string };
     createTheAccount: string;
     back: string;
     redirecting: string;
@@ -134,6 +136,7 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       noAccount: 'Pas encore de compte ? ',
       signIn: 'Se connecter',
       createAccount: 'Créer un compte',
+      terms: { before: "Créer un compte, c'est accepter les ", link: "conditions d'utilisation", between: '. Tes données : ', privacy: 'politique de confidentialité', after: '.' },
       createTheAccount: 'Créer le compte',
       back: 'Retour',
       redirecting: 'Redirection…',
@@ -264,6 +267,7 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       noAccount: 'No account yet? ',
       signIn: 'Sign in',
       createAccount: 'Create an account',
+      terms: { before: 'By creating an account, you accept the ', link: 'terms of use', between: '. Your data: ', privacy: 'privacy policy', after: '.' },
       createTheAccount: 'Create account',
       back: 'Back',
       redirecting: 'Redirecting…',

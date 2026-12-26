@@ -6,7 +6,7 @@
  * says. The short labels that exist only here are in LABELS.
  */
 import { renderToStaticMarkup } from 'react-dom/server';
-import { BookOpen, ClipboardCheck, Compass, History, Lock, Milestone, School, ShieldCheck, SquareTerminal, Terminal, Users, type LucideIcon } from 'lucide-react';
+import { BookOpen, ClipboardCheck, Compass, History, Landmark, Lock, Milestone, School, ScrollText, ShieldCheck, SquareTerminal, Terminal, Users, type LucideIcon } from 'lucide-react';
 import { allCommands, type FlatCommand } from '../src/app/components/reference/CommandDetails';
 import { CAREER_PATHS, type CareerPath } from '../src/app/data/careerPaths';
 import { COMPETENCY_LEVELS } from '../src/app/data/competencies';
@@ -23,12 +23,14 @@ import { JOIN_COPY } from '../src/app/i18n/joinClass';
 import { LANDING_COPY } from '../src/app/i18n/landing';
 import { localizeLesson } from '../src/app/i18n/lessons';
 import { CLASS_GUIDE_COPY } from '../src/app/i18n/classGuide';
+import { LEGAL_NOTICE_COPY } from '../src/app/i18n/legalNotice';
 import type { Locale } from '../src/app/i18n/locale';
 import { NEXT_STEPS_COPY } from '../src/app/i18n/nextSteps';
 import { PRIVACY_COPY } from '../src/app/i18n/privacy';
 import { localizeFlatCommand } from '../src/app/i18n/reference';
 import { REELS_COPY } from '../src/app/i18n/reels';
 import { CHANGELOG_COPY, STORY_COPY } from '../src/app/i18n/story';
+import { TERMS_COPY } from '../src/app/i18n/terms';
 
 export interface OgCard {
   eyebrow: string;
@@ -89,6 +91,9 @@ const LABELS = {
     changelog: 'Projet open source',
     privacy: 'Tes données',
     privacyText: 'Ce que le site collecte, ce qu’il ne collecte pas, et tes droits.',
+    legal: 'Le site',
+    noticeText: 'Qui publie ce site, comment le joindre, et qui l’héberge.',
+    termsText: 'Les règles pour utiliser le site, en mots simples.',
     nextText: 'Ouvrir le vrai terminal de ton ordinateur, et tes cinq premières minutes sans risque.',
     guideText: 'Quoi faire, à quel moment et pourquoi, du premier cours à l’évaluation.',
     reels: 'Astuces de terminal',
@@ -118,6 +123,9 @@ const LABELS = {
     changelog: 'Open source project',
     privacy: 'Your data',
     privacyText: 'What the site collects, what it does not collect, and your rights.',
+    legal: 'The site',
+    noticeText: 'Who publishes this site, how to reach them, and who hosts it.',
+    termsText: 'The rules for using the site, in plain words.',
     nextText: 'Open the real terminal of your computer, and your first five risk-free minutes.',
     guideText: 'What to do, when and why, from the first lesson to the assessment.',
     reels: 'Terminal tips',
@@ -231,6 +239,12 @@ export const changelogCard = (locale: Locale) =>
 
 export const privacyCard = (locale: Locale) =>
   card(locale, Lock, EMERALD, { eyebrow: LABELS[locale].privacy, title: PRIVACY_COPY[locale].title, subtitle: LABELS[locale].privacyText });
+
+export const legalNoticeCard = (locale: Locale) =>
+  card(locale, Landmark, EMERALD, { eyebrow: LABELS[locale].legal, title: LEGAL_NOTICE_COPY[locale].title, subtitle: LABELS[locale].noticeText });
+
+export const termsCard = (locale: Locale) =>
+  card(locale, ScrollText, EMERALD, { eyebrow: LABELS[locale].legal, title: TERMS_COPY[locale].title, subtitle: LABELS[locale].termsText });
 
 export const nextStepsCard = (locale: Locale) =>
   card(locale, Milestone, EMERALD, { eyebrow: NEXT_STEPS_COPY[locale].eyebrow, title: NEXT_STEPS_COPY[locale].title, subtitle: LABELS[locale].nextText });
