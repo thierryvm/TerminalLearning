@@ -713,6 +713,18 @@ export interface Database {
         Args: Record<PropertyKey, never>;
         Returns: { day: string; completions: number }[];
       };
+      /** Counts a failure of Python or of the Linux machine. Open to anon, keeps no identity (migration 063). */
+      report_failure: {
+        Args: { p_system: string; p_kind: string; p_place: string; p_browser: string; p_os: string; p_detail?: string };
+        Returns: undefined;
+      };
+      /** The failures of the last 30 days. SECURITY DEFINER + super_admin gate (migration 063). */
+      admin_failures: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          day: string; system: string; kind: string; place: string; browser: string; os: string; detail: string; times: number;
+        }[];
+      };
     };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };

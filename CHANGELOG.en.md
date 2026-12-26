@@ -5,6 +5,16 @@
 
 ---
 
+## 🩹 26 December 2026 — Failures report themselves
+
+*Python · admin panel · privacy · French and English*
+
+**The challenge:** Python runs in each person's browser. When it did not load, the learner saw a message, and we saw nothing. Nobody writes to report a failure: they try again, or they leave.
+
+**The decision:** the page now counts these failures itself, for everyone, with or without an account. It notes the day, the page, the browser, the system and the type of error. Never who, nor what was typed. The admin panel shows them in plain words: what broke, whether it is serious, where, how many times.
+
+**The impact:** a button copies the technical details, ready to be used for the fix. The same log is ready for the Linux machine, to be connected next. The privacy page says what is counted. While trying it, we found a first defect: when the download of Python failed, the learner waited 90 seconds before knowing. They are now told at once.
+
 ## ↩️ 25 December 2026 — “Back” returns to the page before
 
 *Navigation · computer and phone · French and English*
