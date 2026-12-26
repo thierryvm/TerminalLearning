@@ -18,6 +18,54 @@
 - Le terminal suit : un dossier sans `x` refuse tout ce qu'il contient, `umask` existe, et un fichier Windows reçoit les droits donnés à son dossier. Résultats relevés dans un vrai bash et sur un vrai Windows 11.
 - Sous Windows, `icacls` se comporte comme le vrai : un dossier personnel est fermé aux autres comptes, `/grant` ajoute sans jamais enlever, `/deny` refuse. L'exercice de la clé SSH se termine par une réparation, plus par un simple constat.
 
+## 🎲 26 décembre 2026 — La panne change à chaque démarrage
+
+*La machine · français et anglais*
+
+**Le défi :** « ça doit se mériter », dit Thierry. Avec une seule version de chaque panne, la réponse d'un camarade suffisait.
+
+**La décision :** chaque panne a trois variantes de même difficulté, tirées au hasard. L'oubli change de ligne, le mauvais droit change de place, le gros fichier change de dossier. Recommencer en donne toujours une autre, et la solution affichée est la bonne.
+
+**L'impact :** la réponse d'un camarade ne marche plus à tous les coups : il faut chercher. La méthode, elle, reste la même.
+
+---
+
+## 🧭 26 décembre 2026 — La machine Linux se mérite
+
+*Parcours Admin système, la machine et deux leçons · français et anglais*
+
+**Le défi :** Thierry est arrivé devant un vrai terminal qui attendait, sans savoir quoi faire. Rien ne disait qu'il fallait d'abord suivre les leçons.
+
+**La décision :** le parcours Admin système dit maintenant quand aller réparer une vraie machine, avec un lien vers la bonne panne. Une panne s'ouvre quand ses leçons sont faites, ou tout de suite avec l'accès libre. Avant, la page montre les leçons qui manquent.
+
+**L'impact :** on arrive sur la panne en ayant déjà vu ce qu'elle demande. Deux gestes qui manquaient sont enseignés : `curl localhost` pour savoir si un site répond, et `nginx -t` pour tester un réglage avant de redémarrer.
+
+---
+
+## 📖 26 décembre 2026 — Les manuels arrivent dans la machine Linux
+
+*La machine · français et anglais*
+
+**Le défi :** un élève tape `man systemctl` dans la vraie machine, et elle répond qu'elle n'a pas de manuel. L'image de départ les avait retirés pour gagner de la place.
+
+**La décision :** la nouvelle image les remet. Ils s'ouvrent en français quand Debian les a traduits, comme `man ls` ou `man chmod`, et en anglais sinon.
+
+**L'impact :** on peut chercher l'option qui manque sans quitter le terminal, comme sur un vrai serveur. Le démarrage ne pèse que 1,3 Mo de plus : une page n'est téléchargée que si on l'ouvre.
+
+## 🧭 26 décembre 2026 — La machine Linux dans le menu, et toujours ouverte au retour
+
+*La machine · menu et tableau de bord · français et anglais*
+
+**Le défi :** la vraie machine Linux était en ligne, mais son seul lien se cachait en bas du parcours Admin système. Le premier à l'essayer sur son téléphone ne l'a pas trouvée. Et s'il partait lire une leçon, il devait tout redémarrer.
+
+**La décision :** « Machine Linux » entre dans le menu, sur ordinateur et sur téléphone. Le tableau de bord et le parcours Cybersécurité y mènent aussi. Une machine démarrée reste ouverte pendant qu'on lit une leçon : on la retrouve comme on l'a laissée. Elle se met en pause hors de vue, et le site prévient avant de l'effacer.
+
+**L'impact :** on peut lire, revenir et continuer sa réparation. Un accent choisi par un appui long sur le téléphone arrive maintenant dans la machine. Quand toute une classe télécharge la machine en même temps et atteint la limite, la page dit d'attendre dix minutes, au lieu d'accuser la connexion. Et si la machine tombe en panne, on le voit dans l'espace admin, sans savoir chez qui.
+
+**Corrigé le même jour :** avec une connexion lente, la page annonçait un téléchargement échoué alors qu'il avançait. Elle attend maintenant, reprend où il s'est coupé et le dit. Chaque panne nomme les leçons à lire avant, ouvertes en version Linux, et dit par où commencer. Un message d'alarme du noyau ne s'affiche plus au milieu de la ligne.
+
+---
+
 ## ⚖️ 26 décembre 2026 — Les règles du site, en mots simples
 
 *Pages légales · élèves, parents et écoles · français et anglais*
@@ -90,7 +138,7 @@
 
 **La décision :** la page compte maintenant ces pannes elle-même, pour tout le monde, avec ou sans compte. Elle note le jour, la page, le navigateur, le système et le type d'erreur. Jamais qui, ni ce qui a été tapé. L'espace admin les affiche en mots simples : ce qui a cassé, si c'est grave, où, combien de fois.
 
-**L'impact :** un bouton copie le détail technique, prêt à servir pour la correction. Le même journal est prêt pour la machine Linux, à relier ensuite. La page de confidentialité dit ce qui est compté. En l'essayant, on a trouvé un premier défaut : quand le téléchargement de Python échouait, l'élève attendait 90 secondes avant de le savoir. Il est prévenu tout de suite.
+**L'impact :** un bouton copie le détail technique, prêt à servir pour la correction. Le même journal suit aussi la machine Linux. La page de confidentialité dit ce qui est compté. En l'essayant, on a trouvé un premier défaut : quand le téléchargement de Python échouait, l'élève attendait 90 secondes avant de le savoir. Il est prévenu tout de suite.
 
 ## ↩️ 25 décembre 2026 — « Retour » ramène à la page d'avant
 
