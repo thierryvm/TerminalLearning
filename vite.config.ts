@@ -33,6 +33,10 @@ export default defineConfig({
     // Uses SENTRY_AUTH_TOKEN, SENTRY_ORG, SENTRY_PROJECT from env
     ...(process.env.SENTRY_AUTH_TOKEN ? [sentryVitePlugin({ telemetry: false })] : []),
   ],
+  // Dev server: without this, Vite also reads the page of the Linux machine, whose
+  // player.mjs only exists after its own build. The scan failed, dependencies were
+  // found one by one, and each one reloaded the page (and failed a browser test).
+  optimizeDeps: { entries: ['index.html'] },
   resolve: {
     alias: {
       // Alias @ to the src directory
