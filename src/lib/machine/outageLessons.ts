@@ -5,7 +5,12 @@
  */
 import type { OutageId } from './outages';
 
-interface LessonRef { moduleId: string; lessonId: string }
+interface LessonRef {
+  moduleId: string;
+  lessonId: string;
+  /** Written after the outage opened: whoever could already open it keeps it, and only gets the advice. */
+  addedLater?: true;
+}
 const lesson = (moduleId: string, lessonId: string): LessonRef => ({ moduleId, lessonId });
 
 export const OUTAGE_NAMES: Record<OutageId, { fr: string; en: string }> = {
@@ -16,16 +21,23 @@ export const OUTAGE_NAMES: Record<OutageId, { fr: string; en: string }> = {
 
 export const OUTAGE_LESSONS: Record<OutageId, LessonRef[]> = {
   config: [lesson('depannage', 'services'), lesson('administrer', 'editeur-nano')],
-  rights: [lesson('permissions', 'comprendre-permissions'), lesson('permissions', 'chmod'), lesson('permissions', 'droits-dossiers'), lesson('journaux', 'lire-un-journal')],
+  rights: [lesson('permissions', 'comprendre-permissions'), lesson('permissions', 'chmod'), { ...lesson('permissions', 'droits-dossiers'), addedLater: true }, lesson('journaux', 'lire-un-journal')],
   disk: [lesson('fichiers', 'espace-disque'), lesson('journaux', 'lire-un-journal'), lesson('depannage', 'services')],
 };
 
 const IDS = Object.keys(OUTAGE_LESSONS) as OutageId[];
 type IsEarned = (moduleId: string, lessonId: string) => boolean;
 
-/** The lessons still to do before an outage opens. Once done, a lesson counts for good. */
-export const missingLessons = (id: OutageId, isEarned: IsEarned) =>
-  OUTAGE_LESSONS[id].filter((l) => !isEarned(l.moduleId, l.lessonId));
+/**
+ * The lessons still to do before an outage opens. Once done, a lesson counts for good, and an
+ * outage opened once never closes: nothing records the opening, but having done all its first
+ * lessons proves it. A newcomer still meets the added lesson before: « Journaux », the last
+ * step, asks for the whole « Permissions » module.
+ */
+export const missingLessons = (id: OutageId, isEarned: IsEarned) => {
+  const missing = OUTAGE_LESSONS[id].filter((l) => !isEarned(l.moduleId, l.lessonId));
+  return missing.every((l) => l.addedLater) ? [] : missing;
+};
 
 /** The outages this lesson prepares, all their other lessons being done too. */
 export const outagesOpenedBy = (moduleId: string, lessonId: string, isEarned: IsEarned) =>

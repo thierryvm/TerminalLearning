@@ -62,6 +62,7 @@ export interface MachineCopy {
   read: string;
   missing: (n: number) => string;
   done: string;
+  advised: string;
   free: string;
   hold: string;
   linux: string;
@@ -125,6 +126,7 @@ const fr: MachineCopy = {
   read: 'À lire avant',
   missing: (n) => (n === 1 ? 'Encore une leçon avant d’ouvrir cette panne.' : `Encore ${n} leçons avant d’ouvrir cette panne.`),
   done: 'faite',
+  advised: '(conseillée)',
   free: 'Chaque panne s’ouvre quand tu as fait ses leçons : elles donnent tout ce qu’il faut pour réparer. Tu connais déjà les bases ? Tu peux tout débloquer, les modules aussi.',
   hold: 'Tout débloquer',
   linux: 'La machine est toujours un Linux. Ces leçons s’ouvrent donc en version Linux, et ton système revient quand tu les quittes.',
@@ -298,6 +300,7 @@ const en: MachineCopy = {
   read: 'Read this first',
   missing: (n) => (n === 1 ? 'One more lesson before this outage opens.' : `${n} more lessons before this outage opens.`),
   done: 'done',
+  advised: '(recommended)',
   free: 'Each outage opens once you have done its lessons: they give you all you need for the repair. Do you already know the basics? You can unlock everything, the modules too.',
   hold: 'Unlock everything',
   linux: 'The machine is always a Linux. So these lessons open in their Linux version, and your system comes back when you leave them.',
