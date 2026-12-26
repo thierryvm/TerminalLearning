@@ -299,7 +299,9 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
         const recovery = answer && now >= HELP_AFTER.hint ? recoveryFor(exercise, step, answer, selectedEnv, state) : null;
         setReached({ session, step, help: { tries, looks, recovery } });
         // Said after a real try only: someone looking around knows they moved.
-        if (recovery && kind === 'try') messages.push({ type: 'info', text: recovery === 'reset' ? t.startOver : t.goBack(recovery.cd) });
+        // A warning that says how to repair goes before « start over »: following it is enough.
+        const repairable = recovery === 'reset' && result.messages.length > 0;
+        if (recovery && kind === 'try' && !repairable) messages.push({ type: 'info', text: recovery === 'reset' ? t.startOver : t.goBack(recovery.cd) });
       }
       if (!result.completed) return messages;
       setStartedOver(false);

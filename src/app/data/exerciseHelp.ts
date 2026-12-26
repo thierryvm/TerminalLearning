@@ -13,6 +13,7 @@
  */
 import type { EnvId } from './curriculum';
 import type { OutputLine, TerminalState } from './commands/types';
+import { isOffline } from './commands/activity';
 import { psCmdlet } from './commands/psAliases';
 import { ELSEWHERE } from './elsewhere';
 import { processCommand } from './terminalEngine';
@@ -46,6 +47,11 @@ const NOT_A_TRY = /^(?:help|man|get-help|clear|cls|clear-host|history|get-histor
 const LOOKING = new Set([
   'cd', 'ls', 'dir', 'pwd', 'cat', 'less', 'more', 'head', 'tail', 'tree', 'file', 'stat', 'whoami', 'which',
   'set-location', 'get-childitem', 'get-location', 'get-content', 'get-command',
+]);
+
+/** Checking that the network is really cut: the error is the good news. */
+const NETWORK_TESTS = new Set([
+  'ping', 'curl', 'wget', 'dig', 'nslookup', 'host', 'traceroute', 'test-connection', 'invoke-webrequest', 'resolve-dnsname', 'get-nettcpconnection',
 ]);
 
 /** What a command leaves behind without touching the machine. */
@@ -85,6 +91,7 @@ export function attemptKind({ command, answer, env, prevState, state, lines }: A
 
   const looksOnly = ran.every((p) => LOOKING.has(p));
   if (looksOnly && !usesAnswer) return 'look';
+  if (isOffline(state) && !usesAnswer && ran.every((p) => NETWORK_TESTS.has(p.toLowerCase()))) return 'look';
   if (lines.some((l) => l.type === 'error')) return ran.every((p) => ELSEWHERE.has(p.toLowerCase())) ? 'look' : 'try';
   if (!usesAnswer) return 'look';
   return answer && answerWrites(answer, env, prevState) ? 'look' : 'try';
