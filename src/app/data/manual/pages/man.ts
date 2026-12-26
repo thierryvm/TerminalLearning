@@ -79,7 +79,7 @@ export default {
       title: ['EN FRANÇAIS OU EN ANGLAIS', 'IN ENGLISH OR IN ANOTHER LANGUAGE'],
       text: [
         ['Ici, le manuel est écrit pour vous en français. Sur une vraie machine Ubuntu ou Debian, il est en anglais tant que les traductions ne sont pas installées : `sudo apt install manpages-fr`. Il s\'ouvre ensuite en français si votre système est en français, ou avec `man -L fr ls`.', 'On a real Ubuntu or Debian machine, manuals are in English until you install translations: `manpages-fr` for French, `manpages-de` for German. They then open in the language of your system, or in the one you ask for: `man -L fr ls`.'],
-        ['Toutes les pages ne sont pas traduites : ls, cp ou grep le sont, mais touch, git, curl et vim s\'ouvrent en anglais. C\'est normal. Pour vous y habituer, essayez ici `man -L en ls` : le nom des options ne change pas.', 'Not every page is translated: ls, cp or grep are in French, but touch, git, curl and vim open in English. This is normal, and the names of the options never change.'],
+        ['Toutes les pages ne sont pas traduites : ls, cp ou grep le sont, mais touch, less, git et curl s\'ouvrent en anglais. C\'est normal. Pour vous y habituer, essayez ici `man -L en ls` : le nom des options ne change pas.', 'Not every page is translated: ls, cp or grep are in French, but touch, less, git and curl open in English. This is normal, and the names of the options never change.'],
       ],
     },
     {

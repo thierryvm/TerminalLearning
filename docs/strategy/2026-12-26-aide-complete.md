@@ -15,7 +15,7 @@ Unix : ls, cat, cd, cp, mv, rm, mkdir, touch, grep, pwd, echo, man, nano, vim. P
 
 ## Le manuel français
 
-Thierry, 26 décembre : rester proche du terrain. Vérifié sur Ubuntu 24.04 avec man-db 2.12.0 et `manpages-fr` 4.21.0-2 : ls, cp, grep, tar et bash sont traduits ; touch, man, less, git, curl et vim ne sont pas dans ce paquet. `man -L fr ls` marche même sans réglage du système en français. La page de `man` le dit, `man -L` choisit la langue ici aussi, et le paquet s'installe dans le terminal.
+Thierry, 26 décembre : rester proche du terrain. Vérifié sur Ubuntu 24.04 avec man-db 2.12.0 et `manpages-fr` 4.21.0-2 : ls, cp, grep, tar et bash sont traduits ; touch, less, git et curl ne le sont pas ; vim et man apportent eux-mêmes leur page française. `man -L fr ls` marche même sans réglage du système en français. La page de `man` le dit, `man -L` choisit la langue ici aussi, et le paquet s'installe dans le terminal.
 
 Écart voulu : ici, `man touch` s'ouvre en français, même sans le paquet.
 
