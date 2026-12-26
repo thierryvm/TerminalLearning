@@ -11,6 +11,7 @@ import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { AuthPage } from './AuthPage';
 import { FIELD_CLASS, SUBMIT_CLASS, TEXT_LINK_CLASS } from './fieldStyles';
+import { SuggestedPassword } from './SuggestedPassword';
 
 /** Past this, a page left open gives up: someone else may be using the computer. */
 const PAGE_MS = 15 * 60 * 1000;
@@ -62,6 +63,11 @@ export function NewPassword({ link, opened, signedInAs, onDone, onRefused, onLea
     field.current?.focus();
   };
 
+  const fillPassword = (suggested: string) => {
+    setPassword(suggested);
+    setError(null);
+  };
+
   const giveUp = () => {
     dropEmailLink();
     if (user) onLeave();
@@ -104,7 +110,7 @@ export function NewPassword({ link, opened, signedInAs, onDone, onRefused, onLea
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!supabase || saving) return;
-    const problem = passwordProblem(password, errors, true);
+    const problem = passwordProblem(password, errors, true, user?.email);
     if (problem) {
       refuse(problem);
       return;
@@ -122,6 +128,12 @@ export function NewPassword({ link, opened, signedInAs, onDone, onRefused, onLea
     const here = await whoIsHere();
     if (here !== account.id) {
       onRefused(here);
+      return;
+    }
+    // The address is only known now: the password must not be made of it.
+    const tooClose = passwordProblem(password, errors, true, account.email);
+    if (tooClose && hasPassword(account)) {
+      refuse(tooClose);
       return;
     }
     if (!hasPassword(account)) {
@@ -221,6 +233,7 @@ export function NewPassword({ link, opened, signedInAs, onDone, onRefused, onLea
           <p id="new-password-rule" className="text-xs text-[var(--github-text-secondary)]">
             {t.rule}
           </p>
+          <SuggestedPassword value={password} onSuggest={fillPassword} disabled={saving} />
         </div>
         {error && (
           <p id="new-password-error" role="alert" className="text-[var(--github-red)] text-xs font-mono">

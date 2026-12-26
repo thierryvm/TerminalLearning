@@ -51,6 +51,28 @@
 
 **Fixed the same day:** on a slow connection, the page announced a failed download while it was still moving. It now waits, carries on from where it stopped and says so. Each outage names the lessons to read first, opened in their Linux version, and says where to start. An alarm message from the kernel no longer shows up in the middle of the line.
 
+---
+
+## 🎲 26 December 2026 — "Suggest a password"
+
+*Accounts · when signing up and when changing a password*
+
+**The challenge:** sixteen characters is solid, but you still need an idea. Many people end up reusing a password that already serves elsewhere.
+
+**The decision:** a button draws five random words, puts them in the box and shows them in full, to copy or write down. The draw happens in the browser: nothing is sent or kept.
+
+**The impact:** a unique password in one click, easier to copy out than a string of signs.
+
+## 🔑 26 December 2026 — Signing up without losing your temper
+
+*Accounts · computer and phone · French and English*
+
+**The challenge:** we created an account live, with a real email. The birth date opened on a 2026 calendar, to be wound back month by month. The site asked for 8 characters, then refused the password without saying it needed 16. And selecting that password with the mouse closed the window.
+
+**The decision:** the date is typed in three boxes, day, month, year. The password rule is shown before you type: 16 characters, with or without symbols, and a tip, four random words. Obvious sequences are refused, even long ones. The window no longer closes by accident, and a sign shows that it is on its way when the computer is slow.
+
+**The impact:** the email that confirms a new password arrives in French then in English. It says what to do if it was not you.
+
 ## 🪜 26 December 2026 — Lower steps, and an /etc that exists
 
 *Lessons and terminal · following the full audit*
