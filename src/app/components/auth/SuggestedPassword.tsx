@@ -15,6 +15,8 @@ interface SuggestedPasswordProps {
   value: string;
   /** Fills the password field. */
   onSuggest: (password: string) => void;
+  /** The eye of the field is open: the words may be read. */
+  visible: boolean;
   disabled?: boolean;
 }
 
@@ -22,11 +24,10 @@ interface SuggestedPasswordProps {
  * For whoever has no idea for a password: a few random words, put in the field
  * and shown in full so that they can be copied or written down.
  */
-export function SuggestedPassword({ value, onSuggest, disabled }: SuggestedPasswordProps) {
+export function SuggestedPassword({ value, onSuggest, visible, disabled }: SuggestedPasswordProps) {
   const locale = useLocale();
   const { suggest: t } = AUTH_COPY[locale];
   const [suggested, setSuggested] = useState<string | null>(null);
-  const [visible, setVisible] = useState(true);
   /** `count` makes the same news twice in a row two announcements. */
   const [news, setNews] = useState<{ kind: News; count: number }>({ kind: 'none', count: 0 });
   const current = useRef<string | null>(null);
@@ -44,7 +45,6 @@ export function SuggestedPassword({ value, onSuggest, disabled }: SuggestedPassw
     const password = suggestPassword(locale);
     current.current = password;
     setSuggested(password);
-    setVisible(true);
     tell(filled ? 'replaced' : 'filled');
     onSuggest(password);
   };
@@ -81,14 +81,9 @@ export function SuggestedPassword({ value, onSuggest, disabled }: SuggestedPassw
           {filled ? t.another : t.ask}
         </Button>
         {filled && (
-          <>
-            <Button type="button" variant="link" size="link-inline" onClick={() => void copy(suggested)} aria-label={copied ? undefined : t.copyLabel} className={ACTION_CLASS}>
-              {copied ? t.copied : t.copy}
-            </Button>
-            <Button type="button" variant="link" size="link-inline" onClick={() => setVisible((v) => !v)} className={ACTION_CLASS}>
-              {visible ? t.hide : t.show}
-            </Button>
-          </>
+          <Button type="button" variant="link" size="link-inline" onClick={() => void copy(suggested)} aria-label={copied ? undefined : t.copyLabel} className={ACTION_CLASS}>
+            {copied ? t.copied : t.copy}
+          </Button>
         )}
       </div>
       <p role="status" className={said && news.kind === 'refused' ? 'font-mono text-xs text-[var(--github-red)]' : 'sr-only'}>

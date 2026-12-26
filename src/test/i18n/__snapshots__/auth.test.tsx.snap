@@ -89,7 +89,7 @@ exports[`sign-in and help: every text has its English > leaves every French word
     "password": {
       "account": "Compte :",
       "continue": "Continuer",
-      "hide": "Masquer",
+      "hide": "Cacher le mot de passe",
       "none": "Ce compte n’a pas de mot de passe, et celui que tu viens d’écrire n’est pas gardé : on y entre avec GitHub ou Google. La prochaine fois, utilise ce bouton.",
       "noneTitle": "Te voilà de retour",
       "notMine": "Ce n’est pas mon compte : me déconnecter",
@@ -105,7 +105,7 @@ exports[`sign-in and help: every text has its English > leaves every French word
       "replaces": [Function],
       "rule": "Au moins 16 caractères, avec ou sans symboles. Le plus simple à retenir : plusieurs mots au hasard, que tu n’utilises nulle part ailleurs.",
       "savedElsewhere": "Tes autres appareils ont été déconnectés.",
-      "show": "Afficher",
+      "show": "Voir le mot de passe",
       "signup": {
         "button": "Confirmer mon adresse",
         "intro": "Écris ton mot de passe, et ton compte Terminal Learning est ouvert. Tu ne le connais pas ? Choisis-en un autre : l’ancien ne marchera plus.",
@@ -133,12 +133,10 @@ exports[`sign-in and help: every text has its English > leaves every French word
       "copied": "Copié",
       "copy": "Copier",
       "copyLabel": "Copier le mot de passe",
-      "copyRefused": "Ton navigateur refuse la copie. Sélectionne les mots, puis copie-les.",
-      "filled": "Un mot de passe est proposé. Il est dans la case, et écrit juste en dessous.",
-      "hide": "Cacher les mots",
+      "copyRefused": "Ton navigateur refuse la copie. Si les mots sont cachés, montre-les avec l'œil, puis sélectionne-les et copie-les.",
+      "filled": "Un mot de passe est proposé. Il est dans la case. Le bouton de l'œil montre ou cache les mots.",
       "keep": "Il est déjà dans la case. Avant de continuer, note-le sans accents et avec ses tirets, ou garde-le dans un gestionnaire de mots de passe. Sur un ordinateur partagé, ne le copie pas : note-le.",
-      "replaced": "Un autre mot de passe a pris la place du précédent, dans la case et en dessous.",
-      "show": "Revoir les mots",
+      "replaced": "Un autre mot de passe a pris la place du précédent dans la case.",
     },
   },
   "support": {

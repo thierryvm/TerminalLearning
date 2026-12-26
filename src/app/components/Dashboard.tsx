@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router';
 import {
-  CheckCircle2, ChevronRight, LayoutDashboard, BookOpen, Lock, Footprints, LockOpen, Route,
+  CheckCircle2, ChevronRight, LayoutDashboard, BookOpen, Lock, Footprints, LockOpen, Route, Server,
 } from 'lucide-react';
 import { curriculumOutline as curriculum } from '../data/curriculumOutline';
 import { useProgress } from '../context/ProgressContext';
@@ -20,9 +20,11 @@ import { ModuleRestart } from './dashboard/ModuleRestart';
 import { RestartCard } from './dashboard/RestartCard';
 import { CareerPathDashboardCard } from './paths/CareerPathDashboardCard';
 import { useUserRole } from '@/lib/hooks/useUserRole';
+import { MACHINE_READY } from '@/lib/machine/ready';
 import { appSeo } from '../data/pageSeo';
 import { useLocale } from '../i18n/locale';
 import { LOCKED_MODULE_COPY, modulesBefore } from '../i18n/lockedModules';
+import { PATHS_COPY } from '../i18n/careerPaths';
 import { NEXT_STEPS_COPY } from '../i18n/nextSteps';
 import { localizePath } from '../i18n/paths';
 import { APP_COPY } from '../i18n/app';
@@ -72,7 +74,10 @@ export function Dashboard() {
   const lockedCopy = LOCKED_MODULE_COPY[locale];
   // The modules under the name the reader sees: a locked module lists them.
   const named = curriculum.map((m) => ({ id: m.id, prerequisites: m.prerequisites, title: moduleTitle(m, locale) }));
-  const nextSteps = NEXT_STEPS_COPY[locale].dashboardLink;
+  const bridges = [
+    ...(MACHINE_READY ? [{ path: '/app/machine', icon: Server, title: PATHS_COPY[locale].machine, body: PATHS_COPY[locale].machineNote }] : []),
+    { path: '/et-apres', icon: Footprints, ...NEXT_STEPS_COPY[locale].dashboardLink },
+  ];
   const { totalCompleted, getModuleProgress, isLessonCompleted, isModuleUnlocked, unlockTree, resetProgress, resetModule } = useProgress();
   const isModuleEarned = (id: string) => unlockTree.find((u) => u.moduleId === id)?.earned ?? false;
   // THI-275 Stage B2 — forward the authenticated user's RBAC role so the
@@ -304,18 +309,23 @@ export function Dashboard() {
 
       <RestartCard totalCompleted={totalCompleted} onRestart={() => { forgetAllLessonWork(); resetProgress(); }} />
 
-      {/* What next: the bridge to the real terminal (/et-apres). */}
-      <Link
-        to={localizePath('/et-apres', locale)}
-        className="group mt-8 flex items-center gap-3 tl-card tl-card-link rounded-xl p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
-      >
-        <Footprints size={18} className="text-emerald-400 shrink-0" aria-hidden="true" />
-        <span className="flex-1 min-w-0">
-          <span className="block text-sm font-medium text-[var(--github-text-primary)]">{nextSteps.title}</span>
-          <span className="block text-xs text-[var(--github-text-secondary)]">{nextSteps.body}</span>
-        </span>
-        <ChevronRight size={16} className="text-[var(--github-text-secondary)] shrink-0 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
-      </Link>
+      {/* Practice on a real Linux, then the bridge to one's own terminal (/et-apres). */}
+      <div className="mt-8 space-y-3">
+        {bridges.map(({ path, icon: Icon, title, body }) => (
+          <Link
+            key={path}
+            to={localizePath(path, locale)}
+            className="group flex items-center gap-3 tl-card tl-card-link rounded-xl p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+          >
+            <Icon size={18} className="text-emerald-400 shrink-0" aria-hidden="true" />
+            <span className="flex-1 min-w-0">
+              <span className="block text-sm font-medium text-[var(--github-text-primary)]">{title}</span>
+              <span className="block text-xs text-[var(--github-text-secondary)]">{body}</span>
+            </span>
+            <ChevronRight size={16} className="text-[var(--github-text-secondary)] shrink-0 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+          </Link>
+        ))}
+      </div>
 
       {/* Recent lessons */}
       {totalCompleted > 0 && (

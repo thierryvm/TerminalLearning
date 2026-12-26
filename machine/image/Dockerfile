@@ -2,7 +2,11 @@
 # kind v86 emulates. Built by machine/build.sh, see machine/README.md.
 FROM i386/debian:bookworm-slim@sha256:87fa5756330f51ed9521e8016d565d35c46ed4c492985f2d76d38ffe490da7c5
 
-RUN apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends \
+# The slim image comes without its manuals, and refuses those of the packages to come.
+RUN sed -i '\#^path-exclude /usr/share/man/#d' /etc/dpkg/dpkg.cfg.d/docker \
+ && apt-get update -q && export DEBIAN_FRONTEND=noninteractive \
+ && apt-get install -y -q --no-install-recommends --reinstall $(dpkg-query -W -f '${Package}\n') \
+ && apt-get install -y -q --no-install-recommends manpages manpages-fr \
       linux-image-686 systemd-sysv dbus initramfs-tools iproute2 procps sudo nano vim-tiny less curl man-db nginx-light \
  && rm -rf /var/lib/apt/lists/*
 
@@ -10,6 +14,9 @@ RUN apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -y -q --
 RUN useradd -m -s /bin/bash eleve && passwd -d eleve && passwd -d root \
  && usermod -aG sudo,adm,systemd-journal eleve \
  && echo 'eleve ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/eleve
+
+# Manuals in French where Debian has them, in English for the others. The page takes the French ones away in English.
+RUN echo 'MANOPT="-L fr"' >> /etc/environment
 
 # The lessons teach vim; the small one starts in the old vi mode.
 RUN ln -s vim.tiny /usr/bin/vim && printf 'set nocompatible backspace=indent,eol,start ruler\n' > /etc/vim/vimrc.tiny

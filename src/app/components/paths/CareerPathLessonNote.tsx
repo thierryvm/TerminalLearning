@@ -1,7 +1,9 @@
 import { Link } from 'react-router';
-import { ArrowRight, Compass, Lock } from 'lucide-react';
+import { ArrowRight, Compass, Lock, Server } from 'lucide-react';
 import { COMPETENCY_LEVELS } from '../../data/competencies';
 import { curriculumOutline as curriculum } from '../../data/curriculumOutline';
+import { OUTAGE_NAMES, outagesAfter, outagesOpenedBy } from '@/lib/machine/outageLessons';
+import { MACHINE_READY } from '@/lib/machine/ready';
 import { levelsPassed } from '../../data/exams/examIndex';
 import { usePassedExams } from '../../lib/examResults';
 import { useProgress } from '../../context/ProgressContext';
@@ -26,7 +28,7 @@ export function CareerPathLessonNote({ moduleId, lessonId }: { moduleId: string;
   const t = APP_COPY[locale].lesson;
   const to = useLocalizePath();
   const path = followed && localizeCareerPath(followed, locale);
-  const { isLessonCompleted, isModuleUnlocked } = useProgress();
+  const { isLessonCompleted, isLessonEarned, isModuleUnlocked } = useProgress();
   const { passed } = usePassedExams();
   if (!path) return null;
   const stepIndex = path.steps.findIndex((s) => s.moduleId === moduleId);
@@ -37,6 +39,10 @@ export function CareerPathLessonNote({ moduleId, lessonId }: { moduleId: string;
   const next = nextKeyLesson(path, isLessonCompleted, { moduleId, lessonId });
   const nextMod = next && curriculum.find((m) => m.id === next.moduleId);
   const nextLesson = nextMod?.lessons.find((l) => l.id === next?.lessonId);
+
+  // Only in a path that teaches them all: the others have no use for a server.
+  const outages = MACHINE_READY && path.steps.some((s) => outagesAfter(path.steps, s.moduleId).length > 0)
+    ? outagesOpenedBy(moduleId, lessonId, isLessonEarned) : [];
 
   return (
     <aside
@@ -59,6 +65,13 @@ export function CareerPathLessonNote({ moduleId, lessonId }: { moduleId: string;
         <Lock size={12} className="shrink-0 mt-0.5" aria-hidden="true" />
         <span>{t.pathNotValidated(levelsPassed(path.slug, passed), COMPETENCY_LEVELS.length)}</span>
       </p>
+      {outages.map((id) => (
+        <Link key={id} to={to(`/app/machine#panne-${id}`)} className={`${linkClass} ml-6`}>
+          <Server size={14} className="shrink-0" aria-hidden="true" />
+          <span>{t.repair} {OUTAGE_NAMES[id][locale]}</span>
+          <ArrowRight size={12} className="shrink-0" aria-hidden="true" />
+        </Link>
+      ))}
       {nextMod && nextLesson && (
         <Link to={to(`/app/learn/${nextMod.id}/${nextLesson.id}`)} className={`${linkClass} ml-6`}>
           <span>
