@@ -5,6 +5,18 @@
 
 ---
 
+## 🔐 26 December 2026 — The tutor's key is typed without the machine
+
+*The machine and the AI tutor · French and English*
+
+**The challenge:** the Linux machine stays open while you read a lesson. If its screen ever gave in to an attack, it could take the keyboard for a few seconds. Nobody has managed it, but an access key deserves better than “nobody has managed it”.
+
+**The decision:** while the machine runs, the tutor's key and its passphrase cannot be typed. The site says why and offers to close the machine.
+
+**The impact:** your key and your machine are never open at the same time. Nothing closes without you. The password of the account was already typed on a page where the machine is closed.
+
+---
+
 ## 🎲 26 December 2026 — The outage changes at each start
 
 *The machine · French and English*

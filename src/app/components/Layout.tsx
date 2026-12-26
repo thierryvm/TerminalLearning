@@ -13,6 +13,7 @@ import { ENV_GLOW } from './landing/envGlow';
 import { useMenuNews } from '../../lib/hooks/useMenuNews';
 import { useRoomAboveKeyboard } from '../hooks/useRoomAboveKeyboard';
 import { PageLoader } from './PageLoader';
+import { MachineRunContext, type MachineRun } from './machine/machineRun';
 import type { LayoutChrome } from './layoutChrome';
 
 const MachineHost = lazyWithRetry(() => import('./machine/MachineHost').then(({ MachineHost }) => ({ default: MachineHost })));
@@ -30,6 +31,14 @@ export function Layout() {
   const [machineSeen, setMachineSeen] = useState(onMachine);
   if (onMachine && !machineSeen) setMachineSeen(true);
   const [machineRunning, setMachineRunning] = useState(false);
+  const machine = useMemo<MachineRun>(() => ({
+    running: machineRunning,
+    // Its frame leaves the page in the same render: see CloseMachineFirst.
+    close: () => {
+      setMachineSeen(false);
+      setMachineRunning(false);
+    },
+  }), [machineRunning]);
   useRoomAboveKeyboard();
   useLessonWorkOwner();
   const { selectedEnv, lendEnvironment } = useEnvironment();
@@ -83,7 +92,9 @@ export function Layout() {
             in the scrolling main, not in the page, or it stretches the page itself and a white
             band shows below the app (seen on the exam page, 20/12/2026). */}
         <main ref={main} id="contenu" tabIndex={-1} className="relative flex-1 overflow-y-auto min-h-0 focus:outline-none">
-          <Outlet context={chrome} />
+          <MachineRunContext value={machine}>
+            <Outlet context={chrome} />
+          </MachineRunContext>
           {machineSeen && (
             <Suspense fallback={onMachine ? <PageLoader /> : null}>
               <MachineHost visible={onMachine} onRun={setMachineRunning} />
