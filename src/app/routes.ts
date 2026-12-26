@@ -85,6 +85,9 @@ const ExamPage = lazyWithRetry(() =>
 const CareerPathPage = lazyWithRetry(() =>
   import('./components/paths/CareerPathPage').then(({ CareerPathPage }) => ({ default: CareerPathPage }))
 );
+const MachinePage = lazyWithRetry(() =>
+  import('./components/machine/MachinePage').then(({ MachinePage }) => ({ default: MachinePage }))
+);
 const NextSteps = lazyWithRetry(() =>
   import('./components/NextSteps').then(({ NextSteps }) => ({ default: NextSteps }))
 );
@@ -166,6 +169,7 @@ export const router = createBrowserRouter([
               { path: 'admin/signalements', Component: AdminTicketsPage },
               { path: 'institution', Component: InstitutionAdminPanel },
               { path: 'join', Component: JoinClass },
+              { path: 'machine', Component: MachinePage },
               { path: 'lti', Component: LtiLinkPage },
               { path: 'support', Component: MySupportTickets },
               { path: 'teacher', Component: TeacherDashboard },
@@ -195,6 +199,7 @@ export const router = createBrowserRouter([
           { path: 'teacher', Component: TeacherDashboard },
           { path: 'teacher/classes/:classId', Component: TeacherClassPage },
           { path: 'join', Component: JoinClass },
+          { path: 'machine', Component: MachinePage },
           { path: 'lti', Component: LtiLinkPage },
           { path: 'support', Component: MySupportTickets },
         ],

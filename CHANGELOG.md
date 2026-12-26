@@ -5,6 +5,28 @@
 
 ---
 
+## 🔧 25 décembre 2026 — Trois pannes à réparer sur un vrai Linux
+
+*La machine · administration système · français et anglais*
+
+**Le défi :** réparer un serveur ne s'apprend pas sur un terminal simulé. L'essai du matin avait montré qu'un vrai Debian pouvait démarrer dans une page web. Restait à en faire un exercice honnête.
+
+**La décision :** une page, `/app/machine`, et trois pannes : un site qui ne démarre plus, un accès refusé à tout le monde, une sauvegarde qui échoue. La machine est enfermée dans la page, sans accès au site ni à Internet. Le contrôle regarde l'état du serveur, jamais les commandes tapées, et refuse les fausses bonnes idées comme `chmod 777`. L'exercice ne donne aucune attestation.
+
+**Avant d'ouvrir :** des IA ont joué les attaquants, depuis la machine puis depuis son cadre. Le compte, la progression et le tuteur sont restés hors d'atteinte. Une suite de caractères pouvait figer l'onglet : c'est corrigé. L'émulateur a ensuite été isolé dans un coin sans page, d'où il ne joint que ce site : même piraté, il ne révélerait pas l'adresse IP de l'élève. Les téléchargements de l'image sont limités par adresse.
+
+**L'impact :** un élève du parcours Admin système répare un vrai serveur depuis son navigateur, sans compte ni installation.
+
+## 🧰 25 décembre 2026 — Ton propre Linux, à casser sans risque
+
+*Et après · administration système · français et anglais*
+
+**Le défi :** le simulateur apprend les commandes, mais un métier s'apprend aussi sur une vraie machine, avec de vraies pannes.
+
+**La décision :** la page « Et après » explique comment créer une machine virtuelle gratuite, avec les mêmes commandes sous Windows, macOS et Linux, puis provoquer une première panne et la réparer. SadServers, qui propose de vrais serveurs à dépanner, rejoint les ressources conseillées.
+
+**L'impact :** un élève peut tout casser sans toucher à son ordinateur. Et un essai a fait démarrer un vrai Debian dans une page web : c'est devenu l'exercice ci-dessus.
+
 ## 🔑 25 décembre 2026 — Mot de passe oublié
 
 *Comptes · sécurité · français et anglais*

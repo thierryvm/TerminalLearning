@@ -26,7 +26,7 @@ Simuler `nmap`, `wireshark` ou un vrai réseau donnerait un résultat faux ou un
 | Scripts bash (et un sous-ensemble PowerShell) | Vrai réseau entre plusieurs machines |
 | Éditeurs `nano` et `vim` (survie) | OSINT sur de vraies personnes (RGPD) |
 | Enquêtes sur des journaux fictifs | Exploitation de failles |
-| `apt`, `systemctl`, `journalctl`, si leur sortie est capturée sur le vrai Ubuntu de WSL | Paquets réellement installés, services qui tournent vraiment |
+| `apt`, `systemctl`, `journalctl`, si leur sortie est capturée sur le vrai Ubuntu de WSL | Paquets réellement installés, services qui tournent vraiment (sauf dans [la machine](2026-12-25-machine-linux.md), avenant du 25 décembre 2026) |
 
 **Sources de vérité pour les sorties attendues :**
 
