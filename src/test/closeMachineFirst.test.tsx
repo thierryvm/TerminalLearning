@@ -76,7 +76,7 @@ describe('a secret and the Linux machine', () => {
     // Outside the layout, where the machine is closed, or a terminal that is a simulation.
     const without = ['auth/LoginModal.tsx', 'auth/NewPassword.tsx', 'TerminalEmulator.tsx'];
     const files = import.meta.glob<string>('../app/components/**/*.tsx', { query: '?raw', import: 'default', eager: true });
-    const holders = Object.entries(files).filter(([path, code]) => /[^`]type=("password"|\{[^}]*['"]password['"])/.test(code) && !without.some((w) => path.endsWith(`/${w}`)));
+    const holders = Object.entries(files).filter(([path, code]) => /[^`]type=(["']password["']|\{[^}]*['"`]password['"`])/.test(code) && !without.some((w) => path.endsWith(`/${w}`)));
     expect(holders.length).toBeGreaterThanOrEqual(3);
     for (const [path, code] of holders) expect(code, path).toMatch(/running \? <CloseMachineFirst|if \(running\) return .*CloseMachineFirst/);
   });
