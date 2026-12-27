@@ -138,9 +138,10 @@ export const validateGrep: ValidateFn = (cmd, env) => {
 
 export const validateWc: ValidateFn = (cmd, env) => {
     const c = plainPaths(cmd.trim().toLowerCase());
-    if (env === 'windows') return /^\((get-content|gc|cat|type)\s+(-path\s+)?documents\/rapport\.md\)\.(count|length)$/.test(c) || c === 'wc -l documents/rapport.md';
     // `-L` is another option: the length of the longest line.
-    return c === 'wc -l documents/rapport.md' && !/\s-L\s/.test(cmd);
+    if (/\s-L\s/.test(cmd)) return false;
+    if (env === 'windows') return /^\((get-content|gc|cat|type)\s+(-path\s+)?documents\/rapport\.md\)\.(count|length)$/.test(c) || c === 'wc -l documents/rapport.md';
+    return c === 'wc -l documents/rapport.md';
   };
 
 export const validateComprendrePermissions: ValidateFn = (cmd, env) => {
@@ -237,9 +238,11 @@ export const validateRedirectionSortie: ValidateFn = (cmd, env) => {
 
 export const validatePipes: ValidateFn = (cmd, env) => {
     const c = cmd.trim().toLowerCase();
+    // `wc -L` measures the longest line, it does not count them.
+    if (/\s-L\s*$/.test(cmd)) return false;
     if (env === 'windows') return /^(get-childitem|gci|dir|ls)\s*\|\s*(measure-object|measure)(\s*\|\s*(select-object|select)\s+-expandproperty\s+count)?$/.test(c) || /^ls\s*\|\s*wc\s+-l$/.test(c);
-    // `grep -c .` counts the lines too. `wc -L` does not: it measures the longest one.
-    return /^ls(\s+-1)?\s*\|\s*(wc\s+-l|grep\s+-c\s+(["']?)\.\3)$/.test(c) && !/\s-L\s*$/.test(cmd);
+    // `grep -c .` counts the lines too.
+    return /^ls(\s+-1)?\s*\|\s*(wc\s+-l|grep\s+-c\s+(["']?)\.\3)$/.test(c);
   };
 
 export const validateStderr: ValidateFn = (cmd) => {

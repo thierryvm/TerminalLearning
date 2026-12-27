@@ -87,3 +87,37 @@ it.each([
 ])('%s without a pipe says what it is missing', (line, said) => {
   expect(play(line)).toEqual([said]);
 });
+
+describe('Get-Content, and errors one asks not to see', () => {
+  const file = "Set-Content o.txt 'un','deux','trois'";
+  it.each([
+    ['Get-Content o.txt -Total 2', ['un', 'deux']], ['Get-Content o.txt -Ta 1', ['trois']],
+    ['Get-Content o.txt | ForEach-Object -Args 0,1 -MemberName Substring', ['u', 'd', 't']],
+    ['Get-Content nada.txt -ErrorAction SilentlyContinue', []], ['Remove-Item nada -ea 0', []], ['Get-Process zork -ErrorAction Ignore', []],
+    ['1,2,3 | select -Skip 1', ['2', '3']], ['1,2,3 | select -Skip 1 -First 1', ['2']],
+    ["Set-Content g.txt 'a','b' -NoNewline -PassThru", ['a', 'b']], ['"pid $PID"', ['pid 5678']],
+    ['Get-Process noth* | Stop-Process', []], ['Stop-Process -Name noth*', []],
+  ] as [string, string[]][])('%s', (line, said) => expect(play(file, line)).toEqual(said));
+
+  it.each([
+    ['Get-Content o.txt -T 1', /parameter name 'T' is ambiguous. Possible matches include: -TotalCount -Tail\./], ['Get-Content o.txt -TotalCount 1 -Tail 1', /TotalCount and Tail cannot be used together/],
+    ['Get-Content o.txt -Raw -Tail 1', /The 'Raw' and 'Tail' parameters cannot be specified in the same command/], ['Get-Content o.txt -TotalCount abc', /Cannot convert value "abc" to type "System.Int64"/],
+    ['Get-Content o.txt -Tail -1', /The -1 argument is less than the minimum allowed range of 0/], ['Get-Process -Id abc', /Cannot convert value "abc" to type "System.Int32"/],
+    ['Get-Process -PID 999999', /process identifier 999999/], ["'x' | Set-Content *.zzz", /An object at the specified path \*\.zzz does not exist/], ["'y' | Out-File o.txt -NoClobber", /o\.txt' already exists/],
+    ['Get-Content nada.txt -ErrorAction Stop', /Cannot find path/],
+  ] as [string, RegExp][])('%s: the error of PowerShell', (line, why) => {
+    const said = play(file, line);
+    expect(said).toHaveLength(1);
+    expect(said[0]).toMatch(why);
+  });
+
+  it('the value of a parameter is not the name of the file', () => {
+    expect(play("'x' | Out-File -Encoding utf8 h.txt", 'Get-Content h.txt')).toEqual(['x']);
+  });
+
+  it('counts and adds processes, and the rows of a list kept by tee', () => {
+    expect(play('Get-Process -Name pwsh | Measure-Object CPU -Sum').slice(1, 4)).toEqual(['Count             : 1', 'Average           : ', 'Sum               : 0.003']);
+    expect(play('Get-Process -Name pwsh | Group-Object ProcessName -NoElement')).toEqual(['', 'Count Name', '----- ----', '    1 pwsh', '']);
+    expect(play('mkdir w', 'cd w', file, 'ls | tee x.txt | measure')[1]).toBe('Count             : 1');
+  });
+});

@@ -19,6 +19,7 @@ const CMDLETS: Record<string, string> = {
   'Group-Object': 'NoElement AsHashTable/AHT AsString InputObject: Property: Culture: CaseSensitive',
   'Tee-Object': 'InputObject: FilePath/Path: LiteralPath/PSPath/LP: Append Encoding: Variable:',
   'Get-Unique': 'InputObject: AsString OnType CaseInsensitive',
+  'Get-Content': 'ReadCount: TotalCount/First/Head: Tail/Last: Path: LiteralPath/PSPath/LP: Filter: Include: Exclude: Force Credential: | Delimiter: Wait Raw Encoding: AsByteStream Stream:',
   'Set-Content': 'Value: PassThru Path: LiteralPath/PSPath/LP: Filter: Include: Exclude: Force Credential: WhatIf/wi Confirm/cf | NoNewline Encoding: AsByteStream Stream:',
   'Add-Content': 'Value: PassThru Path: LiteralPath/PSPath/LP: Filter: Include: Exclude: Force Credential: WhatIf/wi Confirm/cf | NoNewline Encoding: AsByteStream Stream:',
   'Out-File': 'FilePath/Path: LiteralPath/PSPath/LP: Encoding: Append Force NoClobber/NoOverwrite Width: NoNewline InputObject: WhatIf/wi Confirm/cf',
@@ -50,8 +51,7 @@ function fullStage(typed: string, first: boolean): string {
     const m = NAME.exec(word);
     const param = m ? resolvePsParam(cmdlet, m[1]) : null;
     if (!m || !param || typeof param === 'string') return word;
-    const exact = [param.name, ...(param.aliases ?? [])].some((n) => n.toLowerCase() === m[1].toLowerCase()) && !/^(?:wi|cf)$/i.test(m[1]);
-    const name = exact ? m[1] : param.name;
+    const name = param.name.toLowerCase() === m[1].toLowerCase() ? m[1] : param.name;
     return m[2] === undefined ? `-${name}` : param.type ? `-${name} ${m[2]}` : `-${name}:${m[2]}`;
   }).join(' ');
 }

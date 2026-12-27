@@ -382,6 +382,8 @@ export function processSelector(args: string[], bareIs: 'name' | 'id' | 'ignored
   return selector;
 }
 
+const notANumber = (cmdlet: string, id: string): OutputLine => ({ text: `${cmdlet}: Cannot bind parameter 'Id'. Cannot convert value "${id}" to type "System.Int32". Error: "The input string '${id}' was not in a correct format."`, type: 'error' });
+
 /** The processes of `Get-Process`: all of them, or those of the selector. */
 export function getProcessRows(state: TerminalState, selector: ProcessSelector = { ids: [], names: [] }): OutputLine[] {
   const all = windowsProcesses(state);
@@ -391,6 +393,7 @@ export function getProcessRows(state: TerminalState, selector: ProcessSelector =
     procs = [];
     for (const id of selector.ids) {
       const found = all.filter((p) => String(p.pid) === id);
+      if (!/^-?\d+$/.test(id)) return [notANumber('Get-Process', id)];
       if (!found.length) errors.push({ text: `Get-Process: Cannot find a process with the process identifier ${id}.`, type: 'error' });
       procs.push(...found);
     }
@@ -443,6 +446,9 @@ export function stopProcess(target: string, state: TerminalState, tool: 'stop-pr
   const shown = byPid ? target : target.slice(5);
   const matches = windowsProcesses(state).filter((p) => (byPid ? String(p.pid) === shown : nameMatches(p.name, shown)));
   if (!matches.length) {
+    // A wildcard that matches nothing is not an error in PowerShell.
+    if (tool === 'stop-process' && !byPid && shown.includes('*')) return { lines: [], newState: state };
+    if (tool === 'stop-process' && byPid && !/^-?\d+$/.test(shown)) return { lines: [notANumber('Stop-Process', shown)], newState: state };
     const text = tool === 'taskkill'
       ? `ERROR: The process "${shown}" not found.`
       : byPid

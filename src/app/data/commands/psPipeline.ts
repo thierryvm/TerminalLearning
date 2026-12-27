@@ -141,6 +141,9 @@ function stage(text: string, input: PsValue[], host: PsPipelineHost): PsValue[] 
     const done = recordStage(text, input, host);
     if (done) return done;
   }
+  // `-Skip 1 -First 2`: it skips, then takes.
+  const skip = /^(?:select-object|select)(?=(?:\s+-(?:first|skip)\s+\d+)+$)(?=[\s\S]*-skip\s+(\d+))(?:[\s\S]*-first\s+(\d+))?/i.exec(text);
+  if (skip) return input.slice(Number(skip[1]), skip[2] === undefined ? undefined : Number(skip[1]) + Number(skip[2]));
   const select = /^(?:select-object|select)\s+-(first|last|expandproperty)\s+(\w+)$/i.exec(text);
   if (select) {
     const n = Number(select[2]);

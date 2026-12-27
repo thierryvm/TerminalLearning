@@ -3,11 +3,12 @@
  * order. Read on the real program on 27 December 2026.
  */
 import { processFigures, processesOf, psFull, psRows, type SimProcess } from './processes';
+import { accountsOf } from './accountFiles';
 import { LINUX_USAGE } from './psOptions';
 import type { CommandOutput, OutputLine, TerminalState } from './types';
 
 interface Row { [column: string]: string | number }
-interface Asked { pids: string[]; users: string[]; names: string[]; every: boolean; withTerminal: boolean; mine: boolean; shape: 'short' | 'full' | 'user' | 'bsd'; columns: { key: string; head: string }[]; sort: { key: string; down: boolean }[]; titles: boolean }
+interface Asked { pids: string[]; users: string[]; names: string[]; every: boolean; withTerminal: boolean; mine: boolean; shape: 'short' | 'full' | 'user' | 'bsd'; columns: { key: string; head: string; width?: number }[]; sort: { key: string; down: boolean }[]; titles: boolean }
 
 /** Heading, width and side of each column of `-o`. */
 const HEADS: Record<string, { head: string; width: number; left?: boolean }> = {
@@ -32,11 +33,14 @@ const known = (name: string): string | undefined => {
 /** `pid,comm`, `pid= comm=`, `pid=Number`: what follows `=` is the heading. */
 function readColumns(typed: string, asked: Asked): string | null {
   for (const word of typed.split(/[\s,]+/).filter(Boolean)) {
-    const [name, heading] = word.split(/=(.*)/s, 2);
+    // `%p %c`: the short codes of AIX, real and not played here.
+    if (/^%[CGPUacgnprutxyz]$/.test(word)) return NOTE;
+    const [asIs, heading] = word.split(/=(.*)/s, 2);
+    const [, name, width] = /^(.*?)(?::(\d{1,3}))?$/s.exec(asIs)!;
     const key = known(name);
     if (!key && !OTHERS.has(name.toLowerCase())) throw usage(`unknown user-defined format specifier "${name}"`);
     if (!key) return NOTE;
-    asked.columns.push({ key, head: heading ?? HEADS[key].head });
+    asked.columns.push({ key, head: heading ?? HEADS[key].head, ...(width && { width: Number(width) }) });
   }
   return null;
 }
@@ -74,8 +78,9 @@ function read(args: string[], state: TerminalState): Asked | string {
     else if (letter === 'o') return readColumns(value, asked);
     else if (letter === 'sort') return readSort(value, asked);
     else {
-      const names = value.split(',');
-      if (names.some((n) => !accounts.has(n))) throw usage('user name does not exist');
+      // A number is that of an account; one that nobody has chooses nothing.
+      const names = value.split(',').map((n) => (/^\d+$/.test(n) ? accountsOf(state).find((a) => a.uid === Number(n))?.name ?? '' : n));
+      if (names.some((n) => n && !accounts.has(n))) throw usage('user name does not exist');
       asked.users.push(...names);
     }
     return null;
@@ -85,7 +90,8 @@ function read(args: string[], state: TerminalState): Asked | string {
     if (/^--no-?head/.test(arg)) { asked.titles = false; continue; }
     if (arg.startsWith('--')) {
       const [word, value] = arg.split(/=(.*)/s, 2);
-      const note = give(LONG[word] ?? 'sort', value ?? args[++i], word);
+      if (!Object.prototype.hasOwnProperty.call(LONG, word)) throw usage('unknown gnu long option');
+      const note = give(LONG[word], value ?? args[++i], word);
       if (note) return note;
       continue;
     }
@@ -131,7 +137,7 @@ function table(state: TerminalState, command: string): Row[] {
     return [{
       user: m[1], pid, pcpu: Number(m[3]), pmem: Number(m[4]), vsz: Number(m[5]), rss: Number(m[6]), tty: m[7], tt: m[7], stat: m[8], minutes: m[10],
       ppid: Number(full.get(pid)?.trim().split(/\s+/)[2] ?? 0), time: p ? processFigures(p, state).time : '00:00:00',
-      comm: p?.name ?? 'ps', cmd: p?.name ?? command, args: p?.name ?? command, command: p?.name ?? command,
+      comm: p?.name ?? 'ps', cmd: m[11], args: m[11], command: m[11],
       aux: line, full: full.get(pid) ?? '', short: short.get(pid) ?? '',
     }];
   });
@@ -140,6 +146,7 @@ function table(state: TerminalState, command: string): Row[] {
 const output = (lines: string[]): OutputLine[] => lines.map((text) => ({ text, type: 'output' }));
 
 export function psLinux(args: string[], state: TerminalState): CommandOutput {
+  if (args.some((a) => a === '--version' || a === '-V')) return { lines: output(['ps from procps-ng 4.0.4']), newState: state, status: 0 };
   let asked: Asked | string;
   try { asked = read(args, state); } catch (e) {
     if (!(e instanceof PsRefusal)) throw e;
@@ -169,7 +176,8 @@ export function psLinux(args: string[], state: TerminalState): CommandOutput {
 
   if (columns.length) {
     const line = (values: string[]): string => values.map((value, i) => {
-      const { width, left } = HEADS[columns[i].key];
+      const { left } = HEADS[columns[i].key];
+      const width = columns[i].width ?? HEADS[columns[i].key].width;
       const last = i === values.length - 1;
       return left ? (last ? value : value.slice(0, width).padEnd(width)) : value.padStart(width);
     }).join(' ');

@@ -27,5 +27,5 @@ export default {
   },
   see: ['Get-Process'],
   url: 'https://learn.microsoft.com/powershell/module/microsoft.powershell.management/stop-process',
-  plays: 'Id Name InputObject Force WhatIf',
+  plays: 'Id Name Force WhatIf',
 } satisfies CmdletManual;

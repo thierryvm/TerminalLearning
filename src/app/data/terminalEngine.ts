@@ -71,6 +71,7 @@ import { runBlock, type Jump } from './commands/runBlocks';
 import { psColumns, psOfAccount, runPathName, runPidSearch, runTr } from './commands/smallTools';
 import { PsRun, PsTooDeep, type PsEngine } from './commands/psRun';
 import { PsProblem, psSplit, readPsScript, type PsStatement } from './commands/psSyntax';
+import { psCmdlet } from './commands/psAliases';
 import { MAX_PS_TEXT, PsError, PsNotSimulated, psShown, type PsItem } from './commands/psValue';
 import { needsPsRun, startsValue, usesPsValues } from './commands/psDetect';
 import { fullNames, wrongName } from './commands/psNames';
@@ -623,6 +624,8 @@ type Expansion = {
   oneWord?: boolean;
 };
 
+/** `$PID`: the PowerShell that `Get-Process` lists. */
+const PWSH_PID = '5678';
 /** PowerShell's own variables: left as typed, the simulator does not know their value. */
 const PS_AUTOMATIC = new Set(['_', 'psitem', 'null', 'true', 'false', 'profile', 'args', 'input', 'matches', 'error', 'pid', 'host', 'psversiontable', 'psscriptroot', 'lastexitcode', 'psstyle']);
 
@@ -652,9 +655,10 @@ function bashExpansion(input: string, i: number, expand: Expansion): { value: st
   }
   if (rest.startsWith('${')) return bracedVariable(rest, (name) => own(expand.vars, name), (raw) => expandText(raw, expand), chargeSize);
   // `$1`…`$9` are empty in an interactive shell; a script gets its arguments there.
-  const m = /^\$([A-Za-z_][A-Za-z0-9_]*|[0-9?#@*])/.exec(rest);
+  const m = /^\$([A-Za-z_][A-Za-z0-9_]*|[0-9?#@*$])/.exec(rest);
   if (!m) return null;
-  const fallback: Record<string, string> = { '#': '0', '0': expand.env === 'macos' ? 'zsh' : 'bash' };
+  // `$$`: the number of the shell itself, the one `ps` shows.
+  const fallback: Record<string, string> = { '$': '1234', '#': '0', '0': expand.env === 'macos' ? 'zsh' : 'bash' };
   return { value: own(expand.vars, m[1]) ?? own(fallback, m[1]) ?? '', length: m[0].length };
 }
 
@@ -674,6 +678,7 @@ function powershellExpansion(input: string, i: number, expand: Expansion, inQuot
     const property = !inQuote && name === 'PWD' ? /^\.path\b/i.exec(rest.slice(m[0].length))?.[0].length ?? 0 : 0;
     return { value: own(expand.vars, envKey(expand.vars, name)) ?? '', length: m[0].length + property };
   }
+  if (/^\$pid\b(?!:)/i.test(rest)) return { value: PWSH_PID, length: 4 };
   if (/^\$\?/.test(rest)) return { value: expand.vars['?'] === '0' ? 'True' : 'False', length: 2 };
   const exitCode = /^\$(?:lastexitcode\b|\{lastexitcode\})(?!:)/i.exec(rest);
   if (exitCode) return { value: own(expand.vars, '$lastexitcode') ?? '', length: exitCode[0].length };
@@ -2701,8 +2706,10 @@ const MAC_SIGNALS = 'HUP INT QUIT ILL TRAP ABRT EMT FPE KILL BUS SEGV SYS PIPE A
 /** macOS numbers its signals in its own way: 10 is BUS there, and USR1 on Linux. `kill -17` becomes `kill -STOP`. */
 function macSignals(args: string[]): string[] {
   // EMT ends a program as QUIT does, and INFO is ignored as WINCH is: the table of Linux has neither.
-  const named = (n: string): string | undefined => ({ EMT: 'QUIT', INFO: 'WINCH' } as Record<string, string>)[MAC_SIGNALS.split(' ')[Number(n) - 1]] ?? MAC_SIGNALS.split(' ')[Number(n) - 1];
+  const known = (name: string): string => (name === 'EMT' ? 'QUIT' : name === 'INFO' ? 'WINCH' : name);
+  const named = (n: string): string | undefined => { const name = MAC_SIGNALS.split(' ')[Number(n) - 1]; return name && known(name); };
   const [first = '', value = ''] = args;
+  if (/^-(?:SIG)?(?:EMT|INFO)$/.test(first)) return [`-${known(first.replace(/^-(?:SIG)?/, ''))}`, ...args.slice(1)];
   if (/^-[1-9]\d*$/.test(first)) return [`-${named(first.slice(1)) ?? first.slice(1)}`, ...args.slice(1)];
   if (/^-[sn]$/.test(first) && /^[1-9]\d*$/.test(value)) return [first, named(value) ?? value, ...args.slice(2)];
   return args;
@@ -3598,7 +3605,9 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
     case 'measure-object':
     case 'measure': {
       // Rows of a table, not its titles; a blank line of a file is a string like another.
-      const table = framedTable(input);
+      // `ls | tee liste.txt | measure`: the folder named above the rows is no row either.
+      const folder = input.findIndex((l) => /^ {4}Directory: /.test(l));
+      const table = framedTable(folder < 0 ? input : input.slice(folder + 1));
       const objects = groupedRows(input) ?? (table.header.length ? table.rows.filter((l) => l.trim() !== '') : null);
       const items = input.filter((l) => l.trim() !== '');
       const count = objects ? objects.length : input.length;
@@ -3660,17 +3669,22 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
     // Its lines are made in psRecords.ts, and written here.
     case 'export-csv': {
       const literal = psParam(args, '-literalpath', '-pspath', '-lp');
-      const file = literal ?? psParam(args, '-filepath', '-path') ?? operands[0];
+      // The value of `-Encoding utf8` is not the name of the file.
+      const bare = args.filter((a, i) => !a.startsWith('-') && !/^-(?:encoding|width|filter|include|exclude|credential|stream|value|inputobject|delimiter|usequotes|quotefields)$/i.test(args[i - 1] ?? ''));
+      const file = literal ?? psParam(args, '-filepath', '-path') ?? bare[0];
       if (!file) return same([{ text: `${parts[0]}: indiquez un fichier, par exemple ${parts[0]} sortie.txt`, type: 'error' }]);
       const has = (name: string) => flags.some((f) => f.toLowerCase() === name);
       const append = cmd === 'add-content' || cmd === 'ac' || has('-append');
       const cmdlet = cmd === 'out-file' ? 'Out-File' : cmd === 'export-csv' ? 'Export-Csv' : append ? 'Add-Content' : 'Set-Content';
       const content = /Content$/.test(cmdlet);
-      if (has('-whatif')) {
+      const missing = content && !literal && /[*?[]/.test(file) && !expandWindowsPath(state, file).length;
+      if (has('-whatif') && !missing) {
         const one = (f: string) => (content ? whatIf(cmdlet.replace('-', ' '), `Path: ${displayPathForEnv(resolvePath(state, f), env)}`) : whatIf('Output to File', f));
         return same((content && !literal ? expandWindowsPath(state, file) : [file]).map(one));
       }
       const files = content && !literal && /[*?[]/.test(file) ? expandWindowsPath(state, file) : [file];
+      if (!files.length) return { ...same([{ text: `${cmdlet}: An object at the specified path ${file} does not exist, or has been filtered by the -Include or -Exclude parameter.`, type: 'error' }]), status: 1 };
+      if (cmdlet === 'Out-File' && has('-noclobber') && getNode(state.root, resolvePath(state, file))) return { ...same([{ text: `Out-File: The file '${displayPathForEnv(resolvePath(state, file), env)}' already exists.`, type: 'error' }]), status: 1 };
       const { root, errors } = writeFromPipe(state, files, has('-nonewline') && cmdlet !== 'Export-Csv' ? input.join('') : stdin, append, env, cmdlet);
       // Each value is written to every file before the next one: it comes out as many times.
       const passed = content && has('-passthru') ? input.flatMap((line) => files.map(() => line)) : [];
@@ -5412,6 +5426,7 @@ const KNOWN_PROGRAMS = new Set([
 
 /** What follows the name in the example given to a cmdlet typed without a pipe. */
 const PIPE_EXAMPLE: Record<string, string> = {
+  'measure-object': '', measure: '',
   'select-object': ' Name', select: ' Name', 'where-object': ' Length -gt 100', where: ' Length -gt 100', '?': ' Length -gt 100', 'foreach-object': ' Name', foreach: ' Name', '%': ' Name',
 };
 
@@ -5609,6 +5624,7 @@ function unixAssignment(state: TerminalState, line: string, env: TerminalEnv): C
 
 /** PowerShell's `$x = 5`, `$x = "texte"`, and `$x` alone, which prints it. */
 function psVariable(state: TerminalState, line: string, env: TerminalEnv): CommandOutput | null {
+  if (/^\$pid$/i.test(line)) return { lines: outLines([PWSH_PID]), newState: state };
   if (line === '$?') return { lines: outLines([state.lastStatus ? 'False' : 'True']), newState: state };
   const read = /^\$([A-Za-z_]\w*)$/.exec(line);
   if (read) {
@@ -5633,8 +5649,24 @@ const starshipInstalled = (state: TerminalState): boolean => getNode(state.root,
 /** Bare words PowerShell really runs: never told they are unknown. */
 const PS_BARE_COMMANDS = /^(whoami|hostname|pwd|date|ls|dir|gl|gci|gc|cat|type|ps|gps|h|history|ghy|gcm|cd|sl|tree|more|sort|ipconfig|notepad|help|man)$/i;
 
+/** `Remove-Item vieux.txt -ErrorAction SilentlyContinue` (or `-ea 0`): the same command, its errors shown or not. */
+function errorAction(line: string): { line: string; silent: boolean } | null {
+  if (!/\s-(?:ea|errora\w*)[\s:]/i.test(line)) return null;
+  const words = psSplit(line, ' ');
+  if (!psCmdlet(words[0] ?? '').includes('-')) return null;
+  const at = words.findIndex((w) => /^-(?:ea|errora(?:c(?:t(?:i(?:on?)?)?)?)?)(?::\S+)?$/i.test(w));
+  if (at < 0) return null;
+  const inside = words[at].includes(':');
+  const value = (inside ? words[at].split(':')[1] : words[at + 1] ?? '').toLowerCase();
+  const silent = ['silentlycontinue', 'ignore', '0', '4'].includes(value);
+  if (!silent && !['continue', 'stop', '1', '2'].includes(value)) return null;
+  return { line: words.filter((_, i) => i !== at && (inside || i !== at + 1)).join(' '), silent };
+}
+
 function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): CommandOutput {
-  const result = runSimpleLine(state, typedLine, env);
+  const asked = env === 'windows' ? errorAction(typedLine) : null;
+  const ran = runSimpleLine(state, asked?.line ?? typedLine, env);
+  const result = asked?.silent ? { ...ran, lines: ran.lines.filter((l) => l.type !== 'error') } : ran;
   const note = elsewhereNote(result.lines, env);
   return note === null ? result : { ...result, lines: [...result.lines, { text: note, type: 'info' }] };
 }
@@ -5885,7 +5917,7 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
 
   // Under PowerShell these names are aliases of cmdlets: same parameters, same messages.
   if (env === 'windows') {
-    const wrong = /^(?:get-process|gps|ps|stop-process|spps|kill)$/.test(cmd) ? wrongName(trimmed) : null;
+    const wrong = /^(?:get-process|gps|ps|stop-process|spps|kill|get-content|gc|cat|type)$/.test(cmd) ? wrongName(trimmed) : null;
     if (wrong) return { lines: [{ text: `${wrong.cmdlet}: ${wrong.message}`, type: 'error' }], newState, status: 1 };
     const unplayed = unplayedOption(cmd, args, env);
     if (unplayed) return { lines: unplayed, newState, status: 1 };
@@ -6148,12 +6180,6 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
     case 'tee-object':
       return { lines: cmdTee(args), newState };
 
-    // These exist: without a pipe in front, they have nothing to read.
-    case 'measure-object': case 'measure': case 'select-object': case 'select':
-    case 'where-object': case 'where': case '?': case 'foreach-object': case 'foreach': case '%':
-      if (env !== 'windows') return commandNotFound(parts[0], newState);
-      return { lines: [{ text: `${parts[0]} attend des lignes par le pipe. Par exemple : Get-ChildItem | ${parts[0]}${PIPE_EXAMPLE[cmd] ?? ''}`, type: 'info' }], newState };
-
     case 'get-job':
     case 'receive-job':
     case 'stop-job':
@@ -6304,7 +6330,7 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
 
     case 'killall':
       if (env === 'windows') return commandNotFound(parts[0], newState);
-      return cmdKillall(args, newState, runningAsRoot);
+      return cmdKillall(env === 'macos' ? macSignals(args) : args, newState, runningAsRoot);
 
     case 'pgrep':
     case 'pidof':
@@ -6323,7 +6349,7 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
 
     case 'pkill':
       if (env === 'windows') return commandNotFound(parts[0], newState);
-      return cmdPkill(args, newState, runningAsRoot);
+      return cmdPkill(env === 'macos' ? macSignals(args) : args, newState, runningAsRoot);
 
     case 'kill': {
       // PowerShell's `kill` is an alias of Stop-Process.
@@ -6335,7 +6361,9 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
       if (env === 'macos' && args[0] === '--help') return { lines: ['kill: unknown signal: SIG-HELP', MAC_NO_SIGNAL].map((text) => ({ text, type: 'error' as const })), newState, status: 1 };
       if (env === 'macos' && args[0] === '-L') return { lines: ['kill: unknown signal: SIGL', MAC_NO_SIGNAL].map((text) => ({ text, type: 'error' as const })), newState, status: 1 };
       if (env === 'macos' && args[0] === '-l') return { lines: macSignalNames(args.slice(1)), newState };
-      const killed = cmdKill(env === 'macos' ? macSignals(args) : args, newState, runningAsRoot);
+      // bash reads `-sigterm` as `-s igterm`.
+      const glued = /^-(?:(s)([A-Za-z].*)|(n)(.+))$/.exec(args[0] ?? '')?.filter(Boolean);
+      const killed = cmdKill(env === 'macos' ? macSignals(args) : glued ? [`-${glued[1]}`, glued[2], ...args.slice(1)] : args, newState, runningAsRoot);
       return shellOf(env) === 'macos' ? { ...killed, lines: killed.lines.map(zshKillLine).flatMap((l) => (l.text.startsWith('kill: unknown signal') ? [l, { ...l, text: MAC_NO_SIGNAL }] : [l])) } : killed;
     }
 
@@ -6525,6 +6553,10 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
     default: {
       const winResult = handleWindows(cmd, args, newState, env, winDeps);
       if (winResult !== null) return winResult;
+      // These exist: without a pipe in front, they have nothing to read.
+      if (env === 'windows' && Object.prototype.hasOwnProperty.call(PIPE_EXAMPLE, cmd)) {
+        return { lines: [{ text: `${parts[0]} attend des lignes par le pipe. Par exemple : Get-ChildItem | ${parts[0]}${PIPE_EXAMPLE[cmd]}`, type: 'info' }], newState };
+      }
       if (cmd === 'netstat') {
         const missing = commandNotFound(parts[0], newState);
         const instead = env === 'macos' ? 'Le netstat de macOS n\'est pas simulé ici. Pour les ports ouverts, utilisez lsof.' : 'netstat n\'est plus installé d\'office sous Linux. La commande qui le remplace s\'appelle ss.';

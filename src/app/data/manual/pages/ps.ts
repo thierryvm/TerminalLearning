@@ -81,7 +81,7 @@ export default {
     {
       title: ['LIRE LES COLONNES', 'READING THE COLUMNS'],
       text: [
-        ['`PID` : numéro. `%CPU` : part du processeur, en moyenne depuis le départ du programme. `%MEM` : part de la mémoire. `RSS` : mémoire occupée, en Ko. `TTY` : terminal, ou `?` s\'il n\'y en a pas (`??` sur macOS). `TIME` : temps de calcul, pas durée de vie.', '`PID`: number. `%CPU`: share of the processor, on average since the program started. `%MEM`: share of the memory. `RSS`: memory used, in KB. `TTY`: terminal, or `?` if there is none (`??` on macOS). `TIME`: computing time, not how long it has lived.'],
+        ['`PID` : numéro. `%CPU` : part du processeur, en moyenne (sur Linux depuis le départ du programme, sur macOS sur la dernière minute). `%MEM` : part de la mémoire. `RSS` : mémoire occupée, en Ko. `TTY` : terminal, ou `?` s\'il n\'y en a pas (`??` sur macOS). `TIME` : temps de calcul, pas durée de vie.', '`PID`: number. `%CPU`: share of the processor, on average (since the program started on Linux, over the last minute on macOS). `%MEM`: share of the memory. `RSS`: memory used, in KB. `TTY`: terminal, or `?` if there is none (`??` on macOS). `TIME`: computing time, not how long it has lived.'],
         ['`STAT` : `R` travaille, `S` attend, `D` attend le disque, `T` en pause, `Z` terminé mais pas encore effacé.', '`STAT`: `R` working, `S` waiting, `D` waiting for the disk, `T` paused, `Z` finished but not cleared yet.'],
       ],
     },

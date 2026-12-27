@@ -297,8 +297,9 @@ function clash(o: Ordering): string | null {
 }
 
 /** A number as `sort -n` reads it: blanks, an optional minus, digits (the thousands comma skipped) and a decimal point. */
-function leadingNumber(text: string): { value: number; rest: string; digits: boolean } {
-  const m = text.match(/^[ \t]*(-?)(\d(?:\d|,(?=\d))*)?(?:\.(\d*))?/);
+function leadingNumber(text: string, byBytes = false): { value: number; rest: string; digits: boolean } {
+  // The C locale has no sign between thousands: `1,5` is 1 there.
+  const m = text.match(byBytes ? /^[ \t]*(-?)(\d+)?(?:\.(\d*))?/ : /^[ \t]*(-?)(\d(?:\d|,(?=\d))*)?(?:\.(\d*))?/);
   const digits = (m?.[2] ?? '').replace(/,/g, '');
   const decimals = m?.[3] ?? '';
   if (!digits && !decimals) return { value: 0, rest: text, digits: false };
@@ -312,8 +313,8 @@ function compareKeyText(a: string, b: string, o: Ordering, byBytes: boolean): nu
   if (o.general) return compareGeneral(a, b);
   if (o.month) return monthOf(a) - monthOf(b);
   if (o.numeric || o.human) {
-    const x = leadingNumber(a);
-    const y = leadingNumber(b);
+    const x = leadingNumber(a, byBytes);
+    const y = leadingNumber(b, byBytes);
     if (o.human) {
       const unit = (n: ReturnType<typeof leadingNumber>) => {
         // No suffix ranks below K: 500 < 1K (indexOf('') would give the rank of K).

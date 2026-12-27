@@ -103,6 +103,13 @@ function getContent(state: TerminalState, args: string[], deps: WindowsCmdDeps):
     else if (['-totalcount', '-head', '-first'].includes(name)) head = parseInt(value ?? '', 10);
     else if (name === '-tail' || name === '-last') tail = parseInt(value ?? '', 10);
   }
+  const numbers = [['TotalCount', '-totalcount', '-head', '-first'], ['Tail', '-tail', '-last']].map(([name, ...typed]) => [name, args[args.findIndex((a) => typed.includes(a.toLowerCase())) + 1]] as const).filter(([, v], i) => v !== undefined && (i ? tail : head) !== undefined);
+  for (const [name, value] of numbers) {
+    if (!/^[+-]?\d+$/.test(value)) return fail(`Get-Content: Cannot bind parameter '${name}'. Cannot convert value "${value}" to type "System.${name === 'Tail' ? 'Int32' : 'Int64'}". Error: "The input string '${value}' was not in a correct format."`);
+    if (value.startsWith('-')) return fail(`Get-Content: Cannot validate argument on parameter '${name}'. The ${value} argument is less than the minimum allowed range of 0. Supply an argument that is greater than or equal to 0 and then try the command again.`);
+  }
+  if (numbers.length > 1) return fail('Get-Content: The parameters TotalCount and Tail cannot be used together. Please specify only one parameter.');
+  if (numbers.length && args.some((a) => /^-raw$/i.test(a))) return fail(`Get-Content: The 'Raw' and '${numbers[0][0]}' parameters cannot be specified in the same command.`);
   if (!file) return fail('Get-Content: Cannot process command because of one or more missing mandatory parameters: Path.');
   // Each file of the list in turn: a missing one prints its error, the others are still read.
   // A wildcard reads the files it finds and passes over the folders; it finds nothing without an error.

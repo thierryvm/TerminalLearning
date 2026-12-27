@@ -177,11 +177,12 @@ function parseExpression(tokens: string[], deps: FindDeps): Parsed | FindResult 
         if (!m) return fail(`find: Invalid argument \`${spec}' to -size`);
         const unit = SIZE_UNITS[m[3] || 'b'];
         const n = parseInt(m[2], 10);
-        // Sizes are rounded up to the unit: -size -1k only matches empty files.
+        // GNU rounds sizes up to the unit: -size -1k only matches empty files.
         return {
           kind: 'test',
           test: (e) => {
-            const units = Math.ceil(sizeOf(e.node) / unit);
+            // With a letter, the find of macOS compares the bytes as they are.
+            const units = deps.env === 'macos' && m[3] ? sizeOf(e.node) / unit : Math.ceil(sizeOf(e.node) / unit);
             return m[1] === '+' ? units > n : m[1] === '-' ? units < n : units === n;
           },
         };

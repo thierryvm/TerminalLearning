@@ -400,9 +400,11 @@ export class PsRun {
     }
     // New-Item takes a single text; a list is written by the name of its type.
     const texts = cmdlet === 'new-item' && Array.isArray(value.value) ? ['System.Object[]'] : psList(value.value).map(psText);
-    const lines = (given.some((a) => /^nonewline$/i.test(a.name ?? '')) ? [texts.join('')] : texts).flatMap((t) => t.split('\n'));
     const has = (name: string) => given.some((a) => a.name?.toLowerCase() === name);
-    const options = `${has('literalpath') ? ' -LiteralPath' : ''} ${quoted(path.value)}${has('passthru') ? ' -PassThru' : ''}${has('whatif') ? ' -WhatIf' : ''}`;
+    // `-PassThru` gives each value back, joined or not in the file.
+    const joinsLater = has('nonewline') && has('passthru') && !texts.some((t) => t.includes('\n'));
+    const lines = (has('nonewline') && !joinsLater ? [texts.join('')] : texts).flatMap((t) => t.split('\n'));
+    const options = `${has('literalpath') ? ' -LiteralPath' : ''} ${quoted(path.value)}${has('passthru') ? ' -PassThru' : ''}${joinsLater ? ' -NoNewline' : ''}${has('whatif') ? ' -WhatIf' : ''}`;
     this.send(this.host.filter(`${cmdlet === 'add-content' ? 'Add-Content' : 'Set-Content'}${options}`, lines));
     return true;
   }
