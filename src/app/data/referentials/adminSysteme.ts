@@ -16,7 +16,7 @@ export const ADMIN_SYSTEME: CareerReferential = {
       id: 'regler-droits-et-proprietaires',
       level: 'operationnel',
       statement: 'Donner à chaque fichier le bon propriétaire, le bon groupe et les droits les plus étroits qui suffisent.',
-      lessons: ['permissions/comprendre-permissions', 'permissions/chmod', 'permissions/chown', 'permissions/security-permissions'],
+      lessons: ['permissions/comprendre-permissions', 'permissions/chmod', 'permissions/droits-dossiers', 'permissions/chown', 'permissions/security-permissions'],
       commands: ['ls', 'chmod', 'chown'],
       objectives: [{ framework: 'lpi-101', id: '104.5' }],
     },

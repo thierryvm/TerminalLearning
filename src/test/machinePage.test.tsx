@@ -8,7 +8,7 @@ import { MACHINE_URL } from '@/app/components/machine/useMachine';
 import { LocaleProvider, type Locale } from '@/app/i18n/locale';
 import { MACHINE_COPY } from '@/app/i18n/machine';
 import { setFreeAccess } from '@/app/lib/freeAccess';
-import { OUTAGE_LESSONS } from '@/lib/machine/outageLessons';
+import { OUTAGE_LESSONS, outagesOpenedBy } from '@/lib/machine/outageLessons';
 import { ENGLISH_MANUALS, OUTAGE_IDS, OUTAGES, QUIET } from '@/lib/machine/outages';
 
 const report = vi.hoisted(() => vi.fn());
@@ -76,6 +76,37 @@ describe('MachinePage', () => {
     expect(disk.getAllByLabelText('faite')).toHaveLength(1);
     fireEvent.click(screen.getByRole('button', { name: 'Tout débloquer' }));
     expect(screen.getAllByRole('button', { name: /^Démarrer/ })).toHaveLength(3);
+  });
+
+  it('never closes an outage again because of a lesson written later: it only recommends it', () => {
+    progress.isLessonEarned = (_, lesson) => lesson !== 'droits-dossiers';
+    open();
+    const rights = within(screen.getByRole('heading', { name: 'Accès refusé pour tout le monde' }).closest('li')!);
+    expect(rights.getByRole('button', { name: /^Démarrer/ })).toBeTruthy();
+    expect(rights.getByText('(conseillée)')).toBeTruthy();
+  });
+
+  it('advises that lesson before the outage opens too, and counts only the required ones', () => {
+    progress.isLessonEarned = (_, lesson) => lesson === 'comprendre-permissions' || lesson === 'chmod';
+    open();
+    const rights = within(screen.getByRole('heading', { name: 'Accès refusé pour tout le monde' }).closest('li')!);
+    expect(rights.queryByRole('button')).toBeNull();
+    expect(rights.getByText('Encore une leçon avant d’ouvrir cette panne.')).toBeTruthy();
+    expect(rights.getByText('(conseillée)')).toBeTruthy();
+  });
+
+  it('drops the advice once the lesson is done', () => {
+    progress.isLessonEarned = () => true;
+    open();
+    expect(screen.queryByText('(conseillée)')).toBeNull();
+  });
+
+  it('only the folder lesson is advised: it neither closes an outage nor hides its link', () => {
+    const later = OUTAGE_IDS.flatMap((id) => OUTAGE_LESSONS[id]).filter((l) => l.addedLater);
+    expect(later.map((l) => l.lessonId)).toEqual(['droits-dossiers']);
+    const before = (_: string, id: string) => id !== 'droits-dossiers';
+    expect(outagesOpenedBy('permissions', 'chmod', before)).toEqual(['rights']);
+    expect(outagesOpenedBy('permissions', 'chmod', (_, id) => id !== 'chmod')).toEqual([]);
   });
 
   it.each(['fr', 'en'] as const)('shows the very lessons that open each outage, in %s', (locale) => {

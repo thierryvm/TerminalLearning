@@ -5,6 +5,19 @@
 
 ---
 
+## 🔐 27 December 2026 — Permissions, explained all the way
+
+*Permissions module · French and English, three systems*
+
+**The challenge:** “Is our theory enough to really understand permissions?” The answer was no. The rights of a folder took one sentence, the calculation of `755` one line, and nothing said which letters concern the learner.
+
+**The decision:** one idea at a time. A new lesson, “Permissions on a folder”, with a closed folder to repair. The lessons “Understanding permissions” and “chmod” are rewritten: which letters concern me, then the calculation step by step. On Windows, inheritance has its exercise, and the execution policy is no longer presented as a right on a file.
+
+**The impact:** the module now explains why a readable file can answer “Permission denied”, the outage you meet again on the Linux machine.
+
+- The terminal follows: a folder without `x` refuses everything it contains, `umask` exists, and a Windows file receives the rights given to its folder. Results read in a real bash and on a real Windows 11.
+- On Windows, `icacls` behaves like the real one: a personal folder is closed to the other accounts, `/grant` adds without ever taking away, `/deny` writes a refusal in the list. The exercise on the SSH key now ends with a repair, no longer with a mere observation.
+
 ## 🎒 27 December 2026 — The student who knew nothing
 
 *Lessons · terminal · beginners · Linux, macOS and Windows · French and English*
