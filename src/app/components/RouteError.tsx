@@ -3,6 +3,7 @@ import { Link, isRouteErrorResponse, useRouteError } from 'react-router';
 import { RefreshCw, Home } from 'lucide-react';
 import { Sentry } from '@/lib/sentry';
 import { isStaleChunkError, reloadOnceForStaleChunk } from '@/app/lib/lazyWithRetry';
+import { reloadWithFreshAssets } from '@/app/lib/assetRepair';
 import { Button } from './ui/button';
 
 /**
@@ -28,6 +29,11 @@ export function RouteError() {
     Sentry.captureException(error);
   }, [error, reloading]);
 
+  // The file may come back in a few seconds: the page then reloads by itself.
+  useEffect(() => {
+    if (stale && !reloading) void window.tlRepairPage?.();
+  }, [stale, reloading]);
+
   return (
     <main
       className="min-h-dvh bg-[var(--github-bg)] flex items-center justify-center px-6 text-[var(--github-text-primary)] font-mono"
@@ -47,7 +53,7 @@ export function RouteError() {
                 : 'Une erreur inattendue s’est produite. Recharger la page suffit en général.'}
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-              <Button variant="emerald" size="cta-pill" onClick={() => window.location.reload()}>
+              <Button variant="emerald" size="cta-pill" onClick={reloadWithFreshAssets}>
                 <RefreshCw size={15} aria-hidden="true" className="size-[15px]" />
                 Recharger la page
               </Button>

@@ -15,6 +15,8 @@
 
 **L'impact :** sur ce même téléphone lent, plus d'écran vide. L'accueil et le tableau de bord chargent environ deux fois moins de code, et le tableau de bord s'affiche en 3,8 secondes au lieu de 6,5. Un bouton pressé trop tôt, comme « Se connecter », répond quelques instants plus tard, au lieu de rien.
 
+- Un visiteur arrivé pile pendant une mise en ligne pouvait garder jusqu'à sept jours une page lisible mais sans application, même en rechargeant. La page redemande maintenant le fichier manquant et se recharge toute seule.
+
 ## 🌓 27 décembre 2026 — La même affaire, des deux côtés
 
 *Sécurité offensive, Journaux et détection · deux missions · 138 leçons · français et anglais*

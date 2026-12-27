@@ -1,4 +1,5 @@
 import { createElement, lazy, useState, type ComponentType, type LazyExoticComponent } from 'react';
+import { reloadWithFreshAssets } from './assetRepair';
 
 /**
  * Stale chunk auto-recovery — shared between the router (routes.ts), lazily
@@ -45,6 +46,7 @@ export function isStaleChunkError(err: unknown): boolean {
     msg.includes('error loading dynamically imported module') ||
     msg.includes('Importing a module script failed') ||
     msg.includes('is not a valid JavaScript MIME type') ||
+    msg.includes('Unable to preload CSS') ||
     msg.includes('text/html')
   );
 }
@@ -69,7 +71,7 @@ export function reloadOnceForStaleChunk(): boolean {
     return false;
   }
   reloadPending = true;
-  window.location.reload();
+  reloadWithFreshAssets();
   return true;
 }
 
