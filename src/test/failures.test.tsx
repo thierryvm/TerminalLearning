@@ -46,7 +46,7 @@ describe('reportFailure', () => {
       headers: { apikey: 'publishable', Authorization: 'Bearer publishable', 'Content-Type': 'application/json' },
       body: expect.any(String),
       credentials: 'omit',
-      keepalive: true,
+      keepalive: false,
     }]]);
     expect(JSON.parse(sent.mock.calls[0][1].body)).toEqual({
       p_system: 'python', p_kind: 'load_failed', p_place: 'donnees/python', p_browser: 'other', p_os: expect.any(String), p_detail: 'TypeError',
@@ -54,11 +54,17 @@ describe('reportFailure', () => {
   });
 
   it('says nothing about who is signed in', async () => {
-    localStorage.setItem('sb-db-auth-token', JSON.stringify({ access_token: 'token-of-ada', user: { id: 'ada' } }));
+    // What the Supabase client keeps of a session, complete enough for it to use.
+    localStorage.setItem('sb-db-auth-token', JSON.stringify({
+      access_token: 'token-of-ada', refresh_token: 'r', token_type: 'bearer', expires_in: 3600,
+      expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: 'ada' },
+    }));
     const { reportFailure } = await page('https://terminallearning.dev/app/machine');
     reportFailure('machine', 'crashed');
     await waitFor(() => expect(sent).toHaveBeenCalledOnce());
-    expect(JSON.stringify(sent.mock.calls)).not.toContain('ada');
+    const { headers, body } = sent.mock.calls[0][1];
+    expect(new Headers(headers).get('authorization')).toBe('Bearer publishable');
+    expect(body).not.toContain('ada');
     localStorage.clear();
   });
 

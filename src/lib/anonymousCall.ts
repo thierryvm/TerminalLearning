@@ -11,7 +11,12 @@ import type { Database } from '@/app/types/database';
 
 type Counter = 'report_failure' | 'count_sign_up';
 
-export function callAnonymously<Name extends Counter>(name: Name, args: Database['public']['Functions'][Name]['Args']): void {
+/** `keepalive`: goes through even when the page is being left. Not for a failure, which leaving a page can fake. */
+export function callAnonymously<Name extends Counter>(
+  name: Name,
+  args: Database['public']['Functions'][Name]['Args'],
+  keepalive = false,
+): void {
   const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
   const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
   if (!url || !key) return;
@@ -20,6 +25,6 @@ export function callAnonymously<Name extends Counter>(name: Name, args: Database
     headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(args),
     credentials: 'omit',
-    keepalive: true,
+    keepalive,
   }).catch(() => {});
 }

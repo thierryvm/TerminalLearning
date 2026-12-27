@@ -28,7 +28,7 @@ export function forgetReels(): void {
 function count(): void {
   cameFromReels = false;
   if (!isLiveSite() || isAnalyticsOff()) return;
-  callAnonymously('count_sign_up', { p_source: 'reels' });
+  callAnonymously('count_sign_up', { p_source: 'reels' }, true);
 }
 
 const NEW_ACCOUNT_MS = 60_000;
