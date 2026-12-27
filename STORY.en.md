@@ -1018,6 +1018,10 @@ That left cheating. “It has to be earned.” So each outage has three versions
 
 It was right and we were wrong. We corrected the sentence, and took the “GDPR Compliant” badge off the home page: we can say what we do, not give ourselves the grade.
 
+### The key that gets erased (26 December 2026)
+
+Signing out erased an unencrypted tutor key without saying anything. The erasure stayed, because devices get shared. The account menu now warns first, and lets you turn back.
+
 ---
 
 ## Open epilogue

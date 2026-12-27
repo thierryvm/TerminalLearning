@@ -79,6 +79,7 @@ export function AiKeySetup({ provider, onSaved, className }: AiKeySetupProps) {
   const keyInputId = useId();
   const passphraseId = useId();
   const passphraseConfirmId = useId();
+  const logoutNoteId = useId();
 
   const expectedPrefix = PROVIDER_PREFIX_HINT[provider];
   const providerHint = t.providerHelp[provider];
@@ -196,6 +197,7 @@ export function AiKeySetup({ provider, onSaved, className }: AiKeySetupProps) {
           <input
             type="checkbox"
             checked={encryptOpt}
+            aria-describedby={logoutNoteId}
             onChange={handleEncryptChange}
             className="mt-0.5 h-4 w-4 cursor-pointer accent-emerald-500"
           />
@@ -206,6 +208,9 @@ export function AiKeySetup({ provider, onSaved, className }: AiKeySetupProps) {
             </span>
           </span>
         </label>
+        <p id={logoutNoteId} className="text-xs text-[var(--github-text-secondary)]">
+          {t.logoutNote}
+        </p>
         {encryptOpt && (
           <div className="flex flex-col gap-2 pl-6">
             <label htmlFor={passphraseId} className="text-xs text-[var(--github-text-secondary)]">
