@@ -1,3 +1,4 @@
+import { compareGeneral, compareVersions, monthOf } from './sortOrders';
 import type { OutputLine } from './types';
 import type { PsArgs, PsCmdlet } from './psParams';
 import { parsePsArgs, psNotSimulated } from './psParams';
@@ -107,7 +108,7 @@ export interface OptionSpec {
   /** Real options this simulator does not act on: a note, rather than a wrong result. */
   unsupported: string;
   /** Long name → short letter (or the long name itself) and whether it takes a value. */
-  long: Record<string, { key: string; valued: boolean }>;
+  long: Record<string, { key: string; valued: boolean; /** `--check[=WORD]`: a value only after `=`. */ optional?: boolean }>;
   unsupportedLong: string[];
 }
 
@@ -131,7 +132,8 @@ export function getopt(cmd: string, args: string[], spec: OptionSpec): Parsed | 
         if (name === 'help' || name === 'version') return helpNote(cmd, name);
         return fail(`${cmd}: unrecognized option '${arg}'`, tryHelp(cmd));
       }
-      if (known.valued) {
+      if (known.optional) options.push({ key: known.key, value: inline });
+      else if (known.valued) {
         const value = inline ?? args[i + 1];
         if (value === undefined) return fail(`${cmd}: option '--${name}' requires an argument`, tryHelp(cmd));
         if (inline === undefined) i++;
@@ -177,12 +179,12 @@ function readInputs(
 
 // ─── sort ──────────────────────────────────────────────────────────────────
 
-interface Ordering { blanks: boolean; dictionary: boolean; fold: boolean; numeric: boolean; human: boolean; reverse: boolean }
+interface Ordering { blanks: boolean; dictionary: boolean; fold: boolean; numeric: boolean; human: boolean; reverse: boolean; version: boolean; month: boolean; general: boolean }
 interface SortKey { startField: number; startChar: number; endField: number; endChar: number; hasEnd: boolean; ordering: Ordering; blanksAtEnd: boolean }
 
-const ORDERING_LETTERS = 'bdfhnr';
-const noOrdering = (): Ordering => ({ blanks: false, dictionary: false, fold: false, numeric: false, human: false, reverse: false });
-const hasOrdering = (o: Ordering) => o.blanks || o.dictionary || o.fold || o.numeric || o.human || o.reverse;
+const ORDERING_LETTERS = 'bdfghnrMV';
+const noOrdering = (): Ordering => ({ blanks: false, dictionary: false, fold: false, numeric: false, human: false, reverse: false, version: false, month: false, general: false });
+const hasOrdering = (o: Ordering) => o.blanks || o.dictionary || o.fold || o.numeric || o.human || o.reverse || o.version || o.month || o.general;
 
 function applyOrdering(o: Ordering, letter: string) {
   if (letter === 'b') o.blanks = true;
@@ -191,7 +193,17 @@ function applyOrdering(o: Ordering, letter: string) {
   else if (letter === 'h') o.human = true;
   else if (letter === 'n') o.numeric = true;
   else if (letter === 'r') o.reverse = true;
+  else if (letter === 'V') o.version = true;
+  else if (letter === 'M') o.month = true;
+  else if (letter === 'g') o.general = true;
 }
+
+/** `--sort=numeric` and `--check=quiet`: the words, and the letter each one stands for. */
+const SORT_WORDS: Record<string, string> = { 'general-numeric': 'g', 'human-numeric': 'h', month: 'M', numeric: 'n', random: 'R', version: 'V' };
+const CHECK_WORDS: Record<string, string> = { quiet: 'C', silent: 'C', 'diagnose-first': 'c' };
+/** GNU's answer to a word that an option does not have. */
+export const wrongWord = (cmd: string, option: string, word: string, words: string[]): OutputLine[] =>
+  err(`${cmd}: invalid argument ‘${word}’ for ‘--${option}’`, 'Valid arguments are:', ...words.map((w) => `  - ${w}`), tryHelp(cmd));
 
 /** `-k2`, `-k2,2n`, `-k2.3`: a key, or GNU's message for a malformed one. */
 function parseKey(spec: string): SortKey | string {
@@ -280,6 +292,8 @@ function leadingNumber(text: string): { value: number; rest: string } {
 const HUMAN_UNITS = 'KMGTPEZYRQ';
 
 function compareKeyText(a: string, b: string, o: Ordering): number {
+  if (o.general) return compareGeneral(a, b);
+  if (o.month) return monthOf(a) - monthOf(b);
   if (o.numeric || o.human) {
     const x = leadingNumber(a);
     const y = leadingNumber(b);
@@ -299,23 +313,25 @@ function compareKeyText(a: string, b: string, o: Ordering): number {
   let y = b;
   if (o.dictionary) { x = x.replace(/[^\p{L}\p{N} \t]/gu, ''); y = y.replace(/[^\p{L}\p{N} \t]/gu, ''); }
   if (o.fold) { x = x.toUpperCase(); y = y.toUpperCase(); }
+  if (o.version) return compareVersions(x, y);
   return compareLocale(x, y);
 }
 
 const SORT_SPEC: OptionSpec = {
-  flags: 'bdfhnrusc',
+  flags: 'bdfghnruscCMV',
   valued: 'kto',
-  unsupported: 'gMRVzimSTC',
+  unsupported: 'RzimST',
   long: {
     'ignore-leading-blanks': { key: 'b', valued: false }, 'dictionary-order': { key: 'd', valued: false },
     'ignore-case': { key: 'f', valued: false }, 'human-numeric-sort': { key: 'h', valued: false },
     'numeric-sort': { key: 'n', valued: false }, reverse: { key: 'r', valued: false }, unique: { key: 'u', valued: false },
     stable: { key: 's', valued: false }, key: { key: 'k', valued: true }, 'field-separator': { key: 't', valued: true },
-    output: { key: 'o', valued: true },
+    output: { key: 'o', valued: true }, 'version-sort': { key: 'V', valued: false }, 'month-sort': { key: 'M', valued: false },
+    'general-numeric-sort': { key: 'g', valued: false }, sort: { key: 'sort', valued: true }, check: { key: 'check', valued: false, optional: true },
   },
   unsupportedLong: [
-    'general-numeric-sort', 'month-sort', 'random-sort', 'version-sort', 'zero-terminated', 'ignore-nonprinting',
-    'merge', 'parallel', 'buffer-size', 'temporary-directory', 'compress-program', 'files0-from', 'debug', 'random-source', 'sort', 'check',
+    'random-sort', 'zero-terminated', 'ignore-nonprinting',
+    'merge', 'parallel', 'buffer-size', 'temporary-directory', 'compress-program', 'files0-from', 'debug', 'random-source',
   ],
 };
 
@@ -328,9 +344,19 @@ export function runSort(args: string[], stdin: string | undefined, read: ReadTex
   let tab: string | undefined;
   let unique = false;
   let stable = false;
-  let check = false;
+  let check = '';
   let output: string | undefined;
-  for (const { key, value } of parsed.options) {
+  for (const { key: typed, value } of parsed.options) {
+    let key = typed;
+    if (key === 'sort') {
+      if (!Object.prototype.hasOwnProperty.call(SORT_WORDS, value!)) return { lines: wrongWord('sort', 'sort', value!, Object.keys(SORT_WORDS).map((w) => `‘${w}’`)), status: 1 };
+      key = SORT_WORDS[value!];
+      if (key === 'R') return notSimulated('sort', '--sort=random');
+    }
+    if (key === 'check') {
+      if (value !== undefined && !Object.prototype.hasOwnProperty.call(CHECK_WORDS, value)) return { lines: wrongWord('sort', 'check', value, ['‘quiet’, ‘silent’', '‘diagnose-first’']), status: 1 };
+      key = value === undefined ? 'c' : CHECK_WORDS[value];
+    }
     if (key === 'k') {
       const k = parseKey(value!);
       if (typeof k === 'string') {
@@ -344,12 +370,13 @@ export function runSort(args: string[], stdin: string | undefined, read: ReadTex
       tab = value;
     } else if (key === 'u') unique = true;
     else if (key === 's') stable = true;
-    else if (key === 'c') check = true;
+    else if (key === 'c' || key === 'C') check = key;
     else if (key === 'o') output = value;
     else applyOrdering(global, key);
   }
   // A key with no ordering letters of its own takes the global ones, -r included.
   for (const k of keys) if (!hasOrdering(k.ordering)) k.ordering = { ...global };
+  if (check && parsed.operands.length > 1) return { lines: err(`sort: extra operand '${parsed.operands[1]}' not allowed with -${check}`), status: 2 };
   if (!keys.length) keys.push({ startField: 1, startChar: 1, endField: 0, endChar: 0, hasEnd: false, ordering: { ...global }, blanksAtEnd: false });
   // Options are checked first: `sort -k x` fails before it would read anything.
   const waiting = waitsForKeyboard('sort', parsed.operands, stdin);
@@ -379,7 +406,7 @@ export function runSort(args: string[], stdin: string | undefined, read: ReadTex
     const name = parsed.operands[0] ?? '-';
     for (let i = 1; i < input.lines.length; i++) {
       const diff = compare(input.lines[i - 1], input.lines[i]);
-      if (diff > 0 || (unique && diff === 0)) return { lines: err(`sort: ${name}:${i + 1}: disorder: ${input.lines[i]}`), status: 1 };
+      if (diff > 0 || (unique && diff === 0)) return { lines: check === 'C' ? [] : err(`sort: ${name}:${i + 1}: disorder: ${input.lines[i]}`), status: 1 };
     }
     return { lines: [], status: 0 };
   }
@@ -394,13 +421,14 @@ export function runSort(args: string[], stdin: string | undefined, read: ReadTex
 
 const UNIQ_SPEC: OptionSpec = {
   flags: 'cdDui',
-  valued: '',
-  unsupported: 'fswz',
+  valued: 'fsw',
+  unsupported: 'z',
   long: {
     count: { key: 'c', valued: false }, repeated: { key: 'd', valued: false }, unique: { key: 'u', valued: false },
-    'ignore-case': { key: 'i', valued: false },
+    'ignore-case': { key: 'i', valued: false }, 'skip-fields': { key: 'f', valued: true }, 'skip-chars': { key: 's', valued: true }, 'check-chars': { key: 'w', valued: true },
+    'all-repeated': { key: 'all-repeated', valued: false, optional: true }, group: { key: 'group', valued: false, optional: true },
   },
-  unsupportedLong: ['all-repeated', 'group', 'skip-fields', 'skip-chars', 'check-chars', 'zero-terminated'],
+  unsupportedLong: ['zero-terminated'],
 };
 
 /** `uniq` in GNU coreutils 9.4: neighbouring lines only, compared byte for byte (`-i` folds ASCII letters only). */
@@ -410,6 +438,18 @@ export function runUniq(args: string[], stdin: string | undefined, read: ReadTex
   const waiting = waitsForKeyboard('uniq', parsed.operands.slice(0, 1), stdin);
   if (waiting) return waiting;
   const has = (k: string) => parsed.options.some((o) => o.key === k);
+  const valueOf = (k: string) => parsed.options.filter((o) => o.key === k).pop()?.value;
+  for (const [k, what] of [['f', 'fields to skip'], ['s', 'bytes to skip'], ['w', 'bytes to compare']]) {
+    const value = valueOf(k);
+    if (value !== undefined && !/^\d+$/.test(value)) return { lines: err(`uniq: ${value}: invalid number of ${what}`), status: 1 };
+  }
+  const every = has('D') || has('all-repeated');
+  // Where the empty lines go between the groups.
+  const words = has('group') ? ['prepend', 'append', 'separate', 'both'] : ['none', 'prepend', 'separate'];
+  const blanks = has('group') ? valueOf('group') ?? 'separate' : valueOf('all-repeated') ?? 'none';
+  if (!words.includes(blanks)) return { lines: wrongWord('uniq', has('group') ? 'group' : 'all-repeated', blanks, words.map((w) => `‘${w}’`)), status: 1 };
+  if (has('group') && (every || has('c') || has('d') || has('u'))) return { lines: err('uniq: --group is mutually exclusive with -c/-d/-D/-u', tryHelp('uniq')), status: 1 };
+  if (every && has('c')) return { lines: err('uniq: printing all duplicated lines and repeat counts is meaningless', tryHelp('uniq')), status: 1 };
   if (parsed.operands.length > 2) return { lines: err(`uniq: extra operand ‘${parsed.operands[2]}’`, tryHelp('uniq')), status: 1 };
   const [inputName, outputName] = parsed.operands;
   const input = readInputs(inputName ? [inputName] : [], stdin, read, (p, why) => why === 'directory'
@@ -418,20 +458,33 @@ export function runUniq(args: string[], stdin: string | undefined, read: ReadTex
   if ('error' in input) return { lines: err(input.error), status: 1 };
 
   const fold = (s: string) => (has('i') ? s.replace(/[A-Z]/g, (c) => c.toLowerCase()) : s);
+  const [fields, chars, kept] = [Number(valueOf('f') ?? 0), Number(valueOf('s') ?? 0), valueOf('w')];
+  const compared = (line: string) => {
+    let from = 0;
+    for (let n = 0; n < fields && from < line.length; n++) from += /^[ \t]*[^ \t]*/.exec(line.slice(from))![0].length;
+    const text = line.slice(from + chars);
+    return fold(kept === undefined ? text : text.slice(0, Number(kept)));
+  };
   const groups: { lines: string[] }[] = [];
   for (const line of input.lines) {
     const last = groups[groups.length - 1];
-    if (last && fold(last.lines[0]) === fold(line)) last.lines.push(line);
+    if (last && compared(last.lines[0]) === compared(line)) last.lines.push(line);
     else groups.push({ lines: [line] });
   }
-  const repeated = has('d') || has('D');
+  const repeated = has('d') || every;
   const result: string[] = [];
   for (const g of groups) {
     if (repeated && g.lines.length < 2) continue;
     if (has('u') && g.lines.length > 1) continue;
-    if (has('D')) { pushAll(result, g.lines); continue; }
+    if (every || has('group')) {
+      if (blanks === 'prepend' || blanks === 'both' || (blanks === 'separate' && result.length)) result.push('');
+      pushAll(result, g.lines);
+      if (blanks === 'append') result.push('');
+      continue;
+    }
     result.push(has('c') ? `${String(g.lines.length).padStart(7)} ${g.lines[0]}` : g.lines[0]);
   }
+  if (blanks === 'both' && result.length) result.push('');
   if (outputName !== undefined && outputName !== '-') {
     return { lines: [], status: 0, writeTo: { path: outputName, lines: result } };
   }
@@ -599,9 +652,9 @@ export function runWc(args: string[], stdin: string | undefined, read: ReadText,
       : { name, error: `wc: ${name}: ${readFailure(file.error)}`, regular: false };
   });
 
-  // wc.c's compute_number_width: skipped when the first input could not be opened.
+  // wc.c's compute_number_width: a file that could not be opened counts for nothing.
   let width = 1;
-  if (!(keys.length === 1 && inputs.length === 1) && inputs[0].counts) {
+  if (!(keys.length === 1 && inputs.length === 1)) {
     const opened = inputs.filter((i) => i.counts);
     let total = opened.filter((i) => i.regular).reduce((sum, i) => sum + i.counts!.c, 0);
     while (total >= 10) { width++; total = Math.floor(total / 10); }
@@ -623,6 +676,16 @@ export function runWc(args: string[], stdin: string | undefined, read: ReadText,
   }
   if (inputs.length > 1) lines.push({ text: row(total, 'total'), type: 'output' });
   return { lines, status };
+}
+
+// ─── tee ───────────────────────────────────────────────────────────────────
+
+const TEE_SPEC: OptionSpec = { flags: 'a', valued: '', unsupported: '', long: { append: { key: 'a', valued: false } }, unsupportedLong: [] };
+
+/** The files `tee` writes to, and whether it adds at their end. */
+export function teeTargets(args: string[]): { files: string[]; append: boolean } | TextToolResult {
+  const parsed = getopt('tee', args, TEE_SPEC);
+  return 'status' in parsed ? parsed : { files: parsed.operands, append: parsed.options.length > 0 };
 }
 
 // ─── PowerShell ────────────────────────────────────────────────────────────

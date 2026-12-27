@@ -64,7 +64,7 @@ interface Change { mode: number; umaskHit: boolean }
 function applySymbolic(mode: number, spec: string, isDir: boolean, umask: number): Change | null {
   let umaskHit = false;
   for (const clause of spec.split(',')) {
-    const m = clause.match(/^([ugoa]*)((?:[+\-=][rwxXst]*)+)$/);
+    const m = clause.match(/^([ugoa]*)((?:[+\-=](?:[ugo]|[rwxXst]*))+)$/);
     if (!m) return null;
     const who = m[1].replace(/a/g, 'ugo');
     let value = 0;
@@ -77,7 +77,7 @@ function applySymbolic(mode: number, spec: string, isDir: boolean, umask: number
     }
     // A directory keeps its setuid and setgid bits through `=`.
     if (isDir) clear &= ~SPECIAL;
-    for (const op of m[2].match(/[+\-=][rwxXst]*/g) ?? []) {
+    for (const op of m[2].match(/[+\-=](?:[ugo]|[rwxXst]*)/g) ?? []) {
       let bits = 0;
       for (const c of op.slice(1)) {
         if (c === 'r') bits |= 0o444;
@@ -86,6 +86,8 @@ function applySymbolic(mode: number, spec: string, isDir: boolean, umask: number
         else if (c === 'X') bits |= isDir || mode & 0o111 ? 0o111 : 0;
         else if (c === 's') bits |= SPECIAL;
         else if (c === 't') bits |= STICKY;
+        // `g=u`: what the owner has now, for the group.
+        else bits |= ((mode >> { u: 6, g: 3, o: 0 }[c as 'u' | 'g' | 'o']) & 7) * 0o111;
       }
       const wanted = bits & value;
       const applied = who ? wanted : wanted & ~umask;

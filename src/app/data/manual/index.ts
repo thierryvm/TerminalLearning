@@ -6,7 +6,9 @@
 import type { TerminalEnv } from '../commands/types';
 import { psCmdlet } from '../commands/psAliases';
 
-const UNIX = ['cat', 'cd', 'cp', 'echo', 'grep', 'ls', 'man', 'mkdir', 'mv', 'nano', 'pwd', 'rm', 'touch', 'vim'];
+const UNIX = [
+  'cat', 'cd', 'chmod', 'cp', 'cut', 'echo', 'find', 'grep', 'head', 'ls', 'man', 'mkdir', 'mv', 'nano', 'pwd', 'rm', 'sort', 'tail', 'tee', 'touch', 'uniq', 'vim', 'wc',
+];
 const CMDLETS = [
   'copy-item', 'get-childitem', 'get-content', 'get-help', 'get-location', 'move-item', 'new-item', 'remove-item', 'select-string', 'set-content', 'set-location',
 ];
@@ -23,7 +25,7 @@ export function manualId(name: string, env: TerminalEnv): string | undefined {
   return manualNames(env).includes(id) ? id : undefined;
 }
 
-const ASKS = /(?:^|[\s;|&({`])(?:man|help|get-help|--help|-\?|-h)(?=$|[\s;|&)}<>`])/i;
+const ASKS = /(?:^|[\s;|&({`])(?:man|help|get-help|--?help|-\?|-h)(?=$|[\s;|&)}<>`])/i;
 /** The editors a line can open: their help must be there before Ctrl+G. */
 const EDITORS = /(?:^|[\s;|&({`])(nano|pico|vim?)(?=$|\s)/gi;
 

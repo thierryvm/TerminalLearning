@@ -18,6 +18,8 @@ import { permTest } from './modeBits';
  */
 
 export interface FindDeps {
+  /** Linux and macOS do not have the same tests. */
+  env: 'linux' | 'macos';
   /** The node at a path typed by the learner, in the current state (it changes as -exec and -delete run). */
   node(typed: string): FSNode | undefined;
   /** The account a `-user` or `-group` value names, or undefined when the machine has none by that name. */
@@ -91,9 +93,21 @@ type Expr =
 const NOT_SIMULATED = new Map<string, number>([
   ['-mtime', 1], ['-mmin', 1], ['-atime', 1], ['-amin', 1], ['-ctime', 1], ['-cmin', 1],
   ['-ok', -1], ['-okdir', -1],
-  ['-execdir', -1], ['-print0', 0], ['-printf', 1], ['-fprint', 1], ['-ls', 0], ['-links', 1], ['-inum', 1],
+  ['-execdir', -1], ['-print0', 0], ['-ls', 0], ['-links', 1], ['-inum', 1],
   ['-samefile', 1], ['-depth', 0], ['-prune', 0], ['-quit', 0], ['-xdev', 0], ['-mount', 0], ['-follow', 0],
+  ['-d', 0], ['-anewer', 1], ['-cnewer', 1], ['-iwholename', 1], ['-lname', 1], ['-ilname', 1], ['-uid', 1], ['-gid', 1], ['-nouser', 0], ['-nogroup', 0],
+  ['-fstype', 1], ['-noleaf', 0], ['-ignore_readdir_race', 0], ['-noignore_readdir_race', 0],
 ]);
+/** Those that only one of the two systems has. */
+const NOT_SIMULATED_ON: Record<'linux' | 'macos', ReadonlyMap<string, number>> = {
+  linux: new Map([
+    ['-daystart', 0], ['-regextype', 1], ['-warn', 0], ['-nowarn', 0], ['-files0-from', 1], ['-used', 1], ['-xtype', 1], ['-context', 1],
+    ['-readable', 0], ['-writable', 0], ['-executable', 0], ['-fprint0', 1], ['-fprintf', 2], ['-fls', 1], ['-printf', 1], ['-fprint', 1],
+  ]),
+  macos: new Map([
+    ['-Btime', 1], ['-Bmin', 1], ['-Bnewer', 1], ['-mnewer', 1], ['-flags', 1], ['-acl', 0], ['-xattr', 0], ['-xattrname', 1], ['-sparse', 0],
+  ]),
+};
 
 const SIZE_UNITS: Record<string, number> = { b: 512, c: 1, w: 2, k: 1024, M: 1024 ** 2, G: 1024 ** 3 };
 
@@ -114,7 +128,7 @@ function parseExpression(tokens: string[], deps: FindDeps): Parsed | FindResult 
   let failure: FindResult | undefined;
   // A "not simulated" note gives way to a real error later in the line (`-mtime 1 -bogus`).
   let notice: FindResult | undefined;
-  const fail = (text: string) => { failure ??= { lines: [err(text)], status: 1 }; return { kind: 'true' } as Expr; };
+  const fail = (...texts: string[]) => { failure ??= { lines: texts.map(err), status: 1 }; return { kind: 'true' } as Expr; };
   const value = () => (i >= tokens.length ? undefined : tokens[i++]);
 
   const primary = (): Expr => {
@@ -239,16 +253,20 @@ function parseExpression(tokens: string[], deps: FindDeps): Parsed | FindResult 
       case '-false':
         return { kind: 'test', test: () => false };
       default: {
-        if (NOT_SIMULATED.has(t)) {
+        const known = NOT_SIMULATED.get(t) ?? NOT_SIMULATED_ON[deps.env].get(t) ?? (/^-newer[aBcm][aBcmt]$/.test(t) ? 1 : undefined);
+        if (known !== undefined) {
           // Skip its arguments too: one value, or a whole command up to `;` (-ok, -execdir).
-          const arity = NOT_SIMULATED.get(t)!;
-          if (arity === 1) i++;
+          const arity = known;
+          if (arity > 0) i += arity;
           else if (arity === -1) { while (i < tokens.length && tokens[i] !== ';' && tokens[i] !== '+') i++; i++; }
           notice ??= note(`Le test ${t} de find n'est pas simulé dans ce terminal d'entraînement.`);
           return { kind: 'true' };
         }
+        if (deps.env === 'macos' && t?.startsWith('-')) return fail(`find: ${t}: unknown primary or operator`);
         if (t?.startsWith('-')) return fail(`find: unknown predicate \`${t}'`);
-        return fail(`find: paths must precede expression: \`${t}'`);
+        // `-name *.txt` without quotes: the shell put the names there.
+        const unquoted = /^-i?(?:name|path|regex|wholename)$/.test(tokens[i - 3] ?? '') ? [`find: possible unquoted pattern after predicate \`${tokens[i - 3]}'?`] : [];
+        return fail(`find: paths must precede expression: \`${t}'`, ...unquoted);
       }
     }
   };
@@ -286,7 +304,9 @@ const byName = (a: string, b: string) => {
 
 /** `find [path...] [expression]` (GNU findutils 4.9.0). */
 export function runFind(args: string[], deps: FindDeps): FindResult {
-  if (args[0] === '--help' || args[0] === '--version') return helpNote('find', args[0] === '--help' ? 'help' : 'version');
+  if (args[0] === '--help' || args[0] === '--version' || (deps.env === 'linux' && /^-(?:help|version)$/.test(args[0] ?? ''))) return helpNote('find', args[0].endsWith('help') ? 'help' : 'version');
+  // No links here: `-P`, which is the default, changes nothing.
+  while (args[0] === '-P') args = args.slice(1);
   const firstExpr = args.findIndex((a) => a.startsWith('-') || a === '(' || a === '!');
   const starts = firstExpr < 0 ? args : args.slice(0, firstExpr);
   const parsed = parseExpression(firstExpr < 0 ? [] : args.slice(firstExpr), deps);

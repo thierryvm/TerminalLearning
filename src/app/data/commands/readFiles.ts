@@ -76,16 +76,21 @@ const TAIL_SPEC: OptionSpec = {
   unsupportedLong: ['zero-terminated', 'pid', 'retry', 'sleep-interval', 'max-unchanged-stats'],
 };
 
+/** Only a Mac turns a file around with `tail`; Linux has `tac`. */
+const MAC_TAIL_SPEC: OptionSpec = { ...TAIL_SPEC, flags: 'qvfFr' };
+
 const SUFFIX: Record<string, number> = { '': 1, b: 512, k: 1024, K: 1024, kB: 1000, KB: 1000, M: 1024 ** 2, MB: 1000 ** 2, G: 1024 ** 3 };
 
 /** `-n 3`, `-n3` or the old `-3`; `head -n -3` drops the last 3 lines, `tail -n +3` starts at line 3. */
 export function runHeadTail(cmd: 'head' | 'tail', args: string[], stdin: string | undefined, read: ReadText, env: TerminalEnv, stdinOpenEnded = false): TextToolResult {
   const old = args.map((a, i) => (/^-\d+$/.test(a) && !/^-[nc]$/.test(args[i - 1] ?? '') ? `-n${a.slice(1)}`
     : cmd === 'tail' && i === 0 && args.length < 3 && /^\+\d+$/.test(a) ? `-n${a}` : a));
-  const parsed = getopt(cmd, old, cmd === 'head' ? HEAD_SPEC : TAIL_SPEC);
+  const parsed = getopt(cmd, old, cmd === 'head' ? HEAD_SPEC : env === 'macos' ? MAC_TAIL_SPEC : TAIL_SPEC);
   if ('status' in parsed) return parsed;
+  const backwards = parsed.options.some((o) => o.key === 'r');
   const chosen = parsed.options.filter((o) => o.key === 'n' || o.key === 'c').pop();
-  const m = /^([+-]?)(\d+)(b|[kK]B?|MB?|G)?$/.exec(chosen?.value ?? '10');
+  // `tail -r` alone turns the whole file around.
+  const m = /^([+-]?)(\d+)(b|[kK]B?|MB?|G)?$/.exec(chosen?.value ?? (backwards ? '+1' : '10'));
   const unit = chosen?.key === 'c' ? 'bytes' : 'lines';
   if (!m) return { lines: [error(`${cmd}: invalid number of ${unit}: ‘${chosen?.value}’`)], status: 1 };
   // BSD head (macOS) has no negative count.
@@ -124,7 +129,7 @@ export function runHeadTail(cmd: 'head' | 'tail', args: string[], stdin: string 
     if (unit === 'lines') {
       const all = textLines(file.content);
       const picked = pick(all);
-      pushAll(lines, picked.map(line));
+      pushAll(lines, (backwards ? [...picked].reverse() : picked).map(line));
       openEnded = open && picked.length > 0 && (cmd === 'tail' || picked.length === all.length);
       continue;
     }

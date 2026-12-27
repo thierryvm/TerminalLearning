@@ -9,7 +9,7 @@ import { createInitialState, processCommand, type TerminalEnv, type TerminalStat
 
 /**
  * The manuals against the real programs. The lists of options come from the
- * `--help` of Ubuntu 24.04 (coreutils 9.4, grep 3.11, man-db 2.12, nano 7.2,
+ * `--help` of Ubuntu 24.04 (coreutils 9.4, findutils 4.9, grep 3.11, man-db 2.12, nano 7.2,
  * vim 9.1), bash 5.2's `help` and `Get-Command` of PowerShell 7.7, read on 26
  * December 2026. macOS has no such list here: each page is held to the letters
  * of the syntax line that Apple's own page gives.
@@ -83,25 +83,40 @@ it('no example is the answer of an exercise', () => {
 
 const start = (env: TerminalEnv, lines: string[]): TerminalState =>
   lines.reduce((state, line) => processCommand(state, line, env).newState, createInitialState(env));
-const PLACE = ['mkdir -p d/sub vide', "printf 'foo bar\\n\\n\\n\\tFoo\\nx foo foo\\nb.b\\n' > a.txt", 'echo foo > d/c.log', 'touch d/.h', 'echo foo > mots.txt', 'echo old > z.md'];
+const PLACE = ['mkdir -p d/sub vide', "printf 'foo bar\\n\\n\\n\\tFoo\\nx foo foo\\nb.b\\n' > a.txt", 'echo foo > d/c.log', 'touch d/.h', 'echo foo > mots.txt', 'echo old > z.md',
+  "printf ' b 10\\nB 9\\n-a 9\\na 10\\na 10\\n10\\n9\\nfeb\\ndec\\n' > tri.txt", "printf 'a x\\na x\\nA x\\nb x\\nb y\\n' > suite.txt", 'seq 12 > dix.txt'];
 const VALUES: Record<string, string> = { LOCALE: 'en', WHEN: 'always', when: 'always', WORD: 'slash', slash: 'slash', MODE: '700', mode: '700', NUM: '1', num: '1', PATTERNS: 'foo', pattern: 'foo', FILE: 'mots.txt', file: 'mots.txt', GLOB: '*.txt' };
+/** A value that depends on the command. */
+const VALUE_OF: Record<string, Record<string, string>> = {
+  sort: { KEYDEF: '2', field1: '2', SEP: 'o', char: 'o', FILE: 'o.txt', output: 'o.txt', WORD: 'numeric' },
+  uniq: { METHOD: 'separate', septype: 'separate' },
+  cut: { LIST: '2', list: '2', DELIM: 'o', delim: 'o', STRING: '+' },
+  wc: { WHEN: 'always' },
+  chmod: { ACE: 'x' },
+  find: { PATTERN: '"*.txt"', pattern: '"*.txt"', LETTER: 'd', t: 'd', NAME: 'root', uname: 'root', gname: 'root', LEVELS: '1', FORMAT: '%p' },
+};
 const LINES: Record<string, (option: string) => string> = {
   ls: (o) => `ls ${o} d`, cat: (o) => `cat ${o} a.txt`, mkdir: (o) => `mkdir ${o} neuf`, touch: (o) => `touch ${o} n.txt`, cp: (o) => `cp ${o} a.txt z.md`, mv: (o) => `mv ${o} a.txt z.md`,
   rm: (o) => `rm ${o} a.txt`, grep: (o) => (/^(?:-[ef]\b|--regexp|--file)/.test(o) ? `grep ${o} a.txt` : `grep ${o} foo a.txt`), cd: (o) => `cd ${o} d`, pwd: (o) => `pwd ${o}`, echo: (o) => `echo ${o} 'a\\tb'`,
   man: (o) => `man ${o} ls | head -4`,
+  sort: (o) => `sort ${o} tri.txt`, uniq: (o) => `uniq ${o} suite.txt`, wc: (o) => `wc ${o} a.txt`, tee: (o) => `echo foo | tee ${o} z.md`, chmod: (o) => (/^--reference/.test(o) ? `chmod ${o} z.md` : `chmod ${o} 700 d`),
+  cut: (o) => (/^(?:-[bcf]|--(?:bytes|characters|fields))/.test(o) ? `cut ${o} a.txt` : `cut ${/^(?:-d|--delimiter)/.test(o) ? '' : '-d o '}${o} -f 2 a.txt`),
+  head: (o) => (/^-(?:n|c|-lines|-bytes)/.test(o) ? `head ${o} dix.txt` : `head ${o} a.txt${/^-(?:q|-quiet|-silent)/.test(o) ? ' z.md' : ''}`), tail: (o) => LINES.head(o).replace(/^head/, 'tail'),
+  find: (o) => (/^-(?:exec|ok)/.test(o) ? `find . ${o.replace(/ .*/, '')} echo vu {} \\;` : /^-(?:[HLPEXsxDO]|f |help|version|-)/.test(o) ? `find ${o} .` : /^-(?:a|and|o|or)$/.test(o) ? `find . -name a.txt ${o} -name z.md` : /^-not$/.test(o) ? 'find . -not -name z.md' : /^-i?regex /.test(o) ? `find . ${o.replace('*', '.*')}` : `find . ${o.replace('-newerXY', '-newermt')}`),
 };
 /** Marked, though this small folder shows no difference: tried by hand on another one, or the default. */
 const QUIET: Record<string, string> = {
   ls: '-C -h --human-readable', cat: '-v --show-nonprinting', mkdir: '-p --parents', cp: '-a --archive -f --force -R -r --recursive', mv: '-f --force', rm: '-f --force -r -R --recursive -d --dir',
-  grep: '-E --extended-regexp -F --fixed-strings -G --basic-regexp -w --word-regexp -s --no-messages -h --no-filename --exclude-dir -e --regexp -f --file --include --exclude', cd: '-L -P', pwd: '-L -P', echo: '-n -e -E',
+  grep: '-E --extended-regexp -F --fixed-strings -G --basic-regexp -w --word-regexp -s --no-messages -h --no-filename --exclude-dir -e --regexp -f --file --include --exclude', cd: '-L -P', pwd: '-L -P', echo: '-n -e -E', cut: '-d --delimiter -b --bytes -c --characters -f --fields -n --output-delimiter', chmod: '-f --silent --quiet', find: '-true -a -and -P -print -mindepth',
+  sort: '-t --field-separator -b --ignore-leading-blanks -d --dictionary-order -f --ignore-case -s --stable -c --check', tail: '-F -f --follow -n --lines', head: '',
 };
 
 /** The options of a page, with the value each one takes, written as on a command line. */
 function calls(page: UnixManual, system: UnixSystem, wanted: (names: string[]) => boolean): Array<[name: string, call: string]> {
   return page.options.filter((o) => o[column(system)] && wanted(optionNames(o[column(system)]))).flatMap((o) => {
     const term = o[column(system)];
-    const value = /[=[ ]+([A-Za-z_]+)\]?$/.exec(term.split(', ').pop()!)?.[1];
-    const given = value === undefined ? '' : VALUES[value] ?? '1';
+    const value = /[=[ ]+([A-Za-z_]\w*)\]?$/.exec(term.split(', ').pop()!)?.[1];
+    const given = value === undefined ? '' : VALUE_OF[page.name]?.[value] ?? VALUES[value] ?? '1';
     return optionNames(term).filter((n) => n !== '--help').map((n): [string, string] => [n, value === undefined || (term.includes('[=') && !n.startsWith('--')) ? n : n.startsWith('--') ? `${n}=${given}` : `${n} ${given}`]);
   });
 }
@@ -130,7 +145,7 @@ describe.each(['linux', 'macos'] as const)('options on %s', (system) => {
 
   it.each(tested.map((p) => [p.name, p] as const))('%s: a real option is never called unknown', (name, page) => {
     const refused = calls(page, system, () => true).filter(([, call]) => !/NUM$/.test(call)).map(([, call]) => [call, result(LINES[name](call)).said])
-      .filter(([, said]) => /unrecognized|invalid option|illegal option|too many arguments|not in pwd/i.test(said));
+      .filter(([, said]) => /unrecognized|invalid option|illegal option|too many arguments|not in pwd|unknown primary|unknown predicate|invalid mode/i.test(said));
     expect(refused).toEqual([]);
   });
 });

@@ -24,7 +24,7 @@ import { STAR, starSource } from './commands/starPattern';
 import { LISTING, writtenBy } from './commands/psPipeline';
 import { GET_CHILD_ITEM, JOIN_PATH, parsePsArgs, psNotSimulated } from './commands/psParams';
 import type { PsCmdlet } from './commands/psParams';
-import { GET_UNIQUE, GROUP_OBJECT, SORT_OBJECT, helpNote, psGetUnique, psGroupLines, psSortLines, runCut, runDiff, runSort, runUniq, runWc, notSimulated } from './commands/textTools';
+import { GET_UNIQUE, GROUP_OBJECT, SORT_OBJECT, helpNote, psGetUnique, psGroupLines, psSortLines, runCut, runDiff, runSort, runUniq, runWc, notSimulated, teeTargets } from './commands/textTools';
 import { compareLines, compareTable, psWhereObject } from './commands/psFilters';
 import { psForEachObject, psSortByBlock } from './commands/psExpression';
 import { compareBytes, compareLocale, getopt, pushAll } from './commands/textTools';
@@ -90,7 +90,7 @@ import { macAccounts, macPasswd, runDscl, runDseditgroup, runSysadminctl } from 
 import { runNginx } from './commands/nginxConfig';
 import { missingPackage, runCowsay, runSl, runTree, runWhich } from './commands/addedPrograms';
 import type { TextToolResult } from './commands/textTools';
-import { applyChmod, ownerCanExecute } from './commands/modeBits';
+import { applyChmod, modeOf, ownerCanExecute } from './commands/modeBits';
 import { expandGlob } from './commands/glob';
 import type { FindDeps } from './commands/find';
 import { parseCommandLine, isPlainCommand, isNullDevice, stripComment } from './commands/shellSyntax';
@@ -1803,43 +1803,66 @@ function cmdWc(state: TerminalState, args: string[]): OutputLine[] {
   return lines;
 }
 
-function cmdChmod(state: TerminalState, rawArgs: string[], env: TerminalEnv): { lines: OutputLine[]; newRoot?: DirectoryNode } {
-  // `-R` (and `-v`, `-c`, `-f`, accepted without their messages) come before the mode; `-x`, `-w`… are modes.
-  const recursive = rawArgs.some((a) => /^-[vcf]*R[vcf]*$/.test(a) || a === '--recursive');
-  const args = rawArgs.filter((a) => !/^-[Rvcf]+$/.test(a) && a !== '--recursive');
-  const usage = (text: string): OutputLine[] => [{ text, type: 'error' }, ...(env === 'macos' ? [] : [{ text: "Try 'chmod --help' for more information.", type: 'error' as const }])];
-  if (args.length === 0) return { lines: usage('chmod: missing operand') };
+function cmdChmod(state: TerminalState, rawArgs: string[], env: TerminalEnv): { lines: OutputLine[]; newRoot?: DirectoryNode; failed?: boolean } {
+  // `-R`, `-v`, `-c`, `-f` come before the mode; `-x`, `-w`… are modes. A Mac has no `-c`.
+  const isMac = env === 'macos';
+  const LONG: Record<string, string> = { '--recursive': 'R', '--verbose': 'v', '--changes': 'c', '--silent': 'f', '--quiet': 'f' };
+  const isOption = (a: string) => (isMac ? /^-[Rvf]+$/.test(a) : /^-[Rvcf]+$/.test(a) || LONG[a] !== undefined);
+  const options = (rawArgs.includes('--') ? rawArgs.slice(0, rawArgs.indexOf('--')) : rawArgs).filter(isOption).map((a) => LONG[a] ?? a).join('');
+  const [recursive, silent] = [options.includes('R'), options.includes('f')];
+  // GNU keeps the last of -v and -c.
+  const report = /[vc](?!.*[vc])/.exec(options)?.[0];
+  const ends = rawArgs.indexOf('--');
+  const args = rawArgs.filter((a, i) => i !== ends && ((ends >= 0 && i > ends) || !isOption(a)));
+  const usage = (text: string): OutputLine[] => [{ text, type: 'error' }, { text: "Try 'chmod --help' for more information.", type: 'error' }];
+  const macUsage: OutputLine[] = [{ text: 'usage: chmod [-fhv] [-R [-H | -L | -P]] mode file ...', type: 'error' }];
+  const unknown = isMac ? undefined : (ends < 0 ? rawArgs : rawArgs.slice(0, ends)).find((a) => /^-./.test(a) && !isOption(a) && !/^-[rwxXst,ugoa=+-]+$/.test(a.replace(/^--/, '?')));
+  if (unknown) return { lines: usage(unknown.startsWith('--') ? `chmod: unrecognized option '${unknown}'` : `chmod: invalid option -- '${/[^-RvcfrwxXstugoa]/.exec(unknown)?.[0] ?? unknown[1]}'`) };
+  if (args.length === 0) return { lines: isMac ? macUsage : usage('chmod: missing operand') };
   const [mode, ...files] = args;
-  if (!applyChmod('-rw-r--r--', mode)) return { lines: usage(`chmod: invalid mode: '${mode}'`) };
-  if (files.length === 0) return { lines: usage(`chmod: missing operand after '${mode}'`) };
+  if (isMac && files.length === 0) return { lines: macUsage };
+  if (!applyChmod('-rw-r--r--', mode)) return { lines: isMac ? [{ text: `chmod: Invalid file mode: ${mode}`, type: 'error' }] : usage(`chmod: invalid mode: ‘${mode}’`) };
+  if (files.length === 0) return { lines: usage(`chmod: missing operand after ‘${mode}’`) };
   const newRoot = deepCloneRoot(state.root);
   // Every file gets the mode (`chmod +x Documents/*`); a missing one is reported and skipped.
-  // A real chmod prints nothing when it succeeds.
+  // A real chmod prints nothing when it succeeds, unless it is asked to.
   const lines: OutputLine[] = [];
+  let failed = false;
+  const refuse = (text: string) => { failed = true; if (!silent) lines.push({ text, type: 'error' }); };
+  const say = (text: string) => lines.push({ text, type: 'output' });
+  const digits = (perm: string) => `${modeOf(perm).toString(8).padStart(4, '0')} (${perm.slice(1)})`;
   const apply = (node: FSNode, shown: string) => {
-    if (recursive && node.type === 'directory') {
+    const inside = () => {
+      if (!recursive || node.type !== 'directory') return;
       for (const [name, child] of Object.entries(node.children)) apply(child, `${shown.replace(/\/$/, '')}/${name}`);
-    }
+    };
+    // A Mac changes a folder after what it holds.
+    if (isMac) inside();
+    const before = node.permissions;
     // Only the owner (or root) changes the mode of a file.
     if (ownedByOther(state, node, env)) {
-      lines.push({ text: env === 'macos' ? `chmod: ${shown}: Operation not permitted` : `chmod: changing permissions of '${shown}': Operation not permitted`, type: 'error' });
-      return;
+      refuse(isMac ? `chmod: Unable to change file mode on ${shown}: Operation not permitted` : `chmod: changing permissions of '${shown}': Operation not permitted`);
+      const wanted = applyChmod(before, mode);
+      if (report === 'v' && !isMac && wanted) say(`failed to change mode of '${shown}' from ${digits(before)} to ${digits(wanted.perm)}`);
+    } else {
+      const result = applyChmod(before, mode);
+      if (!result) return;
+      node.permissions = result.perm;
+      const changed = result.perm !== before;
+      if (isMac && report && changed) say(shown);
+      if (!isMac && report && (changed || report === 'v')) say(changed ? `mode of '${shown}' changed from ${digits(before)} to ${digits(result.perm)}` : `mode of '${shown}' retained as ${digits(before)}`);
+      // GNU chmod warns when the umask kept a bit (`chmod -w` leaves group and others' w).
+      if (result.umaskWarning && !isMac) { failed = true; lines.push({ text: `chmod: ${shown}: ${result.umaskWarning}`, type: 'error' }); }
     }
-    const result = applyChmod(node.permissions, mode);
-    if (!result) return;
-    node.permissions = result.perm;
-    // GNU chmod warns when the umask kept a bit (`chmod -w` leaves group and others' w).
-    if (result.umaskWarning && env !== 'macos') lines.push({ text: `chmod: ${shown}: ${result.umaskWarning}`, type: 'error' });
+    if (!isMac) inside();
   };
   for (const filePath of files) {
     const node = getNode(newRoot, resolvePath(state, filePath));
-    if (!node) {
-      lines.push({ text: env === 'macos' ? `chmod: ${filePath}: No such file or directory` : `chmod: cannot access '${filePath}': No such file or directory`, type: 'error' });
-      continue;
-    }
-    apply(node, filePath);
+    if (node) { apply(node, filePath); continue; }
+    refuse(isMac ? `chmod: ${filePath}: No such file or directory` : `chmod: cannot access '${filePath}': No such file or directory`);
+    if (report === 'v' && !isMac) say(`'${filePath}' could not be accessed`);
   }
-  return { lines, newRoot };
+  return { lines, newRoot, failed };
 }
 
 // ─── Environment Variable Commands ───────────────────────────────────────────
@@ -2067,11 +2090,9 @@ function cmdBgFg(cmd: string, args: string[]): OutputLine[] {
 }
 
 function cmdTee(args: string[]): OutputLine[] {
-  const files = args.filter((a) => !a.startsWith('-'));
-  if (files.length === 0) {
-    return [{ text: 'tee: missing file operand\nUsage: tee [-a] file...', type: 'error' }];
-  }
-  return [{ text: `(tee: la sortie serait copiée vers ${files.join(', ')} — simulation sans stdin)`, type: 'info' }];
+  const targets = teeTargets(args);
+  if ('status' in targets) return targets.lines;
+  return [{ text: `tee copie ce qui arrive par un pipe. Par exemple : ls | tee ${targets.files[0] ?? 'liste.txt'}`, type: 'info' }];
 }
 
 function cmdGetJob(): OutputLine[] {
@@ -2610,9 +2631,10 @@ interface PipelineResult { lines: OutputLine[]; newState: TerminalState; status:
 
 const outLines = (texts: string[]): OutputLine[] => texts.map((text) => ({ text, type: 'output' as const }));
 
-function openFailure(typed: string, reason: string, env: TerminalEnv, cmdlet = 'Out-File'): OutputLine {
+function openFailure(typed: string, reason: string, env: TerminalEnv, program?: string): OutputLine {
+  if (env !== 'windows' && program) return { text: `${program}: ${typed}: ${reason}`, type: 'error' };
   return env === 'windows'
-    ? { text: `${cmdlet}: Could not find a part of the path '${typed}'.`, type: 'error' }
+    ? { text: `${program ?? 'Out-File'}: Could not find a part of the path '${typed}'.`, type: 'error' }
     : shellError(shellOf(env), typed, reason);
 }
 
@@ -3035,6 +3057,7 @@ function commandRunner(start: TerminalState, env: TerminalEnv): { deps: FindDeps
   let s = start;
   return {
     deps: {
+      env: env === 'macos' ? 'macos' : 'linux',
       node: (typed) => getNode(s.root, resolvePath(s, typed)) ?? undefined,
       account: (kind, name) => {
         // A number is a uid or gid: GNU find accepts any, 0 is root and 1000 the learner.
@@ -3550,6 +3573,14 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
 
     case 'tee':
     case 'tee-object': {
+      // Under PowerShell, `tee` is Tee-Object.
+      if (cmd === 'tee' && env !== 'windows') {
+        const targets = teeTargets(args);
+        if ('status' in targets) return same(targets.lines);
+        const { root, errors } = writeFromPipe(state, targets.files, stdin, targets.append, env, 'tee');
+        // It opens its files before it reads: the errors come first.
+        return { ...same([...errors, ...outLines(input)], { ...state, root }), openEnded: stdinOpenEnded };
+      }
       const append = flags.some((f) => ['-a', '--append', '-append'].includes(f.toLowerCase()));
       const files = cmd === 'tee'
         ? operands
@@ -5713,8 +5744,15 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
     }
   }
 
+  const editor = editorKind(cmd, newState, env);
+  const wanted = missingPackage(cmd, newState, env);
+  if (wanted) return packageMissing(parts[0], wanted, newState, env);
+  const help = printHelp(cmd, args, env, stdoutIsTerminal);
+  if (help) return readManual(help, newState);
   const brief = shortHelp(cmd, args, env);
   if (brief) return { ...brief, newState };
+  const unplayed = env === 'windows' ? null : unplayedOption(cmd, args, env);
+  if (unplayed) return { lines: unplayed, newState, status: 1 };
   if ((cmd === 'sort' || cmd === 'uniq' || cmd === 'cut') && env !== 'windows') return runTextTool(newState, cmd, args, undefined, env);
   if ((cmd === 'sed' || cmd === 'awk') && env !== 'windows') return runLineEditor(newState, cmd, args, undefined, env);
   if ((cmd === 'base64' || cmd === 'sha256sum' || cmd === 'shasum' || cmd === 'strings' || cmd === 'xxd') && env !== 'windows') return runTextTool(newState, cmd, args, undefined, env);
@@ -5761,13 +5799,6 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
     return { ...missing, lines: [...missing.lines, { text: elsewhere, type: 'info' }] };
   }
 
-  const editor = editorKind(cmd, newState, env);
-  const wanted = missingPackage(cmd, newState, env);
-  if (wanted) return packageMissing(parts[0], wanted, newState, env);
-  const help = printHelp(cmd, args, env, stdoutIsTerminal);
-  if (help) return readManual(help, newState);
-  const unplayed = env === 'windows' ? null : unplayedOption(cmd, args, env);
-  if (unplayed) return { lines: unplayed, newState, status: 1 };
   if (editor) return cmdEditor(editor, args, newState, env);
   if (env === 'macos' && ((ACCOUNT_TOOLS.has(cmd) && cmd !== 'passwd') || cmd === 'getent' || cmd === 'apt' || cmd === 'apt-get')) {
     const instead = cmd.startsWith('apt') ? 'brew install tree' : cmd === 'getent' ? 'dscl . -read /Users/lea' : /group|gpasswd|usermod/.test(cmd) ? 'dseditgroup' : 'sysadminctl';
@@ -6006,9 +6037,9 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
       return { lines: cmdWc(newState, args), newState };
 
     case 'chmod': {
-      const { lines, newRoot } = cmdChmod(newState, args, env);
+      const { lines, newRoot, failed } = cmdChmod(newState, args, env);
       if (newRoot) newState = { ...newState, root: newRoot };
-      return { lines, newState, status: lines.some((l) => l.type === 'error') ? 1 : 0 };
+      return { lines, newState, status: failed ?? true ? 1 : 0 };
     }
 
     case 'whoami':

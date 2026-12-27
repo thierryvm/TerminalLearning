@@ -555,7 +555,7 @@ const ENGINE: Entry[] = [
   ['[Simulation] top interactif non disponible — utilisez q pour quitter en vrai.', '[Simulation] interactive top is not available — on a real system, press q to quit.'],
   ['(aucun job en arrière-plan dans ce terminal simulé)', '(no background job in this simulated terminal)'],
   ['{0}: aucun job correspondant (terminal simulé)', '{0}: no such job (simulated terminal)'],
-  ['(tee: la sortie serait copiée vers {0} — simulation sans stdin)', '(tee: the output would be copied to {0} — simulation without stdin)'],
+  ['tee copie ce qui arrive par un pipe. Par exemple : ls | tee {0}', 'tee copies what comes through a pipe. For example: ls | tee {0}'],
   ['(aucun job actif dans ce terminal simulé)', '(no active job in this simulated terminal)'],
   ['trop de scripts imbriqués (limite du simulateur)', 'too many nested scripts (simulator limit)'],
   // zsh puts the name last.

@@ -141,12 +141,12 @@ describe('promises kept', () => {
   });
 
   it('answers --help for the commands without a full manual, instead of an error that sends back to it', () => {
-    for (const cmd of ['chmod', 'tee', 'sort', 'wc', 'find']) {
+    for (const cmd of ['sed', 'awk', 'ps', 'du', 'tar']) {
       expect(run(`${cmd} --help`).status, cmd).toBe(0);
       expect(said(`${cmd} --help`), cmd).toMatch(new RegExp(`^${cmd.toUpperCase()} — `));
     }
     expect(said('echo x | grep --help')).toMatch(/--ignore-case/);
-    expect(said('man wc | cat')).toBe(said('man wc'));
+    expect(said('man sed | cat')).toBe(said('man sed'));
   });
 
   it('reads the section of man, and fails when it shows nothing', () => {
