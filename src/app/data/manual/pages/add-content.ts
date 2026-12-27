@@ -28,7 +28,7 @@ export default {
     Credential: CREDENTIAL,
     WhatIf: WHAT_IF,
     Confirm: CONFIRM,
-    NoNewline: ['Met les valeurs bout à bout, sans fin de ligne.', 'Puts the values end to end, without line ends.'],
+    NoNewline: ['Met les valeurs bout à bout, sans fin de ligne. Dans ce terminal, un ajout fait plus tard commence quand même une nouvelle ligne.', 'Puts the values end to end, without line ends. In this terminal, text added later still starts a new line.'],
     Encoding: ENCODING,
     AsByteStream: BYTES,
     Stream: STREAM,

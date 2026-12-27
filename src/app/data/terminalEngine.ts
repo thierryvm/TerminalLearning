@@ -20,7 +20,7 @@ import { fingerprintLines, keygenOptions, keygenType, sshKeygen } from './comman
 import { handleAiHelp } from './commands/ai';
 import { cmdEnv, handleEnv } from './commands/env';
 import { nodeAt } from './commands/gitTree';
-import { fileAccess, handleWindows, patternList } from './commands/windows';
+import { fileAccess, handleWindows, patternList, whatIf } from './commands/windows';
 import { STAR, starSource } from './commands/starPattern';
 import { LISTING, writtenBy } from './commands/psPipeline';
 import { GET_CHILD_ITEM, JOIN_PATH, parsePsArgs, psNotSimulated } from './commands/psParams';
@@ -73,6 +73,7 @@ import { PsRun, PsTooDeep, type PsEngine } from './commands/psRun';
 import { PsProblem, psSplit, readPsScript, type PsStatement } from './commands/psSyntax';
 import { MAX_PS_TEXT, PsError, PsNotSimulated, psShown, type PsItem } from './commands/psValue';
 import { needsPsRun, startsValue, usesPsValues } from './commands/psDetect';
+import { fullNames, wrongName } from './commands/psNames';
 import { affordsPattern, resetPatternWork } from './commands/patternWork';
 import { psArgsOf, type PsArg } from './commands/psArguments';
 import { blockProblem, readBlock, scriptUnits, startsBlock, type BlockProblem, type ScriptUnit } from './commands/shellBlocks';
@@ -3411,6 +3412,8 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
   const args = parts.slice(1);
   const help = printHelp(cmd, args, env, stdoutIsTerminal) ?? shortHelp(cmd, args, env);
   if (help) return readManual(help, state);
+  const wrong = env === 'windows' ? wrongName(text) : null;
+  if (wrong) return { lines: [{ text: `${wrong.cmdlet}: ${wrong.message}`, type: 'error' }], newState: state, status: 1 };
   const unplayed = unplayedOption(cmd, args, env);
   if (unplayed) return { lines: unplayed, newState: state, status: 1 };
   const flags = args.filter((a) => a.startsWith('-'));
@@ -3558,7 +3561,7 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
       const table = framedTable(input);
       const objects = groupedRows(input) ?? (table.header.length ? table.rows.filter((l) => l.trim() !== '') : null);
       const items = input.filter((l) => l.trim() !== '');
-      const count = objects ? objects.length : input[0]?.trim() ? input.length : items.length;
+      const count = objects ? objects.length : input.length;
       const lower = flags.map((f) => f.toLowerCase());
       if (lower.some((f) => ['-line', '-word', '-character'].includes(f))) {
         // PowerShell 7.6's table (21 December 2026): a column that was not asked for stays empty,
@@ -3616,11 +3619,22 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
     case 'ac':
     // Its lines are made in psRecords.ts, and written here.
     case 'export-csv': {
-      const file = psParam(args, '-filepath', '-path', '-literalpath') ?? operands[0];
+      const literal = psParam(args, '-literalpath', '-pspath', '-lp');
+      const file = literal ?? psParam(args, '-filepath', '-path') ?? operands[0];
       if (!file) return same([{ text: `${parts[0]}: indiquez un fichier, par exemple ${parts[0]} sortie.txt`, type: 'error' }]);
-      const append = cmd === 'add-content' || cmd === 'ac' || flags.some((f) => f.toLowerCase() === '-append');
-      const { root, errors } = writeFromPipe(state, [file], stdin, append, env, cmd === 'out-file' ? 'Out-File' : cmd === 'export-csv' ? 'Export-Csv' : append && cmd !== 'set-content' ? 'Add-Content' : 'Set-Content');
-      return same(errors, { ...state, root });
+      const has = (name: string) => flags.some((f) => f.toLowerCase() === name);
+      const append = cmd === 'add-content' || cmd === 'ac' || has('-append');
+      const cmdlet = cmd === 'out-file' ? 'Out-File' : cmd === 'export-csv' ? 'Export-Csv' : append ? 'Add-Content' : 'Set-Content';
+      const content = /Content$/.test(cmdlet);
+      if (has('-whatif')) {
+        const one = (f: string) => (content ? whatIf(cmdlet.replace('-', ' '), `Path: ${displayPathForEnv(resolvePath(state, f), env)}`) : whatIf('Output to File', f));
+        return same((content && !literal ? expandWindowsPath(state, file) : [file]).map(one));
+      }
+      const files = content && !literal && /[*?[]/.test(file) ? expandWindowsPath(state, file) : [file];
+      const { root, errors } = writeFromPipe(state, files, has('-nonewline') && cmdlet !== 'Export-Csv' ? input.join('') : stdin, append, env, cmdlet);
+      // Each value is written to every file before the next one: it comes out as many times.
+      const passed = content && has('-passthru') ? input.flatMap((line) => files.map(() => line)) : [];
+      return same([...errors, ...outLines(passed)], { ...state, root });
     }
 
     case 'out-null':
@@ -4162,7 +4176,8 @@ function runRead(state: TerminalState, args: string[]): CommandOutput {
 
 /** A full command line: `a && b; c | d > f`. */
 /** `plain`: a line the PowerShell reader has already looked at. */
-function runLine(state: TerminalState, typed: string, env: TerminalEnv, plain = false): CommandOutput {
+function runLine(state: TerminalState, asTyped: string, env: TerminalEnv, plain = false): CommandOutput {
+  const typed = env === 'windows' ? fullNames(asTyped) : asTyped;
   const defined = env === 'windows' && !plain ? definePsFunction(typed, state) : null;
   if (defined) return defined.rest ? runLine(defined.state, defined.rest, env) : finished({ lines: [], newState: defined.state, status: 0 });
   const posh = env === 'windows' ? startPosh(typed, state, promptToolDeps(state, env)) : null;
@@ -5825,6 +5840,8 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
 
   // Under PowerShell these names are aliases of cmdlets: same parameters, same messages.
   if (env === 'windows') {
+    const wrong = /^(?:get-process|gps|ps|stop-process|spps|kill)$/.test(cmd) ? wrongName(trimmed) : null;
+    if (wrong) return { lines: [{ text: `${wrong.cmdlet}: ${wrong.message}`, type: 'error' }], newState, status: 1 };
     const unplayed = unplayedOption(cmd, args, env);
     if (unplayed) return { lines: unplayed, newState, status: 1 };
     const cmdlet = PS_ALIASES[cmd];

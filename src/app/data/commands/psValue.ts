@@ -170,7 +170,7 @@ export function psProperty(v: PsValue, name: string): PsValue {
     throw new PsNotSimulated();
   }
   if (key === 'length' && typeof v === 'string') return v.length;
-  if (isPsMeasure(v)) { if (key in v && Object.prototype.hasOwnProperty.call(v, key)) return v[key as keyof PsMeasure] ?? null; throw new PsNotSimulated(); }
+  if (isPsMeasure(v)) { if (key === 'standarddeviation') return v.deviation ?? null; if (key !== 'deviation' && key in v && Object.prototype.hasOwnProperty.call(v, key)) return v[key as keyof PsMeasure] ?? null; throw new PsNotSimulated(); }
   if (key === 'count' || key === 'length') return v === null ? 0 : 1;
   // An unknown property is `$null`: on a file it would be a real one the simulator lacks (LastWriteTime).
   if (v === null || !isPsItem(v)) return null;

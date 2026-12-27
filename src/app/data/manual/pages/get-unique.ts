@@ -18,7 +18,7 @@ export default {
   facts: CMDLET_FACTS['Get-Unique'],
   parameters: {
     AsString: ['Compare tout comme du texte.', 'Compares everything as text.'],
-    OnType: ['Garde un seul élément de chaque sorte (texte, nombre, fichier).', 'Keeps only one item of each type (text, number, file).'],
+    OnType: ['Compare les sortes (texte, nombre, fichier) et non les valeurs : d\'une suite d\'éléments de la même sorte, garde le premier.', 'Compares types (text, number, file), not values: from a run of items of the same type, keeps the first.'],
     CaseInsensitive: ['Majuscules et minuscules se valent.', 'Capitals and small letters are the same.'],
     InputObject: PIPED,
   },

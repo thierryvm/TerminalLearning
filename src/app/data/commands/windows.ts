@@ -158,7 +158,7 @@ function contentOf(state: TerminalState, file: string, head: number | undefined,
 
 const WHAT_IF = /^-(?:wi|wh(?:a(?:t(?:if?)?)?)?)(?::\$?true)?$/i;
 /** `-WhatIf`: PowerShell says what it would do, and does nothing. */
-const whatIf = (operation: string, target: string): OutputLine => ({ text: `What if: Performing the operation "${operation}" on target "${target}".`, type: 'info' });
+export const whatIf = (operation: string, target: string): OutputLine => ({ text: `What if: Performing the operation "${operation}" on target "${target}".`, type: 'info' });
 
 /** `Copy-Item a, b dossier -WhatIf`: one line for each item, with the place it would take. */
 function whatIfTo(state: TerminalState, cmdlet: 'Copy-Item' | 'Move-Item', words: string[], deps: WindowsCmdDeps): OutputLine[] {
@@ -179,9 +179,9 @@ function setContent(state: TerminalState, cmdlet: string, args: string[], append
     return i >= 0 ? args[i + 1] : undefined;
   };
   // Values of named parameters are not positional; switches (-Force, -NoNewline) take no value.
-  const takesValue = ['-path', '-literalpath', '-value', '-encoding'];
+  const takesValue = ['-path', '-literalpath', '-pspath', '-lp', '-value', '-encoding'];
   const positional = args.filter((a, i) => !a.startsWith('-') && !(i > 0 && takesValue.includes(args[i - 1].toLowerCase())));
-  const file = named(['-path', '-literalpath']) ?? positional.shift();
+  const file = named(['-path', '-literalpath', '-pspath', '-lp']) ?? positional.shift();
   const typed = named(['-value']) ?? positional.shift() ?? '';
   // `-NoNewline` adds nothing after a text that already ends its last line (Get-Content -Raw).
   const value = args.some((a) => /^-nonewline$/i.test(a)) ? typed.replace(/\r?\n$/, '') : typed;
@@ -189,7 +189,7 @@ function setContent(state: TerminalState, cmdlet: string, args: string[], append
     return { lines: [{ text: `${cmdlet}: Cannot process command because of one or more missing mandatory parameters: Path.`, type: 'error' }], newState: state };
   }
   // Files here hold their text without a final newline; appending adds the line break.
-  const literal = args.some((a) => /^-l/i.test(a));
+  const literal = args.some((a) => /^-(?:literalpath|pspath|lp)$/i.test(a));
   const files = literal ? [file] : deps.expandPath(state, file);
   if (!files.length) return { lines: [{ text: `${cmdlet}: An object at the specified path ${file} does not exist, or has been filtered by the -Include or -Exclude parameter.`, type: 'error' }], newState: state };
   const lines: OutputLine[] = [];

@@ -2,6 +2,7 @@ import type { CommandOutput, OutputLine, TerminalState } from './types';
 import type { Jump } from './runBlocks';
 import { isPsCommand, psEach, psEvaluate, type PsHost } from './psEvaluate';
 import { psCmdlet } from './psAliases';
+import { fullNames } from './psNames';
 import { bindPsArguments, psWord, type PsArg } from './psArguments';
 import { compareLines, compareTable } from './psFilters';
 import { comparedRows, psObjectsOf } from './psObjects';
@@ -240,7 +241,8 @@ export class PsRun {
   }
 
   /** One line that is not a block: a jump, an assignment, an expression or a command. */
-  private line(text: string): void {
+  private line(typed: string): void {
+    const text = fullNames(typed);
     const jump = /^(break|continue|return|exit)(?:\s+([\s\S]+))?$/i.exec(text);
     if (jump) {
       const kind = jump[1].toLowerCase() as Jump['kind'];
@@ -380,13 +382,14 @@ export class PsRun {
     if (!/^(?:set-content|add-content|new-item)$/.test(cmdlet)) return false;
     const given = this.args(words);
     const named = (name: string): PsArg | undefined => given.find((a, i) => a.name === undefined && i > 0 && given[i - 1].name !== undefined && name.startsWith(given[i - 1].name!.toLowerCase()));
-    const loose = given.filter((a, i) => a.name === undefined && (i === 0 || given[i - 1].name === undefined || /^(?:f(?:orce)?|non?e?w?l?i?n?e?)$/i.test(given[i - 1].name!)));
-    const known = given.every((a) => a.name === undefined || /^(?:path|literalpath|value|force|encoding|nonewline|itemtype|name)$/i.test(a.name));
+    const loose = given.filter((a, i) => a.name === undefined && (i === 0 || given[i - 1].name === undefined || /^(?:f(?:orce)?|nonewline|passthru|whatif)$/i.test(given[i - 1].name!)));
+    const known = given.every((a) => a.name === undefined || /^(?:path|literalpath|value|force|encoding|nonewline|itemtype|name|passthru|whatif)$/i.test(a.name));
     const [type, name] = [named('itemtype')?.value, named('name')?.value];
     if (type !== undefined && (typeof type !== 'string' || type.toLowerCase() !== 'file')) return false;
     const folder = named('path') ?? named('literalpath') ?? (typeof name === 'string' ? undefined : loose.shift());
     const path = typeof name !== 'string' ? folder : { value: typeof folder?.value === 'string' ? `${folder.value}/${name}` : name };
     const value = named('value') ?? (cmdlet === 'new-item' ? undefined : loose.shift());
+    if (cmdlet === 'new-item' && given.some((a) => /^(?:whatif|passthru)$/i.test(a.name ?? ''))) return false;
     if (!known || !path || value?.value === undefined || loose.length || typeof path.value !== 'string') return false;
     if (cmdlet === 'new-item') {
       const before = this.lines.length;
@@ -398,7 +401,9 @@ export class PsRun {
     // New-Item takes a single text; a list is written by the name of its type.
     const texts = cmdlet === 'new-item' && Array.isArray(value.value) ? ['System.Object[]'] : psList(value.value).map(psText);
     const lines = (given.some((a) => /^nonewline$/i.test(a.name ?? '')) ? [texts.join('')] : texts).flatMap((t) => t.split('\n'));
-    this.host.filter(`${cmdlet === 'add-content' ? 'Add-Content' : 'Set-Content'} ${quoted(path.value)}`, lines);
+    const has = (name: string) => given.some((a) => a.name?.toLowerCase() === name);
+    const options = `${has('literalpath') ? ' -LiteralPath' : ''} ${quoted(path.value)}${has('passthru') ? ' -PassThru' : ''}${has('whatif') ? ' -WhatIf' : ''}`;
+    this.send(this.host.filter(`${cmdlet === 'add-content' ? 'Add-Content' : 'Set-Content'}${options}`, lines));
     return true;
   }
 

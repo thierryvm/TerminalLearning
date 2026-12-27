@@ -1,7 +1,7 @@
 import { psCmdlet } from './psAliases';
 import { psClosing, psSplit } from './psSyntax';
 import { NO_COLUMNS, readWords, wordValue, type PsRecordsHost } from './psRecords';
-import { PsError, PsNotSimulated, isPsItem, isPsRecord, psMethod, psNumberOf, psProperty, psText, psTruth, psUnlist, type PsMeasure, type PsRecord, type PsValue } from './psValue';
+import { changeEach, PsError, PsNotSimulated, isPsItem, isPsRecord, psMethod, psNumberOf, psProperty, psText, psTruth, psUnlist, type PsMeasure, type PsRecord, type PsValue } from './psValue';
 
 /**
  * The parameters of the object cmdlets that work on any value: a line of text,
@@ -44,6 +44,7 @@ export function needsValueStage(text: string): boolean {
     case 'measure-object': return has('a|s|m|i|p') || /(?:^|\s)(?!-)[a-z]\w*/i.test(around);
     case 'where-object': return !rest.trim() || has('not?|in|notin|cin|cnotin|contains|notcontains|is|isnot|p|v') || (/^[a-z]/i.test(around) && /\s-\w+/.test(around));
     case 'foreach-object': return has('b|e|m|a|i|r|pa|t|u|w|c') || (around.match(/\{\}/g) ?? []).length > 1 || /^[a-z]/i.test(around);
+    case 'get-unique': return has('ontype');
     case 'tee-object': return has('v|in') || !around.replace(/(?:^|\s)-a\w*/i, '').trim();
     default: return false;
   }
@@ -85,7 +86,8 @@ function forEach(rest: string, input: PsValue[], host: PsStagesHost): PsValue[] 
     const name = wordValue(member, host);
     const words = [...given, ...psSplit(w.options.get('ArgumentList') ?? '', ',')].map((a) => a.trim()).filter(Boolean);
     const values = words.map((a) => host.evaluate(operand(a)));
-    return input.map((v) => (METHODS.test(name) && !isPsItem(v) && !isPsRecord(v) ? psMethod(v, name, values) : psProperty(v, name)));
+    if (METHODS.test(name) && !input.some((v) => isPsItem(v) || isPsRecord(v))) return changeEach(input, (v) => psMethod(v, name, values));
+    return input.map((v) => psProperty(v, name));
   }
   if (blocks.some((b) => b === null)) throw new PsNotSimulated();
   // `{ first } { each } { last }`: three blocks, as awk's BEGIN and END; two are the first and each.
@@ -191,6 +193,16 @@ export function valueStage(text: string, input: PsValue[], host: PsStagesHost): 
       host.keep(wordValue(name, host), input);
       return input;
     }
+    case 'get-unique': {
+      readWords('Get-Unique', rest, [], ['OnType'], ['InputObject', 'AsString', 'CaseInsensitive']);
+      return input.filter((v, i) => i === 0 || typeOf(v) !== typeOf(input[i - 1]));
+    }
     default: return null;
   }
+}
+
+/** A whole number and one with decimals are two types: Int32 and Double. */
+function typeOf(v: PsValue): string {
+  if (isPsItem(v)) return v.folder ? 'folder' : 'file';
+  return typeof v === 'number' ? (Number.isInteger(v) ? 'whole' : 'decimal') : typeof v;
 }

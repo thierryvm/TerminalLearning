@@ -1,6 +1,7 @@
 import type { PsHost } from './psEvaluate';
 import { knowsEachBlock } from './psExpression';
 import { knowsWhereBlock } from './psFilters';
+import { wrongName } from './psNames';
 import { psClosing } from './psSyntax';
 import { needsValueStage, valueStage, type PsStagesHost } from './psStages';
 import { READS_CSV, importRecords, recordStage } from './psRecords';
@@ -35,7 +36,7 @@ const FROM_PIPE = '`Import-Csv` attend le nom d\'un fichier. Pour du texte qui a
 /** Reads the file it is about to empty: `Import-Csv f | … | Export-Csv f`, `Get-Content f | … > f`. */
 function losesItsFile(stages: string[]): boolean {
   const from = /^(?:get-content|gc|cat|type|import-csv|ipcsv)\s+(?:-path\s+)?(['"]?)([^\s'"]+)\1/i.exec(stages[0]);
-  const to = /^(?:out-file|export-csv|epcsv)\s+(?!.*-append)(?:-path\s+)?(['"]?)([^\s'"]+)\1/i.exec(stages[stages.length - 1]);
+  const to = /^(?:out-file|export-csv|epcsv)\s+(?!.*-(?:append|whatif))(?:-path\s+)?(['"]?)([^\s'"]+)\1/i.exec(stages[stages.length - 1]);
   const bare = (name: string) => name.replace(/^\.[\\/]/, '').toLowerCase();
   return Boolean(from && to && bare(from[2]) === bare(to[2]));
 }
@@ -73,6 +74,8 @@ export const MEASURE = /^measure(?:-object)?(?=\s|$)/i;
 
 /** Runs one stage on the values that come in; null when it is not one of those known here. */
 function stage(text: string, input: PsValue[], host: PsPipelineHost): PsValue[] | null {
+  const wrong = wrongName(text);
+  if (wrong) throw new PsError(wrong.message, wrong.cmdlet);
   const rich = valueStage(text, input, host);
   if (rich) return rich;
   const block = BLOCK_STAGE.exec(text);
