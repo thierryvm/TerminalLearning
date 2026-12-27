@@ -166,9 +166,9 @@ describe('options that used to be ignored', () => {
     [`cat ${NOTES} | cat -n | tail -n 1`, ['     6\tFin du fichier']],
     ['cd -P Documents; pwd', ['/home/user/Documents']],
   ]);
-  it('rm -v names what it removes, rm -i says it does not ask', () => {
+  it('rm -v names what it removes, rm -i run without a screen says it did not ask', () => {
     expect(bash(`rm -v ${NOTES}`)).toEqual(["removed 'Documents/notes.txt'"]);
-    expect(bash(`rm -i ${NOTES}`)[0]).toContain('ne pose pas la question');
+    expect(bash(`rm -i ${NOTES}`)[0]).toContain('sans demander');
   });
 });
 

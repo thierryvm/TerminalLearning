@@ -3,7 +3,7 @@ import type { TaskHelp } from '../exam';
 
 export const ENSEIGNANTS_LEVEL3_HELP: Record<string, TaskHelp> = {
   absents: {
-    review: ['lecture/diff', 'navigation/ls'],
+    review: ['lecture/diff', 'navigation/ls', 'lecture/sort', 'lecture/cut'],
     hint: {
       fr: 'Tu as deux listes : les élèves, et les fichiers rendus. Mets-les dans le même ordre avant de les comparer. Avec une dizaine de noms, l’œil peut aussi vérifier.',
       en: 'You have two lists: the pupils, and the files handed in. Put them in the same order before comparing them. With about ten names, your eyes can check too.',

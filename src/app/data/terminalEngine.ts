@@ -15,6 +15,7 @@ import { runSystemctl } from './commands/systemctl';
 import { runLaunchctl } from './commands/launchctl';
 import type { NetworkIO, SaveDownload } from './commands/network';
 import { pipedFirewallRule } from './commands/firewallRules';
+import { KEYWORD_HELP, SLASH_HELP, UNIX_HELP, WINDOWS_HELP, type LessonHelp } from './commands/lessonHelp';
 import { fingerprintLines, keygenOptions, keygenType, sshKeygen } from './commands/sshKeygen';
 import { handleAiHelp } from './commands/ai';
 import { cmdEnv, handleEnv } from './commands/env';
@@ -39,6 +40,7 @@ import { runTar, runUnzip, runZip, type ArchiveDeps, type ArchiveResult } from '
 import { psNumber, runDf, runDu, type DiskDeps } from './commands/diskUsage';
 import { editorArguments, editorKind } from './commands/editorCommand';
 import { getHelp, manTarget, openManual, printHelp, type ManualAnswer } from './commands/manualCommand';
+import { apropos, getCommand, whatis, type Descriptions } from './commands/lookup';
 import { unplayedOption } from './commands/unplayedOptions';
 import { manualId } from './manual/index';
 import type { ManualPage } from './manual/types';
@@ -487,7 +489,7 @@ const COMPLETION_COMMANDS = [
 const COMPLETION_BY_ENV: Record<TerminalEnv, readonly string[]> = {
   linux: ['python3', 'apt', 'adduser', 'usermod', 'addgroup', 'deluser', 'getent'],
   macos: ['python3', 'brew', 'sysadminctl', 'dseditgroup', 'dscl', 'launchctl'],
-  windows: ['python', 'winget', 'edit'],
+  windows: ['python', 'winget', 'edit', 'notepad'],
 };
 
 /**
@@ -1504,6 +1506,7 @@ function cmdRm(state: TerminalState, args: string[], env?: TerminalEnv): { lines
   const newRoot = deepCloneRoot(state.root);
   // GNU rm reports each operand it cannot remove and still removes the others (`rm *`).
   const errors: OutputLine[] = [];
+  let removed = false;
 
   for (const p of paths) {
     const resolved = resolvePath(state, p);
@@ -1537,9 +1540,10 @@ function cmdRm(state: TerminalState, args: string[], env?: TerminalEnv): { lines
       say(target, p);
     }
     delete parent.children[name];
+    removed = true;
   }
-  if (on('iI') && !force) {
-    errors.push({ text: "(Un vrai rm -i demande « rm: remove regular file 'x'? » avant chaque suppression. Ce terminal d'entraînement ne pose pas la question : il supprime.)", type: 'info' });
+  if (on('iI') && !force && removed) {
+    errors.push({ text: "(Un vrai rm -i pose une question avant chaque suppression. Ici, la question n'est posée que pour des fichiers, avec rm -i seul sur la ligne : cette fois, rm a supprimé sans demander.)", type: 'info' });
   }
   return { lines: errors, newRoot };
 }
@@ -3407,7 +3411,10 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
       const pattern = whole ?? psParam(args, '-pattern') ?? args.find((a) => !a.startsWith('-') && !(cmd === 'findstr' && a.startsWith('/'))) ?? '';
       const ignoreCase = cmd === 'findstr' ? args.some((a) => a.toLowerCase() === '/i') : !args.some((a) => /^-ca/i.test(a));
       const several = cmd === 'findstr' ? undefined : patternList(text, pattern);
-      const compiled = grepPattern(several ?? [pattern], { dialect: 'js', ignoreCase });
+      // `-SimpleMatch`: a dot or a bracket is only itself.
+      const simple = cmd !== 'findstr' && args.some((a) => /^-si(m(p(l(e(m(a(t(ch?)?)?)?)?)?)?)?)?$/i.test(a));
+      const sought = (several ?? [pattern]).map((p) => (simple ? p.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&') : p));
+      const compiled = grepPattern(sought, { dialect: 'js', ignoreCase });
       if (!compiled.ok) return same([{ text: `${cmd === 'findstr' ? 'findstr' : 'Select-String'}: ${compiled.error}`, type: 'error' }]);
       const regex = new RegExp(compiled.source, compiled.flags);
       if (!input.every((line) => affordsPattern(compiled.source, line.length))) return { ...same([{ text: 'Ce motif peut demander un temps énorme sur ce texte : ce terminal d\'entraînement ne l\'essaie pas. Écrivez-le plus simplement.', type: 'info' }]), status: 2 };
@@ -4347,8 +4354,8 @@ const CMD_HELP: Record<string, CmdHelp> = {
     description: 'Extrait une colonne de chaque ligne.',
     options: ['-d  le caractère qui sépare les colonnes', '-f  le numéro de la colonne'],
     examples: {
-      linux: ['cut -d , -f 1 clients.csv'],
-      macos: ['cut -d , -f 1 clients.csv'],
+      linux: ['cut -d , -f 1 clients.csv', "cut -d ';' -f 2 prix.csv"],
+      macos: ['cut -d , -f 1 clients.csv', "cut -d ';' -f 2 prix.csv"],
     },
   },
   sed: {
@@ -4388,6 +4395,15 @@ const CMD_HELP: Record<string, CmdHelp> = {
       linux: ['find . -name "*.txt"', 'find . -type f -name "*.md"'],
       macos: ['find . -name "*.txt"', 'find . -type f -name "*.md"'],
       windows: ['Get-ChildItem -Recurse -Filter *.txt'],
+    },
+  },
+  base64: {
+    synopsis: 'base64 [-d] fichier',
+    description: 'Encode un fichier en texte Base64, ou le décode.',
+    options: ['-d  décoder : retrouver le texte d\'origine'],
+    examples: {
+      linux: ['base64 notes.txt', 'base64 -d secret.b64'],
+      macos: ['base64 notes.txt', 'base64 -d secret.b64'],
     },
   },
   sha256sum: {
@@ -4432,10 +4448,10 @@ const CMD_HELP: Record<string, CmdHelp> = {
   chmod: {
     synopsis: 'chmod mode fichier',
     description: 'Change les permissions d\'un fichier ou répertoire.',
-    options: ['755  rwxr-xr-x (exécutable)', '644  rw-r--r-- (lecture)', '+x  ajouter l\'exécution'],
+    options: ['755  rwxr-xr-x (exécutable)', '644  rw-r--r-- (lecture)', '600  rw------- (toi seul)', '+x  ajouter l\'exécution', 'u g o  le propriétaire, le groupe, les autres ; + ajoute un droit, - le retire'],
     examples: {
-      linux: ['chmod 755 script.sh', 'chmod +x script.sh'],
-      macos: ['chmod 755 script.sh', 'chmod +x script.sh'],
+      linux: ['chmod 755 script.sh', 'chmod +x script.sh', 'chmod g-w notes.txt'],
+      macos: ['chmod 755 script.sh', 'chmod +x script.sh', 'chmod g-w notes.txt'],
       windows: ['# Permissions gérées via ACL sous Windows', 'icacls fichier.txt /grant User:F'],
     },
   },
@@ -4460,9 +4476,9 @@ const CMD_HELP: Record<string, CmdHelp> = {
   },
   kill: {
     synopsis: 'kill PID',
-    description: 'Envoie un signal à un processus (par défaut SIGTERM).',
+    description: 'Arrête un processus à partir de son numéro.',
     examples: {
-      linux: ['kill 2048', 'kill -9 2048  (SIGKILL)'],
+      linux: ['kill 2048  (SIGTERM)', 'kill -9 2048  (SIGKILL)'],
       macos: ['kill 2048', 'kill -9 2048'],
       windows: ['Stop-Process -Id 2048', 'Stop-Process -Name node'],
     },
@@ -4619,10 +4635,10 @@ const CMD_HELP: Record<string, CmdHelp> = {
     },
   },
   ufw: {
-    synopsis: 'ufw status | allow 8080',
+    synopsis: 'ufw status | allow 8080 | enable | disable',
     description: 'Le pare-feu d\'Ubuntu : choisit les ports visibles de l\'extérieur.',
     examples: {
-      linux: ['sudo ufw status', 'sudo ufw allow 8080/tcp'],
+      linux: ['sudo ufw status', 'sudo ufw allow 8080/tcp', 'sudo ufw enable'],
     },
   },
   ping: {
@@ -4661,11 +4677,12 @@ const CMD_HELP: Record<string, CmdHelp> = {
     },
   },
   dig: {
-    synopsis: 'dig nom',
+    synopsis: 'dig nom [type]',
     description: 'Interroge le DNS en détail.',
+    options: ['TXT  les textes publiés par le domaine (sans type : son adresse)'],
     examples: {
-      linux: ['dig example.com'],
-      macos: ['dig example.com'],
+      linux: ['dig example.com', 'dig example.com TXT'],
+      macos: ['dig example.com', 'dig example.com TXT'],
     },
   },
   ssh: {
@@ -4698,9 +4715,10 @@ const CMD_HELP: Record<string, CmdHelp> = {
   'ssh-keyscan': {
     synopsis: 'ssh-keyscan [-t type] serveur',
     description: 'Copie la clé publique qu\'un serveur SSH présente.',
+    options: ['| ssh-keygen -lf -  calcule son empreinte'],
     examples: {
-      linux: ['ssh-keyscan -t ed25519 serveur.example.com'],
-      macos: ['ssh-keyscan -t ed25519 serveur.example.com'],
+      linux: ['ssh-keyscan -t ed25519 serveur.example.com', 'ssh-keyscan -t ed25519 serveur.example.com | ssh-keygen -lf -'],
+      macos: ['ssh-keyscan -t ed25519 serveur.example.com', 'ssh-keyscan -t ed25519 serveur.example.com | ssh-keygen -lf -'],
     },
   },
   lsof: {
@@ -4870,6 +4888,21 @@ const CMD_HELP: Record<string, CmdHelp> = {
       macos: ['date'],
     },
   },
+  'compress-archive': {
+    synopsis: 'Compress-Archive chemin archive.zip [-Force] [-Update]',
+    description: 'Range des fichiers ou un dossier dans une archive zip. D\'abord ce qu\'on range, puis le nom de l\'archive.',
+    examples: { windows: ['Compress-Archive photos photos.zip', 'Compress-Archive photos photos.zip -Force'] },
+  },
+  'expand-archive': {
+    synopsis: 'Expand-Archive archive.zip [dossier] [-Force]',
+    description: 'Sort les fichiers d\'une archive zip, dans le dossier que vous nommez.',
+    examples: { windows: ['Expand-Archive photos.zip copie'] },
+  },
+  'get-psdrive': {
+    synopsis: 'Get-PSDrive [nom]',
+    description: 'Affiche les lecteurs de la machine, avec la place prise et la place libre.',
+    examples: { windows: ['Get-PSDrive', 'Get-PSDrive C'] },
+  },
   pbcopy: {
     synopsis: 'pbcopy / pbpaste',
     description: 'Copie stdin vers / colle depuis le presse-papiers (macOS).',
@@ -4878,6 +4911,25 @@ const CMD_HELP: Record<string, CmdHelp> = {
     },
   },
 };
+
+/** One line per command of this system, for `whatis` and `apropos`. */
+/** Programs a Mac does not have, although their help shows a Linux example. */
+const NOT_ON_MAC = new Set(['ss', 'ip', 'ufw', 'journalctl', 'apt', 'adduser', 'usermod', 'getent', 'systemctl', 'free']);
+
+const descriptions = (env: TerminalEnv): Descriptions => [
+  ...Object.entries(CMD_HELP)
+    .filter(([name, entry]) => (entry.examples?.[env] ?? entry.examples?.linux) && !(env === 'macos' && NOT_ON_MAC.has(name)))
+    .map(([name, entry]) => [name, entry.description] as const),
+  ...[...UNIX_HELP.values()]
+    .filter((entry) => (entry.envs === 'both' || entry.envs === env) && !CMD_HELP[entry.name])
+    .map((entry) => [entry.name, entry.description] as const),
+];
+
+/** The cmdlets the list of `help` names, spelled as PowerShell spells them. */
+const listedCmdlets = (): string[] => [...new Set([
+  ...(getHelpText('windows').match(/\b[A-Z][a-z]+-[A-Z][A-Za-z]+\b/g) ?? []),
+  ...[...WINDOWS_HELP.values()].map((h) => h.name).filter((name) => /^[A-Z][a-z]+-[A-Z]/.test(name)),
+])].sort();
 
 // Alias map: maps PS cmdlet names / aliases back to CMD_HELP keys
 const CMD_HELP_ALIASES: Record<string, string> = {
@@ -4898,8 +4950,11 @@ const CMD_HELP_ALIASES: Record<string, string> = {
   'tee-object': 'tee',
 };
 
+/** Nouns written with two capitals, which the rule below would flatten. */
+const CASED: Record<string, string> = { 'get-childitem': 'Get-ChildItem', 'get-filehash': 'Get-FileHash' };
+
 function toPascalCase(s: string): string {
-  return s.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join('-');
+  return CASED[s] ?? s.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join('-');
 }
 
 function getHelpText(env: TerminalEnv = 'linux'): string {
@@ -4934,12 +4989,16 @@ function getHelpText(env: TerminalEnv = 'linux'): string {
 
   const specialByEnv: Record<TerminalEnv, string[]> = {
     linux: [
+      `  ${'commande > fichier'.padEnd(COL)}Écrire le résultat dans un fichier (>> pour ajouter)`,
+      `  ${'commande1 | commande2'.padEnd(COL)}Donner le résultat de l'une à l'autre`,
       `  ${'man [commande]'.padEnd(COL)}Manuel d'une commande`,
       `  ${'help [commande]'.padEnd(COL)}Aide sur une commande`,
       `  ${'about'.padEnd(COL)}Informations sur le projet`,
       `  ${'hall-of-fame'.padEnd(COL)}Liste des contributeurs`,
     ],
     macos: [
+      `  ${'commande > fichier'.padEnd(COL)}Écrire le résultat dans un fichier (>> pour ajouter)`,
+      `  ${'commande1 | commande2'.padEnd(COL)}Donner le résultat de l'une à l'autre`,
       `  ${'help [commande]'.padEnd(COL)}Aide sur une commande`,
       `  ${'about'.padEnd(COL)}Informations sur le projet`,
     ],
@@ -4994,12 +5053,16 @@ function getHelpText(env: TerminalEnv = 'linux'): string {
 }
 
 /** Commands whose real program answers `--help`, and that have no full manual here yet: the short help, not an error that sends back to `--help`. */
-const SHORT_HELP = new Set(['awk', 'chgrp', 'chmod', 'chown', 'cut', 'df', 'diff', 'du', 'env', 'find', 'gzip', 'head', 'less', 'ln', 'ps', 'sed', 'sort', 'source', 'tail', 'tar', 'tee', 'uniq', 'wc']);
+const SHORT_HELP = new Set(['awk', 'base64', 'chgrp', 'chmod', 'chown', 'cut', 'df', 'diff', 'du', 'env', 'find', 'gzip', 'head', 'id', 'killall', 'less', 'ln', 'ps', 'rmdir', 'sed', 'sort', 'source', 'ssh-keygen', 'tail', 'tar', 'tee', 'uniq', 'wc']);
 
 function shortHelp(cmd: string, args: string[], env: TerminalEnv): ManualAnswer | null {
-  if (env === 'windows' || !SHORT_HELP.has(cmd)) return null;
-  const end = args.indexOf('--');
-  if (!(end < 0 ? args : args.slice(0, end)).includes('--help')) return null;
+  if (env === 'windows') {
+    if (!SLASH_HELP.has(cmd) || args[0] !== '/?') return null;
+  } else {
+    if (!SHORT_HELP.has(cmd)) return null;
+    const end = args.indexOf('--');
+    if (!(end < 0 ? args : args.slice(0, end)).includes('--help')) return null;
+  }
   const lines = getCmdHelp(cmd, env);
   return lines ? { lines: lines.map((l) => ({ ...l, type: stdoutIsTerminal ? l.type : 'output' as const })), status: 0 } : null;
 }
@@ -5007,7 +5070,14 @@ function shortHelp(cmd: string, args: string[], env: TerminalEnv): ManualAnswer 
 function getCmdHelp(cmdName: string, env: TerminalEnv = 'linux', typed = cmdName): OutputLine[] | null {
   const key = CMD_HELP_ALIASES[cmdName] ?? cmdName;
   const entry = CMD_HELP[key];
-  if (!entry) return null;
+  if (!entry) {
+    if (env === 'windows') {
+      const windows = WINDOWS_HELP.get(cmdName);
+      return windows ? lessonHelpLines(windows) : null;
+    }
+    const unix = UNIX_HELP.get(cmdName);
+    return unix && (unix.envs === 'both' || unix.envs === env) ? lessonHelpLines(unix) : null;
+  }
 
   // Under PowerShell, a cmdlet keeps its name: the bash syntax and options are another program's.
   // `ls` is one of them there: Get-ChildItem, with none of the options of the Unix program.
@@ -5036,6 +5106,17 @@ function getCmdHelp(cmdName: string, env: TerminalEnv = 'linux', typed = cmdName
   }
 
   return lines;
+}
+
+/** `help X` for a command that only has its short page (commands/lessonHelp.ts). */
+function lessonHelpLines({ name, syntax, description, examples }: LessonHelp): OutputLine[] {
+  const out = (text: string): OutputLine => ({ text, type: 'output' });
+  const title = (text: string): OutputLine => ({ text, type: 'info' });
+  return [
+    title(name), out(''), out(description), out(''), title('Syntaxe :'), out(`  ${syntax}`),
+    ...(examples.length ? [out(''), title('Exemples :'), ...examples.map((e) => out(`  ${e}`))] : []),
+    ...(SLASH_HELP.has(name) ? [out(''), out(`Ce n'est pas une cmdlet : sous un vrai Windows, son aide s'ouvre avec « ${name} /? ».`)] : []),
+  ];
 }
 
 // ─── Main Command Processor ───────────────────────────────────────────────────
@@ -6151,6 +6232,8 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
         const helpLines = getCmdHelp(target, env, args[0]);
         const full = env !== 'windows' && manualId(target, env) !== undefined ? [{ text: '', type: 'output' as const }, { text: `Manuel complet, avec toutes les options : man ${target}`, type: 'info' as const }] : [];
         if (helpLines) return { lines: [...helpLines, ...full], newState };
+        const keyword = env === 'windows' ? undefined : KEYWORD_HELP.get(target);
+        if (keyword) return { lines: lessonHelpLines(keyword), newState };
         return { lines: [{ text: `help: pas d'aide disponible pour '${args[0]}'`, type: 'error' }], newState };
       }
       return {
@@ -6176,6 +6259,20 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
       return { lines: [{ text: `man: pas de page de manuel pour '${name}'`, type: 'error' }], newState, status: env === 'linux' ? 16 : 1 };
     }
 
+    case 'whatis':
+    case 'apropos': {
+      if (env === 'windows') return commandNotFound(parts[0], newState);
+      const answer = (cmd === 'whatis' ? whatis : apropos)(args.filter((a) => !a.startsWith('-')), descriptions(env));
+      return { lines: answer.lines, newState, status: answer.status };
+    }
+
+    case 'get-command':
+    case 'gcm': {
+      if (env !== 'windows') return commandNotFound(parts[0], newState);
+      const answer = getCommand(args, listedCmdlets());
+      return { lines: answer.lines, newState, status: answer.status };
+    }
+
     case 'get-help': {
       if (env !== 'windows') return commandNotFound(parts[0], newState);
       const full = args.length ? getHelp(args, stdoutIsTerminal, false) : null;
@@ -6184,6 +6281,8 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
       if (!name) return { lines: getHelpText(env).split('\n').map((t) => ({ text: t, type: 'output' as const })), newState };
       const entry = CMD_HELP[CMD_HELP_ALIASES[name.toLowerCase()] ?? name.toLowerCase()];
       if (!entry) {
+        const windows = WINDOWS_HELP.get(name.toLowerCase());
+        if (windows) return { lines: lessonHelpLines(windows), newState };
         return { lines: [{ text: `Get-Help: Get-Help could not find ${name} in a help file in this session.`, type: 'error' }], newState };
       }
       // PowerShell's layout: NAME, SYNOPSIS (one sentence), then EXAMPLES with -Examples.
@@ -6308,6 +6407,11 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
     default: {
       const winResult = handleWindows(cmd, args, newState, env, winDeps);
       if (winResult !== null) return winResult;
+      if (cmd === 'netstat') {
+        const missing = commandNotFound(parts[0], newState);
+        const instead = env === 'macos' ? 'Le netstat de macOS n\'est pas simulé ici. Pour les ports ouverts, utilisez lsof.' : 'netstat n\'est plus installé d\'office sous Linux. La commande qui le remplace s\'appelle ss.';
+        return { ...missing, lines: [...missing.lines, { text: instead, type: 'info' }] };
+      }
       const program = env === 'windows' ? null : programInPath(parts[0], newState, env);
       if (program) return runScript(newState, { invoked: program, file: program, requireExec: true, args }, env);
       return commandNotFound(parts[0], newState);

@@ -11,7 +11,7 @@ import sessions from './fixtures/powershellSessions.json';
 const start = (setup: string[]): TerminalState => setup.reduce((s, c) => processCommand(s, c, 'windows').newState, createInitialState('windows'));
 const shown = (state: TerminalState, cmd: string): string[] =>
   processCommand(state, cmd, 'windows').lines.flatMap((l) => l.text.split('\n')).map((t) => t.trimEnd()).filter(Boolean);
-const files = (b: string, ...more: string[]) => ['mkdir w', 'cd w', ...more, 'Set-ExecutionPolicy RemoteSigned', "Set-Content a.txt 'x'", `Set-Content b.txt '${b}'`, "Set-Content n.txt 'un'", "Add-Content n.txt 'deux'"];
+const files = (b: string, ...more: string[]) => ['mkdir w', 'cd w', ...more, 'Set-ExecutionPolicy -Scope CurrentUser RemoteSigned', "Set-Content a.txt 'x'", `Set-Content b.txt '${b}'`, "Set-Content n.txt 'un'", "Add-Content n.txt 'deux'"];
 
 const SETUPS = { simple: files('y'), folder: files('bonjour', 'mkdir s'), files: files('bonjour') };
 
@@ -21,7 +21,7 @@ describe.each(Object.keys(SETUPS) as (keyof typeof SETUPS)[])('like pwsh 7.7.1: 
 });
 
 describe('like pwsh 7.7.1: lines typed one after the other', () => {
-  const state = start(['mkdir w', 'cd w', 'Set-ExecutionPolicy RemoteSigned', "Set-Content a.txt 'x'", "Set-Content b.txt 'bonjour'", "Set-Content n.txt 'un'", "Add-Content n.txt 'deux'", "Add-Content n.txt 'trois'", 'mkdir sous', "Set-Content sous/c.txt 'c'"]);
+  const state = start(['mkdir w', 'cd w', 'Set-ExecutionPolicy -Scope CurrentUser RemoteSigned', "Set-Content a.txt 'x'", "Set-Content b.txt 'bonjour'", "Set-Content n.txt 'un'", "Add-Content n.txt 'deux'", "Add-Content n.txt 'trois'", 'mkdir sous', "Set-Content sous/c.txt 'c'"]);
   it.each(sessions.map((s) => [s.map((l) => l.cmd).join(' ⏎ ').slice(0, 90), s] as const))('%s', (_, session) => {
     let s = state;
     for (const { cmd, out } of session) {

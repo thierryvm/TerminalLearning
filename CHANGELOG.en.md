@@ -15,6 +15,22 @@
 
 **The impact:** the administrator panel shows eight weeks of sign-ups, and the share that came from Instagram. It is a minimum, and says so. Along the way, signing in from the lesson of a tip finally brings you back to that lesson.
 
+## 🎒 27 December 2026 — The student who knew nothing
+
+*Lessons · terminal · beginners · Linux, macOS and Windows · French and English*
+
+**The challenge:** our own tests always pass, because they already know the answers. A student reads the lesson, tries, gets it wrong. The first lesson did not say where to type, the terminal announced commands it did not know, and `rm -i` deleted without asking its question.
+
+**The decision:** an AI played the beginner on the first three modules, on Linux and Windows: it had to quote the sentence of the course that justified each command. Its runs, replayed with the gestures of a student, showed twelve flaws. They are fixed: `rm -i` and `Remove-Item -Confirm` ask, `whatis`, `apropos` and `Get-Command` answer, exploring during a mission no longer counts as a mistake. Two exercises sounded false: you now check a colleague's folder before sending it on, and you look for an option in the manual because the disk is filling up. The lesson on ports also explains `netstat`, seen in videos, and what it does not prove.
+
+**The impact:** a beginner knows where to type, and what the course advises works. The other modules still have to go through the same sieve, and so does macOS, which is simulated: we have no real Mac.
+
+**Then the cybersecurity and ethical hacking paths:** the same student followed them, exams included. It was never stuck, but found exercises that praised a wrong result and messages that did not tell the truth. Fixed: the sentence without quotes that passed on Windows, the execution policy accepted without administrator rights, `git rm --cached` required by an exam without being taught, the searched site that was not in the authorisation, and the SSH hardening that did not say it still has to be applied.
+
+**The exams on all three systems:** sat again on Windows and on macOS (simulated). Server exams run on Linux, and “Review” led to the lesson of the learner’s own system, with other commands: the lesson now opens in its Linux version, without changing their setting. Restarting SSH made the web server vanish from `ps`. The help knows `base64`, shows `>` and `|`, and says more about `chmod`, `cut`, `dig` and `ssh-keyscan`.
+
+**Every button that opens a lesson:** the 134 lessons were opened in a real browser on the three systems, then “Review”, “Next” and the cards of the dashboard were clicked: no broken page. There were still gaps behind those buttons: “Review” lists that did not teach the command to find, and more than fifty commands of the lessons that answered “no help”. The lists are completed, and those commands have a short help, which does not hand out the answer of an exercise.
+
 ## 📖 27 December 2026 — The manual, in full
 
 *Terminal · beginners · Linux, macOS and Windows · French and English*
