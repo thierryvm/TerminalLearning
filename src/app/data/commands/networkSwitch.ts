@@ -147,10 +147,11 @@ export function runNetworksetup(state: TerminalState, args: string[]): Switched 
 // ─── Windows ─────────────────────────────────────────────────────────────────
 
 const NAME = { name: 'Name', aliases: ['ifAlias', 'InterfaceAlias'], type: 'System.String[]' };
+const DESCRIPTION = { name: 'InterfaceDescription', aliases: ['ifDesc'], type: 'System.String[]' };
 const CMDLETS: Record<string, PsCmdlet> = {
-  'get-netadapter': { name: 'Get-NetAdapter', own: [NAME, { name: 'IncludeHidden' }, { name: 'Physical' }], positions: ['Name'] },
-  'disable-netadapter': { name: 'Disable-NetAdapter', own: [NAME, { name: 'IncludeHidden' }, { name: 'PassThru' }], shouldProcess: true, positions: ['Name'] },
-  'enable-netadapter': { name: 'Enable-NetAdapter', own: [NAME, { name: 'IncludeHidden' }, { name: 'PassThru' }], shouldProcess: true, positions: ['Name'] },
+  'get-netadapter': { name: 'Get-NetAdapter', own: [NAME, DESCRIPTION, { name: 'IncludeHidden' }, { name: 'Physical' }], positions: ['Name'] },
+  'disable-netadapter': { name: 'Disable-NetAdapter', own: [NAME, DESCRIPTION, { name: 'IncludeHidden' }, { name: 'PassThru' }], shouldProcess: true, positions: ['Name'] },
+  'enable-netadapter': { name: 'Enable-NetAdapter', own: [NAME, DESCRIPTION, { name: 'IncludeHidden' }, { name: 'PassThru' }], shouldProcess: true, positions: ['Name'] },
 };
 const ADAPTERS: Record<NetworkCard['kind'], { name: string; description: string; index: number; speed: string }> = {
   wired: { name: 'Ethernet', description: 'Realtek PCIe GbE Family Controller', index: 7, speed: '1 Gbps' },
@@ -162,15 +163,16 @@ export function runNetAdapter(state: TerminalState, cmd: string, args: string[])
   const cmdlet = CMDLETS[cmd];
   const parsed = parsePsArgs(cmdlet, args);
   if (!('switches' in parsed)) return { lines: [parsed], status: 1, state };
-  const typed = psList(parsed.values.Name);
+  const by = parsed.values.InterfaceDescription === undefined ? 'Name' : 'InterfaceDescription';
+  const typed = psList(parsed.values[by]);
   const cards = cardsOf(state);
   const matches = (wanted: string, c: NetworkCard): boolean => {
-    const name = ADAPTERS[c.kind].name.toLowerCase();
+    const name = ADAPTERS[c.kind][by === 'Name' ? 'name' : 'description'].toLowerCase();
     const w = wanted.toLowerCase();
     return w === '*' || w === name || (w.endsWith('*') && !w.slice(0, -1).includes('*') && name.startsWith(w.slice(0, -1)));
   };
   const missing = typed.find((w) => !w.includes('*') && !cards.some((c) => matches(w, c)));
-  if (missing) return failed(state, 1, `${cmdlet.name}: No MSFT_NetAdapter objects found with property 'Name' equal to '${missing}'.  Verify the value of the property and retry.`);
+  if (missing) return failed(state, 1, `${cmdlet.name}: No MSFT_NetAdapter objects found with property '${by}' equal to '${missing}'.  Verify the value of the property and retry.`);
   const found = cards.filter((c) => !typed.length || typed.some((w) => matches(w, c)));
   if (cmd === 'get-netadapter') {
     if (!found.length) return shown(state, []);

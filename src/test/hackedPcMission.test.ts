@@ -124,6 +124,33 @@ describe('the wrong turns', () => {
     expect(play('linux', [...start, 'mkdir quarantaine', `cp ${FILE} quarantaine`])).toMatchObject({ index: 3, warn: says('encore au démarrage') });
     expect(play('linux', [...start, 'mkdir quarantaine', 'mv .config/autostart/* quarantaine'])).toMatchObject({ index: 3, warn: says('photosync') });
   });
+  it.each(ALL)('%s — the file of photosync renamed goes back with the advice', (env) => {
+    const start = solution(env).slice(0, 3);
+    const own = { linux: '~/.config/autostart/photosync.desktop', macos: '~/Library/LaunchAgents/com.photosync.agent.plist', windows: '"~\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\photosync.cmd"' }[env];
+    const slip = [...start, `mv ${own} ~/quarantaine`];
+    const { index, warn } = play(env, slip);
+    expect({ index, warn }).toMatchObject({ index: 3, warn: says('celui de photosync') });
+    const back = /`(mv [^`]+)`/.exec(warn ?? '')?.[1] ?? '';
+    expect(play(env, [...slip, back, solution(env)[3]]).index).toBe(4);
+  });
+  it('an empty file named quarantaine is not the file of the intruder', () => {
+    for (const [env, make] of [['linux', 'touch quarantaine'], ['windows', 'New-Item quarantaine']] as const) {
+      const start = [...solution(env).slice(0, 3), make];
+      expect(play(env, start)).toMatchObject({ index: 3, warn: says('est un fichier, pas un dossier') });
+      expect(play(env, [...start, 'rm quarantaine', solution(env)[3]]).index).toBe(4);
+    }
+  });
+  it('what is deleted for good is said, with the way out', () => {
+    expect(play('linux', [...solution('linux').slice(0, 3), 'rm .config/autostart/photosync.desktop'])).toMatchObject({ index: 3, warn: says('photos, est supprimé. Cliquez sur « Réinitialiser »') });
+    expect(play('linux', [...solution('linux').slice(0, 4), 'rm -r photos', 'cp -r Documents incident.md /media/user/CLE-USB/'])).toMatchObject({ index: 4, warn: says('n\'existe plus, ni sur le PC') });
+    expect(play('linux', [...solution('linux').slice(0, 4), 'mv photos Documents incident.md /media/user/CLE-USB/']).index).toBe(5);
+  });
+  it('a time is written in many ways, and `ps` does not write it for you', () => {
+    const noted = (cmd: string) => play('linux', ['nmcli networking off', `${cmd} > incident.md`]).index;
+    for (const time of ['14h', '14 h', '14 heures', '14 heures 30', '2 PM', '2:20 pm', '14h20', '14:20']) expect(noted(`echo "teleaide, ${time}"`), time).toBe(2);
+    for (const no of ['14 hommes', 'port 5900', 'pid 3120 h']) expect(noted(`echo "teleaide, ${no}"`), no).toBe(1);
+    for (const ps of ['ps aux', 'ps -ef', 'ps -e']) expect(noted(`${ps} | grep teleaide`), ps).toBe(1);
+  });
   it.each(ALL)('%s — the whole home folder takes the intruder along', (env) => {
     const key = { linux: '/media/user/CLE-USB', macos: '/Volumes/CLE-USB', windows: 'E:\\' }[env];
     const all = env === 'windows' ? `Copy-Item C:\\Users\\user\\* ${key} -Recurse` : `cp -r ~/* ${key}`;

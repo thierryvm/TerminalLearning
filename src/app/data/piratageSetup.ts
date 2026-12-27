@@ -45,12 +45,14 @@ export const STARTUP: Record<TerminalEnv, string> = {
 const startupName = (env: TerminalEnv, program: string): string =>
   ({ linux: `${program}.desktop`, macos: `com.${program}.agent.plist`, windows: `${program}.cmd` })[env];
 export const intruderFile = (env: TerminalEnv): string => startupName(env, INTRUDER.name);
+export const photosyncFile = (env: TerminalEnv): string => startupName(env, 'photosync');
 const startupText = (env: TerminalEnv, program: string): string => ({
   linux: `[Desktop Entry]\nType=Application\nName=${program}\nExec=/home/user/.local/bin/${program}`,
   macos: `<?xml version="1.0" encoding="UTF-8"?>\n<plist version="1.0">\n<dict>\n  <key>Label</key><string>com.${program}.agent</string>\n  <key>ProgramArguments</key><array><string>/Users/user/Applications/${program}</string></array>\n  <key>RunAtLoad</key><true/>\n</dict>\n</plist>`,
   windows: `@echo off\nstart "" "%LOCALAPPDATA%\\Programs\\${program}\\${program}.exe"`,
 })[env];
 export const INTRUDER_TEXT = (env: TerminalEnv): string => startupText(env, INTRUDER.name);
+export const PHOTOSYNC_TEXT = (env: TerminalEnv): string => startupText(env, 'photosync');
 
 /** What the learner must not lose. */
 export const PHOTOS = { 'mariage.jpg': '[photo : le mariage de Zoé]', 'vacances.jpg': '[photo : la mer du Nord en août]' };
@@ -68,7 +70,7 @@ function invadedPc(state: TerminalState, env: TerminalEnv = 'linux'): TerminalSt
   let s = withOwnFiles({ ...state, root }, env, PHOTOS, 'photos');
   s = withOwnFiles(s, env, PAPERS, 'Documents');
   s = withOwnFiles(s, env, { [`${INTRUDER.name}-installation.${env === 'windows' ? 'exe' : env === 'macos' ? 'dmg' : 'run'}`]: `[installateur de ${INTRUDER.name}]` }, 'Downloads');
-  s = withOwnFiles(s, env, { [startupName(env, 'photosync')]: startupText(env, 'photosync'), [intruderFile(env)]: INTRUDER_TEXT(env) }, STARTUP[env]);
+  s = withOwnFiles(s, env, { [photosyncFile(env)]: PHOTOSYNC_TEXT(env), [intruderFile(env)]: INTRUDER_TEXT(env) }, STARTUP[env]);
   // No scheduled task: the example ones of the simulator would look like a second intruder.
   return { ...s, crontabRemoved: true, processes: processes(env), activity: machine({ boot: at(18, 8, 30), now: at(18, 14, 20), cards: [wifi], sockets: sockets(env) }) };
 }

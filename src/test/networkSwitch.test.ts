@@ -128,6 +128,7 @@ describe('macOS', () => {
   it('sends to the right tool elsewhere', () => {
     expect(run('macos', ['nmcli device']).text).toContain('networksetup -listallhardwareports');
     expect(run('linux', ['networksetup']).text).toContain('nmcli device');
+    expect(run('windows', ['networksetup']).text).toContain('Get-NetAdapter');
     expect(run('windows', ['nmcli device']).text).toContain('Get-NetAdapter');
   });
 });
@@ -139,6 +140,7 @@ describe('Windows', () => {
     expect(run('windows', ['Disable-NetAdapter Wi-Fi', 'Get-NetAdapter']).text).toMatch(/Wi-Fi .* Disabled /);
     expect(run('windows', ['Disable-NetAdapter Wifi']).text).toContain("No MSFT_NetAdapter objects found with property 'Name' equal to 'Wifi'");
     expect(run('windows', ['Disable-NetAdapter Wi-Fi -WhatIf', 'Get-NetAdapter']).text).toMatch(/Wi-Fi .* Up /);
+    expect(run('windows', ['Disable-NetAdapter -InterfaceDescription "Intel*"', 'Get-NetAdapter']).text).toMatch(/Wi-Fi .* Disabled /);
   });
   it('drops the connections, keeps the ports that wait', () => {
     const { text } = run('windows', ['Disable-NetAdapter Wi-Fi', 'netstat -ano']);
@@ -152,6 +154,8 @@ describe('a USB key', () => {
   const folder = { type: 'directory' as const, permissions: 'drwxr-xr-x', owner: 'user', group: 'user', children: {} };
   const plugged = { ...start(), root: withNode(start().root, ['E:'], folder) };
   it('is a drive of its own under Windows', () => {
+    expect(run('windows', ['cd E:\\', 'git init'], plugged).text).toContain('E:/.git/');
+    expect(run('windows', ['cd E:\\', 'git init'], plugged).text).not.toContain('C:');
     expect(run('windows', ['Get-PSDrive'], plugged).text).toMatch(/^E .*E:\\$/m);
     expect(run('windows', ['ls C:\\'], plugged).text).not.toContain('E:');
     expect(run('windows', ['Copy-Item Documents E:\\ -Recurse', 'ls E:\\Documents'], plugged).text).toMatch(/Directory: E:\\Documents[\s\S]*notes\.txt/);

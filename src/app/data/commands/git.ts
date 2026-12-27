@@ -45,6 +45,7 @@ function displayPath(cwd: string[]): string {
 /** Git for Windows writes `C:/Users/user/…` (drive letter, forward slashes). */
 function gitPath(cwd: string[], env: TerminalEnv): string {
   if (env !== 'windows') return displayPath(cwd);
+  if (/^[A-Z]:$/i.test(cwd[0] ?? '')) return cwd.join('/');
   return ['C:', ...(cwd[0] === 'home' ? ['Users', ...cwd.slice(1)] : cwd)].join('/');
 }
 

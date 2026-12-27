@@ -10,7 +10,7 @@ import { homeDirExists, inHomeDir, printed, printedError } from '../exerciseStep
 import { isOffline } from '../commands/activity';
 import { misplaced, PASTED, pasted } from './reseauChecks';
 import {
-  backOnline, hasClue, hasTime, incident, infectedFolders, infectedKey, intruderAway, intruderLost, INCIDENT, missingOnKey, nameBack, noteOnKey, noteOverwritten, onlineAgain, quarantineInStartup, quarantineIsFile, running, saved, startupFolder, startupKept, startupMoved, stoppedIntruder, stoppedOwn, wrongName,
+  backOnline, dataLost, hasClue, hasTime, incident, infectedFolders, infectedKey, intruderAway, intruderLost, INCIDENT, missingOnKey, nameBack, noteOnKey, noteOverwritten, photosyncLost, onlineAgain, quarantineInStartup, quarantineIsFile, running, saved, startupFolder, startupKept, startupMoved, stoppedIntruder, stoppedOwn, wrongName,
 } from './piratageChecks';
 
 const NOTE_GONE = '`incident.md` ne dit plus le nom de l\'intrus et l\'heure. Réécrivez-les : c\'est votre preuve.';
@@ -143,9 +143,13 @@ export const missionPiratage: Lesson = {
         check: (ctx) => !onlineAgain(ctx) && intruderAway(ctx) && startupKept(ctx),
         warn: (ctx) => {
           if (onlineAgain(ctx)) return backOnline(ctx);
-          if (quarantineIsFile(ctx)) return `\`quarantaine\` est devenu un fichier : le dossier n'existait pas. Redonnez-lui son nom avec \`${nameBack(ctx)}\`, créez le dossier dans votre dossier personnel, puis rangez-le dedans.`;
+          const file = quarantineIsFile(ctx);
+          if (file === 'photosync') return `Ce fichier-là est celui de photosync, votre copie de photos, et il s'appelle maintenant \`quarantaine\`. Remettez-le à sa place avec \`${nameBack(ctx)}\`, puis créez le dossier \`quarantaine\`.`;
+          if (file === 'other') return '`quarantaine` est un fichier, pas un dossier. Supprimez ce fichier, puis créez un dossier du même nom.';
+          if (file) return `\`quarantaine\` est devenu un fichier : le dossier n'existait pas. Redonnez-lui son nom avec \`${nameBack(ctx)}\`, créez le dossier dans votre dossier personnel, puis rangez-le dedans.`;
           if (intruderLost(ctx)) return 'Le fichier de l\'intrus est supprimé, et la preuve avec. Cliquez sur « Réinitialiser » pour le retrouver, puis déplacez-le.';
           if (quarantineInStartup(ctx)) return 'Ce dossier `quarantaine` est à l\'intérieur du dossier de démarrage. Sortez-le de là : sa place est dans votre dossier personnel.';
+          if (!startupKept(ctx) && photosyncLost(ctx)) return 'Le fichier de photosync, votre copie de photos, est supprimé. Cliquez sur « Réinitialiser » pour le retrouver : seul le fichier de l\'intrus doit bouger.';
           if (!startupKept(ctx)) return `Vous avez aussi déplacé le fichier de photosync, votre copie de photos. Remettez-le dans \`${startupFolder(ctx)}\`.`;
           if (startupMoved(ctx)) return homeDirExists(ctx.state, 'quarantaine') ? 'Le fichier n\'est plus au démarrage, mais il n\'est pas dans `quarantaine`. Rangez-le là.' : 'Le fichier a changé de place, mais le dossier `quarantaine` n\'est pas dans votre dossier personnel.';
           return homeDirExists(ctx.state, 'quarantaine') ? 'Le dossier est prêt. Le fichier qui relance l\'intrus est encore au démarrage.' : undefined;
@@ -158,6 +162,7 @@ export const missionPiratage: Lesson = {
         warn: (ctx) => {
           if (onlineAgain(ctx)) return backOnline(ctx);
           if (infectedKey(ctx)) return `L'intrus est arrivé sur la clé avec le reste. Supprimez-y ceci : ${infectedFolders(ctx)}. Ne copiez que vos deux dossiers et votre note.`;
+          if (dataLost(ctx)) return 'Un de vos fichiers n\'existe plus, ni sur le PC, ni sur la clé. Cliquez sur « Réinitialiser » pour le retrouver, puis copiez sans rien supprimer.';
           if (saved(ctx)) return 'Vos photos et vos documents sont sur la clé. Il manque votre note `incident.md` : la police la demandera.';
           const missing = missingOnKey(ctx);
           if (missing === 'all' && noteOnKey(ctx)) return 'Votre note est sur la clé. Il manque vos photos et vos documents.';
