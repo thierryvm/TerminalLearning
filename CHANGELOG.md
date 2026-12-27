@@ -19,6 +19,16 @@
 
 **La limite :** une vraie intrusion ne se règle pas en cinq étapes. Si le script modifié avait tourné, il aurait fallu réinstaller la machine, et la leçon le dit.
 
+## 🔐 27 décembre 2026 — La clé du tuteur se tape sans la machine
+
+*La machine et le tuteur IA · français et anglais*
+
+**Le défi :** la machine Linux reste ouverte pendant qu'on lit une leçon. Si un jour son écran cédait à une attaque, il pourrait prendre le clavier pendant quelques secondes. Personne n'y est arrivé, mais une clé d'accès ne se confie pas à « personne n'y est arrivé ».
+
+**La décision :** tant que la machine tourne, la clé du tuteur et sa phrase de passe ne se tapent pas. Le site explique pourquoi et propose de fermer la machine. La page de la machine prévient aussi avant le démarrage.
+
+**L'impact :** ta clé ne se tape jamais pendant que la machine est ouverte. Rien ne se ferme sans toi. Le mot de passe du compte, lui, se tapait déjà sur une page où la machine est fermée.
+
 ## 📈 27 décembre 2026 — Savoir si Instagram amène des élèves
 
 *Panneau administrateur · confidentialité*

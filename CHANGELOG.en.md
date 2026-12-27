@@ -19,6 +19,16 @@
 
 **The limit:** a real break-in is not settled in five steps. If the changed script had run, the machine would have had to be reinstalled, and the lesson says so.
 
+## 🔐 27 December 2026 — The tutor's key is typed without the machine
+
+*The machine and the AI tutor · French and English*
+
+**The challenge:** the Linux machine stays open while you read a lesson. If its screen ever gave in to an attack, it could take the keyboard for a few seconds. Nobody has managed it, but an access key deserves better than “nobody has managed it”.
+
+**The decision:** while the machine runs, the tutor's key and its passphrase cannot be typed. The site says why and offers to close the machine. The page of the machine also warns you before the start.
+
+**The impact:** your key is never typed while the machine is open. Nothing closes without you. The password of the account was already typed on a page where the machine is closed.
+
 ## 📈 27 December 2026 — Knowing whether Instagram brings students
 
 *Administrator panel · privacy*
