@@ -2,10 +2,12 @@
  * The journal of failures (migration 063), read in /app/admin: when Python or
  * the Linux machine breaks in someone's browser, the page says so, for everyone,
  * account or not. It sends a code, the page, the browser and the name of the
- * error. Never who, nor what was typed: do not add a free text here.
+ * error, without the session of whoever is signed in. Never who, nor what was
+ * typed: do not add a free text here.
  *
  * Nothing waits for it and nothing breaks with it.
  */
+import { callAnonymously } from '../anonymousCall';
 import { browserOf, osOf } from './device';
 
 export type FailureSystem = 'python' | 'machine';
@@ -31,10 +33,10 @@ export function reportFailure(system: FailureSystem, kind: string, detail = ''):
   if (!place || told.has(key)) return;
   told.add(key);
   void (async () => {
-    const [{ supabase }, { isCrawlerUserAgent }] = await Promise.all([import('@/lib/supabase'), import('@/lib/sentry')]);
+    const { isCrawlerUserAgent } = await import('@/lib/sentry');
     const ua = navigator.userAgent;
-    if (!supabase || isCrawlerUserAgent(ua)) return;
-    await supabase.rpc('report_failure', {
+    if (isCrawlerUserAgent(ua)) return;
+    callAnonymously('report_failure', {
       p_system: system, p_kind: kind, p_place: place, p_browser: browserOf(ua), p_os: osOf(ua, navigator.maxTouchPoints), p_detail: detail,
     });
   })().catch(() => {});

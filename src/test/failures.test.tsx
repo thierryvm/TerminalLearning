@@ -2,8 +2,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const rpc = vi.hoisted(() => vi.fn());
-vi.mock('@/lib/supabase', () => ({ supabase: { rpc } }));
+const sent = vi.fn();
 const journal = vi.hoisted(() => ({ rows: [] as unknown[], loading: false, failed: false }));
 vi.mock('@/lib/hooks/useFailures', () => ({ useFailures: () => journal }));
 
@@ -28,29 +27,56 @@ describe('reportFailure', () => {
     vi.stubGlobal('location', { hostname, pathname });
     return import('@/lib/failures/report');
   };
-  beforeEach(() => { rpc.mockReset().mockResolvedValue({ error: null }); });
-  afterEach(() => { vi.unstubAllGlobals(); });
+  beforeEach(() => {
+    sent.mockReset().mockResolvedValue(new Response(null, { status: 204 }));
+    vi.stubGlobal('fetch', sent);
+    vi.stubEnv('VITE_SUPABASE_URL', 'https://db.test');
+    vi.stubEnv('VITE_SUPABASE_ANON_KEY', 'publishable');
+  });
+  afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
   it('sends a code, the page and the browser, once, for a visitor without an account', async () => {
     const { reportFailure } = await page('https://terminallearning.dev/en/app/learn/donnees/python?code=secret');
     reportFailure('python', 'load_failed', 'TypeError');
     reportFailure('python', 'load_failed', 'TypeError');
-    await waitFor(() => expect(rpc).toHaveBeenCalled());
+    await waitFor(() => expect(sent).toHaveBeenCalled());
     await new Promise((done) => setTimeout(done, 20));
-    expect(rpc.mock.calls).toEqual([['report_failure', {
-      p_system: 'python', p_kind: 'load_failed', p_place: 'donnees/python', p_browser: 'other', p_os: expect.any(String), p_detail: 'TypeError',
+    expect(sent.mock.calls).toEqual([['https://db.test/rest/v1/rpc/report_failure', {
+      method: 'POST',
+      headers: { apikey: 'publishable', Authorization: 'Bearer publishable', 'Content-Type': 'application/json' },
+      body: expect.any(String),
+      credentials: 'omit',
+      keepalive: false,
     }]]);
+    expect(JSON.parse(sent.mock.calls[0][1].body)).toEqual({
+      p_system: 'python', p_kind: 'load_failed', p_place: 'donnees/python', p_browser: 'other', p_os: expect.any(String), p_detail: 'TypeError',
+    });
+  });
+
+  it('says nothing about who is signed in', async () => {
+    // What the Supabase client keeps of a session, complete enough for it to use.
+    localStorage.setItem('sb-db-auth-token', JSON.stringify({
+      access_token: 'token-of-ada', refresh_token: 'r', token_type: 'bearer', expires_in: 3600,
+      expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: 'ada' },
+    }));
+    const { reportFailure } = await page('https://terminallearning.dev/app/machine');
+    reportFailure('machine', 'crashed');
+    await waitFor(() => expect(sent).toHaveBeenCalledOnce());
+    const { headers, body } = sent.mock.calls[0][1];
+    expect(new Headers(headers).get('authorization')).toBe('Bearer publishable');
+    expect(body).not.toContain('ada');
+    localStorage.clear();
   });
 
   it('stays silent on a preview, and when the network refuses', async () => {
     const preview = await page('https://terminal-learning-git-x.vercel.app/app/machine');
     preview.reportFailure('machine', 'crashed');
     await new Promise((done) => setTimeout(done, 20));
-    expect(rpc).not.toHaveBeenCalled();
-    rpc.mockRejectedValue(new Error('offline'));
+    expect(sent).not.toHaveBeenCalled();
+    sent.mockRejectedValue(new Error('offline'));
     const site = await page('https://terminallearning.dev/app/machine');
     expect(() => site.reportFailure('machine', 'crashed')).not.toThrow();
-    await waitFor(() => expect(rpc).toHaveBeenCalledOnce());
+    await waitFor(() => expect(sent).toHaveBeenCalledOnce());
   });
 
   it('names the page without anything personal in it', async () => {

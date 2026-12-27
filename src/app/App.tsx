@@ -8,6 +8,7 @@ import { useCspNonce } from '../lib/hooks/useCspNonce';
 import { router } from './routes';
 import { AuthProvider } from './context/AuthContext';
 import { ProgressProvider } from './context/ProgressContext';
+import { reloadWithFreshAssets } from './lib/assetRepair';
 import { measured } from './lib/analyticsOptOut';
 import { CareerPathAccountSync } from './lib/careerPathAccountSync';
 import { EnvironmentProvider } from './context/EnvironmentContext';
@@ -22,7 +23,7 @@ function FallbackUI() {
         <p className="text-[var(--github-red)] text-lg">Une erreur inattendue s'est produite.</p>
         <Button
           variant="outline"
-          onClick={() => window.location.reload()}
+          onClick={reloadWithFreshAssets}
           className="text-sm text-emerald-400 hover:text-emerald-300 hover:bg-transparent bg-transparent border-emerald-500/30"
         >
           Recharger la page

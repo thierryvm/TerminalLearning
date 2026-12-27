@@ -9,8 +9,10 @@ import { stillServed, takeOver } from './app/lib/servedPage.ts';
 import './styles/index.css';
 import { initSentry } from './lib/sentry.ts';
 import { isStaleChunkError, loadingOptional, reloadOnceForStaleChunk } from './app/lib/lazyWithRetry.ts';
+import { markAppStarted } from './app/lib/assetRepair.ts';
 import { purgeExpiredAgeBlock } from './lib/auth/ageGate.ts';
 
+markAppStarted();
 initSentry();
 
 // THI-340 — erase an expired age-gate block on the first visit on or after the
