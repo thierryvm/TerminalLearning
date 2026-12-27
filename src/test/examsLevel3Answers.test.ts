@@ -159,6 +159,7 @@ both('support-informatique-n3', [
   ['panne', 'linux', ["grep -Hn ' : arret' evenements.log | grep -v navigateur | tail -n 1 > rendu/panne.txt"]],
   ['disque', 'linux', (s) => [...copiedOf(s).map((f) => `rm archives/${f}`), 'echo "Menage fait le 14 decembre" >> archives/lisez-moi.txt']],
   ['compte-rendu', 'linux', (s) => [`echo "J'ai fermé ${s.machine.program}, supprimé ${copiedOf(s).join(', ')}, relancé l'impression et les tâches." > rendu/compte-rendu.txt`]],
+  ['compte-rendu', 'windows', (s) => [`"J'ai fermé ${s.machine.program}, supprimé ${copiedOf(s).join(', ')}, relancé l'impression et les tâches." > rendu/compte-rendu.txt`]],
 ], [
   // Inside the block of Where-Object, a real PowerShell no longer sees the `$args` of the script.
   ['script', 'windows', ps1('controle.ps1', ['$m = Get-Content attendus.txt | Where-Object { -not (Test-Path "$($args[0])/$_") }', 'if ($m) { $m } else { "complet" }'])],
@@ -175,6 +176,8 @@ both('support-informatique-n3', [
   ['script', 'linux', ["echo 'cat attendus.txt' > controle.sh"]],
   ['script', 'linux', sh('controle.sh', ['for f in $(cat attendus.txt); do [ -f "$1/$f" ] || echo $f; done', 'echo complet'])],
   ['compte-rendu', 'linux', ['ps aux > rendu/compte-rendu.txt', 'cat archives/lisez-moi.txt evenements.log >> rendu/compte-rendu.txt']],
+  // Right sentences, with the list of the processes pasted next to them.
+  ['compte-rendu', 'windows', (s) => [`"J'ai fermé ${s.machine.program}, supprimé ${copiedOf(s).join(', ')}, relancé l'impression et les tâches." > rendu/compte-rendu.txt`, 'Get-Process >> rendu/compte-rendu.txt']],
 ]);
 
 /** The names of the Admin case, read in the statements. */

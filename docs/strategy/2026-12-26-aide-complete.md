@@ -38,6 +38,8 @@ Unix : sort, uniq, cut, wc, head, tail, tee, find, chmod, sed, awk, ps, kill. Po
 ## Limites
 
 - `pwd; cd ..; pwd` sur une seule ligne montre deux tableaux ; PowerShell met les deux chemins dans le même.
+- `Get-Process node | Format-List` montre encore le tableau, `pwd | Write-Output` ne montre rien, et `$PWD.Path && ls` n'est pas compris.
+- Rien n'a été vérifié sur un vrai Windows : le PowerShell 7.7 de référence tournait sous Linux.
 - Non simulés, et dits comme tels : `Group-Object -AsHashTable`, `ForEach-Object -Parallel`, `Where-Object -Is` et `-IsNot`.
 - Sur macOS, `ps` montre encore des terminaux à la façon de Linux (`pts/0`, `?`) au lieu de `ttys000` et `??`.
 - La taille d'un fichier compte un octet de moins par fin de ligne finale que sur un vrai disque.

@@ -128,6 +128,11 @@ describe('after the review', () => {
     expect(play('mission-poste', 'linux', [...three, 'echo "test" > budget/budget-2026.csv', m('linux')[3]])).toMatchObject({ index: 3, warn: expect.stringContaining('Réinitialiser') });
     expect(play('mission-poste', 'linux', [...three, 'sudo systemctl stop cups', m('linux')[3]])).toMatchObject({ index: 3, warn: expect.stringContaining('de nouveau arrêtée') });
   });
+  it.each(['Get-Process > compte-rendu.txt', '"$(Get-Process)" > compte-rendu.txt', 'Get-Process | Sort-Object CPU | Out-File compte-rendu.txt'])('does not take the list of the processes for a report: %s', (paste) => {
+    const said = 'Add-Content compte-rendu.txt "synchro disque impression"';
+    expect(play('mission-poste', 'windows', [...m('windows').slice(0, 3), paste, said])).toMatchObject({ index: 3, warn: expect.stringContaining('propres phrases') });
+    expect(play('mission-poste', 'windows', [...m('windows').slice(0, 3), said]).index).toBe(4);
+  });
   it('sees that a moved file still fills the disk', () => {
     const moves: Record<EnvId, string> = { linux: 'mv archives/sauvegarde-2019.bak vieux.bak', macos: 'mv archives/sauvegarde-2019.bak Documents/', windows: 'Move-Item archives/sauvegarde-2019.bak vieux.bak' };
     for (const env of ENVS) expect(play('mission-poste', env, [m(env)[0], moves[env]])).toMatchObject({ index: 1, warn: expect.stringContaining('encore plein') });

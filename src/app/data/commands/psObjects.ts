@@ -12,9 +12,12 @@ const LOCATION_HEAD = ['', 'Path', '----'];
 /** The table of `Get-Location`, and of `$PWD` typed alone. */
 export const locationTable = (path: string): string[] => [...LOCATION_HEAD, path, ''];
 
+/** `$PWD.Drive.Name`; in a text, the drive is its letter. */
+const driveRecord = (name: string): PsRecord => ({ row: [['Name', name], ['Root', `${name}:\\`]], look: { head: [], line: name, text: name } });
+
 /** The object behind it: `(Get-Location).Path`; in a text, it is the path. */
 export const locationRecord = (path: string): PsRecord => ({
-  row: [['Drive', path.split(':')[0]], ['Provider', 'Microsoft.PowerShell.Core\\FileSystem'], ['ProviderPath', path], ['Path', path]],
+  row: [['Drive', driveRecord(path.split(':')[0])], ['Provider', 'Microsoft.PowerShell.Core\\FileSystem'], ['ProviderPath', path], ['Path', path]],
   look: { head: LOCATION_HEAD, line: path, text: path },
 });
 

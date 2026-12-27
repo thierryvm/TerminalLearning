@@ -24,7 +24,7 @@ describe('the current folder', () => {
   it.each([
     'pwd', 'gl', 'Get-Location', '$PWD', '(pwd)', 'echo $PWD', 'Write-Output $PWD', '$x = pwd; $x', 'if ($true) { pwd }',
     'pwd | Format-Table', 'pwd | Out-Host', 'pwd | Sort-Object', 'pwd | Select-Object -First 1', 'pwd | ForEach-Object { $_ }',
-    'pwd | Tee-Object t.txt', 'pwd | Select-Object Path',
+    'pwd | Tee-Object t.txt', 'pwd | Select-Object Path', 'pwd | ft -AutoSize', '$PWD | ft', '$PWD | Sort-Object',
   ])('%s: a table', (line) => {
     expect(play([line])).toEqual(TABLE);
   });
@@ -36,8 +36,8 @@ describe('the current folder', () => {
     expect(play([line])).toEqual([HOME]);
   });
 
-  it('a file written with > holds the table', () => {
-    expect(play(['pwd > t.txt', 'Get-Content t.txt']).slice(0, 4)).toEqual(TABLE.slice(0, 4));
+  it.each(['pwd', '$PWD', 'echo $PWD', '$x = pwd; $x', '$x = pwd; echo $x'])('%s: a file written with > holds the table', (line) => {
+    expect(play([`${line} > t.txt`, 'Get-Content t.txt']).slice(0, 4)).toEqual(TABLE.slice(0, 4));
   });
 
   it('an object is not equal to its text', () => {
@@ -47,8 +47,12 @@ describe('the current folder', () => {
     expect(play(["$PWD -like '*user'"])).toEqual(['True']);
   });
 
-  it('shows its properties', () => {
-    expect(play(['pwd | Format-List'])).toEqual(['', 'Drive        : C', 'Provider     : Microsoft.PowerShell.Core\\FileSystem', `ProviderPath : ${HOME}`, `Path         : ${HOME}`, '']);
+  it.each(['pwd', '$PWD', 'echo $PWD'])('%s: shows its properties', (line) => {
+    expect(play([`${line} | Format-List`])).toEqual(['', 'Drive        : C', 'Provider     : Microsoft.PowerShell.Core\\FileSystem', `ProviderPath : ${HOME}`, `Path         : ${HOME}`, '']);
+  });
+
+  it('knows its drive', () => {
+    expect(play(['$PWD.Drive.Name'])).toEqual(['C']);
   });
 
   it('is still a folder to go to', () => {
@@ -66,7 +70,7 @@ describe('the processes', () => {
   ];
   const NODE = '      8     2.00       4.00       0.02    2048   1 node';
 
-  it.each(['Get-Process node', 'gps node', 'Get-Process | Where-Object Id -eq 2048', '$p = Get-Process node; $p', 'Get-Process node | Sort-Object Handles'])('%s: the table of PowerShell 7', (line) => {
+  it.each(['Get-Process node', 'gps node', 'Get-Process | Where-Object Id -eq 2048', '$p = Get-Process node; $p', 'Get-Process node | Sort-Object Handles', 'Get-Process node | Sort-Object Handles | Format-Table'])('%s: the table of PowerShell 7', (line) => {
     expect(play([line])).toEqual([...HEAD, NODE, '']);
   });
 
