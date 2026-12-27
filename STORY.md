@@ -1050,6 +1050,12 @@ Thierry a demandé si notre théorie suffisait pour comprendre les droits, « pa
 
 En écrivant l'exercice, on a découvert que notre terminal laissait effacer une feuille dans une pièce fermée. Il a fallu réparer la porte avant d'écrire la leçon.
 
+### Le jour où ça arrive (27 décembre 2026)
+
+« On a une leçon pour savoir quoi faire si on est hacké ? » Non. On avait appris à attaquer, à enquêter, à verrouiller. Personne n'avait pensé à celui qui regarde sa souris bouger toute seule.
+
+On a commencé par lire ceux qui répondent à ces appels, en Belgique, en France et au Royaume-Uni. Leur premier conseil nous a surpris : couper le réseau, mais ne pas éteindre. Et leur dernier est moins drôle : on réinstalle. Le terminal aide à garder la tête froide. Il ne promet pas un PC propre, alors la leçon ne le promet pas non plus.
+
 ---
 
 ## Épilogue ouvert
