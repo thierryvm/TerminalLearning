@@ -18,6 +18,16 @@
 - Le terminal suit : un dossier sans `x` refuse tout ce qu'il contient, `umask` existe, et un fichier Windows reçoit les droits donnés à son dossier. Résultats relevés dans un vrai bash et sur un vrai Windows 11.
 - Sous Windows, `icacls` se comporte comme le vrai : un dossier personnel est fermé aux autres comptes, `/grant` ajoute sans jamais enlever, `/deny` refuse. L'exercice de la clé SSH se termine par une réparation, plus par un simple constat.
 
+## 🔑 26 décembre 2026 — Prévenir avant d’effacer une clé
+
+*Tuteur IA · français et anglais*
+
+**Le défi :** se déconnecter effaçait une clé API non chiffrée sans un mot, et un fournisseur ne la montre souvent qu’une fois.
+
+**La décision :** l’effacement reste, il protège la personne suivante sur le même appareil. Mais le site le dit avant : sous la case « Chiffrer cette clé », puis quand on se déconnecte depuis le menu du compte, avec un bouton pour annuler.
+
+**L’impact :** on choisit en sachant ce qu’on garde et ce qu’on efface.
+
 ## 👁️ 26 décembre 2026 — Un œil pour relire son mot de passe
 
 *Comptes · connexion, inscription et nouveau mot de passe*

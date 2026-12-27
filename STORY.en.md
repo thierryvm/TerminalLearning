@@ -1018,6 +1018,10 @@ That left cheating. “It has to be earned.” So each outage has three versions
 
 It was right and we were wrong. We corrected the sentence, and took the “GDPR Compliant” badge off the home page: we can say what we do, not give ourselves the grade.
 
+### The key that gets erased (26 December 2026)
+
+Signing out erased an unencrypted tutor key without saying anything. The erasure stayed, because devices get shared. The account menu now warns first, and lets you turn back.
+
 ### The door and the sheet of paper (26 December 2026)
 
 Thierry asked whether our theory was enough to understand permissions, “because I know it is a very complex module”. We read the lessons again, looking for what they did not say. They spoke well of files, and hardly at all of folders. Yet that is where everyone bumps into something: the sheet of paper can be read, but the door of the room is closed.

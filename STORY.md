@@ -1018,6 +1018,10 @@ Restait la triche. « Ça doit se mériter. » Chaque panne a donc trois version
 
 Il avait raison contre nous. On a corrigé la phrase, et retiré de l'accueil le badge « Conforme RGPD » : on peut dire ce qu'on fait, pas se donner la note.
 
+### La clé qu’on efface (26 décembre 2026)
+
+Se déconnecter effaçait une clé du tuteur non chiffrée sans rien dire. L’effacement est resté, parce qu’un appareil se partage. Le menu du compte prévient maintenant avant, et laisse revenir en arrière.
+
 ### La porte et la feuille (26 décembre 2026)
 
 Thierry a demandé si notre théorie suffisait pour comprendre les droits, « parce que je sais que c'est un module très complexe ». On a relu les leçons en cherchant ce qu'elles ne disaient pas. Elles parlaient bien des fichiers, et presque pas des dossiers. Or c'est là que tout le monde se cogne : la feuille est lisible, mais la porte de la pièce est fermée.

@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { setReturnTo } from '@/lib/auth/returnToStorage';
 import { frenchPath } from '../../i18n/paths';
 import { rememberReturnLanguage } from '../../i18n/returnLanguage';
 import { LogOut, LogIn, User, CircleUser, ChevronUp, Settings } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { hasPlainKey } from '@/lib/ai/keyManager';
+import { OFFERED_PROVIDERS } from '@/lib/ai/providers/meta';
 import { useFocusTrap } from '../../../lib/hooks/useFocusTrap';
 import { Button } from '../ui/button';
 import { UserAvatar } from './UserAvatar';
@@ -72,8 +74,14 @@ export function UserMenu({ syncStatus, variant = 'card', extraActions, secondary
   };
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  // Second step of the sign-out, shown only when it would erase an AI key.
+  const [confirmingErase, setConfirmingErase] = useState(false);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const signOutRef = useRef<HTMLButtonElement>(null);
+  const returnFocus = useRef(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
+  const warningId = useId();
 
   // Both variants are now dropdown menus → trap focus + dismiss for both.
   useFocusTrap(open, popoverRef);
@@ -92,12 +100,32 @@ export function UserMenu({ syncStatus, variant = 'card', extraActions, secondary
     };
   }, [open]);
 
+  useEffect(() => {
+    if (confirmingErase) cancelRef.current?.focus();
+    else if (returnFocus.current) signOutRef.current?.focus();
+    returnFocus.current = false;
+  }, [confirmingErase]);
+
+  const cancelErase = () => {
+    returnFocus.current = true;
+    setConfirmingErase(false);
+  };
+
+  const toggle = () => {
+    setConfirmingErase(false);
+    setOpen((o) => !o);
+  };
+
   const leave = () => {
     setOpen(false);
     onNavigate?.();
   };
 
   const handleSignOut = async () => {
+    if (!confirmingErase && hasPlainKey()) {
+      setConfirmingErase(true);
+      return;
+    }
     setOpen(false);
     setSigningOut(true);
     try {
@@ -219,17 +247,53 @@ export function UserMenu({ syncStatus, variant = 'card', extraActions, secondary
         <CircleUser size={14} aria-hidden="true" className="shrink-0" />
         {t.profile}
       </Link>
-      <Button
-        variant="ghost"
-        size="link-inline"
-        role="menuitem"
-        onClick={handleSignOut}
-        disabled={signingOut}
-        className="w-full justify-start gap-2.5 px-4 py-3 text-sm text-[var(--github-red)] font-mono hover:bg-[var(--github-red)]/10 hover:text-[var(--github-red)] rounded-none transition-colors focus-visible:ring-emerald-500/60 focus-visible:ring-2 focus-visible:ring-inset"
-      >
-        <LogOut size={14} aria-hidden="true" className="shrink-0" />
-        {signingOut ? t.signingOut : t.signOut}
-      </Button>
+      {confirmingErase ? (
+        <div role="group" aria-label={t.signOut} className="px-4 py-3">
+          <div id={warningId} className="space-y-1.5 text-xs text-[var(--github-text-primary)]">
+            <p>{t.eraseWarning}</p>
+            {hasPlainKey(OFFERED_PROVIDERS) && <p>{t.eraseKeepHint}</p>}
+          </div>
+          {/* Cancel comes last: the sidebar menu opens upwards, so it lands where
+              "Sign out" was and a double-click cannot confirm the erasure. */}
+          <div className="mt-2 flex flex-col gap-1.5">
+            <Button
+              variant="ghost"
+              size="link-inline"
+              role="menuitem"
+              onClick={(e) => { if (e.detail <= 1) void handleSignOut(); }}
+              aria-describedby={warningId}
+              className="w-full min-h-11 gap-2.5 whitespace-normal px-3 text-sm text-[var(--github-red)] font-mono hover:bg-[var(--github-red)]/10 hover:text-[var(--github-red)] focus-visible:ring-emerald-500/60 focus-visible:ring-2"
+            >
+              <LogOut size={14} aria-hidden="true" className="shrink-0" />
+              {t.eraseConfirm}
+            </Button>
+            <Button
+              ref={cancelRef}
+              variant="ghost-gh"
+              size="link-inline"
+              role="menuitem"
+              onClick={cancelErase}
+              aria-describedby={warningId}
+              className="w-full min-h-11 px-3 text-sm font-mono"
+            >
+              {t.eraseCancel}
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <Button
+          ref={signOutRef}
+          variant="ghost"
+          size="link-inline"
+          role="menuitem"
+          onClick={handleSignOut}
+          disabled={signingOut}
+          className="w-full justify-start gap-2.5 px-4 py-3 text-sm text-[var(--github-red)] font-mono hover:bg-[var(--github-red)]/10 hover:text-[var(--github-red)] rounded-none transition-colors focus-visible:ring-emerald-500/60 focus-visible:ring-2 focus-visible:ring-inset"
+        >
+          <LogOut size={14} aria-hidden="true" className="shrink-0" />
+          {signingOut ? t.signingOut : t.signOut}
+        </Button>
+      )}
     </div>
   );
 
@@ -255,7 +319,7 @@ export function UserMenu({ syncStatus, variant = 'card', extraActions, secondary
           type="button"
           variant="ghost"
           size="link-inline"
-          onClick={() => setOpen((o) => !o)}
+          onClick={toggle}
           aria-label={t.account(displayName, sync.label)}
           aria-expanded={open}
           aria-haspopup="menu"
@@ -293,7 +357,7 @@ export function UserMenu({ syncStatus, variant = 'card', extraActions, secondary
           type="button"
           variant="ghost"
           size="link-inline"
-          onClick={() => setOpen((o) => !o)}
+          onClick={toggle}
           aria-label={news ? `${t.accountMenu(displayName, sync.label)}, ${news.label}` : t.accountMenu(displayName, sync.label)}
           aria-expanded={open}
           aria-haspopup="menu"
