@@ -750,18 +750,27 @@ export function handleWindows(
       if (env !== 'windows') return null;
       if (args.length === 0) return { lines: [{ text: `Usage: ${cmd} fichier`, type: 'error' }], newState };
       if (cmd === 'icacls') {
-        // `icacls copies\*`: each file in its turn, one total at the end.
-        const targets = /[*?]/.test(args[0]) ? deps.expandPath(newState, args[0]) : [args[0]];
-        if (targets.length > 1 && args.length === 1) {
-          const each = targets.map((t) => runIcacls(newState, [t], { resolve: (p) => deps.resolve(newState, p), node: (p) => nodeAt(newState.root, deps.resolve(newState, p)) }).lines.slice(0, -1));
-          return { lines: [...each.flat(), { text: `Successfully processed ${targets.length} files; Failed processing 0 files`, type: 'output' }], newState, status: 0 };
-        }
-        if (targets.length === 1) args = [targets[0], ...args.slice(1)];
-        const { lines, root, status } = runIcacls(newState, args, {
-          resolve: (p) => deps.resolve(newState, p),
-          node: (p) => nodeAt(newState.root, deps.resolve(newState, p)),
+        const run = (s: TerminalState, target: string) => runIcacls(s, [target, ...args.slice(1)], {
+          resolve: (p) => deps.resolve(s, p),
+          node: (p) => nodeAt(s.root, deps.resolve(s, p)),
         });
-        return { lines, newState: root ? { ...newState, root } : newState, status };
+        // `icacls copies\*`: each file in its turn, named the way the folder was typed, one total at the end.
+        const folder = args[0].slice(0, Math.max(args[0].lastIndexOf('\\'), args[0].lastIndexOf('/')) + 1);
+        const found = /[*?]/.test(args[0]) ? deps.expandPath(newState, args[0]).filter((t) => !/[*?]/.test(t)) : [];
+        const targets = found.length ? found.map((t) => folder + (t.split(/[\\/]/).pop() ?? t)) : [args[0]];
+        let after = newState;
+        let status = 0;
+        const lines: OutputLine[] = [];
+        for (const target of targets) {
+          const result = run(after, target);
+          status = result.status;
+          // The same refusal or the same advice for every file: said once.
+          if (targets.length > 1 && !result.lines.some((l) => /^Successfully processed 1 /.test(l.text))) return { lines: result.lines, newState: after, status };
+          lines.push(...(targets.length > 1 ? result.lines.slice(0, -1) : result.lines));
+          if (result.root) after = { ...after, root: result.root };
+        }
+        if (targets.length > 1) lines.push({ text: `Successfully processed ${targets.length} files; Failed processing 0 files`, type: 'output' });
+        return { lines, newState: after, status };
       }
       const target = psPath(args) ?? args[0];
       const node = nodeAt(newState.root, deps.resolve(newState, target));

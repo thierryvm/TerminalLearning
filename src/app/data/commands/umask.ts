@@ -49,3 +49,11 @@ export function runUmask(args: string[], current: number | undefined, mac: boole
 /** The rights a new file (666) or folder (777) gets under this mask. */
 export const newMode = (type: '-' | 'd', mask: number | undefined): string =>
   permString(type, (type === 'd' ? 0o777 : 0o666) & ~(mask ?? DEFAULT_UMASK));
+
+const RWX = 'rwxrwxrwx';
+/** The rights of a copy: those of the original, less what the mask takes away. The setuid and sticky bits stay behind (GNU cp 9.4). */
+export const copiedMode = (permissions: string, mask: number | undefined): string =>
+  permissions[0] + [...permissions.slice(1, 10)].map((bit, i) => {
+    const held = bit !== '-' && !(i % 3 === 2 && /[ST]/.test(bit));
+    return held && !((mask ?? DEFAULT_UMASK) & (0o400 >> i)) ? RWX[i] : '-';
+  }).join('') + permissions.slice(10);

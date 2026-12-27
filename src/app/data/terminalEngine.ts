@@ -110,7 +110,7 @@ import { parseLook, type TerminalLook } from './commands/lookShape';
 import { gitPromptInfo, isStarshipInit, loadOmz, omzLoaded, omzTheme, pluginList, poshColors, poshInstalled, poshTheme, runOmz, runPosh, runStarship, STARSHIP_CONFIG, STARSHIP_PROGRAM, starshipPreset, starshipRuns, startPosh, startStarship, type PromptToolDeps } from './commands/promptTools';
 import { activityOf } from './commands/activity';
 import { cmdKill, cmdKillall, cmdPkill, processesOf, processRunning, loadedTopRows, psFull, psRows, stopProcess } from './commands/processes';
-import { newMode, runUmask } from './commands/umask';
+import { copiedMode, newMode, runUmask } from './commands/umask';
 import type { WindowsCmdDeps } from './commands/windows';
 
 // ─── Initial Filesystem ───────────────────────────────────────────────────────
@@ -1766,7 +1766,8 @@ function transfer(cmd: 'cp' | 'mv', state: TerminalState, args: string[], env?: 
         }
         continue;
       }
-      if (cmd === 'cp' && existing.type === 'file' && writeRefused(state, existing, 'linux')) {
+      // On Windows only a read-only file of one's own stops the copy: the ACL of another account's file is not simulated.
+      if (cmd === 'cp' && existing.type === 'file' && writeRefused(state, existing, windowsPaths && existing.owner !== state.user ? 'windows' : 'linux')) {
         lines.push(err(`cannot create regular file '${shown}': Permission denied`));
         continue;
       }
@@ -1804,7 +1805,12 @@ function transfer(cmd: 'cp' | 'mv', state: TerminalState, args: string[], env?: 
         for (const inside of Object.keys(copy.children).sort(compareNames)) lines.push(err(`cannot stat '${src.replace(/\/$/, '')}/${inside}': Permission denied`));
         copy.children = childMap([]);
       }
-      parent.children[targetName] = withoutAcl(giveTo(copy, runningAsRoot ? 'root' : state.user));
+      const keepsMode = flags.has('p') || flags.has('a');
+      const made = withoutAcl(giveTo(keepsMode ? copy : withMask(copy, state.umask), runningAsRoot ? 'root' : state.user));
+      // An existing file only gets the new text: its owner and its rights stay (GNU cp, 27 December 2026; Copy-Item too).
+      parent.children[targetName] = existing?.type === 'file' && made.type === 'file' && !keepsMode
+        ? { ...existing, content: made.content, size: made.size }
+        : made;
       if (flags.has('v')) lines.push({ text: `'${src}' -> '${shown}'`, type: 'output' });
     }
     changed = true;
@@ -2763,6 +2769,13 @@ function giveTo(node: FSNode, owner: string): FSNode {
   node.owner = owner;
   node.group = owner;
   if (node.type === 'directory') for (const child of Object.values(node.children)) giveTo(child, owner);
+  return node;
+}
+
+/** What `cp` makes of the rights it reads, a whole folder included. */
+function withMask(node: FSNode, umask: number | undefined): FSNode {
+  node.permissions = copiedMode(node.permissions, umask);
+  if (node.type === 'directory') for (const child of Object.values(node.children)) withMask(child, umask);
   return node;
 }
 
