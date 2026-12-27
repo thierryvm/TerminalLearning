@@ -1509,7 +1509,7 @@ function cmdEcho(args: string[]): OutputLine[] {
  * `rm -r` in a folder: what this account may not reach or remove stays, with one line each, and
  * keeps its parents (GNU coreutils 9.4, captured on 27 December 2026). True once it is empty.
  */
-function emptyFolder(state: TerminalState, dir: DirectoryNode, shown: string, env: TerminalEnv, lines: OutputLine[], verbose: boolean): boolean {
+function emptyFolder(state: TerminalState, dir: DirectoryNode, shown: string, env: TerminalEnv, lines: OutputLine[], gone: (child: FSNode, path: string) => void): boolean {
   const names = Object.keys(dir.children);
   if (!names.length) return true;
   const refuse = (path: string) => { lines.push({ text: `rm: cannot remove '${path}': Permission denied`, type: 'error' }); return false; };
@@ -1520,10 +1520,10 @@ function emptyFolder(state: TerminalState, dir: DirectoryNode, shown: string, en
     const path = `${base}/${name}`;
     const child = dir.children[name];
     if (shut) { refuse(path); continue; }
-    if (child.type === 'directory' && !emptyFolder(state, child, path, env, lines, verbose)) continue;
+    if (child.type === 'directory' && !emptyFolder(state, child, path, env, lines, gone)) continue;
     if (writeRefused(state, dir, env)) { refuse(path); continue; }
     delete dir.children[name];
-    if (verbose) lines.push({ text: child.type === 'directory' ? `removed directory '${path}'` : `removed '${path}'`, type: 'output' });
+    gone(child, path);
   }
   return !Object.keys(dir.children).length;
 }
@@ -1559,6 +1559,10 @@ function cmdRm(state: TerminalState, args: string[], env?: TerminalEnv): { lines
   // GNU rm reports each operand it cannot remove and still removes the others (`rm *`).
   const errors: OutputLine[] = [];
   let removed = false;
+  const gone = (node: FSNode, path: string) => {
+    removed = true;
+    if (verbose) errors.push({ text: node.type === 'directory' ? `removed directory '${path}'` : `removed '${path}'`, type: 'output' });
+  };
 
   for (const p of paths) {
     const resolved = resolvePath(state, p);
@@ -1584,18 +1588,14 @@ function cmdRm(state: TerminalState, args: string[], env?: TerminalEnv): { lines
         continue;
       }
     }
-    if (target.type === 'directory' && !emptyFolder(state, target, p, env ?? 'windows', errors, verbose)) {
-      removed = true;
-      continue;
-    }
+    if (target.type === 'directory' && !emptyFolder(state, target, p, env ?? 'windows', errors, gone)) continue;
     // Removing an entry writes to its folder: someone else's folder needs its write bit.
     if (env && writeRefused(state, parent, env)) {
       errors.push({ text: `rm: cannot remove '${p}': Permission denied`, type: 'error' });
       continue;
     }
-    if (verbose) errors.push({ text: target.type === 'directory' ? `removed directory '${p}'` : `removed '${p}'`, type: 'output' });
     delete parent.children[name];
-    removed = true;
+    gone(target, p);
   }
   if (on('iI') && !force && removed) {
     errors.push({ text: "(Un vrai rm -i pose une question avant chaque suppression. Ici, la question n'est posée que pour des fichiers, avec rm -i seul sur la ligne : cette fois, rm a supprimé sans demander.)", type: 'info' });

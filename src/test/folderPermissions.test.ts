@@ -118,6 +118,9 @@ describe('rm -r', () => {
     expect(last(['mkdir v', 'chmod 000 v', 'rm -r v', 'ls -d v'])).toEqual(["ls: cannot access 'v': No such file or directory"]);
     expect(last([...FULL, 'chmod 000 club', 'sudo rm -rf club', 'ls -d club'])).toEqual(["ls: cannot access 'club': No such file or directory"]);
   });
+  it('does not say it removed something when it removed nothing', () => {
+    expect(last([...FULL, 'chmod 000 club', 'rm -ri club'])).toEqual(no('club'));
+  });
   it('says what it removes, the folder last', () => {
     expect(last(['mkdir w', 'echo a > w/a', 'rm -rv w'])).toEqual(["removed 'w/a'", "removed directory 'w'"]);
   });
@@ -132,6 +135,9 @@ describe('umask', () => {
     ['linux', ['umask u=rwx,go=', 'umask'], ['0077']],
     ['linux', ['umask -p'], ['umask 0022']],
     ['linux', ['umask -p -S'], ['umask -S u=rwx,g=rx,o=rx']],
+    ['linux', ['umask -pS'], ['umask -S u=rwx,g=rx,o=rx']],
+    ['linux', ['umask -- 027', 'umask'], ['0027']],
+    ['linux', ['umask -rw'], ['bash: umask: -r: invalid option', 'umask: usage: umask [-p] [-S] [mode]']],
     ['linux', ['umask -r'], ['bash: umask: -r: invalid option', 'umask: usage: umask [-p] [-S] [mode]']],
     ['linux', ['umask 0800'], ['bash: umask: 0800: octal number out of range']],
   ])('[%s] %j', (env, commands, expected) => expect(last(commands, env)).toEqual(expected));

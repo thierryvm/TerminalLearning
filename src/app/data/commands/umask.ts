@@ -18,23 +18,25 @@ export function runUmask(args: string[], current: number | undefined, mac: boole
   const shell = mac ? 'zsh' : 'bash';
   const fail = (why: string, status = 1): UmaskResult => ({ lines: [{ text: `${shell}: umask: ${why}`, type: 'error' }], status });
   // `-S` shows letters; bash's `-p` prints a line that can be typed again.
-  const known = mac ? ['-S'] : ['-S', '-p'];
-  const first = args.findIndex((a) => !known.includes(a));
-  const options = first < 0 ? args : args.slice(0, first);
-  const mode = first < 0 ? undefined : args[first];
-  const symbolic = options.includes('-S');
+  const known = mac ? /^-S+$/ : /^-[Sp]+$/;
+  const first = args.findIndex((a) => !known.test(a));
+  const options = (first < 0 ? args : args.slice(0, first)).join('');
+  const rest = first < 0 ? [] : args.slice(first);
+  const ended = rest[0] === '--';
+  const mode = ended ? rest[1] : rest[0];
+  const symbolic = options.includes('S');
   if (mode === undefined) {
     const shown = symbolic ? letters(mask) : mask.toString(8).padStart(mac ? 3 : 4, '0');
-    return out(options.includes('-p') ? `umask ${symbolic ? '-S ' : ''}${shown}` : shown);
+    return out(options.includes('p') ? `umask ${symbolic ? '-S ' : ''}${shown}` : shown);
   }
   if (/^\d+$/.test(mode)) {
     if (!/^[0-7]{1,4}$/.test(mode)) return fail(mac ? `bad umask` : `${mode}: octal number out of range`);
     const next = parseInt(mode, 8) & 0o777;
     return { ...(symbolic ? out(letters(next)) : { lines: [], status: 0 }), umask: next };
   }
-  if (/^-./.test(mode)) {
+  if (!ended && /^-./.test(mode)) {
     if (mac) return fail(`bad option: ${mode}`);
-    const refused = fail(`${mode}: invalid option`, 2);
+    const refused = fail(`-${[...mode.slice(1)].find((c) => !'Sp'.includes(c)) ?? '-'}: invalid option`, 2);
     return { ...refused, lines: [...refused.lines, { text: 'umask: usage: umask [-p] [-S] [mode]', type: 'error' }] };
   }
   // Letters say what new files MAY have: the mask is what is left out.
