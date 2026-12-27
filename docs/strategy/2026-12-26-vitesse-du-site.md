@@ -39,7 +39,7 @@ Une fois la page ouverte, tout répond vite sur ce téléphone lent : 40 ms au p
 
 ## Ce qui reste
 
-- **Une leçon charge encore les 134 leçons.** C'est la seule refonte utile : couper `curriculum.ts` module par module. À faire après la file de PR qui modifie ce fichier.
+- **Une leçon charge encore toutes les leçons du site (138 le 27 décembre).** C'est la seule refonte utile : couper `curriculum.ts` module par module. À faire après la file de PR qui modifie ce fichier.
 - **`/story` et `/changelog`** envoient leur texte deux fois (page et code). Peu visitées : à reprendre seulement si leur audience grandit.
 
 - **La liste `/app/reference`** ne garde pas la place du lecteur quand l'application démarre : la page servie et la page de l'application n'ont pas les mêmes blocs. Une fiche de commande, elle, la garde.

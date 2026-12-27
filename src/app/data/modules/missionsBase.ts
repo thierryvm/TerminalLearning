@@ -84,8 +84,9 @@ export const missionNavigation: Lesson = {
 };
 
 const everyone = (state: TerminalState, name: string): boolean => {
-  const node = nodeAt(state.root, ['home', 'user', SHARED, name]);
-  return !!node && aclEntries(state, node).some((e) => /^Everyone:/i.test(e));
+  const path = ['home', 'user', SHARED, name];
+  const node = nodeAt(state.root, path);
+  return !!node && aclEntries(state, node, path).some((e) => /^Everyone:/i.test(e));
 };
 const missing = (state: TerminalState): string | undefined => {
   const gone = ['acces.txt', 'relance.sh', 'comptes.txt'].find((name) => homeFileContent(state, SHARED, name) === undefined);

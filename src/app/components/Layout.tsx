@@ -13,6 +13,7 @@ import { ENV_GLOW } from './landing/envGlow';
 import { useMenuNews } from '../../lib/hooks/useMenuNews';
 import { useRoomAboveKeyboard } from '../hooks/useRoomAboveKeyboard';
 import { PageLoader } from './PageLoader';
+import { MachineRunContext, type MachineRun } from './machine/machineRun';
 import type { LayoutChrome } from './layoutChrome';
 
 const MachineHost = lazyWithRetry(() => import('./machine/MachineHost').then(({ MachineHost }) => ({ default: MachineHost })));
@@ -30,6 +31,14 @@ export function Layout() {
   const [machineSeen, setMachineSeen] = useState(onMachine);
   if (onMachine && !machineSeen) setMachineSeen(true);
   const [machineRunning, setMachineRunning] = useState(false);
+  const machine = useMemo<MachineRun>(() => ({
+    running: machineRunning,
+    // Its frame leaves the page in the same render: see CloseMachineFirst.
+    close: () => {
+      setMachineSeen(false);
+      setMachineRunning(false);
+    },
+  }), [machineRunning]);
   useRoomAboveKeyboard();
   useLessonWorkOwner();
   const { selectedEnv, lendEnvironment } = useEnvironment();
@@ -44,7 +53,8 @@ export function Layout() {
   const chrome = useMemo<LayoutChrome>(() => ({ openMenu: () => setSidebarOpen(true), news, setOwnTopBar }), [news]);
 
   return (
-    // The colour of the chosen system lights every page of the app (titles, cards).
+    <MachineRunContext value={machine}>
+    {/* The colour of the chosen system lights every page of the app (titles, cards). */}
     <div
       className="tl-page tl-shell h-dvh flex overflow-hidden bg-[var(--github-bg)]"
       style={{ '--env-glow': ENV_GLOW[selectedEnv] } as CSSProperties}
@@ -92,6 +102,7 @@ export function Layout() {
         </main>
       </div>
     </div>
+    </MachineRunContext>
   );
 }
 

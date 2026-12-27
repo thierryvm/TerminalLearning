@@ -1,7 +1,7 @@
 /** A key of the browser under the name the editors know (data/editor/keys.ts). */
 const NAMES: Record<string, string> = {
   Enter: 'CR', Backspace: 'BS', Delete: 'Del', Escape: 'Esc', Tab: 'Tab', Home: 'Home', End: 'End', PageUp: 'PgUp', PageDown: 'PgDn',
-  ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right', F2: 'F2', F3: 'F3', F6: 'F6',
+  ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right', F1: 'F1', F2: 'F2', F3: 'F3', F6: 'F6',
 };
 
 interface Pressed { key: string; ctrlKey: boolean; altKey: boolean; metaKey: boolean; shiftKey: boolean; altGraph: boolean; composing: boolean }

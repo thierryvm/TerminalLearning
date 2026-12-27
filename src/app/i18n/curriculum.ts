@@ -64,6 +64,7 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
     lessons: {
       'comprendre-permissions': { title: 'Understanding permissions' },
       chmod: { title: 'chmod — Change permissions' },
+      'droits-dossiers': { title: 'Permissions on a folder' },
       sudo: { title: 'sudo — Elevated privileges' },
       chown: { title: 'chown — File ownership' },
       'suid-sgid-sticky': { title: 'SUID, SGID and sticky bit — Special permissions' },
@@ -223,6 +224,7 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
       'web-ligne-de-commande': { title: 'The web on the command line — What a site shows without meaning to' },
       'durcir-une-machine': { title: 'Hardening a machine — Close what is not needed' },
       'rapport-pentest': { title: 'The report — What the client really buys' },
+      'mission-atelier-soir': { title: 'Mission — An evening at Atelier Verdier' },
     },
   },
   journaux: {
@@ -233,6 +235,7 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
       'force-brute': { title: 'Brute force — Counting to understand' },
       'journal-web': { title: 'The log of a site — Following a visitor' },
       'mission-enquete': { title: 'Mission — The night of the bike shop' },
+      'mission-atelier-matin': { title: 'Mission — The next day at Atelier Verdier' },
     },
   },
   'securite-reseau': {
@@ -244,6 +247,7 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
       'empreinte-serveur': { title: 'The fingerprint of a server — Is it really the one?' },
       'pare-feu': { title: 'The firewall — Closed by default' },
       'mission-reseau': { title: 'Mission — The audit of the bookshop' },
+      'pc-pirate': { title: 'Mission — My PC has been hacked, what do I do?' },
     },
   },
 };

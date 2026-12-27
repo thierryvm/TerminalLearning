@@ -323,6 +323,11 @@ export async function forgetKey(provider: Provider): Promise<void> {
   }
 }
 
+/** True when a key is stored unencrypted: the next signout erases it. */
+export function hasPlainKey(providers: readonly Provider[] = PROVIDERS): boolean {
+  return providers.some((p) => readPlainKey(p) !== null);
+}
+
 /**
  * Window event fired at the end of `clearAiSessionData`. Clearing storage does
  * not reach the state a mounted tutor already holds in memory (consent,

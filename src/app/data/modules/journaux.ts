@@ -10,6 +10,7 @@ import { INTRUDER, nightLogins, SERVER_LOG, serverJournal } from '../journauxSet
 import { forceBrute, journalWeb } from './journauxAnalyse';
 import { shownEvents, shownFrom, shownLines, showsExactly } from './journauxChecks';
 import { missionEnquete } from './journauxMission';
+import { missionAtelierMatin } from './missionAtelierMatin';
 import { output } from './offensiveChecks';
 
 const LAST_FIVE = SERVER_LOG.split('\n').slice(-5);
@@ -37,7 +38,7 @@ const lireUnJournal: Lesson = {
     {
       type: 'text',
       content:
-        '**Où regarder sous Linux.** `journalctl` lit le journal du système. Il faut `sudo` pour voir les lignes des autres comptes. Sans option, il affiche tout : apprenez à couper.\n• `-n 2` : seulement les 2 dernières lignes.\n• `-u cron` : seulement un service, ici `cron`.\n• `-p warning` : seulement ce qui est grave, à partir de ce niveau.\n• `--since "1 hour ago"` : seulement depuis une heure.\n\nBeaucoup de programmes écrivent aussi dans des fichiers, sous `/var/log`. Le site web y a son dossier, par exemple `/var/log/nginx`.',
+        '**Où regarder sous Linux.** `journalctl` lit le journal du système. Il faut `sudo` pour voir les lignes des autres comptes. Sans option, il affiche tout : apprenez à couper.\n• `-n 2` : seulement les 2 dernières lignes.\n• `-u cron` : seulement un service, ici `cron`. C\'est le nom du service, pas toujours celui écrit dans la ligne : les lignes `sshd` viennent du service `ssh`.\n• `-p warning` : seulement ce qui est grave, à partir de ce niveau.\n• `--since "1 hour ago"` : seulement depuis une heure.\n\nBeaucoup de programmes écrivent aussi dans des fichiers, sous `/var/log`. Le site web y a son dossier, par exemple `/var/log/nginx`.',
       contentByEnv: {
         macos:
           '**Où regarder.** Le journal d\'un Mac se lit avec l\'application Console, ou avec `log show`. Il compte des millions de lignes. En sécurité, vous lirez surtout les journaux des **serveurs**, presque toujours sous Linux, exportés dans un fichier. C\'est le cas ici.\n• `tail -n 2` : seulement les 2 dernières lignes d\'un fichier.\n• `grep CRON` : seulement les lignes d\'un programme, ici `CRON`.\n• `grep "New session"` : seulement les lignes qui contiennent ces mots, dans cet ordre. Les guillemets gardent les mots ensemble.',
@@ -180,7 +181,10 @@ const connexions: Lesson = {
     {
       type: 'tip',
       content:
-        'Autres numéros Windows à connaître, même si vous travaillez sous Linux : `4720` (un compte a été créé), `4672` (une connexion avec des droits d\'administrateur) et `1102` (le journal de sécurité a été effacé). Le dernier devrait toujours réveiller quelqu\'un.',
+        'Les serveurs Windows, eux, donnent un numéro à chaque événement. Cinq à connaître : `4624` (connexion réussie), `4625` (connexion ratée), `4720` (un compte a été créé), `4672` (une connexion avec des droits d\'administrateur) et `1102` (le journal de sécurité a été effacé). Le dernier devrait toujours réveiller quelqu\'un.',
+      contentByEnv: {
+        windows: 'Autres numéros à connaître : `4720` (un compte a été créé), `4672` (une connexion avec des droits d\'administrateur) et `1102` (le journal de sécurité a été effacé). Le dernier devrait toujours réveiller quelqu\'un.',
+      },
     },
   ],
   exercise: {
@@ -233,5 +237,5 @@ export const journaux: Module = {
   level: 5,
   prerequisites: ['permissions', 'redirection', 'reseau'],
   unlocks: [],
-  lessons: [lireUnJournal, connexions, forceBrute, journalWeb, missionEnquete],
+  lessons: [lireUnJournal, connexions, forceBrute, journalWeb, missionEnquete, missionAtelierMatin],
 };

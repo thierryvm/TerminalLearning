@@ -1,5 +1,5 @@
 /**
- * Last lesson of « Journaux et détection »: an investigation with no command
+ * Mission of « Journaux et détection »: an investigation with no command
  * given. The learner reads two logs, writes three facts, seals the evidence.
  * English in i18n/lessons/journaux-2.ts (same blocks, same order).
  */

@@ -78,6 +78,13 @@ export interface RemoteHost {
   key: string;
 }
 
+/** How the network was cut: all of it (`nmcli networking off`), the Wi-Fi radio, or one card. */
+export interface SwitchedOff {
+  networking?: boolean;
+  radio?: boolean;
+  cards?: NetworkCard['kind'][];
+}
+
 export interface MachineActivity {
   /** When the machine started. */
   boot: number;
@@ -94,6 +101,8 @@ export interface MachineActivity {
   dns?: Record<string, Partial<Record<DnsRecordType, string[]>>>;
   /** The servers `ssh-keyscan` and `ssh` reach in the lesson. */
   hosts?: Record<string, RemoteHost>;
+  /** What the learner switched off: no card on, nothing goes out nor comes in. See `networkSwitch.ts`. */
+  switchedOff?: SwitchedOff;
   /** What is cut on the way out: the router, the internet beyond it, or only the names. Absent: all works. */
   cut?: 'gateway' | 'internet' | 'names';
   /** The server this machine asks for names (absent = 8.8.8.8). With `cut: 'names'`, nobody answers there. */
@@ -138,6 +147,17 @@ function defaultActivity(user: string): MachineActivity {
 }
 
 export const activityOf = (state: TerminalState): MachineActivity => state.activity ?? defaultActivity(state.user);
+
+const DEFAULT_CARDS: NetworkCard[] = [{ kind: 'wired', mac: '02:fc:10:20:30:40', address: '192.168.1.20', prefix: 24, gateway: '192.168.1.1' }];
+export const cardsOf = (state: TerminalState): NetworkCard[] => activityOf(state).cards ?? DEFAULT_CARDS;
+/** A VPN goes through another card: it falls with it. */
+export function isUp(state: TerminalState, card: NetworkCard): boolean {
+  const { networking, radio, cards = [] } = activityOf(state).switchedOff ?? {};
+  const on = (c: NetworkCard) => !networking && !(radio && c.kind === 'wifi') && !cards.includes(c.kind);
+  return on(card) && (card.kind !== 'vpn' || cardsOf(state).some((c) => c.kind !== 'vpn' && on(c)));
+}
+/** The learner cut the network: only the machine itself still answers. */
+export const isOffline = (state: TerminalState): boolean => activityOf(state).switchedOff !== undefined && !cardsOf(state).some((c) => isUp(state, c));
 
 /** A stopped program closes its ports: only those of programs `kill` did not stop remain. */
 export function openSockets(state: TerminalState): OpenSocket[] {

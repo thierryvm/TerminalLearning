@@ -24,7 +24,7 @@ export const CYBER_LEVEL3_HELP: Record<string, TaskHelp> = {
     },
   },
   chronologie: {
-    review: ['journaux/mission-enquete', 'redirection/redirection-sortie'],
+    review: ['journaux/mission-enquete', 'redirection/redirection-sortie', 'lecture/grep'],
     hint: {
       fr: 'Les deux journaux sont déjà dans l’ordre. Compare l’heure de la première ligne de chacun : elle te dit lequel vient d’abord dans ton fichier.',
       en: 'Both logs are already in order. Compare the time of the first line of each: it tells you which one comes first in your file.',

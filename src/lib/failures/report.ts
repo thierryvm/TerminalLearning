@@ -12,6 +12,7 @@ export type FailureSystem = 'python' | 'machine';
 
 /** Previews, tests and local servers share the production database: they stay out of the journal. */
 const SITE = /^(www\.)?terminallearning\.dev$/;
+export const isLiveSite = (): boolean => SITE.test(window.location.hostname);
 const told = new Set<string>();
 
 /** `navigation/pwd` for a lesson, `epreuve/fondations`, `machine`, or null outside the application. */
@@ -24,7 +25,7 @@ export function placeOf(pathname: string): string | null {
 
 /** `kind`: a short code of [a-z_], with its words in i18n/failures.ts. Once a page for each failure. */
 export function reportFailure(system: FailureSystem, kind: string, detail = ''): void {
-  if (!SITE.test(window.location.hostname)) return;
+  if (!isLiveSite()) return;
   const place = placeOf(window.location.pathname);
   const key = [system, kind, place, detail].join(' ');
   if (!place || told.has(key)) return;

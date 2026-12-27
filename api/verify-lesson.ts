@@ -19,6 +19,7 @@
  * - CPU: replayExercise cannot bound regex/glob backtracking, so the replay
  *   runs in a worker_threads Worker terminated at REPLAY_DEADLINE_MS, with a
  *   heap cap, at most MAX_WORKERS at once per instance.
+ * - Memory: a replay is also terminated when the process outgrows REPLAY_MEMORY_MB.
  * - Input: body ≤ MAX_BODY_BYTES, shape checked before any work; the replay
  *   module re-checks its own limits.
  * - No oracle: a failed replay answers `{ verified: false }`, never why.
@@ -55,6 +56,9 @@ const LESSON_RE = /^[a-z0-9-]{1,64}\/[a-z0-9-]{1,64}$/;
 const ENVS = new Set(['linux', 'macos', 'windows']);
 export const REPLAY_DEADLINE_MS = 3_000;
 const WORKER_HEAP_MB = 96;
+/** What the process may grow by during one replay (a real transcript: under 100 MB). */
+export const REPLAY_MEMORY_MB = 400;
+const MEMORY_CHECK_MS = 25;
 const MAX_WORKERS = 2;
 const UPSTREAM_TIMEOUT_MS = 5_000;
 const WORKER_FILE = path.join(process.cwd(), 'api', '_verify', 'replay-worker.mjs');
@@ -249,28 +253,46 @@ export type ExamWorkerInput = ExamInput & { kind: 'exam'; userId: string };
 export type WorkerOutcome = 'passed' | 'failed' | 'timeout' | 'busy';
 let running = 0;
 
+/** Whether the process holds much more than before a replay; a memory nobody can read counts as too much. */
+function outgrown(before: number): boolean {
+  try { return process.memoryUsage.rss() - before > REPLAY_MEMORY_MB * 1024 * 1024; } catch { return true; }
+}
+
 export function runReplay(
   input: VerifyInput | ExamWorkerInput,
   deadlineMs = REPLAY_DEADLINE_MS,
   workerFile = WORKER_FILE,
 ): Promise<WorkerOutcome> {
   if (running >= MAX_WORKERS) return Promise.resolve('busy');
+  let worker: Worker;
+  let before: number;
+  try {
+    before = process.memoryUsage.rss();
+    worker = new Worker(workerFile, { resourceLimits: { maxOldGenerationSizeMb: WORKER_HEAP_MB } });
+  } catch {
+    // No room for one more thread: the learner tries again, and no place stays taken.
+    return Promise.resolve('busy');
+  }
   running++;
   return new Promise<WorkerOutcome>((resolve) => {
     let settled = false;
-    const worker = new Worker(workerFile, { resourceLimits: { maxOldGenerationSizeMb: WORKER_HEAP_MB } });
     const finish = (outcome: WorkerOutcome) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      clearInterval(watch);
       // The slot frees only once the worker is really gone (a killed regex
       // must not overlap the next replay).
-      void worker.terminate().finally(() => {
+      void worker.terminate().catch(() => undefined).finally(() => {
         running--;
       });
       resolve(outcome);
     };
     const timer = setTimeout(() => finish('timeout'), deadlineMs);
+    const watch = setInterval(() => {
+      // Two replays share the memory of the process: nobody knows whose it is, so neither has failed.
+      if (outgrown(before)) finish(running > 1 ? 'busy' : 'failed');
+    }, MEMORY_CHECK_MS);
     worker.once('message', (result: { ok?: unknown }) => finish(result?.ok === true ? 'passed' : 'failed'));
     worker.once('error', () => finish('failed'));
     worker.once('exit', () => finish('failed'));

@@ -24,14 +24,14 @@ export const DATA_LEVEL3_HELP: Record<string, TaskHelp> = {
     },
   },
   extremes: {
-    review: ['donnees/mission-donnees', 'lecture/sort'],
+    review: ['donnees/mission-donnees', 'lecture/sort', 'lecture/head-tail', 'donnees/colonnes'],
     hint: {
       fr: 'Garde les ventes au bon statut, classe-les sur le montant comme des nombres et non comme des mots, puis prends trois lignes.',
       en: 'Keep the sales with the right status, order them on the amount as numbers and not as words, then take three lines.',
     },
   },
   rapport: {
-    review: ['donnees/calculer', 'donnees/mission-donnees'],
+    review: ['donnees/calculer', 'donnees/mission-donnees', 'donnees/colonnes'],
     hint: {
       fr: 'Pars du fichier corrigé. Garde le bon statut, puis additionne les montants par nom : un compteur pour chaque nom rencontré, affiché à la fin.',
       en: 'Start from the corrected file. Keep the right status, then add up the amounts by name: one counter for each name met, printed at the end.',

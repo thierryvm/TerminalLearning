@@ -2,6 +2,7 @@
  * The page behind the link of the Instagram account (/reels, /en/reels): a
  * first command to type, then each tip of the reels with its lesson.
  */
+import { useEffect } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight } from 'lucide-react';
 import { curriculumOutline as curriculum } from '../data/curriculumOutline';
@@ -12,6 +13,7 @@ import { useLocale } from '../i18n/locale';
 import { localizePath } from '../i18n/paths';
 import { REELS_COPY, REELS_PATH, reelsSeo } from '../i18n/reels';
 import { useAlternates } from '../i18n/useAlternates';
+import { rememberReels } from '@/lib/signUpSource';
 import { PathsHero, PathsShell } from './paths/CareerPathPage';
 import { Button } from './ui/button';
 
@@ -82,5 +84,6 @@ export function ReelTipsContent() {
 export function ReelTips() {
   usePageSEO(reelsSeo(useLocale()));
   useAlternates(REELS_PATH);
+  useEffect(rememberReels, []);
   return <ReelTipsContent />;
 }

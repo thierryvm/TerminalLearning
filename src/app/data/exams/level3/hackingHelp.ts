@@ -45,7 +45,7 @@ export const HACKING_LEVEL3_HELP: Record<string, TaskHelp> = {
     },
   },
   port: {
-    review: ['securite-reseau/ports-exposes', 'securite-reseau/pare-feu'],
+    review: ['securite-reseau/ports-exposes', 'securite-reseau/pare-feu', 'lecture/cut'],
     hint: {
       fr: 'Un service qui écoute sur 127.0.0.1 ne se voit pas du dehors. Pour le pare-feu, autorise SSH avant de le mettre en marche.',
       en: 'A service that listens on 127.0.0.1 cannot be seen from outside. For the firewall, allow SSH before starting it.',
@@ -66,7 +66,7 @@ export const HACKING_LEVEL3_HELP: Record<string, TaskHelp> = {
     },
   },
   drapeaux: {
-    review: ['navigation/ls-la', 'securite-offensive/encoder-hacher-chiffrer', 'securite-offensive/web-ligne-de-commande'],
+    review: ['navigation/ls-la', 'securite-offensive/encoder-hacher-chiffrer', 'securite-offensive/web-ligne-de-commande', 'lecture/cut'],
     hint: {
       fr: 'Le fichier caché commence par un point. La note du script est encodée, pas chiffrée. Pour la page, cherche dans le journal une adresse du site que tu n’as pas encore ouverte.',
       en: 'The hidden file starts with a dot. The note of the script is encoded, not encrypted. For the page, look in the log for an address of the site you have not opened yet.',

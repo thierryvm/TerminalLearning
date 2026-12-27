@@ -320,12 +320,13 @@ export const sshDirectory: LessonSetup = {
  * PRIVATE KEY FILE"); the exercise is to spot it and close it.
  */
 export const sshDirectoryOpenKey: LessonSetup = {
-  apply: (s) => {
-    const base = sshDirectory.apply(s);
+  apply: (s, env = 'linux') => {
+    const base = sshDirectory.apply(s, env);
+    const key = file('(clé privée simulée — une vraie clé ne se partage et ne s\'affiche jamais)', '-rw-r--r--');
     return {
       ...base,
-      root: withNode(base.root, ['home', 'user', '.ssh', 'id_ed25519'],
-        file('(clé privée simulée — une vraie clé ne se partage et ne s\'affiche jamais)', '-rw-r--r--')),
+      // On Windows, a profile is closed to the other accounts: this key was opened by hand.
+      root: withNode(base.root, ['home', 'user', '.ssh', 'id_ed25519'], env === 'windows' ? { ...key, acl: ['BUILTIN\\Users:(RX)'] } : key),
     };
   },
   note: 'Un dossier ~/.ssh (simulé) contient une paire de clés. La clé privée y est lisible par tout le monde.',
@@ -537,4 +538,10 @@ export const forgottenSecrets: LessonSetup = {
   },
   note: 'Le site web du client est dans /var/www/site : à auditer.',
   noteByEnv: { windows: 'Le site web du client est dans le dossier site : à auditer.' },
+};
+
+/** navigation/ls-la: ~/projets as a colleague hands it over, with the hidden `.git` folder in it. */
+export const colleagueFolder: LessonSetup = {
+  apply: (state, env = 'linux') => ({ ...state, root: withNode(state.root, [...PROJECT_DIR, '.git'], dotGit(env)) }),
+  note: 'Le dossier projets contient le travail qu\'un collègue vous a transmis.',
 };

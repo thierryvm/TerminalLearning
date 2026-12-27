@@ -6,10 +6,10 @@ import { curriculumOutlineModule } from '../../scripts/vite-curriculum-outline';
 
 describe('the curriculum outline', () => {
   it('names every module and lesson, in order, and nothing of their content', () => {
-    expect(curriculumOutline.map((m) => [m.id, m.title, m.prerequisites, m.lessons.map((l) => [l.id, l.title])]))
-      .toEqual(curriculum.map((m) => [m.id, m.title, m.prerequisites, m.lessons.map((l) => [l.id, l.title])]));
+    expect(curriculumOutline.map((m) => [m.id, m.title, m.prerequisites, m.lessons.map((l) => [l.id, l.title, l.addedLater])]))
+      .toEqual(curriculum.map((m) => [m.id, m.title, m.prerequisites, m.lessons.map((l) => [l.id, l.title, l.addedLater])]));
     for (const lesson of curriculumOutline.flatMap((m) => m.lessons)) {
-      expect(Object.keys(lesson).sort()).toEqual(['description', 'id', 'title']);
+      expect(Object.keys(lesson).filter((key) => key !== 'addedLater').sort()).toEqual(['description', 'id', 'title']);
     }
   });
 

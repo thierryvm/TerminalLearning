@@ -2,6 +2,7 @@
 // terminalEngine.ts re-exports all of these for backward compatibility.
 
 import type { Session } from '../editor/types';
+import type { ManualPage } from '../manual/types';
 
 export type TerminalEnv = 'linux' | 'macos' | 'windows';
 
@@ -131,10 +132,14 @@ export interface TerminalState {
   commandHistory: string[];
   /** sudo already asked for the password in this session (its credential cache). */
   sudoAuthenticated?: boolean;
+  /** An ordinary account: `sudo` refuses it, and Windows keeps it out of what belongs to the administrators. */
+  standardAccount?: boolean;
   user: string;
   /** The name the learner's session shows instead of `user` (`commands/account.ts`); absent for a guest. */
   account?: string;
   hostname: string;
+  /** Set by `umask` (absent = 022, `commands/modeBits.ts`). */
+  umask?: number;
   envVars: Record<string, string>;
   /** Variables set without `export` (`X=5`, PowerShell's `$x = 5`): this shell sees them, not the programs it starts. */
   shellVars?: Record<string, string>;
@@ -151,7 +156,7 @@ export interface TerminalState {
   /** The last Python program that ran, for the checks of a lesson: its text, what it printed, the last line of its error. */
   python?: { shown: string; code: string; status: number; out: string; error: string };
   git?: GitState;
-  /** `crontab -r` was run: `crontab -l` has nothing left to list. */
+  /** `crontab -r` was run: `crontab -l` has nothing left to list, nor has `Get-ScheduledTask`. */
   crontabRemoved?: boolean;
   /** The repositories of other folders (see gitRepos.ts). */
   otherRepos?: GitState[];
@@ -205,6 +210,8 @@ export interface CommandOutput {
   openEnded?: boolean;
   /** A full-screen editor is open: the page shows it, then runs the line again with the keys pressed (editor/keys.ts). */
   editor?: Session;
+  /** Manuals opened by the line, one after the other: the page shows them, then prints the rest (commands/manualCommand.ts). */
+  manuals?: ManualPage[];
   /** The line stopped at a Python program: the page runs it, then runs the line again with the result (commands/python.ts). */
   python?: import('@/lib/python/types').PythonRequest;
 }

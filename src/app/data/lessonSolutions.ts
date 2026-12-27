@@ -22,8 +22,11 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
   'navigation/orientation': { all: ['help', 'help mkdir'] },
   'navigation/pwd': { all: ['pwd'], windows: ['Get-Location'] },
   'navigation/ls': { all: ['ls'], windows: ['Get-ChildItem'] },
-  'navigation/ls-la': { all: ['ls -la'], windows: ['Get-ChildItem -Force'] },
-  'navigation/command-anatomy': { all: ['man ls'], windows: ['Get-Help Get-ChildItem'] },
+  'navigation/ls-la': { all: ['ls -la projets'], windows: ['Get-ChildItem projets -Force'] },
+  'navigation/command-anatomy': {
+    all: ['man ls', 'ls -S Documents'],
+    windows: ['Get-Help Get-ChildItem', 'Get-ChildItem Documents -Name'],
+  },
   'navigation/cd': { all: ['cd Documents'], windows: ['cd Documents'] },
   'navigation/mission-navigation': {
     all: ['cd archives', 'cd 2024/clients', 'ls -a', 'pwd', 'cd ~'],
@@ -96,6 +99,10 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
   // ── permissions ──
   'permissions/comprendre-permissions': { all: ['ls -l'], windows: ['icacls Documents/notes.txt'] },
   'permissions/chmod': { all: ['chmod +x projets/script.sh'], windows: ['Set-ExecutionPolicy -Scope CurrentUser RemoteSigned'] },
+  'permissions/droits-dossiers': {
+    all: ['ls -ld club', 'chmod 750 club', 'cat club/planning.txt'],
+    windows: ['icacls club', 'icacls club /grant "Users:(OI)(CI)(RX)"', 'icacls club\\planning.txt'],
+  },
   'permissions/chown': { all: ['ls -l Documents', 'sudo chown user Documents/rapport.txt'], windows: ['Get-ChildItem Documents', 'Get-Acl Documents/rapport.md'] },
   'permissions/sudo': { all: ['sudo whoami'], windows: ['whoami'] },
   'permissions/suid-sgid-sticky': {
@@ -103,8 +110,8 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
     windows: ['Get-Service', 'icacls Documents/notes.txt', 'Get-Acl Documents/notes.txt', 'whoami'],
   },
   'permissions/security-permissions': {
-    all: ['ls -la ~/.ssh', 'chmod 600 ~/.ssh/id_ed25519'],
-    windows: ['Get-ChildItem $HOME/.ssh', 'Get-Acl $HOME/.ssh/id_ed25519'],
+    all: ['ls -l ~/.ssh', 'chmod 600 ~/.ssh/id_ed25519'],
+    windows: ['icacls $HOME/.ssh/id_ed25519', 'icacls $HOME/.ssh/id_ed25519 /remove "Users"'],
   },
   'permissions/mission-permissions': {
     all: ['ls -l', 'chmod 600 acces.txt', 'chmod u+x relance.sh', 'sudo chown user comptes.txt', 'chmod go-w factures'],
@@ -386,6 +393,11 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
     macos: ['cat notes.txt', 'grep -v Soleil2026 notes.txt > rapport.md', 'echo "Retest: 3/3" >> rapport.md', 'shasum -a 256 rapport.md', 'rm notes.txt'],
     windows: ['Get-Content notes.txt', 'Get-Content notes.txt | Where-Object { $_ -notmatch "Soleil2026" } > rapport.md', 'echo "Retest: 3/3" >> rapport.md', 'Get-FileHash rapport.md', 'Remove-Item notes.txt'],
   },
+  'securite-offensive/mission-atelier-soir': {
+    linux: ['echo "Permis : partage. Interdit : salaires" >> ~/carnet.md', 'echo "photos.sh : tout le monde peut le modifier, le serveur le lance" >> ~/carnet.md', 'sha256sum /srv/partage/scripts/photos.sh >> ~/carnet.md', 'echo "Script : photos.sh" > ~/alerte.md && echo "Danger : un inconnu peut lui faire faire ce qu\'il veut" >> ~/alerte.md && echo "Correction : seul root doit pouvoir le modifier" >> ~/alerte.md'],
+    macos: ['echo "Permis : partage. Interdit : salaires" >> ~/carnet.md', 'echo "photos.sh : tout le monde peut le modifier, le serveur le lance" >> ~/carnet.md', 'shasum -a 256 /Volumes/partage/scripts/photos.sh >> ~/carnet.md', 'echo "Script : photos.sh" > ~/alerte.md && echo "Danger : un inconnu peut lui faire faire ce qu\'il veut" >> ~/alerte.md && echo "Correction : seul root doit pouvoir le modifier" >> ~/alerte.md'],
+    windows: ['echo "Permis : partage. Interdit : salaires" >> ~\\carnet.md', 'echo "photos.ps1 : tout le monde peut le modifier, le serveur le lance" >> ~\\carnet.md', 'Get-FileHash C:\\Partage\\scripts\\photos.ps1 >> ~\\carnet.md', 'echo "Script : photos.ps1" > ~\\alerte.md; echo "Danger : un inconnu peut lui faire faire ce qu\'il veut" >> ~\\alerte.md; echo "Correction : retirer au groupe Users le droit de le modifier" >> ~\\alerte.md'],
+  },
   // ── journaux ──
   'journaux/lire-un-journal': {
     linux: ['sudo journalctl -n 5', 'sudo journalctl -u ssh', 'sudo journalctl -p err'],
@@ -425,6 +437,11 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
     macos: ['echo "Adresse : 198.51.100.140" > incident.md', 'echo "Compte : claire" >> incident.md', 'echo "Heure : 03:47" >> incident.md', 'shasum -a 256 journaux/ssh.log journaux/access.log > empreintes.txt'],
     windows: ['echo "Adresse : 198.51.100.140" > incident.md', 'echo "Compte : claire" >> incident.md', 'echo "Heure : 03:47" >> incident.md', 'Get-FileHash journaux/*.log > empreintes.txt'],
   },
+  'journaux/mission-atelier-matin': {
+    linux: ['grep -vE "testeur|serveur" ~/acces.log > ~/a-expliquer.txt', 'mkdir -p ~/preuves && cp /srv/partage/scripts/photos.sh ~/preuves/ && sha256sum ~/preuves/photos.sh > ~/preuves/empreinte.txt', 'cp /srv/partage/sauvegardes/23h/photos.sh /srv/partage/scripts/photos.sh', 'sudo chmod 755 /srv/partage/scripts/photos.sh', 'echo "photos.sh a été modifié à 03:12 avec le compte stagiaire : il faut bloquer ce compte" > ~/incident.md'],
+    macos: ['grep -vE "testeur|serveur" ~/acces.log > ~/a-expliquer.txt', 'mkdir -p ~/preuves && cp /Volumes/partage/scripts/photos.sh ~/preuves/ && shasum -a 256 ~/preuves/photos.sh > ~/preuves/empreinte.txt', 'cp /Volumes/partage/sauvegardes/23h/photos.sh /Volumes/partage/scripts/photos.sh', 'sudo chmod 755 /Volumes/partage/scripts/photos.sh', 'echo "photos.sh a été modifié à 03:12 avec le compte stagiaire : il faut bloquer ce compte" > ~/incident.md'],
+    windows: ['Get-Content ~\\acces.log | Where-Object { $_ -notmatch "testeur|serveur" } > ~\\a-expliquer.txt', 'mkdir -Force ~\\preuves; Copy-Item C:\\Partage\\scripts\\photos.ps1 ~\\preuves; Get-FileHash ~\\preuves\\photos.ps1 > ~\\preuves\\empreinte.txt', 'Copy-Item C:\\Partage\\sauvegardes\\23h\\photos.ps1 C:\\Partage\\scripts', 'icacls C:\\Partage\\scripts\\photos.ps1 /remove:g Users', 'echo "photos.ps1 a été modifié à 03:12 avec le compte stagiaire : il faut bloquer ce compte" > ~\\incident.md'],
+  },
   'securite-reseau/adresses-reseau': {
     linux: ['ip -br a', 'echo "Pour Claire : 192.168.1.20" > reseau.txt', 'echo "Passerelle : 192.168.1.1" >> reseau.txt'],
     macos: ['ifconfig', 'echo "Pour Claire : 192.168.1.20" > reseau.txt', 'echo "Passerelle : 192.168.1.1" >> reseau.txt'],
@@ -461,6 +478,11 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
     linux: ['echo "Port ouvert à tous : 3306" > audit.md', 'echo "Mauvaise empreinte : stock.librairie.example" >> audit.md', 'echo "Expéditeur non autorisé : 198.51.100.9" >> audit.md', 'sudo ufw allow 22/tcp && sudo ufw allow 443/tcp && sudo ufw enable'],
     macos: ['echo "Port ouvert à tous : 3306" > audit.md', 'echo "Mauvaise empreinte : stock.librairie.example" >> audit.md', 'echo "Expéditeur non autorisé : 198.51.100.9" >> audit.md', 'sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate on && sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setstealthmode on'],
     windows: ['echo "Port ouvert à tous : 3306" > audit.md', 'echo "Mauvaise empreinte : stock.librairie.example" >> audit.md', 'echo "Expéditeur non autorisé : 198.51.100.9" >> audit.md', 'New-NetFirewallRule -DisplayName "Bloquer 3306" -Direction Inbound -Protocol TCP -LocalPort 3306 -Action Block'],
+  },
+  'securite-reseau/pc-pirate': {
+    linux: ['nmcli networking off', 'echo "teleaide attend des ordres" > ~/incident.md && date >> ~/incident.md', 'kill 3120', 'mkdir -p ~/quarantaine && mv ~/.config/autostart/teleaide.desktop ~/quarantaine/', 'cp -r ~/photos ~/Documents ~/incident.md /media/user/CLE-USB/'],
+    macos: ['networksetup -setairportpower en0 off', 'echo "teleaide attend des ordres" > ~/incident.md && date >> ~/incident.md', 'kill 3120', 'mkdir -p ~/quarantaine && mv ~/Library/LaunchAgents/com.teleaide.agent.plist ~/quarantaine/', 'cp -r ~/photos ~/Documents ~/incident.md /Volumes/CLE-USB/'],
+    windows: ['Disable-NetAdapter -Name "Wi-Fi"', 'echo "teleaide attend des ordres" > ~\\incident.md; Get-Date >> ~\\incident.md', 'Stop-Process -Id 3120', 'mkdir -Force ~\\quarantaine; Move-Item "~\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\teleaide.cmd" ~\\quarantaine', 'Copy-Item -Recurse ~\\photos E:\\; Copy-Item -Recurse ~\\Documents E:\\; Copy-Item ~\\incident.md E:\\'],
   },
   'variables/shell-history': {
     linux: ['cat /home/alice/.bash_history', 'sudo chmod 600 /home/alice/.bash_history', 'ls -l /home/alice/.bash_history'],

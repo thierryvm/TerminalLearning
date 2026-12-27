@@ -244,7 +244,7 @@ export const GIT_EN: ModuleBody = {
         },
         {
           content:
-            'A `.gitignore` added after files have already been committed does NOT remove them from the history. To remove secrets that are already committed, use `git filter-repo` or contact GitHub Support — and consider the secrets compromised.',
+            'A `.gitignore` added after files have already been committed does NOT remove them from the history. And if Git already tracks a file, `.gitignore` changes nothing for it: `git rm --cached config.ini` stops tracking it without erasing it from the disk, then record this change with a commit. To remove secrets that are already committed, use `git filter-repo` or contact GitHub Support — and consider the secrets compromised.',
         },
         {
           content:

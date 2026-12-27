@@ -62,7 +62,7 @@ export const elevationPrivileges: Lesson = {
       content: '# Une ligne de /etc/crontab : quand, quel compte, quelle commande\n*/10 *	* * *	root	/usr/local/bin/menage.sh\n\n# Les droits de ce script, affichés par ls -l\n-rwxrwxrwx 1 root root 120 Mar 30 10:00 /usr/local/bin/menage.sh',
       contentByEnv: {
         macos: '# Dans un fichier .plist de /Library/LaunchDaemons : la commande lancée\n<string>/usr/local/bin/menage.sh</string>\n\n# Les droits de ce script, affichés par ls -l\n-rwxrwxrwx 1 root wheel 120 Mar 30 10:00 /usr/local/bin/menage.sh',
-        windows: '# Dans un fichier de C:\\Windows\\System32\\Tasks : le compte et la commande\n<UserId>S-1-5-18</UserId>\n<Arguments>-File C:\\ProgramData\\Menage\\menage.ps1</Arguments>\n\n# Les droits de ce script, affichés par icacls\nC:\\ProgramData\\Menage\\menage.ps1 BUILTIN\\Users:(M)\n                                 NT AUTHORITY\\SYSTEM:(I)(F)\n                                 BUILTIN\\Administrators:(I)(F)\n                                 BUILTIN\\Users:(I)(RX)',
+        windows: '# Dans un fichier de C:\\Windows\\System32\\Tasks : le compte et la commande\n<UserId>S-1-5-18</UserId>\n<Arguments>-File C:\\ProgramData\\Menage\\menage.ps1</Arguments>\n\n# Les droits de ce script, affichés par : icacls chemin-du-script\nC:\\ProgramData\\Menage\\menage.ps1 BUILTIN\\Users:(M)\n                                 NT AUTHORITY\\SYSTEM:(I)(F)\n                                 BUILTIN\\Administrators:(I)(F)\n                                 BUILTIN\\Users:(I)(RX)',
       },
       label: 'Un fichier ouvert à tous, une tâche de root qui le lance',
       labelByEnv: { windows: 'Une tâche de SYSTEM, un script ouvert à tous' },
