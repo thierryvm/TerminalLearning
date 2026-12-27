@@ -10,6 +10,7 @@
  */
 import type { User } from '@supabase/supabase-js';
 import { isAnalyticsOff } from '@/app/lib/analyticsOptOut';
+import { callAnonymously } from './anonymousCall';
 import { isLiveSite } from './failures/report';
 
 const MARK = '?from=reels';
@@ -27,18 +28,7 @@ export function forgetReels(): void {
 function count(): void {
   cameFromReels = false;
   if (!isLiveSite() || isAnalyticsOff()) return;
-  const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-  const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
-  if (!url || !key) return;
-  // Not through the Supabase client: it would send the session of the new
-  // account, and the logs of the host would then link that account to Instagram.
-  void fetch(`${url}/rest/v1/rpc/count_sign_up`, {
-    method: 'POST',
-    headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ p_source: 'reels' }),
-    credentials: 'omit',
-    keepalive: true,
-  }).catch(() => {});
+  callAnonymously('count_sign_up', { p_source: 'reels' });
 }
 
 const NEW_ACCOUNT_MS = 60_000;
