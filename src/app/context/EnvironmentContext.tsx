@@ -35,6 +35,27 @@ function loadEnvironment(): SelectedEnvironment {
   return 'linux';
 }
 
+/**
+ * `?env=` sets the system of one tab, without saving it: an exam taken on a
+ * Linux server opens its lessons to review in their Linux version.
+ */
+function envFromUrl(): SelectedEnvironment | null {
+  try {
+    const raw = new URLSearchParams(window.location.search).get('env');
+    return isValidEnv(raw) ? raw : null;
+  } catch {
+    return null; // No window at build time.
+  }
+}
+
+/** A choice made in the tab wins over its `?env=`, after a reload too. */
+function forgetEnvInUrl(): void {
+  const url = new URL(window.location.href);
+  if (!url.searchParams.has('env')) return;
+  url.searchParams.delete('env');
+  window.history.replaceState(window.history.state, '', url);
+}
+
 /** Persist env to localStorage. No-op on failure (private browsing etc.). */
 function saveEnvironment(env: SelectedEnvironment): void {
   try {
@@ -57,7 +78,7 @@ const EnvironmentContext = createContext<EnvironmentContextValue | null>(null);
  * no commands, no sensitive information.
  */
 export function EnvironmentProvider({ children }: { children: ReactNode }) {
-  const [selectedEnv, setSelectedEnvState] = useState<SelectedEnvironment>(loadEnvironment);
+  const [selectedEnv, setSelectedEnvState] = useState<SelectedEnvironment>(() => envFromUrl() ?? loadEnvironment());
   const [lent, setLent] = useState<SelectedEnvironment | null>(null);
 
   const setEnvironment = useCallback((env: SelectedEnvironment) => {
@@ -70,6 +91,7 @@ export function EnvironmentProvider({ children }: { children: ReactNode }) {
       setLent(null);
     });
     saveEnvironment(env); // localStorage write stays synchronous — cheap & must persist before next interaction
+    forgetEnvInUrl();
   }, []);
   const lendEnvironment = useCallback((env: SelectedEnvironment | null) => startTransition(() => setLent(env)), []);
 

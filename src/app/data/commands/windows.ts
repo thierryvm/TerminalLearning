@@ -714,12 +714,20 @@ export function handleWindows(
         else if (!a.startsWith('-') && value === undefined) value = args[i];
       }
       if (!value) {
-        return { lines: [{ text: 'Set-ExecutionPolicy: indiquez une politique, par exemple Set-ExecutionPolicy RemoteSigned', type: 'error' }], newState };
+        return { lines: [{ text: 'Set-ExecutionPolicy: indiquez une politique, par exemple Set-ExecutionPolicy -Scope CurrentUser RemoteSigned', type: 'error' }], newState };
       }
       const policy = EXECUTION_POLICIES.find((p) => p.toLowerCase() === value!.toLowerCase());
       if (!policy) {
         return {
           lines: [{ text: `Set-ExecutionPolicy: Cannot bind parameter 'ExecutionPolicy'. Cannot convert value "${value}" to type "Microsoft.PowerShell.ExecutionPolicy".`, type: 'error' }],
+          newState,
+        };
+      }
+      if (scope.toLowerCase() === 'localmachine') {
+        return {
+          lines: [
+            { text: `Set-ExecutionPolicy: Access to the path 'C:\\Program Files\\PowerShell\\7\\powershell.config.json' is denied. To change the execution policy for the default (LocalMachine) scope, start PowerShell with the "Run as administrator" option. To change the execution policy for the current user, run "Set-ExecutionPolicy -Scope CurrentUser".`, type: 'error' },
+          ],
           newState,
         };
       }

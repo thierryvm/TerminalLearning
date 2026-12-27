@@ -75,10 +75,14 @@ export const countsReportLines: Reached = (ctx) => {
   if (!content || typedItself(ctx.command) || !/\brapport\.md\b/i.test(ctx.command)) return false;
   if (!/\bwc\s+(?:-l|--lines)\b|\.(?:count|length|lines)\b|\|\s*measure(?:-object)?\b/i.test(ctx.command)) return false;
   const all = linesOf(content);
-  // Measure-Object -Line skips blank lines, as in PowerShell: the lesson teaches it, so its count is right too.
-  const right = ctx.env === 'windows' ? [all.length, all.filter(Boolean).length] : [all.length];
-  return right.some((n) => new RegExp(`\\b${n}\\b`).test(printed(ctx.lines)));
+  return new RegExp(`\\b${all.length}\\b`).test(printed(ctx.lines));
 };
+
+/** PowerShell's `Measure-Object -Line` skips blank lines: its count is not the number of lines of the file. */
+export const skipsBlankLines = ({ command, env, lines }: ExerciseCheckContext): string | undefined =>
+  env === 'windows' && /\|\s*measure(?:-object)?\b[^|]*-l(?:i(?:n(?:e)?)?)?\b/i.test(command) && /\brapport\.md\b/i.test(command) && !printedError(lines)
+    ? '`Measure-Object -Line` saute les lignes vides : ce nombre en oublie. Comptez toutes les lignes avec la propriété `.Count`.'
+    : undefined;
 
 /** The number of visible items of the current directory, counted at the end of a pipe or with PowerShell's `.Count`. */
 export const countsCurrentDirectory: Reached = (ctx) => {
@@ -153,3 +157,57 @@ export const showsPathVariable: Reached = (ctx) => {
 /** The startup file of the learner's own shell. */
 export const showsShellConfig: Reached = (ctx) =>
   ctx.env !== 'windows' && showsWholeFile(ctx.env === 'macos' ? '.zshrc' : '.bashrc')(ctx);
+
+/** The folder an operand names, read as the shell would from here: `~`, `$HOME`, `..`, relative or full. */
+const folderOf = (cwd: string[], operand: string): string[] => {
+  const path = operand.replace(/["']/g, '').replace(/\\/g, '/')
+    .replace(/^(?:~|\$home|\$\{home\}|\$env:userprofile)(?=\/|$)/i, '/home/user').replace(/^[a-z]:/i, '');
+  const segments = path.startsWith('/') ? [] : [...cwd];
+  for (const part of path.split('/')) {
+    if (part === '..') segments.pop();
+    else if (part && part !== '.') segments.push(part);
+  }
+  if (segments[0]?.toLowerCase() === 'users') segments[0] = 'home';
+  return segments;
+};
+
+/** The listing names every file of the folder, the largest first: whatever the options, that was the goal. */
+const largestFirst = (folder: FSNode | null, listing: string): boolean => {
+  if (folder?.type !== 'directory') return false;
+  const sizes = Object.entries(folder.children)
+    .filter(([name]) => !name.startsWith('.'))
+    .map(([name, node]) => {
+      const at = new RegExp(`(?:^|\\s)${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=[\\s*/]|$)`).exec(listing)?.index ?? -1;
+      return { at, size: node.type === 'file' ? new TextEncoder().encode(node.content).length : 4096 };
+    });
+  if (!sizes.length || sizes.some((f) => f.at < 0)) return false;
+  return sizes.sort((a, b) => a.at - b.at).every((f, i) => i === 0 || sizes[i - 1].size >= f.size);
+};
+
+/** command-anatomy, step 2: ~/Documents listed by size, or by name only under PowerShell. */
+export const listsDocumentsAsAsked = ({ command, env, state, lines }: ExerciseCheckContext): boolean => {
+  if (printedError(lines) || /[|;&<>]/.test(command)) return false;
+  const [program, ...args] = command.trim().split(/\s+/);
+  const operands = args.filter((a) => !a.startsWith('-'));
+  const folders = operands.length ? operands.map((o) => folderOf(state.cwd, o)) : [state.cwd];
+  if (!folders.every((f) => f.join('/').toLowerCase() === 'home/user/documents')) return false;
+  if (env === 'windows') return /^(get-childitem|gci|dir|ls)$/i.test(program) && args.some((a) => /^-n(a(me?)?)?$/i.test(a));
+  if (program !== 'ls') return false;
+  // GNU's long spelling of -S: a right answer on Linux, though this terminal does not play it.
+  if (args.includes('--sort=size')) return env === 'linux' && !args.some((a) => a === '--reverse' || /^-[a-zA-Z]*[rd]/.test(a));
+  // In GNU ls the last sort option wins: `-St` sorts by date.
+  const letters = args.filter((a) => /^-[a-zA-Z]+$/.test(a)).join('');
+  if (!letters.includes('S') || letters.lastIndexOf('t') > letters.lastIndexOf('S')) return false;
+  return largestFirst(nodeAt(state.root, ['home', 'user', 'Documents']), printed(lines));
+};
+
+/** ls-la: the full listing has to be of the colleague's folder, not of wherever one stands. */
+export const listsAnotherFolder = ({ command, state }: ExerciseCheckContext): string | undefined => {
+  const [program, ...args] = command.trim().split(/\s+/);
+  if (!/^(ls|dir|gci|get-childitem)$/i.test(program)) return undefined;
+  const target = args.find((a) => !a.startsWith('-'))?.replace(/["']/g, '');
+  const folder = target ? target.replace(/[\\/]+$/, '').split(/[\\/]/).pop() : state.cwd[state.cwd.length - 1];
+  const here = !target || /^\.$/.test(target.replace(/[\\/]+$/, ''));
+  if ((here ? state.cwd[state.cwd.length - 1] : folder)?.toLowerCase() === 'projets') return undefined;
+  return 'Ce n\'est pas le dossier à vérifier : celui que votre collègue vous a transmis s\'appelle `projets`.';
+};

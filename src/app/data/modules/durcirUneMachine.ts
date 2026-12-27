@@ -167,8 +167,8 @@ export const durcirUneMachine: Lesson = {
         },
       },
       {
-        instruction: 'Écrire un réglage n\'est pas l\'appliquer. Affichez ce que SSH retient pour ces deux réglages : les deux lignes doivent finir par `no`.',
-        instructionByEnv: { windows: 'Écrire un réglage n\'est pas l\'appliquer. Relisez le profil : `Enabled` et `LogBlocked` doivent valoir `True`.' },
+        instruction: 'Écrire une ligne ne prouve rien. Affichez ce que SSH lit pour ces deux réglages : les deux lignes doivent finir par `no`.',
+        instructionByEnv: { windows: 'Ne vous fiez pas à ce que vous avez tapé. Relisez le profil : `Enabled` et `LogBlocked` doivent valoir `True`.' },
         hint: 'La commande de l\'étape 1. La théorie montre comment chercher deux mots à la fois, séparés par une barre verticale.',
         hintByEnv: { windows: 'Exactement la commande de l\'étape 1.' },
         check: ({ command, env, lines, state }) =>
@@ -189,6 +189,10 @@ export const durcirUneMachine: Lesson = {
       },
     ],
     setup: openMachine,
-    successMessage: 'Bravo ! Vous avez lu, corrigé, puis relu le réglage en vigueur : c\'est la méthode de tout durcissement. Notez l\'ancienne valeur, la nouvelle et la raison : votre rapport en aura besoin.',
+    successMessage: 'Bravo ! Vous avez lu, corrigé, puis relu : c\'est la méthode de tout durcissement. Sur un vrai serveur, il reste à appliquer avec `sudo systemctl reload ssh`, puis à essayer depuis un deuxième terminal. Notez l\'ancienne valeur, la nouvelle et la raison.',
+    successMessageByEnv: {
+      macos: 'Bravo ! Vous avez lu, corrigé, puis relu : c\'est la méthode de tout durcissement. Sur un vrai Mac, la prochaine connexion relira le réglage : essayez depuis un deuxième terminal. Notez l\'ancienne valeur, la nouvelle et la raison.',
+      windows: 'Bravo ! Vous avez lu, corrigé, puis relu le réglage en vigueur : c\'est la méthode de tout durcissement. Notez l\'ancienne valeur, la nouvelle et la raison : votre rapport en aura besoin.',
+    },
   },
 };

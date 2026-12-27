@@ -5,6 +5,22 @@
 
 ---
 
+## 🎒 27 décembre 2026 — L'élève qui ne savait rien
+
+*Leçons · terminal · débutants · Linux, macOS et Windows · français et anglais*
+
+**Le défi :** nos propres tests réussissent toujours, parce qu'ils connaissent déjà les réponses. Un élève, lui, lit la leçon, essaie, se trompe. La première leçon ne disait pas où taper, le terminal annonçait des commandes qu'il ne connaissait pas, et `rm -i` effaçait sans poser sa question.
+
+**La décision :** une IA a joué le débutant sur les trois premiers modules, sous Linux et Windows : elle devait citer la phrase du cours qui justifiait chaque commande. Ses parcours, rejoués avec des gestes d'élève, ont montré douze défauts. Ils sont corrigés : `rm -i` et `Remove-Item -Confirm` demandent, `whatis`, `apropos` et `Get-Command` répondent, explorer pendant une mission ne compte plus comme une erreur. Deux exercices sonnaient faux : on vérifie maintenant le dossier d'un collègue avant de l'envoyer, et on cherche dans le manuel une option parce que le disque se remplit. La leçon sur les ports explique aussi `netstat`, vu dans les vidéos, et ce qu'il ne prouve pas.
+
+**L'impact :** un débutant sait où taper, et ce que le cours conseille fonctionne. Restent à passer au même crible les autres modules, et macOS, qui est simulé : nous n'avons pas de vrai Mac.
+
+**Puis les parcours cybersécurité et hacking éthique :** le même élève les a suivis, épreuves comprises. Il n'a jamais été bloqué, mais a trouvé des exercices qui félicitaient à tort et des messages qui ne disaient pas vrai. Sont corrigés : la phrase sans guillemets qui réussissait sous Windows, la politique d'exécution acceptée sans droits d'administrateur, `git rm --cached` demandé à l'épreuve sans être enseigné, le site fouillé qui n'était pas dans l'autorisation, et le durcissement SSH qui ne disait pas qu'il reste à l'appliquer.
+
+**Les épreuves sur les trois systèmes :** repassées sous Windows et sous macOS (simulé). Les épreuves de serveur se jouent sous Linux, et « Revoir » renvoyait à la leçon du système de l'élève, avec d'autres commandes : la leçon s'ouvre désormais en version Linux, sans changer son réglage. Redémarrer SSH faisait disparaître le serveur web de `ps`. L'aide connaît `base64`, montre `>` et `|`, et complète `chmod`, `cut`, `dig` et `ssh-keyscan`.
+
+**Chaque bouton qui ouvre une leçon :** les 134 leçons ont été ouvertes dans un vrai navigateur sous les trois systèmes, puis « Revoir », « Suivant » et les cartes du tableau de bord cliqués : aucune page cassée. Il restait des manques derrière ces boutons : des listes « Revoir » qui n'enseignaient pas la commande à trouver, et plus de cinquante commandes des leçons qui répondaient « pas d'aide ». Les listes sont complétées, et ces commandes ont une aide courte, que les exercices ne permettent pas de recopier.
+
 ## 📖 27 décembre 2026 — Le manuel, en entier
 
 *Terminal · débutants · Linux, macOS et Windows · français et anglais*

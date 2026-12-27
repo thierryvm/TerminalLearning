@@ -5,8 +5,8 @@ export default {
   name: 'rm',
   title: ['efface des fichiers et des dossiers', 'deletes files and folders'],
   brief: [
-    '`rm` efface pour de bon : pas de corbeille, pas de retour en arrière. Relisez toujours la ligne avant Entrée. Un dossier et tout son contenu demandent `-r`. Avec `-i`, elle demande avant chaque fichier : un bon réflexe pour débuter, surtout avec `*`. Ce terminal d\'entraînement, lui, ne pose pas la question : il supprime.',
-    '`rm` deletes for good: no recycle bin, no way back. Always read the line again before Enter. A folder and all its content need `-r`. With `-i`, it asks before each file: a good reflex when starting out, above all with `*`. This training terminal does not ask: it deletes.',
+    '`rm` efface pour de bon : pas de corbeille, pas de retour en arrière. Relisez toujours la ligne avant Entrée. Un dossier et tout son contenu demandent `-r`. Avec `-i`, elle demande avant chaque fichier : un bon réflexe pour débuter, surtout avec `*`. Ici, le terminal pose la question pour des fichiers ; avec `-r`, il supprime sans demander.',
+    '`rm` deletes for good: no recycle bin, no way back. Always read the line again before Enter. A folder and all its content need `-r`. With `-i`, it asks before each file: a good reflex when starting out, above all with `*`. Here, the terminal asks for files; with `-r`, it deletes without asking.',
   ],
   examples: [
     ['rm vieux.txt', 'efface le fichier', 'deletes the file'],
@@ -46,5 +46,5 @@ export default {
     linux: { version: 'GNU coreutils 9.4', url: 'https://www.gnu.org/software/coreutils/rm' },
     macos: { version: 'macOS 12', url: 'https://keith.github.io/xcode-man-pages/rm.1.html' },
   },
-  plays: { linux: '-f -r -d -v', macos: '-f -r -R -d -v' },
+  plays: { linux: '-f -i -r -d -v', macos: '-f -i -r -R -d -v' },
 } satisfies UnixManual;
