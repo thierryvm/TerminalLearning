@@ -1,6 +1,6 @@
 /**
  * What the terminal says during the two missions of the Atelier Verdier
- * (data/atelierSetup.ts, data/modules/atelierChecks.ts). Read by terminal.ts. Guarded by src/test/i18n/terminal.test.ts.
+ * (data/atelierSetup.ts, data/modules/atelierChecks.ts, atelierMorningChecks.ts). Read by terminal.ts. Guarded by src/test/i18n/terminal.test.ts.
  */
 type Entry = readonly [fr: string, en: string];
 

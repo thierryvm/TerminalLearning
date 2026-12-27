@@ -8,7 +8,7 @@ import type { Lesson } from '../curriculum';
 import { LOG, morningAfter } from '../atelierSetup';
 import {
   closeAdvice, closed, EVIDENCE, INCIDENT, incidentMissing, keepAdvice, kept, logTouched, ODD, restoreAdvice, restored, sortAdvice, sorted,
-} from './atelierChecks';
+} from './atelierMorningChecks';
 import { misplaced } from './reseauChecks';
 
 export const missionAtelierMatin: Lesson = {

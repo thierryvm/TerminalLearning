@@ -38,7 +38,7 @@ Le scénario a été soumis à une relecture critique avant d'écrire une ligne 
 
 - `cp` et `Copy-Item` sur un fichier existant lui donnaient un nouveau propriétaire et de nouveaux droits. Vérifié avec GNU cp : ils restent.
 - `icacls dossier\*` affichait des chemins à la façon de Linux, et ne savait pas changer plusieurs fichiers.
-- `cp -r` par-dessus un dossier existant changeait aussi les droits de ce qui s'y trouvait.
+- `cp -r` par-dessus un dossier existant changeait aussi les droits de ce qui s'y trouvait, écrasait un fichier en lecture seule, et copiait un dossier fermé avec son contenu.
 
 ## Après la relecture et l'essai par un débutant
 

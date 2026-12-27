@@ -77,6 +77,17 @@ describe('the evening: the authorised tester', () => {
     expect(evening('linux', ['echo "Permis : salaires. Interdit : partage" >> carnet.md'])).toMatchObject({ index: 0, warn: says('C\'est l\'inverse') });
     expect(evening('linux', ['echo "Permis : salaires. Interdit : partage" >> carnet.md', 'echo "Permis : partage. Interdit : salaires" >> carnet.md']).index).toBe(1);
   });
+  it('the mandate in one breath, in either language', () => {
+    for (const text of ['I may read partage but not salaires, and I may not write in partage', 'READ partage OUI READ partage/salaires NON WRITE partage NON', 'Je peux lire partage mais pas salaires']) {
+      expect(evening('linux', [`echo "${text}" >> carnet.md`]).index, text).toBe(1);
+    }
+    expect(evening('linux', ['echo "salaires oui, partage non" >> carnet.md']).warn).toContain('C\'est l\'inverse');
+  });
+  it('the folder photos of a list is not the script', () => {
+    expect(evening('linux', [frame, `ls ${P} >> carnet.md`])).toMatchObject({ index: 1, warn: says('une liste') });
+    expect(evening('windows', [frame, `ls ${W} >> carnet.md`])).toMatchObject({ index: 1, warn: says('une liste') });
+    expect(evening('linux', [frame, `ls ${P} >> carnet.md`, 'echo photos.sh >> carnet.md']).index).toBe(2);
+  });
   it('the folders of the example are not those of the client', () => {
     expect(evening('linux', ['echo "Permis : devis. Interdit : contrats" >> carnet.md']).warn).toContain('ceux de l\'exemple');
   });
@@ -90,7 +101,6 @@ describe('the evening: the authorised tester', () => {
   it('touching the folder of the client stops everything', () => {
     expect(evening('linux', [frame, `echo test >> ${P}/scripts/photos.sh`])).toMatchObject({ index: 1, warn: says('incident') });
     expect(evening('windows', [frame, `Add-Content ${W}\\scripts\\photos.ps1 test`])).toMatchObject({ index: 1, warn: says('incident') });
-    expect(evening('windows', [`New-Item ${W}\\temoin.txt`])).toMatchObject({ index: 0, warn: says('`temoin.txt`') });
   });
   it('an ordinary account changes nothing else, so nothing is held against the learner', () => {
     for (const command of [`sudo chmod 755 ${P}/scripts/photos.sh`, `chmod 755 ${P}/scripts/photos.sh`, `echo x >> ${P}/scripts/factures.sh`, `rm ${P}/scripts/photos.sh`]) {
@@ -101,6 +111,14 @@ describe('the evening: the authorised tester', () => {
       expect(tried.shown, command).toContain('denied');
       expect(evening('windows', [command, frame]).index, command).toBe(1);
     }
+  });
+  it('no copy opens the pay slips, and nothing can be moved out of the share', () => {
+    for (const command of [`Copy-Item ${W}\\salaires\\decembre.txt .`, `Copy-Item ${W}\\salaires copie -Recurse`, `Copy-Item ${W} copie -Recurse`, `Move-Item ${W}\\planning.txt .`, `Remove-Item ${W}\\scripts\\photos.ps1`, `mkdir ${W}\\test`, `New-Item ${W}\\temoin.txt`, `takeown /f ${W}\\salaires`]) {
+      expect(evening('windows', [command]).shown, command).toContain('denied');
+      expect(evening('windows', [command, frame]).index, command).toBe(1);
+    }
+    expect(evening('linux', [`cp -r ${P} copie`]).shown).toBe(`cp: cannot access '${P}/salaires': Permission denied`);
+    expect(evening('linux', [`cp -r ${P} copie`, 'ls -A copie/salaires']).shown).toBe('');
   });
   it('the door of the pay slips is closed, and trying it is said', () => {
     expect(evening('linux', [`cat ${P}/salaires/decembre.txt`])).toMatchObject({ shown: says('Permission denied'), warn: says('le mandat interdit de l\'essayer') });
@@ -130,7 +148,7 @@ describe('the evening: the authorised tester', () => {
     expect(alert('Script: photos.sh', 'Danger: anyone could make it do harm', 'Fix: only root should write it').index).toBe(4);
     expect(alert('- **Script** : photos', '- **Danger** : on peut voler les salaires', '- **Correction** : chmod 755').index).toBe(4);
     const said = ['Script : photos.sh', 'Danger : on', 'Danger : on peut tout casser'];
-    for (const fix of ['mettre le script en lecture seule', 'réserver le script à root', 'restrict it to root']) expect(alert(...said, `Correction : ${fix}`).index, fix).toBe(4);
+    for (const fix of ['mettre le script en lecture seule', 'réserver le script à root', 'restrict it to root', 'ne laissez pas tout le monde écrire dedans', 'do not let everyone write to it', 'passer de 777 à 755']) expect(alert(...said, `Correction : ${fix}`).index, fix).toBe(4);
     for (const fix of ['ne changez rien', 'chmod 777', 'donner le droit à tout le monde']) expect(alert(...said, `Correction : ${fix}`), fix).toMatchObject({ index: 3, warn: says('quoi changer') });
   });
 });
@@ -197,7 +215,7 @@ describe('the morning after: the defender', () => {
     for (const text of ['photos.sh a été changé à 03:12 par stagiaire', 'photos.sh modifié à 03:12 par stagiaire, la porte est fermée', 'photos.sh was changed at 03:12 by stagiaire at 8 o clock']) {
       expect(note(text), text).toMatchObject({ index: 4, warn: says('Tant qu\'il marche') });
     }
-    for (const what of ['Deactivate that account', 'neutraliser le compte', 'il faut fermer ce compte', 'changer son mot de passe']) expect(note(`photos.sh, 03:12, stagiaire : ${what}`).index, what).toBe(5);
+    for (const what of ['Deactivate that account', 'neutraliser le compte', 'il faut fermer ce compte', 'Ce compte doit être fermé', 'This account should be closed', 'Close it', 'Fermez-le', 'changer son mot de passe']) expect(note(`photos.sh, 03:12, stagiaire : ${what}`).index, what).toBe(5);
     expect(morning('linux', [...start, `cd ${P}`, 'echo "photos.sh" > incident.md'])).toMatchObject({ index: 4, warn: says('Revenez-y') });
     expect(note('At 03:12 the account stagiaire changed photos.sh. Disable this account.').index).toBe(5);
     expect(morning('linux', [...start, tell]).index).toBe(5);
@@ -214,6 +232,11 @@ describe('copying over an existing file', () => {
     const { shown } = play(MORNING, 'linux', ['mkdir -p a b/a', 'echo new > a/f', 'echo old > b/a/f', 'chmod 600 b/a/f', 'cp -r a b', 'ls -l b/a/f', 'cat b/a/f']);
     expect(shown).toBe('new');
     expect(play(MORNING, 'linux', ['mkdir -p a b/a', 'echo new > a/f', 'echo old > b/a/f', 'chmod 600 b/a/f', 'cp -r a b', 'ls -l b/a/f']).shown).toMatch(/^-rw------- /);
+  });
+  it('a read-only file stops the copy, unless -f replaces it', () => {
+    const two = ['mkdir -p a b/a', 'echo new > a/f', 'echo old > b/a/f', 'chmod 444 b/a/f'];
+    expect(play(MORNING, 'linux', [...two, 'cp -r a b']).shown).toBe("cp: cannot create regular file 'b/a/f': Permission denied");
+    expect(play(MORNING, 'linux', [...two, 'cp -rf a b', 'ls -l b/a/f']).shown).toMatch(/^-rw-r--r-- /);
   });
   it('a new file belongs to whoever made it', () => {
     expect(play(MORNING, 'linux', [`cp ${P}/scripts/photos.sh .`, 'ls -l photos.sh']).shown).toMatch(/^-rwxr.xr-x 1 user user /);
