@@ -103,7 +103,7 @@ Security is built in from day one. Scores given by the project's own AI audit ag
 - **API** — sliding-window rate limiter (non-spoofable `x-vercel-forwarded-for`) on every `/api` endpoint: 50 requests/min per IP for `/api/sentry-tunnel` and the `/api/lti/*` endpoints, 20 for `/api/verify-lesson`, 10 for `/api/support/notify`
 - **LTI endpoints** — open in production since 23 December 2026, for registered Moodle sites only (the `LTI_ENABLED` flag switches them all off): the launch verifies the platform's signature, then a single-use ticket bound to the browser links the account; no `service_role` key on the server
 - **Sentry tunnel** — server-side scrubber redacts API keys / JWTs / PII from envelopes before forwarding (covers `event`, `transaction`, `profile`, `check_in` types)
-- **GDPR** — cookieless analytics, privacy page at `/privacy`, no PII in logs
+- **GDPR** — cookieless analytics, privacy page at `/privacy`, legal notice at `/mentions-legales`, terms of use at `/conditions`, no PII in logs
 - **Weekly checks** — `npm audit`, secret scanning (gitleaks) and HTTP headers, every Monday (`security-sentinel.yml`)
 - **Specialized auditing agents** — `security-auditor` (app-layer), `route-attack-auditor` (HTTP-level), `vercel-firewall-auditor` (WAF), `prompt-guardrail-auditor` (LLM)
 
@@ -135,7 +135,7 @@ Full security policy and vulnerability reporting: [SECURITY.md](SECURITY.md). In
 | **Maintenance** | 🔄 Ongoing | Security audits (OWASP/CSP/RLS), Sentry monitoring, dependency updates |
 | **Phase 6** | 🔮 Planned | Terminal multi-session (tabs) |
 | **Phase 8** | ✅ Done | Ticket system — reports sent from the app, with written replies |
-| **Phase 9** | 🔄 In progress | Admin panel — usage figures, a year of activity, user reports, schools and their Moodle registration are live for the maintainer; the security center is planned |
+| **Phase 9** | 🔄 In progress | Admin panel — usage figures, a year of activity, user reports, a log of the failures of Python, schools and their Moodle registration are live for the maintainer; the security center is planned |
 | **Phase 10** | 🔮 Planned | Automated content — new commands unlocked every 2 weeks |
 
 Full details in [docs/ROADMAP.md](docs/ROADMAP.md).

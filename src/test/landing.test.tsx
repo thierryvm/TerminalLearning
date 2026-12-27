@@ -76,7 +76,7 @@ describe('Landing — trust badges', () => {
     expect(screen.getByText('Sécurité notée A+')).toBeInTheDocument();
     expect(screen.getByText('100 % open source')).toBeInTheDocument();
     expect(screen.getByText('Gratuit pour toujours')).toBeInTheDocument();
-    expect(screen.getByText('Conforme RGPD')).toBeInTheDocument();
+    expect(screen.getByText('Données protégées (RGPD)')).toBeInTheDocument();
   });
 });
 

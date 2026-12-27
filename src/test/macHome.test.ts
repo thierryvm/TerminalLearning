@@ -73,7 +73,7 @@ describe('macOS home folder', () => {
 
   it('the stored state keeps one shape for the three systems', () => {
     const { state } = run(['cd projets', 'git init', 'cd ..', 'touch a.txt']);
-    expect(Object.keys(state.root.children).sort()).toEqual(['home', 'tmp']);
+    expect(Object.keys(state.root.children).sort()).toEqual(['etc', 'home', 'tmp']);
     expect(state.cwd).toEqual(['home', 'user']);
     expect(state.previousCwd).toEqual(['home', 'user', 'projets']);
     expect(state.git?.repoPath).toEqual(['home', 'user', 'projets']);

@@ -9,8 +9,8 @@
     "node": "26.x"
   },
   "scripts": {
-    "prebuild": "node scripts/generate-sitemap.mjs && node scripts/build-python.mjs",
-    "predev": "node scripts/build-python.mjs",
+    "prebuild": "node scripts/generate-sitemap.mjs && node scripts/build-python.mjs && node scripts/build-machine.mjs",
+    "predev": "node scripts/build-python.mjs && node scripts/build-machine.mjs",
     "build": "vite build && node scripts/prerender.mjs && node scripts/build-verify-worker.mjs",
     "generate-demo": "node scripts/generate-demo-gifs.cjs",
     "icons:apple": "node scripts/generate-apple-touch-icon.mjs",
@@ -75,6 +75,8 @@
     "@typescript-eslint/eslint-plugin": "^8.76.0",
     "@typescript-eslint/parser": "^8.76.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "@xterm/addon-fit": "0.11.0",
+    "@xterm/xterm": "6.0.0",
     "dotenv": "^18.0.10",
     "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
@@ -87,6 +89,7 @@
     "pyodide": "314.0.8",
     "tailwindcss": "4.3.5",
     "typescript": "^6.0.2",
+    "v86": "0.5.504",
     "vite": "^8.4.4",
     "vitest": "^5.1.2"
   },

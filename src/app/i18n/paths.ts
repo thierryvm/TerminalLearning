@@ -16,6 +16,8 @@ const ENGLISH_READY: readonly RegExp[] = [
   /^\/guide-enseignant$/,
   /^\/reels$/,
   /^\/privacy$/,
+  /^\/mentions-legales$/,
+  /^\/conditions$/,
   /^\/story$/,
   /^\/changelog$/,
   // The application: the dashboard, the lessons and the command reference.
@@ -29,6 +31,8 @@ const ENGLISH_READY: readonly RegExp[] = [
   /^\/app\/settings$/,
   // Joining a class: the invitation link keeps its `?code=…` (see localizePath).
   /^\/app\/join$/,
+  // The virtual machine to repair.
+  /^\/app\/machine$/,
   // Linking a Moodle account (phase 4, ADR-011).
   /^\/app\/lti$/,
   // The supervision pages: a school's teacher requests, the platform panel.

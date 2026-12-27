@@ -90,7 +90,7 @@ export const calculer: Lesson = {
     },
   ],
   exercise: {
-    instruction: 'Voici `ventes.csv`, la semaine de la boutique. Répondez aux trois questions de la responsable.',
+    instruction: 'Voici `ventes.csv`, la semaine de la boutique. Répondez aux questions de la responsable.',
     hint: 'Regardez d\'abord les colonnes. La théorie pose les mêmes questions à des trajets.',
     steps: [
       {
@@ -98,6 +98,13 @@ export const calculer: Lesson = {
         hint: 'Une addition ligne après ligne, affichée à la fin. Le montant est la quatrième colonne.',
         hintByEnv: { windows: 'La somme d\'une colonne. Gardez d\'abord le tableau dans une variable, avec le bon séparateur.' },
         check: (ctx) => answers(ctx, TOTAL),
+        warn: (ctx) => lost(ctx) ?? noSeparator(ctx) ?? glued(ctx),
+      },
+      {
+        instruction: 'Affichez seulement le total des ventes de Lina.',
+        hint: 'La même addition, pour les seules lignes dont la deuxième colonne est ce nom.',
+        hintByEnv: { windows: 'Gardez d\'abord les lignes de ce vendeur, puis faites la somme.' },
+        check: (ctx) => answers(ctx, BY_SELLER.Lina) || answers(ctx, AVERAGE),
         warn: (ctx) => lost(ctx) ?? noSeparator(ctx) ?? glued(ctx),
       },
       {
@@ -121,6 +128,6 @@ export const calculer: Lesson = {
       },
     ],
     setup: compute,
-    successMessage: 'Total, moyenne, détail par personne : le tableau croisé d\'un tableur, en trois lignes que vous pourrez relancer la semaine prochaine.',
+    successMessage: 'Total, moyenne, détail par personne : le tableau croisé d\'un tableur, en quelques lignes que vous pourrez relancer la semaine prochaine.',
   },
 };

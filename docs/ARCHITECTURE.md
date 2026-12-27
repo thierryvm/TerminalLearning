@@ -14,7 +14,7 @@
 | Database | Supabase PostgreSQL + RLS | `eu-west-1` (Ireland) |
 | State | React Context | ProgressContext (hybrid local/remote) |
 | Error tracking | Sentry (free tier) | Browser errors, sent through `/api/sentry-tunnel` |
-| Analytics | Vercel Analytics | GDPR-compliant, cookieless |
+| Analytics | Vercel Analytics | Cookieless |
 | Tests | Vitest + Testing Library, Playwright | Unit, integration, E2E; SQL tests replay the migrations |
 | CI/CD | GitHub Actions → Vercel | lint → type-check → test → build → deploy |
 
@@ -23,6 +23,8 @@
 ```
 /                        → Landing.tsx          (public, SEO)
 /privacy                 → PrivacyPolicy.tsx     (GDPR)
+/mentions-legales        → LegalPage.tsx         (legal notice)
+/conditions              → LegalPage.tsx         (terms of use)
 /changelog               → Changelog.tsx         (public release notes)
 /story                   → Story.tsx             (public project story)
 /parcours[/:pathSlug]    → paths/CareerPathPage.tsx (career paths)
@@ -158,6 +160,7 @@ RLS policies: users read and write their own rows; a teacher reads the progress 
 |-----------|---------------|
 | CSP / Security headers | `vercel.json` |
 | Python of the terminal | `src/lib/python/` (worker, driver), `src/app/data/commands/python.ts`, `scripts/build-python.mjs`. Python itself is [Pyodide](https://github.com/pyodide/pyodide), MPL-2.0, served unmodified |
+| Failure log | `src/lib/failures/` (report, export), `src/app/components/admin/FailuresSection.tsx`, migration 063. Anonymous counters, read by `super_admin` in `/app/admin` |
 | Auth | Supabase Auth — PKCE flow, no implicit flow |
 | JWT | Access 1h + refresh 7d + auto-rotation |
 | RLS | Enabled on all Supabase tables |

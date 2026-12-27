@@ -20,6 +20,7 @@ import { useLtiLink } from '@/lib/hooks/useLtiLink';
 import { clearStashedTicket } from '@/lib/lti/ticketStash';
 import { RequireAuth } from '../auth/RequireAuth';
 import { LtiCoursePanel } from './LtiCoursePanel';
+import { BackLink } from '../BackLink';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 
@@ -62,6 +63,7 @@ function LtiLinkContent() {
         <title>{t.metaTitle}</title>
       </Helmet>
 
+      <BackLink look="page" />
       <header className="mb-6">
         <div className="flex items-center gap-3 mb-3">
           <span className="text-emerald-400" aria-hidden="true">

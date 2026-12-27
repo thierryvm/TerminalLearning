@@ -40,9 +40,11 @@ import { TOTAL_LESSONS, TOTAL_COMMANDS, SUPPORTERS } from '../data/landingConten
 import { MODULE_ICONS } from '../data/moduleIcons';
 import { LocaleProvider, type Locale } from '../i18n/locale';
 import { CLASS_GUIDE_LINK, CLASS_GUIDE_PATH } from '../i18n/classGuideLink';
+import { LEGAL_LINKS, LEGAL_NOTICE_PATH, TERMS_PATH } from '../i18n/legalPages';
 import { localizePath } from '../i18n/paths';
 import { localizeCareerPath } from '../i18n/careerPaths';
 import { useCareerPath } from '../lib/careerPathChoice';
+import { APP_COPY } from '../i18n/app';
 import { LANDING_COPY, getLandingContent, getCareerPaths } from '../i18n/landing';
 import { usePageSEO } from '../hooks/useLessonSEO';
 import { PAGE_SEO } from '../data/pageSeo';
@@ -94,6 +96,16 @@ function HomeHead({ locale }: { locale: Locale }) {
 /** The English home page at "/en": the same page, in English. */
 export function EnglishLanding() {
   return <Landing locale="en" />;
+}
+
+/** Shown at once on a slow computer, where the sign-in window takes a moment to arrive. The page stays usable. */
+function OpeningWindow({ label }: { label: string }) {
+  return (
+    <div role="status" className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+      <div className="w-8 h-8 border-2 border-emerald-500/30 border-t-emerald-400 rounded-full animate-spin motion-reduce:animate-none" />
+      <span className="sr-only">{label}</span>
+    </div>
+  );
 }
 
 /** Landing page — public entry point at "/" ("/en" in English) */
@@ -177,7 +189,7 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
       {/* Mount LoginModal only after the user opens it — keeps the lazy
           chunk out of the landing critical path (THI-118). */}
       {loginOpen && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<OpeningWindow label={APP_COPY[locale].loading} />}>
           <LoginModal open={loginOpen} onClose={() => setLoginOpen(false)} />
         </Suspense>
       )}
@@ -748,8 +760,8 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
 
       {/* ── FOOTER ──────────────────────────────────────────────── */}
       <footer className="border-t border-[var(--github-border-secondary)] px-6 py-8 pb-[max(2rem,env(safe-area-inset-bottom))] md:pb-24 min-[1300px]:pb-8">
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-[var(--github-text-secondary)] text-sm font-mono">
+        <div className="max-w-6xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2 text-[var(--github-text-secondary)] text-sm font-mono whitespace-nowrap">
             <BrandLogo size={18} />
             Terminal Learning · MIT License
           </div>
@@ -770,11 +782,13 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
             <Button variant="nav-link" size="footer-link" onClick={() => navigate(localizePath('/changelog', locale))}>Changelog</Button>
             <Button variant="nav-link" size="footer-link" onClick={() => navigate(localizePath('/story', locale))}>{t.footer.story}</Button>
             <Button variant="nav-link" size="footer-link" onClick={() => navigate(localizePath('/privacy', locale))}>{t.footer.privacy}</Button>
+            <Button asChild variant="nav-link" size="footer-link"><Link to={localizePath(LEGAL_NOTICE_PATH, locale)}>{LEGAL_LINKS[locale].notice}</Link></Button>
+            <Button asChild variant="nav-link" size="footer-link"><Link to={localizePath(TERMS_PATH, locale)}>{LEGAL_LINKS[locale].terms}</Link></Button>
             <Button asChild variant="nav-link" size="footer-link">
               <Link to={t.footer.switchTo.to} hrefLang={t.footer.switchTo.lang} lang={t.footer.switchTo.lang}>{t.footer.switchTo.label}</Link>
             </Button>
           </nav>
-          <p className="text-[var(--github-text-secondary)] text-xs flex items-center gap-1">
+          <p className="text-[var(--github-text-secondary)] text-xs flex items-center gap-1 whitespace-nowrap">
             {t.footer.madeWith} <Heart size={10} className="text-pink-400" aria-hidden="true" /><span className="sr-only">{t.footer.love}</span> {t.footer.inBelgium}
           </p>
         </div>

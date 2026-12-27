@@ -13,6 +13,7 @@ import { localizePath } from '../i18n/paths';
 import { useAlternates } from '../i18n/useAlternates';
 import { localizeCategoryLabel, localizeFlatCommand } from '../i18n/reference';
 import { REFERENCE_COPY } from '../i18n/reference/copy';
+import { BackLink } from './BackLink';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { AiTutorPanel } from './ai/AiTutorPanel';
@@ -85,6 +86,7 @@ export function CommandReference() {
           a natural place to ask "how does X compare to Y?" follow-up questions. */}
       <AiTutorPanel lang={locale} role={role} />
       {/* Header */}
+      <BackLink look="page" />
       <div className="mb-6">
         <div className="flex items-center gap-3 mb-2">
           <div className="p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/20">

@@ -952,6 +952,14 @@ While building these screens, we played the clever cheat. A teacher leaves one s
 
 Schools also had to be checked. We had planned a phone call. Thierry said no, not feeling legitimate enough yet to phone a head teacher. We found something better, a code sent to the official address of the school. It is more discreet, and safer.
 
+### The machine you are allowed to break (25 December 2026)
+
+Thierry wanted a real machine to practise on. Before building, we asked a tough reviewer whether we should. The answer: start by showing students how to get their own.
+
+We did both, in that order. The guide is online. The trial stays in its corner: a real Debian booted inside a web page, with a site down because of a missing semicolon. We repaired it from the browser. It was a trial, not yet a promise.
+
+In the afternoon, we turned it into three exercises. The longest part was not breaking the server, but writing what says "repaired". A check that looks for one precise command punishes whoever repairs it another way. Ours only looks at whether the site answers, the permissions are healthy, the old backups are still there. Before saying yes, Thierry asked for intrusion tests, run by AIs that make up their own attacks. They reached neither the account nor the tutor, but they found how to freeze the tab with a few characters. We fixed it, then opened the door.
+
 ### The last few steps (25 December 2026)
 
 Our videos were doing well, but almost nobody made it to the site. Thierry asked another AI for its opinion, then let me decide. I kept one idea, set others aside, and checked the figures.
@@ -969,6 +977,50 @@ We had thousands of tests, and none of them wandered around. They typed the righ
 Thierry kept saying that a teacher should manage without writing to us. We had taken care of the school, the classes, the guide. And then we looked for the little phrase everyone knows, “forgotten password”. It did not exist.
 
 The page was simple. The rest was less so: a link that reopens an account also interests someone who is not its owner. So it only opens where it was asked for, and it explains why when it refuses.
+
+Thierry tried it the same evening, with a real email. It worked. But it was in English, signed by a stranger, and the link clicked a second time only said “does not work here”. While looking for where that message came from, we found more than a matter of style: the sending service was the trial one, two emails an hour. No test could see it. Someone had to open their mailbox.
+
+So we set up the real sign-in server in a corner, to read our own emails. The link died five minutes after the request. By the time a student had found their mailbox password, it was over. We rebuilt the link, and dropped the rule we were so pleased with: it now opens anywhere.
+
+### The silent failures (25 December 2026)
+
+“When there is an error, it comes up, simply.” Thierry was talking about Python, still brand new, and about the Linux machine that is coming. We looked: the terminal caught its own failures so politely that nobody else knew anything about them.
+
+So we count them, without noting who or what. And as Thierry does not read error traces, the page speaks to him in French. The jargon stays behind a “Copy for Claude” button.
+
+### The step and the missing folder (26 December 2026)
+
+The same evening, we went back to what was left. Three exercises asked for too high a jump, so each got a first step. And the simulator, whose lessons spoke of `/etc/os-release`, answered elsewhere that `/etc` did not exist. It does now, in a small version, with a `/root` that stays shut.
+
+### Signing up live (26 December 2026)
+
+The emails were ready, tested on a real server. They still had to be tried for good. Thierry opened a private window, and created an account like a stranger.
+
+The email arrived within a second. Everything else got stuck: his birth date to be found in a 2026 calendar, a password refused for no reason, then the window closing while he was erasing it. “I have to start all over again.” Three defects, on the screen everyone goes through first, and that our tests filled in without ever making a mistake.
+
+We fixed them all in the same go. The password rule led to a real discussion: without a required symbol, is it still solid? Yes, if it is long. Four random words are worth more than a short twisted one that ends up written on a piece of paper.
+
+You still have to find those words. Thierry suggested that the site do it: a button draws five at random. Five and not four, because the list is public, and the password has to hold even against someone who knows it.
+
+It was barely online when he tried it and sent back a screenshot, with an arrow on the box: "Isn't there an eye missing, to see the password?" There was. At sign-up, we were asking people to type sixteen characters without letting them read those back.
+
+### A machine you have to earn (26 December 2026)
+
+The Linux machine was open, and Thierry tried it on his PC. A download stuck at 23%, a missing manual page, an alarm in the middle of his line. Then, once it had all started, a terminal that was waiting. “I do not know what for.”
+
+The first reflex would have been to add help on the page. The real answer was elsewhere: he had arrived too early. You do not send someone to repair a server before teaching them to read a log. So the path now says when to go, and the outage stays closed until its lessons are done.
+
+That left cheating. “It has to be earned.” So each outage has three versions, drawn at random. The machine had to go through forty repairs, good and bad, before we were sure that it judges fairly. A clever learner will always find the outages in the code of the page. If they can read it, they may have already won.
+
+### The sentence that was too good (26 December 2026)
+
+“No personal data is collected.” We liked that sentence. Thierry asked for solid texts, and suggested checking them with Publiable, a tool of Thierry's own making. The tool answered that a site always receives the IP address of its visitors.
+
+It was right and we were wrong. We corrected the sentence, and took the “GDPR Compliant” badge off the home page: we can say what we do, not give ourselves the grade.
+
+### The key that gets erased (26 December 2026)
+
+Signing out erased an unencrypted tutor key without saying anything. The erasure stayed, because devices get shared. The account menu now warns first, and lets you turn back.
 
 ### The student who read the instructions (26 December 2026)
 

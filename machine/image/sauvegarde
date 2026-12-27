@@ -1,0 +1,5 @@
+#!/bin/sh
+set -e
+file=/sauvegardes/intranet-$(date +%F).tar.gz
+tar -czf "$file" -C /srv intranet
+echo "Backup written: $file"

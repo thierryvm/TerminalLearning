@@ -40,7 +40,7 @@ export function ClassGuideContent() {
   const heading = 'tl-display text-2xl font-semibold mb-1';
   const lead = 'text-[var(--github-text-secondary)] text-sm mb-6 max-w-2xl';
   return (
-    <PathsShell back="/" backLabel={t.back} navAria={t.navAria}>
+    <PathsShell navAria={t.navAria}>
       <PathsHero eyebrow={t.eyebrow} title={t.title}>
         <p className="text-[var(--github-text-primary)] leading-relaxed max-w-2xl">{t.intro}</p>
       </PathsHero>

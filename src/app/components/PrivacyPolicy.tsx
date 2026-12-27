@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
-import { useNavigate } from 'react-router';
-import { ArrowLeft, Shield } from 'lucide-react';
+import { Link } from 'react-router';
+import { Shield } from 'lucide-react';
+import { BackLink } from './BackLink';
 import { BrandLogo } from './BrandLogo';
+import { LegalFooterNote } from './LegalFooterNote';
 import { ScrollToTop } from './ScrollToTop';
-import { Button } from './ui/button';
 import { AnalyticsOptOut } from './AnalyticsOptOut';
 import { usePageSEO } from '../hooks/useLessonSEO';
 import { useLocale } from '../i18n/locale';
@@ -19,7 +20,6 @@ import { LanguageSwitch } from '../i18n/LanguageSwitch';
  * personnelles collectées, décrites aux §2 et §3.
  */
 export function PrivacyPolicy() {
-  const navigate = useNavigate();
   const locale = useLocale();
   const t = PRIVACY_COPY[locale];
   usePageSEO({
@@ -40,20 +40,15 @@ export function PrivacyPolicy() {
     <div lang={locale} className="min-h-dvh bg-[var(--github-bg)] text-[var(--github-text-primary)]">
       {/* Nav */}
       <nav className="border-b border-[var(--github-border-primary)]/50 px-6 pb-4 pt-[max(1rem,var(--inset-top))] flex items-center justify-between max-w-4xl mx-auto">
-        <div className="flex items-center gap-2.5">
+        <Link
+          to={localizePath('/', locale)}
+          className="flex items-center gap-2.5 min-h-11 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+        >
           <BrandLogo />
           <span className="font-mono text-sm text-[var(--github-text-primary)]">Terminal Learning</span>
-        </div>
+        </Link>
         <div className="flex items-center gap-3">
-          <Button
-            variant="nav-link"
-            size="link-inline"
-            onClick={() => navigate(localizePath('/', locale))}
-            className="text-sm gap-2"
-          >
-            <ArrowLeft size={14} aria-hidden="true" />
-            {t.back}
-          </Button>
+          <BackLink look="nav" />
           <LanguageSwitch />
         </div>
       </nav>
@@ -88,6 +83,11 @@ export function PrivacyPolicy() {
               <h3 className="text-[var(--github-text-primary)] font-medium mb-2">{t.s2.classesTitle}</h3>
               <p className="text-sm">{t.s2.classes}</p>
               <p className="text-sm mt-2">{t.s2.teacherRequest}</p>
+            </div>
+            <div className="mt-4 p-4 rounded-lg border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)]">
+              <h3 className="text-[var(--github-text-primary)] font-medium mb-2">{t.s2.purposesTitle}</h3>
+              <ul className="list-disc list-inside space-y-2 text-sm ml-2">{items(t.s2.purposes)}</ul>
+              <p className="text-sm mt-3">{t.s2.purposesEnd}</p>
             </div>
             <div className="mt-4 p-4 rounded-lg border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)]">
               <h3 className="text-[var(--github-text-primary)] font-medium mb-2">{t.s2.minorsTitle}</h3>
@@ -193,6 +193,7 @@ export function PrivacyPolicy() {
       </main>
 
       <footer className="border-t border-[var(--github-border-primary)]/50 px-6 pt-6 pb-24 md:pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center text-[var(--github-text-secondary)] text-sm">
+        <LegalFooterNote />
         <span className="font-mono">Terminal Learning</span>{t.footer}
       </footer>
 

@@ -12,7 +12,7 @@ const ENVS: TerminalEnv[] = ['linux', 'macos', 'windows'];
 
 /** Words of a solution that are not commands to look up: keywords, names of the exercise. */
 const NOT_A_COMMAND = new Set([
-  'help', 'get-help', 'do', 'done', 'then', 'fi', 'foreach', 'function', '$lastexitcode', 'lastexitcode',
+  'help', 'get-help', 'do', 'done', 'then', 'else', 'fi', 'foreach', 'function', '$lastexitcode', 'lastexitcode',
   'ventes', 'pro', 'menu', 'ai-help', 'starship', 'omz', 'oh-my-posh', 'set-content',
 ]);
 

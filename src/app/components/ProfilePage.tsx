@@ -23,7 +23,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { Helmet } from 'react-helmet-async';
 import { z } from 'zod';
-import { ArrowLeft, Check, ChevronRight, IdCard, KeyRound, Mail, Monitor, Pencil, Settings, Sliders, UserRound, X } from 'lucide-react';
+import { Check, ChevronRight, IdCard, KeyRound, Mail, Monitor, Pencil, Settings, Sliders, UserRound, X } from 'lucide-react';
 import { Github } from '@/app/components/icons/GithubIcon';
 
 import { useAuth } from '../context/AuthContext';
@@ -164,14 +164,6 @@ function ProfilePageContent() {
         <title>{t.pageTitle}</title>
         <meta name="description" content={t.pageDescription} />
       </Helmet>
-
-      <Link
-        to={localizePath('/app', locale)}
-        className="inline-flex items-center gap-1.5 text-xs font-mono text-[var(--github-text-secondary)] hover:text-[var(--github-text-primary)] transition-colors mb-4 -mx-2 px-2 py-3 min-h-11 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
-      >
-        <ArrowLeft size={12} aria-hidden="true" />
-        {t.backDashboard}
-      </Link>
 
       <PageHeading icon={UserRound} title={t.heading} intro={`${t.intro} ${t.introSoon}`} />
 

@@ -47,7 +47,7 @@ export function ReelTipsContent() {
   const locale = useLocale();
   const t = REELS_COPY[locale];
   return (
-    <PathsShell back="/" backLabel={t.back} navAria={t.navAria}>
+    <PathsShell navAria={t.navAria}>
       <PathsHero eyebrow={t.eyebrow} title={t.title}>
         <p className="text-[var(--github-text-primary)] leading-relaxed max-w-2xl mb-6">{t.intro}</p>
         <Button asChild variant="emerald" size="cta-hero" className="w-full sm:w-auto focus-visible:ring-emerald-500/60 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]">

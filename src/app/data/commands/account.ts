@@ -16,6 +16,7 @@
  * The name comes from the learner: only `isAccountName` values are accepted,
  * plain `[a-z0-9-]`, so it is inert in a path, a RegExp or a message.
  */
+import { namedHost } from './baseSystem';
 import type { LocalAccounts } from './localAccounts';
 import type { DirectoryNode, FSNode, OutputLine, TerminalEnv, TerminalState } from './types';
 
@@ -41,8 +42,10 @@ export const isAccountName = (name: unknown): name is string =>
 export const isTakenName = (name: string): boolean => TAKEN.has(name);
 
 /** The state of a session opened under `name`; an invalid name keeps `user`. */
-export const withAccount = (state: TerminalState, name: string | undefined): TerminalState =>
-  isAccountName(name) ? { ...state, account: name } : state;
+export const withAccount = (state: TerminalState, name: string | undefined): TerminalState => {
+  const machine = namedHost(state);
+  return isAccountName(name) ? { ...machine, account: name } : machine;
+};
 
 /** The name the shell shows for this state. */
 export const accountOf = (state: TerminalState): string => state.account ?? state.user;
@@ -82,6 +85,8 @@ export function renameInText(text: string, from: string, to: string, flags = 'g'
     .replace(new RegExp(`(^|[^\\w.-])(?:${from} <)?${from}@${HOST}${end}`, flags), (whole, before: string) =>
       `${before}${whole.includes(' <') ? `${to} <` : ''}${to}@${HOST}`)
     .replace(new RegExp(`^${from}:x:(\\d+):(\\d+):${from}:`, 'gm'), `${to}:x:$1:$2:${to}:`)
+    // A line of /etc/shadow.
+    .replace(new RegExp(`^${from}:([*!]:\\d+:)`, 'gm'), `${to}:$1`)
     // A line of /etc/group: the account's own group, or one it is a member of.
     .replace(/^([\w-]+):x:(\d+):([\w,-]*)$/gm, (whole, group: string, id: string, members: string) =>
       group !== from && !members.includes(from) ? whole : `${group === from ? to : group}:x:${id}:${members.split(',').map((m) => (m === from ? to : m)).join(',')}`);

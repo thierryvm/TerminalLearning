@@ -34,6 +34,12 @@ const EnglishHomePage = () => createElement(preloaded?.EnglishLanding ?? English
 const PrivacyPolicy = lazyWithRetry(() =>
   import('./components/PrivacyPolicy').then(({ PrivacyPolicy }) => ({ default: PrivacyPolicy }))
 );
+const LegalNotice = lazyWithRetry(() =>
+  import('./components/LegalPage').then(({ LegalNotice }) => ({ default: LegalNotice }))
+);
+const TermsOfUse = lazyWithRetry(() =>
+  import('./components/LegalPage').then(({ TermsOfUse }) => ({ default: TermsOfUse }))
+);
 const AuthCallback = lazyWithRetry(() =>
   import('./components/auth/AuthCallback').then(({ AuthCallback }) => ({ default: AuthCallback }))
 );
@@ -85,6 +91,9 @@ const ExamPage = lazyWithRetry(() =>
 const CareerPathPage = lazyWithRetry(() =>
   import('./components/paths/CareerPathPage').then(({ CareerPathPage }) => ({ default: CareerPathPage }))
 );
+const MachinePage = lazyWithRetry(() =>
+  import('./components/machine/MachinePage').then(({ MachinePage }) => ({ default: MachinePage }))
+);
 const NextSteps = lazyWithRetry(() =>
   import('./components/NextSteps').then(({ NextSteps }) => ({ default: NextSteps }))
 );
@@ -125,6 +134,8 @@ export const router = createBrowserRouter([
       // Public pages
       { path: '/', Component: HomePage },
       { path: '/privacy', Component: PrivacyPolicy },
+      { path: '/mentions-legales', Component: LegalNotice },
+      { path: '/conditions', Component: TermsOfUse },
       { path: '/changelog', Component: Changelog },
       { path: '/story', Component: Story },
       { path: '/parcours', Component: CareerPathIndex },
@@ -145,6 +156,8 @@ export const router = createBrowserRouter([
           { path: 'guide-enseignant', Component: ClassGuide },
           { path: 'reels', Component: ReelTips },
           { path: 'privacy', Component: PrivacyPolicy },
+          { path: 'mentions-legales', Component: LegalNotice },
+          { path: 'conditions', Component: TermsOfUse },
           { path: 'story', Component: Story },
           { path: 'changelog', Component: ChangelogEn },
           { path: 'attestation/:certificateId', Component: CertificatePage },
@@ -166,6 +179,7 @@ export const router = createBrowserRouter([
               { path: 'admin/signalements', Component: AdminTicketsPage },
               { path: 'institution', Component: InstitutionAdminPanel },
               { path: 'join', Component: JoinClass },
+              { path: 'machine', Component: MachinePage },
               { path: 'lti', Component: LtiLinkPage },
               { path: 'support', Component: MySupportTickets },
               { path: 'teacher', Component: TeacherDashboard },
@@ -195,6 +209,7 @@ export const router = createBrowserRouter([
           { path: 'teacher', Component: TeacherDashboard },
           { path: 'teacher/classes/:classId', Component: TeacherClassPage },
           { path: 'join', Component: JoinClass },
+          { path: 'machine', Component: MachinePage },
           { path: 'lti', Component: LtiLinkPage },
           { path: 'support', Component: MySupportTickets },
         ],

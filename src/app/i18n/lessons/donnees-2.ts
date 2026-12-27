@@ -71,13 +71,18 @@ export const DONNEES_2_EN: ModuleBody['lessons'] = {
       },
     ],
     exercise: {
-      instruction: 'Here is `ventes.csv`, the shop\'s week of sales. Answer the manager\'s three questions.',
+      instruction: 'Here is `ventes.csv`, the shop\'s week of sales. Answer the manager\'s questions.',
       hint: 'Look at the columns first. The theory asks trips the same questions.',
       steps: [
         {
           instruction: 'Show the total amount of the sales.',
           hint: 'An addition line after line, printed at the end. The amount is the fourth column.',
           hintByEnv: { windows: 'The sum of a column. Keep the table in a variable first, with the right separator.' },
+        },
+        {
+          instruction: 'Show only the total of the sales made by Lina.',
+          hint: 'The same addition, for the lines whose second column is this name, and no other.',
+          hintByEnv: { windows: 'Keep the lines of this seller first, then take the sum.' },
         },
         {
           instruction: 'Show the average amount of a sale.',
@@ -90,7 +95,7 @@ export const DONNEES_2_EN: ModuleBody['lessons'] = {
           hintByEnv: { windows: 'One bundle per seller, then a sum in each bundle.' },
         },
       ],
-      successMessage: 'Total, average, detail per person: the pivot table of a spreadsheet, in three lines that you can run again next week.',
+      successMessage: 'Total, average, detail per person: the pivot table of a spreadsheet, in a few lines that you can run again next week.',
     },
   },
   'mission-donnees': {
