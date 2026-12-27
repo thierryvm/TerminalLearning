@@ -2,7 +2,7 @@
  * « Recommencer à zéro » (@thierry, 14 and 21 December 2026): every lesson to
  * do again, nothing locked again, here and in the account (migration 049).
  */
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { afterEach, describe, it, expect, vi, beforeEach } from 'vitest';
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
@@ -70,7 +70,7 @@ vi.mock('../lib/supabase', () => {
   };
 });
 
-import { ProgressProvider, useProgress } from '../app/context/ProgressContext';
+import { GUEST_OWNER, ProgressProvider, useProgress } from '../app/context/ProgressContext';
 import { ModuleRestart } from '../app/components/dashboard/ModuleRestart';
 import { RestartCard } from '../app/components/dashboard/RestartCard';
 import { curriculum } from '../app/data/curriculum';
@@ -402,6 +402,76 @@ describe('ModuleRestart', () => {
   it('is absent from a module not started', () => {
     const { container } = render(<ModuleRestart title="Navigation" completed={0} onRestart={() => {}} />);
     expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe('a lesson added to a module already finished', () => {
+  const journaux = curriculum.find((m) => m.id === 'journaux')!;
+  const permissions = curriculum.find((m) => m.id === 'permissions')!;
+  // As stored before the addition: the modules `journaux` asks for, all done.
+  const before = journaux.prerequisites!.flatMap((id) =>
+    curriculum.find((m) => m.id === id)!.lessons.map((l) => `${id}/${l.id}`));
+  const flags = (keys: string[]) => Object.fromEntries(keys.map((k) => [k, true]));
+  const store = (state: object) => {
+    localStorage.setItem('terminal-master-progress', JSON.stringify(state));
+    localStorage.setItem('terminal-master-progress-owner', GUEST_OWNER);
+  };
+  const stored = () => JSON.parse(localStorage.getItem('terminal-master-progress')!);
+  const lessons = permissions.lessons;
+  const add = (mark: { addedLater?: true }) => {
+    permissions.lessons = [lessons[0], { ...lessons[0], id: 'added-lesson', ...mark }, ...lessons.slice(1)];
+  };
+  beforeEach(() => add({ addedLater: true }));
+  afterEach(() => { permissions.lessons = lessons; });
+
+  const checkOpen = (p: ReturnType<typeof useProgress>) => {
+    expect(p.isModuleUnlocked('journaux')).toBe(true);
+    expect(p.unlockTree.find((u) => u.moduleId === 'journaux')).toMatchObject({ unlocked: true, missingPrerequisites: [] });
+    // The new lesson is offered, never counted as done.
+    expect(p.isLessonCompleted('permissions', 'added-lesson')).toBe(false);
+    expect(p.isModuleCompleted('permissions')).toBe(false);
+    expect(p.unlockTree.find((u) => u.moduleId === 'permissions')).toMatchObject({ completed: false, earned: true });
+  };
+
+  it('keeps the next module open for a guest, and their progress as it was', async () => {
+    store({ completedLessons: flags(before) });
+    const { result } = await mount();
+    checkOpen(result.current);
+    expect(result.current.getModuleProgress('permissions')).toEqual({ completed: lessons.length, total: lessons.length + 1 });
+    expect(stored()).toEqual({ completedLessons: flags(before) });
+  });
+
+  it('keeps it open after a restart made before the addition', async () => {
+    store({ completedLessons: {}, archivedLessons: flags(before) });
+    const { result } = await mount();
+    checkOpen(result.current);
+    expect(result.current.totalCompleted).toBe(0);
+    expect(stored()).toEqual({ completedLessons: {}, archivedLessons: flags(before) });
+  });
+
+  it('keeps it open for an account on a new device, and writes nothing to it', async () => {
+    account.userId = 'user-1';
+    account.rows = before.map((lesson_id) => ({ lesson_id, completed: true, archived_at: null }));
+    const rowsBefore = structuredClone(account.rows);
+    const { result } = await mount();
+    await waitFor(() => expect(result.current.syncStatus).toBe('synced'));
+    checkOpen(result.current);
+    expect(account.rows).toEqual(rowsBefore);
+  });
+
+  it('opens nothing for who had not finished the module', async () => {
+    store({ completedLessons: flags(before.filter((k) => k !== 'permissions/chmod')) });
+    const { result } = await mount();
+    expect(result.current.isModuleUnlocked('journaux')).toBe(false);
+    expect(result.current.unlockTree.find((u) => u.moduleId === 'journaux')?.missingPrerequisites).toEqual(['permissions']);
+  });
+
+  it('still asks for a lesson that is not marked as added later', async () => {
+    add({});
+    store({ completedLessons: flags(before) });
+    const { result } = await mount();
+    expect(result.current.totalCompleted).toBe(before.length);
+    expect(result.current.isModuleUnlocked('journaux')).toBe(false);
   });
 });
 
