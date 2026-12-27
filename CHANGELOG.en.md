@@ -16,6 +16,7 @@
 **The impact:** the Cybersecurity and Ethical hacking paths finally answer each other.
 
 - The terminal is more faithful: copying over an existing file keeps its owner and its rights, and `icacls` with a wildcard shows the real paths. The tester has an ordinary account: `sudo` says no, and so does Windows.
+- When the terminal filled up, the page grew a large empty area below the lesson, on every lesson. It now keeps its size.
 
 **The limit:** a real break-in is not settled in five steps. If the changed script had run, the machine would have had to be reinstalled, and the lesson says so.
 
