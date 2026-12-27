@@ -38,7 +38,7 @@ export const ADMIN_HELP: Record<string, TaskHelp> = {
     },
   },
   frequence: {
-    review: ['lecture/uniq', 'lecture/sort', 'lecture/grep'],
+    review: ['lecture/uniq', 'lecture/sort', 'lecture/grep', 'lecture/cut', 'lecture/head-tail'],
     hint: {
       fr: 'Garde les lignes d’erreur, n’en retiens que le code, rapproche les codes identiques, compte-les, puis classe les comptes.',
       en: 'Keep the error lines, retain only the code, bring identical codes together, count them, then rank the counts.',

@@ -16,6 +16,7 @@
  * a French message added there without an entry here fails the build.
  */
 
+import { KEYWORD_HELP, UNIX_HELP, WINDOWS_HELP } from '../data/commands/lessonHelp';
 import { MISSION_TERMINAL } from './terminalMissions';
 
 type Entry = readonly [fr: string, en: string];
@@ -392,6 +393,50 @@ const ENGINE: Entry[] = [
     'netstat {0} is not simulated here. Try netstat -ano.',
   ],
   [
+    'Get-Command {0} n\'est pas simulé ici. Essayez -Name, -Verb ou -Noun.',
+    'Get-Command {0} is not simulated here. Try -Name, -Verb or -Noun.',
+  ],
+  [
+    'Le dossier projets contient le travail qu\'un collègue vous a transmis.',
+    'The projets folder holds the work a colleague handed to you.',
+  ],
+  [
+    'Ce n\'est pas le dossier à vérifier : celui que votre collègue vous a transmis s\'appelle `projets`.',
+    'This is not the folder to check: the one your colleague handed to you is called `projets`.',
+  ],
+  [
+    'Compress-Archive chemin archive.zip [-Force] [-Update]',
+    'Compress-Archive path archive.zip [-Force] [-Update]',
+  ],
+  [
+    'Range des fichiers ou un dossier dans une archive zip. D\'abord ce qu\'on range, puis le nom de l\'archive.',
+    'Puts files or a folder into a zip archive. First what goes in, then the name of the archive.',
+  ],
+  [
+    'Expand-Archive archive.zip [dossier] [-Force]',
+    'Expand-Archive archive.zip [folder] [-Force]',
+  ],
+  [
+    'Sort les fichiers d\'une archive zip, dans le dossier que vous nommez.',
+    'Takes the files out of a zip archive, into the folder you name.',
+  ],
+  [
+    'Get-PSDrive [nom]',
+    'Get-PSDrive [name]',
+  ],
+  [
+    'Affiche les lecteurs de la machine, avec la place prise et la place libre.',
+    'Shows the drives of the machine, with the space used and the space left.',
+  ],
+  [
+    'Le netstat de macOS n\'est pas simulé ici. Pour les ports ouverts, utilisez lsof.',
+    'The netstat of macOS is not simulated here. For open ports, use lsof.',
+  ],
+  [
+    'netstat n\'est plus installé d\'office sous Linux. La commande qui le remplace s\'appelle ss.',
+    'netstat is no longer installed by default on Linux. The command that replaces it is called ss.',
+  ],
+  [
     'Trop de $(…) imbriqués pour ce terminal d\'entraînement.',
     'Too many nested $(…) for this practice terminal.',
   ],
@@ -444,8 +489,8 @@ const ENGINE: Entry[] = [
     '(A real tail -f stays open and prints the new lines as they come; Ctrl+C to quit it. Here, it gives the prompt back straight away.)',
   ],
   [
-    '(Un vrai rm -i demande « rm: remove regular file \'x\'? » avant chaque suppression. Ce terminal d\'entraînement ne pose pas la question : il supprime.)',
-    '(A real rm -i asks "rm: remove regular file \'x\'?" before each deletion. This practice terminal does not ask: it deletes.)',
+    '(Un vrai rm -i pose une question avant chaque suppression. Ici, la question n\'est posée que pour des fichiers, avec rm -i seul sur la ligne : cette fois, rm a supprimé sans demander.)',
+    '(A real rm -i asks a question before each deletion. Here, the question is only asked for files, with rm -i alone on the line: this time, rm deleted without asking.)',
   ],
   [
     'Ce terminal d\'entraînement s\'arrête à {0} mots pour une commande.',
@@ -726,8 +771,8 @@ const ENGINE: Entry[] = [
     'Stop-Process: Cannot bind parameter \'Id\'. Cannot convert value "{0}" to type "System.Int32". For a name: Stop-Process -Name {1}',
   ],
   [
-    'Set-ExecutionPolicy: indiquez une politique, par exemple Set-ExecutionPolicy RemoteSigned',
-    'Set-ExecutionPolicy: give a policy, for example Set-ExecutionPolicy RemoteSigned',
+    'Set-ExecutionPolicy: indiquez une politique, par exemple Set-ExecutionPolicy -Scope CurrentUser RemoteSigned',
+    'Set-ExecutionPolicy: give a policy, for example Set-ExecutionPolicy -Scope CurrentUser RemoteSigned',
   ],
   ['Politique d\'exécution définie sur {0} (portée {1}). Vérifiez avec Get-ExecutionPolicy.', 'Execution policy set to {0} (scope {1}). Check with Get-ExecutionPolicy.'],
   ['[contenu copié dans le presse-papiers]', '[content copied to the clipboard]'],
@@ -989,7 +1034,7 @@ const HELP: Entry[] = [
   ['Change les permissions d\'un fichier ou répertoire.', 'Changes the permissions of a file or a directory.'],
   ['Affiche le nom de l\'utilisateur courant.', 'Prints the name of the current user.'],
   ['Liste les processus en cours d\'exécution.', 'Lists the running processes.'],
-  ['Envoie un signal à un processus (par défaut SIGTERM).', 'Sends a signal to a process (SIGTERM by default).'],
+  ['Arrête un processus à partir de son numéro.', 'Stops a process from its number.'],
   ['Affiche l\'historique des commandes de la session.', 'Prints the command history of the session.'],
   ['Efface l\'écran du terminal.', 'Clears the terminal screen.'],
   ['Affiche l\'aide d\'une commande. Équivalent de "help <commande>".', 'Prints the help of a command. Same as "help <command>".'],
@@ -1041,6 +1086,18 @@ const HELP: Entry[] = [
   ['rwxr-xr-x (exécutable)', 'rwxr-xr-x (executable)'],
   ['rw-r--r-- (lecture)', 'rw-r--r-- (read)'],
   ['ajouter l\'exécution', 'add execute'],
+  ['rw------- (toi seul)', 'rw------- (you only)'],
+  ['u g o  le propriétaire, le groupe, les autres ; + ajoute un droit, - le retire', 'u g o  the owner, the group, the others; + adds a right, - takes it away'],
+  ['TXT  les textes publiés par le domaine (sans type : son adresse)', 'TXT  the texts the domain publishes (without a type: its address)'],
+  ['dig nom [type]', 'dig name [type]'],
+  ['base64 [-d] fichier', 'base64 [-d] file'],
+  ['Encode un fichier en texte Base64, ou le décode.', 'Encodes a file as Base64 text, or decodes it.'],
+  ['-d  décoder : retrouver le texte d\'origine', '-d  decode: get the original text back'],
+  ['commande > fichier', 'command > file'],
+  ['| ssh-keygen -lf -  calcule son empreinte', '| ssh-keygen -lf -  computes its fingerprint'],
+  ['Écrire le résultat dans un fichier (>> pour ajouter)', 'Write the result into a file (>> to add)'],
+  ['commande1 | commande2', 'command1 | command2'],
+  ['Donner le résultat de l\'une à l\'autre', 'Hand the result of one to the next'],
   ['afficher tous les processus avec détails', 'show all processes with details'],
   ['-i  : ouvrir un shell root interactif', '-i:  open an interactive root shell'],
   ['-l  : lister les commandes autorisées', '-l:  list the allowed commands'],
@@ -4233,7 +4290,19 @@ const PYTHON: readonly Entry[] = [
   ],
 ];
 
-export const TERMINAL_EN: readonly Entry[] = [...PYTHON, ...ENGINE, ...HELP, ...GIT, ...AI_HELP, ...EXERCISE, ...STEP_FEEDBACK];
+/** The short help keeps its two languages side by side (data/commands/lessonHelp.ts). */
+const LESSON_HELP: Entry[] = [
+  ["(Ce terminal d'entraînement ne connaît qu'une partie des commandes : un vrai PC peut en trouver d'autres.)", '(This practice terminal only knows part of the commands: a real PC may find others.)'],
+  ['Syntaxe :', 'Syntax:'],
+  ['Ce n\'est pas une cmdlet : sous un vrai Windows, son aide s\'ouvre avec « {0} /? ».', 'This is not a cmdlet: on a real Windows, its help opens with "{0} /?".'],
+  // A command both Windows and Unix have (ssh-keygen) says the same thing twice.
+  ...new Map([...WINDOWS_HELP.values(), ...UNIX_HELP.values(), ...KEYWORD_HELP.values()].flatMap((h): Entry[] => [
+    [h.description, h.descriptionEn],
+    ...(h.syntax === h.syntaxEn ? [] : [[h.syntax, h.syntaxEn] as Entry]),
+  ])),
+];
+
+export const TERMINAL_EN: readonly Entry[] = [...LESSON_HELP, ...PYTHON, ...ENGINE, ...HELP, ...GIT, ...AI_HELP, ...EXERCISE, ...STEP_FEEDBACK];
 
 const PLACEHOLDER = /\{(\d+)\}/g;
 const HAS_PLACEHOLDER = /\{\d+\}/;

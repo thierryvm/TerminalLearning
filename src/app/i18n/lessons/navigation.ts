@@ -17,7 +17,7 @@ export const NAVIGATION_EN: ModuleBody = {
         },
         {
           content:
-            'In this simulator, type `help` at any time to see the list of available commands. Type `help <command>` to get the details of a specific command.',
+            'To type a command: click (or tap) in the terminal (on a phone, open it with the “Terminal” button), write it, then press the **Enter** key. The answer shows just below. In this course, `<command>` means "put the name of a command here", without the `<` and `>` signs.\n\nIn this simulator, type `help` at any time to see the list of available commands. Type `help <command>` to get the details of a specific command.',
         },
         {
           content: '$ help\nAvailable commands — Linux / bash:\n  pwd   ls   cd   mkdir ...\n\n$ help ls\nLS — ls [-la] [path]\nLists the contents of a directory.',
@@ -170,9 +170,9 @@ export const NAVIGATION_EN: ModuleBody = {
         },
         {
           content:
-            '$ ls -l\ntotal 12\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 Documents\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 Downloads\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 projets',
+            '$ ls -l\ntotal 12\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 Documents\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 Downloads\ndrwxr-xr-x 3 user user   4096 Mar 30 10:00 projets',
           contentByEnv: {
-            macos: '$ ls -l\ntotal 0\ndrwx------ 2 user staff     64 Mar 30 10:00 Desktop\ndrwx------ 4 user staff    128 Mar 30 10:00 Documents\ndrwx------ 2 user staff     64 Mar 30 10:00 Downloads\ndrwx------ 2 user staff     64 Mar 30 10:00 Library\ndrwx------ 2 user staff     64 Mar 30 10:00 Movies\ndrwx------ 2 user staff     64 Mar 30 10:00 Music\ndrwx------ 2 user staff     64 Mar 30 10:00 Pictures\ndrwxr-xr-x 2 user staff     64 Mar 30 10:00 Public\ndrwxr-xr-x 5 user staff    160 Mar 30 10:00 projets',
+            macos: '$ ls -l\ntotal 0\ndrwx------ 2 user staff     64 Mar 30 10:00 Desktop\ndrwx------ 4 user staff    128 Mar 30 10:00 Documents\ndrwx------ 2 user staff     64 Mar 30 10:00 Downloads\ndrwx------ 2 user staff     64 Mar 30 10:00 Library\ndrwx------ 2 user staff     64 Mar 30 10:00 Movies\ndrwx------ 2 user staff     64 Mar 30 10:00 Music\ndrwx------ 2 user staff     64 Mar 30 10:00 Pictures\ndrwxr-xr-x 2 user staff     64 Mar 30 10:00 Public\ndrwxr-xr-x 6 user staff    192 Mar 30 10:00 projets',
             windows: PS_HOME_LISTING,
           },
           label: 'ls -l (long format)',
@@ -191,7 +191,7 @@ export const NAVIGATION_EN: ModuleBody = {
           contentByEnv: {
             macos: '$ ls -a\n.  ..  .bashrc  .profile  .zshrc  Desktop  Documents  Downloads  Library  Movies  Music  Pictures  Public  projets',
             windows:
-              'PS> cd projets\nPS> git init\nInitialized empty Git repository in C:/Users/user/projets/.git/\n\n# Without -Force, the .git folder does not appear\nPS> Get-ChildItem -Name\n.env\nREADME.md\nscript.sh\n\n# With -Force, it appears: h (hidden) in the Mode column\nPS> Get-ChildItem -Force\n\n    Directory: C:\\Users\\user\\projets\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd--h-           3/30/2026 10:00 AM                .git\n-a---           3/30/2026 10:00 AM            223 .env\n-a---           3/30/2026 10:00 AM            116 README.md\n-a---           3/30/2026 10:00 AM             67 script.sh',
+              'PS> cd projets\n# Without -Force, the .git folder does not appear\nPS> Get-ChildItem -Name\n.env\nREADME.md\nscript.sh\n\n# With -Force, it appears: h (hidden) in the Mode column\nPS> Get-ChildItem -Force\n\n    Directory: C:\\Users\\user\\projets\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd--h-           3/30/2026 10:00 AM                .git\n-a---           3/30/2026 10:00 AM            223 .env\n-a---           3/30/2026 10:00 AM            116 README.md\n-a---           3/30/2026 10:00 AM             67 script.sh',
           },
           label: 'ls -a (hidden files)',
           labelByEnv: { windows: 'Get-ChildItem -Force (hidden items)' },
@@ -214,11 +214,11 @@ export const NAVIGATION_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'In a single command, display everything in the current directory: the details of each file, and the hidden files.',
-        instructionByEnv: { windows: 'Display the contents of the current directory, hidden items included.' },
-        hint: 'One option gives the long format, another shows the hidden files. A single hyphen is enough for both letters.',
-        hintByEnv: { windows: 'Add a parameter to the command that lists: the one that forces it to show everything.' },
-        successMessage: 'Well done! You have now mastered the advanced listing options.',
+        instruction: 'A colleague hands you their `projets` folder. Before sending it further, look at everything it really contains, with one command: the details of each file, and what is hidden.',
+        instructionByEnv: { windows: 'A colleague hands you their `projets` folder. Before sending it further, display everything it really contains, hidden items included.' },
+        hint: 'Name the folder after the options. One option gives the long format, another shows the hidden files. A single hyphen is enough for both letters.',
+        hintByEnv: { windows: 'Name the folder, then add a parameter to the command that lists: the one that forces it to show everything.' },
+        successMessage: 'Well done! The hidden `.git` folder keeps the whole history of a project, and `.env` often holds passwords: check before you send a folder to someone.',
       },
     },
     'command-anatomy': {
@@ -227,6 +227,9 @@ export const NAVIGATION_EN: ModuleBody = {
         {
           content:
             'You have just used `ls -la`. Behind it lies a universal pattern shared by almost every command in the terminal. Understand it once, and you can read any command.',
+          contentByEnv: {
+            windows: 'You have just used `Get-ChildItem -Force`. Behind it lies a universal pattern shared by almost every command in the terminal. Understand it once, and you can read any command.',
+          },
         },
         {
           content: 'ls        -la           Documents\n│          │                │\ncommand    options       argument (what to act on)',
@@ -246,7 +249,7 @@ export const NAVIGATION_EN: ModuleBody = {
         },
         {
           content:
-            'Combining short options: `-la` is a shortcut for `-l -a`. The order does not matter — `-la` and `-al` are identical.',
+            'Combining short options: `-la` is a shortcut for `-l -a`. The order does not matter — `-la` and `-al` are identical. The case matters: with `ls`, `-s` shows the space used on disk, while `-S` sorts from the largest to the smallest.',
           contentByEnv: {
             windows:
               'In PowerShell, parameters cannot be bundled as single letters: you list them separately, e.g. `Get-ChildItem -Force -Recurse`.',
@@ -255,6 +258,9 @@ export const NAVIGATION_EN: ModuleBody = {
         {
           content:
             'An option can expect a value. Examples: `--sort=size` (sort by size) or `-u alice` (specify a user). It is no longer a simple yes/no: the value is part of the option.',
+          contentByEnv: {
+            windows: 'A parameter can expect a value, written after it: `-Filter *.txt` (text files only) or `-Path Documents` (which folder). It is no longer a simple yes/no: the value is part of the parameter.',
+          },
         },
         {
           content:
@@ -273,13 +279,31 @@ export const NAVIGATION_EN: ModuleBody = {
         {
           content:
             'Pro tip — the `--` separator. Everything after `--` is treated as an argument, no longer as an option. Handy for acting on a file whose name starts with a dash: `rm -- -rf` deletes the file named `-rf` instead of reading `-rf` as options.',
+          contentByEnv: {
+            windows: 'Pro tip — a file whose name starts with a dash would be read as a parameter. Put `.\\` in front of it: `Remove-Item .\\-brouillon.txt` deletes the file named `-brouillon.txt`.',
+          },
         },
       ],
       exercise: {
-        instruction: 'Open the manual of the command that lists a directory, and spot an option you do not know.',
-        hint: 'The theory shows the command that opens a manual. Add a space, then the name of the command to study.',
-        successMessage:
-          'Perfect! You now know how to read and explore any command: name, options (short or long), arguments.',
+        instruction: 'Your disk is filling up: open the manual you need, then sort files by size.',
+        instructionByEnv: { windows: 'A colleague wants a plain list of names: find in the help how to get one, then do it.' },
+        hint: 'Each step says the result to reach. The theory shows the help command with another example.',
+        successMessage: 'Perfect! You looked for an option in the manual because you needed it: that is how any command is read.',
+        successMessageByEnv: { windows: 'Perfect! You looked for a parameter in the help because you needed it: that is how any command is read.' },
+        steps: [
+          {
+            instruction: 'Open the manual of the command that lists a directory: all its options are described there, including sorting by size.',
+            instructionByEnv: { windows: 'Open the help of the command that lists a folder, to look for the parameter that shows the names only.' },
+            hint: 'The theory shows the command that opens a manual. Add a space, then the name of the command to study.',
+            hintByEnv: { windows: 'The theory shows the command that opens a help page. Add a space, then the full name of the command to study.' },
+          },
+          {
+            instruction: 'Display what `Documents` contains, from the largest file to the smallest.',
+            instructionByEnv: { windows: 'Display the names of the files in `Documents`, without dates or sizes.' },
+            hint: 'In the manual, look for what mentions the size: mind the capital letter. Name the folder too.',
+            hintByEnv: { windows: 'In the help, go through the parameters and look for the one about names. Name the folder too.' },
+          },
+        ],
       },
     },
     cd: {

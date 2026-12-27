@@ -719,7 +719,7 @@ export function handleWindows(
         else if (!a.startsWith('-') && value === undefined) value = args[i];
       }
       if (!value) {
-        return { lines: [{ text: 'Set-ExecutionPolicy: indiquez une politique, par exemple Set-ExecutionPolicy RemoteSigned', type: 'error' }], newState };
+        return { lines: [{ text: 'Set-ExecutionPolicy: indiquez une politique, par exemple Set-ExecutionPolicy -Scope CurrentUser RemoteSigned', type: 'error' }], newState };
       }
       const policy = EXECUTION_POLICIES.find((p) => p.toLowerCase() === value!.toLowerCase());
       if (!policy) {

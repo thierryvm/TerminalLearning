@@ -6,6 +6,7 @@
 import { useId, useState } from 'react';
 import { BookOpen, Lightbulb } from 'lucide-react';
 import { curriculum } from '../../data/curriculum';
+import type { TerminalEnv } from '../../data/commands/types';
 import type { TaskHelp } from '../../data/exams/exam';
 import { EXAM_COPY } from '../../i18n/exams';
 import { lessonTitle } from '../../i18n/curriculum';
@@ -17,9 +18,11 @@ interface Props {
   help: TaskHelp | undefined;
   level: 0 | 1 | 2;
   locale: Locale;
+  /** The exam's system, when it is not the one the learner studies on. */
+  lessonEnv?: TerminalEnv;
 }
 
-export function ExamTaskHelp({ help, level, locale }: Props) {
+export function ExamTaskHelp({ help, level, locale, lessonEnv }: Props) {
   const [open, setOpen] = useState(false);
   const hintId = useId();
   if (!help || level === 0) return null;
@@ -30,7 +33,7 @@ export function ExamTaskHelp({ help, level, locale }: Props) {
     const mod = curriculum.find((m) => m.id === moduleId);
     const lesson = mod?.lessons.find((l) => l.id === lessonId);
     return mod && lesson
-      ? [{ ref, to: localizePath(`/app/learn/${mod.id}/${lesson.id}`, locale), label: lessonTitle(mod.id, lesson, locale) }]
+      ? [{ ref, to: `${localizePath(`/app/learn/${mod.id}/${lesson.id}`, locale)}${lessonEnv ? `?env=${lessonEnv}` : ''}`, label: lessonTitle(mod.id, lesson, locale) }]
       : [];
   });
 

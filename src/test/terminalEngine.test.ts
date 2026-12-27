@@ -3195,6 +3195,7 @@ describe('PowerShell: $PROFILE, (Get-Content).Count, execution policy', () => {
   it('Set-ExecutionPolicy without a scope is refused: the whole PC belongs to the administrator', () => {
     const { lines, newState } = processCommand(s(), 'Set-ExecutionPolicy RemoteSigned', 'windows');
     expect(lines[0].text).toMatch(/is denied\.$/);
+    expect(lines[1].text).toContain('-Scope CurrentUser');
     expect(processCommand(newState, 'Get-ExecutionPolicy', 'windows').lines[0].text).toBe('Restricted');
   });
 

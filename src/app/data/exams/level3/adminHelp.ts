@@ -3,7 +3,7 @@ import type { TaskHelp } from '../exam';
 
 export const ADMIN_LEVEL3_HELP: Record<string, TaskHelp> = {
   disque: {
-    review: ['fichiers/espace-disque', 'fichiers/rm', 'permissions/sudo'],
+    review: ['fichiers/espace-disque', 'fichiers/rm', 'permissions/sudo', 'lecture/head-tail'],
     hint: {
       fr: 'Mesure chaque dossier avant d’en ouvrir un. Les noms contiennent la date : rangés par ordre alphabétique, ils sont aussi rangés du plus ancien au plus récent.',
       en: 'Measure each folder before opening one. The names hold the date: in alphabetical order, they also go from the oldest to the most recent.',
@@ -73,7 +73,7 @@ export const ADMIN_LEVEL3_HELP: Record<string, TaskHelp> = {
     },
   },
   trace: {
-    review: ['journaux/lire-un-journal', 'administrer/mission-systeme'],
+    review: ['journaux/lire-un-journal', 'administrer/mission-systeme', 'lecture/cut'],
     hint: {
       fr: 'Tes propres essais de ce matin sont aussi dans le journal : c’est la première chute de la nuit qui compte, pas les suivantes. Une phrase courte par ligne suffit.',
       en: 'Your own attempts of this morning are in the log too: it is the first fall of the night that counts, not the next ones. One short sentence per line is enough.',

@@ -11,4 +11,4 @@
 - **Relecture neuve des textes** (Opus, effort élevé) : huit remarques corrigées. `/remove` ne retire pas un droit hérité, un fichier déplacé sur le même disque garde ses droits, `+x` dépend de l'`umask`, l'exemple macOS oubliait que `Documents` est fermé, et un message donnait la commande qui terminait l'exercice.
 - **Noms de groupes** : le terminal imite un Windows en anglais. La leçon donne les noms français (`Utilisateurs`, `Administrateurs`, `Tout le monde`, `Invités`).
 - **Écarté** : les ACL POSIX (`setfacl`) et les attributs (`chattr`), au-delà du niveau visé.
-- **Limites** : les messages de macOS pour un dossier fermé viennent du code source de ses outils, pas d'un vrai Mac. `cp` ne tient pas compte d'un `umask` modifié. Le message de refus de `Set-ExecutionPolicy` n'a pas été rejoué sur le PC, pour ne pas toucher à ses réglages.
+- **Limites** : les messages de macOS pour un dossier fermé viennent du code source de ses outils, pas d'un vrai Mac. `cp` ne tient pas compte d'un `umask` modifié. Le message de refus de `Set-ExecutionPolicy` vient du code source de PowerShell 7.6, il n'a pas été rejoué sur le PC, pour ne pas toucher à ses réglages.
