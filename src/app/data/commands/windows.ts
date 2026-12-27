@@ -906,6 +906,7 @@ export function handleWindows(
       if (named < 0 && args[0] && !args[0].startsWith('/')) return { lines: [{ text: `ERROR: Invalid argument/option - '${args[0]}'.\nType "TAKEOWN /?" for usage.`, type: 'error' }], newState, status: 1 };
       if (!fileArg) return { lines: [{ text: 'ERROR: Invalid syntax. Mandatory option /F missing.\nType "TAKEOWN /?" for usage.', type: 'error' }], newState, status: 1 };
       if (!nodeAt(newState.root, deps.resolve(newState, fileArg))) return { lines: [{ text: 'ERROR: The system cannot find the file specified.', type: 'error' }], newState, status: 1 };
+      if (newState.standardAccount && nodeAt(newState.root, deps.resolve(newState, fileArg))?.owner !== newState.user) return { lines: [{ text: 'ERROR: Access is denied.', type: 'error' }], newState, status: 1 };
       return { lines: [{ text: `SUCCESS: The file (or folder): "${fileArg}" now owned by "${newState.user}".`, type: 'success' }], newState };
     }
 

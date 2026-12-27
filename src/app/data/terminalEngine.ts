@@ -1636,20 +1636,37 @@ function isInside(inner: string[], outer: string[]): boolean {
   return inner.length > outer.length && outer.every((seg, i) => inner[i] === seg);
 }
 
+interface Merge { noClobber: boolean; keepsMode: boolean; force: boolean; refuse: (existing: FSNode, shown: string) => boolean }
 /**
- * Copies every entry of `src` into `dst`, merging sub-directories like `cp -r`
- * does. With `noClobber` (`-n` / `-i`), files already there are kept, at any depth.
+ * Moves every entry of `made` (a copy ready to be placed) into `dst`, merging
+ * sub-directories like `cp -r` does. A file already there keeps its owner and its
+ * rights; one that cannot be written stops the copy, unless `-f` replaces it.
+ * With `noClobber` (`-n` / `-i`), files already there are kept, at any depth.
  */
-function mergeDirInto(dst: DirectoryNode, src: DirectoryNode, noClobber: boolean, keepsMode: boolean, umask: number | undefined): void {
-  for (const [typed, child] of Object.entries(src.children)) {
+function mergeDirInto(dst: DirectoryNode, made: DirectoryNode, shown: string, how: Merge): void {
+  for (const [typed, child] of Object.entries(made.children)) {
     const [name] = ignoresCase() ? existingCase(dst, [typed]) : [typed];
     const existing = dst.children[name];
-    if (existing?.type === 'directory' && child.type === 'directory') mergeDirInto(existing, child, noClobber, keepsMode, umask);
-    else if (existing?.type === 'file' && child.type === 'file' && !noClobber && !keepsMode) dst.children[name] = { ...existing, content: child.content, size: child.size };
-    else if (!existing || (existing.type === child.type && !noClobber)) {
-      const copy = cloneFSNode(child, { n: 0 });
-      dst.children[name] = withoutAcl(keepsMode ? copy : withMask(copy, umask));
-    }
+    const at = `${shown.replace(/\/$/, '')}/${name}`;
+    if (!existing) dst.children[name] = child;
+    else if (existing.type === 'directory' && child.type === 'directory') mergeDirInto(existing, child, at, how);
+    else if (existing.type !== child.type || how.noClobber) continue;
+    else if (how.refuse(existing, at)) { if (how.force) dst.children[name] = child; }
+    else dst.children[name] = placed(existing, child, how.keepsMode);
+  }
+}
+/** An existing file only gets the new text: its owner and its rights stay (GNU cp, 27 December 2026; Copy-Item too). */
+const placed = (existing: FSNode | undefined, made: FSNode, keepsMode: boolean): FSNode =>
+  (existing?.type === 'file' && made.type === 'file' && !keepsMode ? { ...existing, content: made.content, size: made.size } : made);
+
+/** Takes out of a copy what the learner may not read (captured with GNU cp 9.4, 27 December 2026). */
+function dropUnreadable(state: TerminalState, dir: DirectoryNode, shown: string, env: TerminalEnv, refuse: (gnu: string, bsd: string) => void): void {
+  for (const [name, child] of Object.entries(dir.children)) {
+    const at = `${shown.replace(/\/$/, '')}/${name}`;
+    if (readRefused(state, child, env)) {
+      refuse(child.type === 'directory' ? `cannot access '${at}'` : `cannot open '${at}' for reading`, at);
+      if (child.type === 'directory') child.children = childMap([]); else delete dir.children[name];
+    } else if (child.type === 'directory') dropUnreadable(state, child, at, env, refuse);
   }
 }
 
@@ -1713,6 +1730,21 @@ function transfer(cmd: 'cp' | 'mv', state: TerminalState, args: string[], env?: 
   const lines: OutputLine[] = [];
   let changed = false;
   let newCwd: string[] | undefined;
+  // On Windows a read-only file of one's own stops the copy; the file of another account, only when this one is not an administrator.
+  const locked = (node: FSNode): boolean => writeRefused(state, node, windowsPaths && node.owner !== state.user ? 'windows' : 'linux');
+  /** A copy belongs to whoever made it, and holds what they could read. */
+  const copyOf = (srcNode: FSNode, src: string): FSNode => {
+    const copy = cloneFSNode(srcNode, { n: 0 });
+    if (env && copy.type === 'directory') {
+      // What a closed folder holds cannot be reached: the copy starts empty.
+      if (closedFolder(state, srcNode, env)) {
+        for (const inside of Object.keys(copy.children).sort(compareNames)) lines.push(err(`cannot stat '${src.replace(/\/$/, '')}/${inside}': Permission denied`));
+        copy.children = childMap([]);
+      }
+      dropUnreadable(state, copy, src, env, (gnu, bsd) => lines.push(err(`${env === 'macos' ? bsd : gnu}: Permission denied`)));
+    }
+    return withoutAcl(giveTo(keepsMode ? copy : withMask(copy, state.umask), runningAsRoot ? 'root' : state.user));
+  };
   for (const src of sources) {
     const srcPath = resolvePath(state, src);
     const typedName = src.replace(/\/+$/, '').split('/').pop() ?? src;
@@ -1777,8 +1809,7 @@ function transfer(cmd: 'cp' | 'mv', state: TerminalState, args: string[], env?: 
         }
         continue;
       }
-      // On Windows a read-only file of one's own stops the copy; the file of another account, only when this one is not an administrator.
-      if (cmd === 'cp' && existing.type === 'file' && writeRefused(state, existing, windowsPaths && existing.owner !== state.user ? 'windows' : 'linux')) {
+      if (cmd === 'cp' && existing.type === 'file' && locked(existing) && !flags.has('f')) {
         lines.push(err(`cannot create regular file '${shown}': Permission denied`));
         continue;
       }
@@ -1790,7 +1821,13 @@ function transfer(cmd: 'cp' | 'mv', state: TerminalState, args: string[], env?: 
           continue;
         }
         if (cmd === 'cp') {
-          mergeDirInto(existing, srcNode, noClobber, keepsMode, state.umask);
+          mergeDirInto(existing, copyOf(srcNode, src) as DirectoryNode, shown, {
+            noClobber, keepsMode, force: flags.has('f'),
+            refuse: (node, path) => {
+              if (locked(node) && !flags.has('f')) lines.push(err(`cannot create regular file '${path}': Permission denied`));
+              return locked(node);
+            },
+          });
           changed = true;
           if (flags.has('v')) lines.push({ text: `'${src}' -> '${shown}'`, type: 'output' });
           continue;
@@ -1809,18 +1846,7 @@ function transfer(cmd: 'cp' | 'mv', state: TerminalState, args: string[], env?: 
       }
       if (flags.has('v')) lines.push({ text: `renamed '${src}' -> '${shown}'`, type: 'output' });
     } else {
-      // A copy belongs to whoever made it.
-      const copy = cloneFSNode(srcNode, { n: 0 });
-      // What a closed folder holds cannot be reached: the copy starts empty.
-      if (env && copy.type === 'directory' && closedFolder(state, srcNode, env)) {
-        for (const inside of Object.keys(copy.children).sort(compareNames)) lines.push(err(`cannot stat '${src.replace(/\/$/, '')}/${inside}': Permission denied`));
-        copy.children = childMap([]);
-      }
-      const made = withoutAcl(giveTo(keepsMode ? copy : withMask(copy, state.umask), runningAsRoot ? 'root' : state.user));
-      // An existing file only gets the new text: its owner and its rights stay (GNU cp, 27 December 2026; Copy-Item too).
-      parent.children[targetName] = existing?.type === 'file' && made.type === 'file' && !keepsMode
-        ? { ...existing, content: made.content, size: made.size }
-        : made;
+      parent.children[targetName] = placed(existing && locked(existing) ? undefined : existing, copyOf(srcNode, src), keepsMode);
       if (flags.has('v')) lines.push({ text: `'${src}' -> '${shown}'`, type: 'output' });
     }
     changed = true;
@@ -5928,10 +5954,13 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
   if (script) return runScript(newState, script, env);
 
   // Dependencies for Windows/macOS alias handler
+  // The rights of the files are checked for an ordinary account only: the other lessons run as administrator.
+  const judged = newState.standardAccount ? env : undefined;
   const winDeps: WindowsCmdDeps = {
     patterns: (typed) => patternList(trimmed, typed),
-    cmdPwd, cmdCd, cmdLs: (s, a) => cmdLs(s, a, env), childItems: cmdChildItem, cmdCat, cmdMkdir, cmdTouch,
-    cmdCp, cmdMv, cmdRm, cmdEcho, cmdGrep: (s, a) => cmdGrep(s, a, env, undefined, 'js').lines, cmdEnv,
+    cmdPwd, cmdCd, cmdLs: (s, a) => cmdLs(s, a, env), childItems: cmdChildItem, cmdCat,
+    cmdMkdir: (s, a) => cmdMkdir(s, a, judged), cmdTouch: (s, a) => cmdTouch(s, a, judged),
+    cmdCp: (s, a) => cmdCp(s, a, judged), cmdMv: (s, a) => cmdMv(s, a, judged), cmdRm: (s, a) => cmdRm(s, a, judged), cmdEcho, cmdGrep: (s, a) => cmdGrep(s, a, env, undefined, 'js').lines, cmdEnv,
     childCount: (s, p) => {
       const node = getNode(s.root, resolvePath(s, p));
       return node?.type === 'directory' ? Object.keys(node.children).length : undefined;
