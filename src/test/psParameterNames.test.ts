@@ -78,3 +78,12 @@ describe('what the content cmdlets write', () => {
     expect(play("'','b','a' | sort | measure")[1]).toBe('Count             : 3');
   });
 });
+
+/** Our own words: PowerShell would wait, or answer nothing. */
+it.each([
+  ['Measure-Object', 'Measure-Object attend des lignes par le pipe. Par exemple : Get-ChildItem | Measure-Object'],
+  ['select -First 2', 'select attend des lignes par le pipe. Par exemple : Get-ChildItem | select Name'],
+  ['? Length -gt 1', '? attend des lignes par le pipe. Par exemple : Get-ChildItem | ? Length -gt 100'],
+])('%s without a pipe says what it is missing', (line, said) => {
+  expect(play(line)).toEqual([said]);
+});

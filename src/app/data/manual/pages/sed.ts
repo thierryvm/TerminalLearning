@@ -5,12 +5,12 @@ export default {
   name: 'sed',
   title: ['modifie un texte ligne par ligne', 'changes a text line by line'],
   brief: [
-    '`sed` lit chaque ligne, lui applique vos ordres et l\'écrit. L\'ordre le plus courant remplace : `s/ancien/nouveau/`, avec `g` à la fin pour toutes les fois où le mot revient dans la ligne. Le fichier ne change pas, sauf avec `-i`. Les ordres se mettent entre guillemets simples.',
-    '`sed` reads each line, applies your orders to it and writes it. The most common order replaces: `s/old/new/`, with `g` at the end for every time the word comes back in the line. The file does not change, except with `-i`. The orders go in single quotes.',
+    '`sed` lit chaque ligne, lui applique vos ordres et affiche le résultat. L\'ordre le plus courant remplace : `s/ancien/nouveau/`, avec `g` à la fin pour toutes les fois où le mot revient dans la ligne. Le fichier ne change pas, sauf avec `-i`. Les ordres se mettent entre guillemets simples.',
+    '`sed` reads each line, applies your orders to it and shows the result. The most common order replaces: `s/old/new/`, with `g` at the end for every time the word comes back in the line. The file does not change, except with `-i`. The orders go in single quotes.',
   ],
   examples: [
-    ['sed \'s/chat/chien/\' histoire.txt', 'remplace le premier chat de chaque ligne', 'replaces the first chat of each line'],
-    ['sed \'s/chat/chien/g\' histoire.txt', 'les remplace tous', 'replaces them all'],
+    ['sed \'s/2025/2026/\' contrat.txt', 'remplace le premier 2025 de chaque ligne', 'replaces the first 2025 of each line'],
+    ['sed \'s/2025/2026/g\' contrat.txt', 'les remplace tous', 'replaces them all'],
     ['sed -n \'5,10p\' histoire.txt', 'montre les lignes 5 à 10', 'shows lines 5 to 10'],
     ['sed \'/^#/d\' reglages.conf', 'sans les lignes qui commencent par #', 'without the lines that start with #'],
     ['sed -i.bak \'s/rouge/bleu/g\' style.css', 'change le fichier et garde l\'ancien en .bak', 'changes the file and keeps the old one as .bak'],

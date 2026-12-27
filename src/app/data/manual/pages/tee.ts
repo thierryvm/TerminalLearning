@@ -5,8 +5,8 @@ export default {
   name: 'tee',
   title: ['écrit à l\'écran et dans un fichier', 'writes to the screen and to a file'],
   brief: [
-    '`tee` se place au bout d\'un pipe : ce qui passe s\'affiche et va aussi dans le fichier. Avec `>`, vous ne verriez rien. Le fichier est remplacé ; pour ajouter à la fin, `-a`. Son nom vient du T des tuyaux.',
-    '`tee` goes at the end of a pipe: what goes through is shown and also goes to the file. With `>`, you would see nothing. The file is replaced; to add at the end, `-a`. Its name comes from the T of pipes.',
+    '`tee` se place au bout d\'un pipe : ce qui passe s\'affiche et va aussi dans le fichier. Avec `>`, tout irait dans le fichier et rien ne s\'afficherait. Le fichier est remplacé ; pour ajouter à la fin, `-a`. Son nom vient du T des tuyaux.',
+    '`tee` goes at the end of a pipe: what goes through is shown and also goes to the file. With `>`, everything would go to the file and nothing would be shown. The file is replaced; to add at the end, `-a`. Its name comes from the T of pipes.',
   ],
   examples: [
     ['ls -l | tee liste.txt', 'affiche la liste et la garde', 'shows the list and keeps it'],

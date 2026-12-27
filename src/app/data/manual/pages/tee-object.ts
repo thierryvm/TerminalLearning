@@ -11,7 +11,7 @@ export default {
     'Like a T in plumbing: what comes through the pipe goes into the file and also goes on to the screen or the next command. The file is replaced, except with `-Append`.',
   ],
   examples: [
-    ['Get-Content notes.txt | Tee-Object copie.txt', 'Affiche le fichier, et en garde une copie.', 'Shows the file, and keeps a copy of it.'],
+    ['Get-Process | Tee-Object programmes.txt', 'Montre les programmes en cours, et garde la liste.', 'Shows the running programs, and keeps the list.'],
     ['Get-Date | Tee-Object suivi.txt -Append', 'Ajoute la date à la fin du fichier, et la montre.', 'Adds the date at the end of the file, and shows it.'],
     ['Get-Content notes.txt | Tee-Object -Variable lignes | Measure-Object', 'Compte les lignes, et les garde dans `$lignes`.', 'Counts the lines, and keeps them in `$lignes`.'],
   ],

@@ -601,6 +601,7 @@ const ENGINE: Entry[] = [
   ['(aucun job en arrière-plan dans ce terminal simulé)', '(no background job in this simulated terminal)'],
   ['{0}: aucun job correspondant (terminal simulé)', '{0}: no such job (simulated terminal)'],
   ['tee copie ce qui arrive par un pipe. Par exemple : ls | tee {0}', 'tee copies what comes through a pipe. For example: ls | tee {0}'],
+  ['{0} attend des lignes par le pipe. Par exemple : Get-ChildItem | {1}', '{0} expects lines from the pipe. For example: Get-ChildItem | {1}'],
   ['(aucun job actif dans ce terminal simulé)', '(no active job in this simulated terminal)'],
   ['trop de scripts imbriqués (limite du simulateur)', 'too many nested scripts (simulator limit)'],
   // zsh puts the name last.

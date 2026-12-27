@@ -5,8 +5,8 @@ export default {
   name: 'tail',
   title: ['montre la fin d\'un fichier', 'shows the end of a file'],
   brief: [
-    '`tail` écrit les 10 dernières lignes d\'un fichier : dans un journal, ce sont les plus récentes. `-n` choisit combien. `-f` reste ouvert et montre les nouvelles lignes dès qu\'elles arrivent ; Ctrl+C arrête.',
-    '`tail` writes the last 10 lines of a file: in a log, those are the newest. `-n` chooses how many. `-f` stays open and shows the new lines as soon as they come; Ctrl+C stops it.',
+    '`tail` affiche les 10 dernières lignes d\'un fichier : dans un journal, ce sont les plus récentes. `-n` choisit combien. `-f` reste ouvert et montre les nouvelles lignes dès qu\'elles arrivent ; Ctrl+C arrête.',
+    '`tail` shows the last 10 lines of a file: in a log, those are the newest. `-n` chooses how many. `-f` stays open and shows the new lines as soon as they come; Ctrl+C stops it.',
   ],
   examples: [
     ['tail journal.txt', 'les 10 dernières lignes', 'the last 10 lines'],

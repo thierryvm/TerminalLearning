@@ -120,7 +120,7 @@ export const PROCESSUS_EN: ModuleBody = {
             hintByEnv: { windows: 'A verb (Stop) and a noun (Process), joined by a hyphen, then the `-Id` parameter and the number read in the Id column.' },
           },
         ],
-        successMessage: 'Good! You know how to find a process and stop it, without touching the others.',
+        successMessage: 'Good! You know how to find a process and stop it. Always check its number first: the other programs must keep running.',
       },
     },
     top: {

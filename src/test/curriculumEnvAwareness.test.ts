@@ -838,6 +838,12 @@ describe('curriculum — spot-checks per lesson × env', () => {
       expect(last('linux', ['ps', 'kill 1234']).text).toMatch(/Ce n'est pas le processus/);
       expect(last('windows', ['Get-Process', 'Stop-Process -Id 1234']).text).toMatch(/Ce n'est pas le processus/);
     });
+    it('reading the help at the second step earns no reproach', () => {
+      for (const cmd of ['kill -l', 'kill --help', 'man kill']) {
+        expect(trace(e, 'linux', ['ps', cmd]).map((t) => t.text).join('\n'), cmd).not.toMatch(/Ce n'est pas le processus/);
+      }
+      expect(trace(e, 'windows', ['Get-Process', 'Stop-Process -?']).map((t) => t.text).join('\n')).not.toMatch(/Ce n'est pas le processus/);
+    });
     it('listing alone, or stopping another process, does not finish the exercise', () => {
       expect(play(e, 'linux', ['ps aux'])).toBe(1);
       expect(play(e, 'linux', ['ps', 'kill 1234'])).toBe(1);

@@ -27,7 +27,10 @@ describe('ps', () => {
   });
 
   it('takes the long form, the short one and that of BSD for the same option', () => {
-    for (const line of ['ps --pid 1', 'ps --pid=1', 'ps p 1']) expect(run(line).said, line).toEqual(run('ps -p 1').said);
+    for (const line of ['ps --pid 1', 'ps --pid=1']) expect(run(line).said, line).toEqual(run('ps -p 1').said);
+    // Without its dash, the real ps chooses the same process and shows it the BSD way.
+    expect(run('ps p 1').said[0]).toBe('  PID TTY      STAT   TIME COMMAND');
+    expect(pids('ps p 1')).toEqual(['1']);
     expect(run('ps o pid,comm').said).toEqual(run('ps -o pid,comm').said);
     expect(pids('ps aux k -rss')).toEqual(pids('ps aux --sort=-rss'));
   });

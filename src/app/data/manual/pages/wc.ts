@@ -5,8 +5,8 @@ export default {
   name: 'wc',
   title: ['compte les lignes, les mots et les octets', 'counts lines, words and bytes'],
   brief: [
-    '`wc` (word count) écrit trois nombres, toujours dans cet ordre : lignes, mots, octets, puis le nom du fichier. Le plus utile est `-l`, les lignes seules : au bout d\'un pipe, elle compte les résultats d\'une autre commande.',
-    '`wc` (word count) writes three numbers, always in this order: lines, words, bytes, then the name of the file. The most useful is `-l`, the lines alone: at the end of a pipe, it counts the results of another command.',
+    '`wc` (word count) affiche trois nombres, toujours dans cet ordre : lignes, mots, octets, puis le nom du fichier. Le plus utile est `-l`, les lignes seules : au bout d\'un pipe, elle compte les résultats d\'une autre commande.',
+    '`wc` (word count) shows three numbers, always in this order: lines, words, bytes, then the name of the file. The most useful is `-l`, the lines alone: at the end of a pipe, it counts the results of another command.',
   ],
   examples: [
     ['wc lettre.txt', 'les trois nombres', 'the three numbers'],
@@ -16,7 +16,7 @@ export default {
   usage: { linux: ['wc [OPTION]... [FILE]...', 'wc [OPTION]... --files0-from=F'], macos: ['wc [-Lclmw] [file ...]'] },
   options: [
     ['-c, --bytes', '-c', 'Compte les octets : la taille du fichier.', 'Counts the bytes: the size of the file.'],
-    ['-m, --chars', '-m', 'Compte les caractères. Un é en fait un, mais deux octets.', 'Counts the characters. An accented e makes one, but two bytes.'],
+    ['-m, --chars', '-m', 'Compte les caractères. Un é compte pour un caractère, mais pour deux octets.', 'Counts the characters. An accented e counts as one character, but as two bytes.'],
     ['-l, --lines', '-l', 'Compte les lignes, en fait les retours à la ligne : une dernière ligne sans retour n\'est pas comptée.', 'Counts the lines, in fact the line ends: a last line without one is not counted.'],
     ['-w, --words', '-w', 'Compte les mots.', 'Counts the words.'],
     ['-L, --max-line-length', '-L', 'Donne la longueur de la ligne la plus longue.', 'Gives the length of the longest line.'],

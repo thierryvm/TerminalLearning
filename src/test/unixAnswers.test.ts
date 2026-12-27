@@ -115,3 +115,9 @@ describe('ps of Linux', () => {
     ['ps -u zork', 'user name does not exist'], ['ps -f u', 'conflicting format options'],
   ])('%s: the error of procps', (line, why) => expect(linux(line).slice(0, 4)).toEqual([`error: ${why}`, '', 'Usage:', ' ps [options]']));
 });
+
+it('sudo --help shows the help of sudo, and does not look for a command of that name', () => {
+  expect(linux('sudo --help')).toEqual(linux('man sudo'));
+  expect(macos('sudo -h')).toEqual(macos('man sudo'));
+  expect(linux('sudo -E ls')).toEqual(["L'option -E de sudo n'est pas simulée dans ce terminal d'entraînement."]);
+});

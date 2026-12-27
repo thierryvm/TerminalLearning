@@ -22,6 +22,16 @@ function optionRows(page: UnixManual, system: UnixSystem, how: In): Block[] {
 /** `-w, --width=COLS`: `-w` and `--width`. */
 export const optionNames = (term: string): string[] => term.split(', ').map((t) => (t === '-,' ? t : t.replace(/(?<=.)(?:\[?[=[ ].*)$/, '')));
 
+/** More than this, and the options that work here come first, under their own title. */
+const LONG_LIST = 30;
+function optionSections(rows: Block[], language: ManualLanguage): Block[] {
+  const h = HEADINGS[language];
+  const played = rows.filter((r) => r.kind === 'row' && r.here);
+  if (!rows.length) return [];
+  if (rows.length <= LONG_LIST || !played.length) return [head(h.options), ...(played.length ? [text(h.here)] : []), ...rows];
+  return [head(h.optionsHere), text(h.here), ...played, head(h.optionsOther), ...rows.filter((r) => !played.includes(r))];
+}
+
 export function unixPage(page: UnixManual, system: UnixSystem, language: ManualLanguage): ManualPage {
   const how = { language };
   const h = HEADINGS[language];
@@ -32,9 +42,9 @@ export function unixPage(page: UnixManual, system: UnixSystem, language: ManualL
     blocks: [
       head(h.name), text(`${page.name} - ${pick(page.title, how)}`),
       head(h.brief), text(pick(page.brief, how)),
-      head(h.examples), ...page.examples.map((e): Block => ({ kind: 'row', term: e[0], text: word(e, how) })),
+      head(h.examples), text(h.invented), ...page.examples.map((e): Block => ({ kind: 'row', term: e[0], text: word(e, how) })),
       head(h.synopsis), ...page.usage[system].map(code),
-      ...(rows.length ? [head(h.options), ...(rows.some((r) => r.kind === 'row' && r.here) ? [text(h.here)] : []), ...rows] : []),
+      ...optionSections(rows, language),
       ...(page.notes ?? []).filter((n) => !n.on || n.on === system).flatMap((n) => [head(pick(n.title, how)), ...n.text.map((t) => text(pick(t, how)))]),
       head(h.status), ...page.status.map((s): Block => ({ kind: 'row', term: s[0], text: word(s, how) })),
       head(h.see), text(page.see.join(', ')),
@@ -63,7 +73,9 @@ export function cmdletPage(page: CmdletManual, view: HelpView, language: ManualL
   const h = HEADINGS[language];
   const plays = new Set(page.plays.split(' ').filter(Boolean));
   const colon = language === 'fr' ? ' : ' : ': ';
-  const parameters = page.facts.parameters.filter((p) => !only || only(p.name)).map((p): Block => ({
+  // In the order of the page: what serves most comes first.
+  const order = Object.keys(page.parameters);
+  const parameters = [...page.facts.parameters].sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name)).filter((p) => !only || only(p.name)).map((p): Block => ({
     kind: 'row',
     term: p.type === 'SwitchParameter' ? `-${p.name}` : `-${p.name} <${p.type}>`,
     text: pick(page.parameters[p.name], how),
@@ -76,16 +88,19 @@ export function cmdletPage(page: CmdletManual, view: HelpView, language: ManualL
     ].map((pair) => pair.join(colon)).join(' · ') } : {}),
   }));
   if (view === 'parameters') return { title: page.name, blocks: parameters };
-  const examples = [head('EXAMPLES'), ...page.examples.map((e): Block => ({ kind: 'row', term: e[0], text: word(e, how) }))];
+  const examples = [head('EXAMPLES'), text(h.invented), ...page.examples.map((e): Block => ({ kind: 'row', term: e[0], text: word(e, how) }))];
   const top = [head('NAME'), text(page.name), head('SYNOPSIS'), text(pick(page.title, how))];
   if (view === 'examples') return { title: page.name, blocks: [...top, ...examples] };
+  // Where-Object has 33 of them, one for each comparison: two are enough to start.
+  const hidden = view === 'full' || page.facts.syntax.length <= 6 ? 0 : page.facts.syntax.length - 2;
+  const syntax = hidden ? page.facts.syntax.slice(0, 2) : page.facts.syntax;
   return {
     title: page.name,
     blocks: [
       ...top,
-      head('SYNTAX'), ...page.facts.syntax.map(code),
+      head('SYNTAX'), ...syntax.map(code), ...(hidden ? [text(h.moreSyntax(hidden, page.name))] : []),
       head('DESCRIPTION'), text(pick(page.brief, how)),
-      ...(view === 'default' ? [] : [head('PARAMETERS'), ...(plays.size ? [text(h.here)] : []), ...parameters]),
+      ...(view === 'default' ? [] : [head('PARAMETERS'), ...(plays.size ? [text(h.here)] : []), ...(view === 'full' && page.facts.syntax.length > 1 ? [text(h.severalWays)] : []), ...parameters]),
       ...(view === 'default' ? [] : examples),
       ...(page.facts.aliases.length ? [head('ALIASES'), text(page.facts.aliases.join(', '))] : []),
       head('RELATED LINKS'), text(page.see.join(', ')),

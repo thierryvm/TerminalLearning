@@ -5,8 +5,8 @@ export default {
   name: 'head',
   title: ['montre le début d\'un fichier', 'shows the start of a file'],
   brief: [
-    '`head` écrit les 10 premières lignes d\'un fichier, sans l\'ouvrir en entier : pratique pour voir à quoi il ressemble. `-n` choisit combien de lignes. Avec plusieurs fichiers, un titre `==> nom <==` les sépare.',
-    '`head` writes the first 10 lines of a file, without opening all of it: handy to see what it looks like. `-n` chooses how many lines. With several files, a title `==> name <==` separates them.',
+    '`head` affiche les 10 premières lignes d\'un fichier, sans l\'ouvrir en entier : pratique pour voir à quoi il ressemble. `-n` choisit combien de lignes. Avec plusieurs fichiers, un titre `==> nom <==` les sépare.',
+    '`head` shows the first 10 lines of a file, without opening all of it: handy to see what it looks like. `-n` chooses how many lines. With several files, a title `==> name <==` separates them.',
   ],
   examples: [
     ['head journal.txt', 'les 10 premières lignes', 'the first 10 lines'],

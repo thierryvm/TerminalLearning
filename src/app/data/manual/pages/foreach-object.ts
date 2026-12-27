@@ -13,7 +13,7 @@ export default {
   examples: [
     ['Get-Content prenoms.txt | ForEach-Object { "Bonjour $_" }', 'Un mot devant chaque ligne.', 'A word before each line.'],
     ['Get-ChildItem | ForEach-Object Name', 'Le nom de chaque élément.', 'The name of each item.'],
-    ['1..3 | ForEach-Object -Begin { $t = 0 } -Process { $t += $_ } -End { $t }', 'Prépare un total, ajoute chaque nombre, montre le résultat.', 'Prepares a total, adds each number, shows the result.'],
+    ['Get-Content recette.txt | ForEach-Object -Begin { $n = 0 } -Process { $n += 1; "$n. $_" }', 'Numérote les lignes : `-Begin` prépare le compteur, `-Process` sert pour chaque ligne.', 'Numbers the lines: `-Begin` prepares the counter, `-Process` is for each line.'],
   ],
   facts: CMDLET_FACTS['ForEach-Object'],
   parameters: {

@@ -16,7 +16,7 @@ export default {
   usage: { linux: ['cut OPTION... [FILE]...'], macos: ['cut -b list [-n] [file ...]', 'cut -c list [file ...]', 'cut -f list [-s] [-w | -d delim] [file ...]'] },
   options: [
     ['-b, --bytes=LIST', '-b list', 'Garde ces octets. Une lettre accentuée en prend deux.', 'Keeps these bytes. An accented letter takes two.'],
-    ['-c, --characters=LIST', '-c list', 'Garde ces caractères.', 'Keeps these characters.'],
+    ['-c, --characters=LIST', '-c list', 'Garde les caractères à ces places. Sur Linux, une lettre accentuée compte pour deux.', 'Keeps the characters at these places. On Linux, an accented letter counts as two.'],
     ['-d, --delimiter=DELIM', '-d delim', 'Le caractère qui sépare les colonnes, un seul : `-d \',\'`.', 'The character that separates the columns, only one: `-d \',\'`.'],
     ['-f, --fields=LIST', '-f list', 'Garde ces colonnes. Une ligne sans séparateur est écrite en entier, sauf avec `-s`.', 'Keeps these columns. A line without a separator is written whole, except with `-s`.'],
     ['-n', '', 'Sans effet, gardée pour les vieux scripts.', 'No effect, kept for old scripts.'],

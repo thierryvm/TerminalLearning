@@ -5,8 +5,8 @@ export default {
   name: 'sort',
   title: ['trie des lignes', 'sorts lines'],
   brief: [
-    '`sort` lit des lignes et les écrit dans l\'ordre ; le fichier de départ ne change pas. Elle range par lettres : 10 passe avant 9. Pour des nombres, `-n` ; à l\'envers, `-r` ; sans doublons, `-u` ; selon une colonne, `-k` avec son numéro.',
-    '`sort` reads lines and writes them in order; the file itself does not change. It sorts by letters: 10 comes before 9. For numbers, `-n`; backwards, `-r`; without repeats, `-u`; by a column, `-k` with its number.',
+    '`sort` lit des lignes et les affiche dans l\'ordre ; le fichier de départ ne change pas. Elle compare lettre par lettre : 10 passe avant 9, parce que 1 vient avant 9. Pour des nombres, `-n` ; à l\'envers, `-r` ; sans doublons, `-u` ; selon une colonne, `-k` avec son numéro.',
+    '`sort` reads lines and shows them in order; the file itself does not change. It compares letter by letter: 10 comes before 9, because 1 comes before 9. For numbers, `-n`; backwards, `-r`; without repeats, `-u`; by a column, `-k` with its number.',
   ],
   examples: [
     ['sort prenoms.txt', 'les lignes par ordre alphabétique', 'the lines in alphabetical order'],

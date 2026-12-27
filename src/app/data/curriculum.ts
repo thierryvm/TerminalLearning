@@ -2321,13 +2321,15 @@ export const curriculum: Module[] = [
               check: (ctx) => !processRunning(ctx.state, STUCK_SERVER.name),
               warn: ({ command }) => {
                 if (!/\b(kill|killall|pkill|stop-process|spps|taskkill)\b/i.test(command)) return undefined;
+                // Reading the help or the list of signals stops nothing: no reproach.
+                if (/\s(--help|-\?)(\s|$)/.test(command) || /^\s*kill\s+-[lL]\s*$/.test(command) || /^\s*(man|help|get-help)\b/i.test(command)) return undefined;
                 if (/\b3107\b|\bpython3\b/i.test(command)) return 'Vous visez bien `python3`, mais il tourne toujours : cette forme ne l\'arrête pas. Essayez sans option, avec son numéro seul.';
                 return 'Ce n\'est pas le processus `python3`. Relisez la liste : arrêter le mauvais processus peut fermer votre terminal.';
               },
             },
           ],
           setup: stuckServer,
-          successMessage: 'Bien ! Vous savez trouver un processus et l\'arrêter, sans toucher aux autres.',
+          successMessage: 'Bien ! Vous savez trouver un processus et l\'arrêter. Vérifiez toujours son numéro avant : les autres programmes doivent continuer à tourner.',
         },
       },
       {

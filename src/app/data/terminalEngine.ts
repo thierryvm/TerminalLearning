@@ -1958,6 +1958,12 @@ function cmdSudo(args: string[], state: TerminalState, env: TerminalEnv, piped?:
   if (args.length === 0) {
     return { lines: [{ text: 'usage: sudo command [args...]', type: 'error' }], newState: state };
   }
+  // An option of sudo itself, never the name of a command: no password for its help.
+  if (env !== 'windows' && ['--help', '-h'].includes(args[0])) return runLine(state, 'man sudo', env);
+  if (env !== 'windows' && args.join(' ') === '-k') return { lines: [], newState: { ...state, sudoAuthenticated: false } };
+  if (env !== 'windows' && args[0].startsWith('-') && !['-i', '-s', '-u', '-l'].includes(args[0])) {
+    return { lines: [{ text: `L'option ${args[0]} de sudo n'est pas simulée dans ce terminal d'entraînement.`, type: 'info' }], newState: state };
+  }
   // The first sudo of a session asks for the password; later ones reuse it (sudo's credential cache).
   const result = cmdSudoRun(args, state, env, piped);
   if (state.sudoAuthenticated) return result;
@@ -5404,6 +5410,11 @@ const KNOWN_PROGRAMS = new Set([
   'tree', 'cowsay', 'sl', 'nginx', 'nano', 'vim', 'vi', 'sh', 'bash', 'pgrep', 'pkill', 'killall', 'umask', 'less', 'which', 'test', '[', 'true', 'false', 'cron', 'sshd', 'rsync',
 ]);
 
+/** What follows the name in the example given to a cmdlet typed without a pipe. */
+const PIPE_EXAMPLE: Record<string, string> = {
+  'select-object': ' Name', select: ' Name', 'where-object': ' Length -gt 100', where: ' Length -gt 100', '?': ' Length -gt 100', 'foreach-object': ' Name', foreach: ' Name', '%': ' Name',
+};
+
 const withState = ({ state, ...result }: TextToolResult & { state: TerminalState }): CommandOutput => ({ ...result, newState: state });
 
 function commandNotFound(typed: string, state: TerminalState): CommandOutput {
@@ -6136,6 +6147,12 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
     case 'tee':
     case 'tee-object':
       return { lines: cmdTee(args), newState };
+
+    // These exist: without a pipe in front, they have nothing to read.
+    case 'measure-object': case 'measure': case 'select-object': case 'select':
+    case 'where-object': case 'where': case '?': case 'foreach-object': case 'foreach': case '%':
+      if (env !== 'windows') return commandNotFound(parts[0], newState);
+      return { lines: [{ text: `${parts[0]} attend des lignes par le pipe. Par exemple : Get-ChildItem | ${parts[0]}${PIPE_EXAMPLE[cmd] ?? ''}`, type: 'info' }], newState };
 
     case 'get-job':
     case 'receive-job':

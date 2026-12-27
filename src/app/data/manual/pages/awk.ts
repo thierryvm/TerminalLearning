@@ -3,15 +3,16 @@ import type { UnixManual } from '../types';
 export default {
   kind: 'unix',
   name: 'awk',
-  title: ['calcule et trie avec les colonnes d\'un texte', 'computes and picks with the columns of a text'],
+  title: ['choisit et calcule avec les colonnes d\'un texte', 'picks and computes with the columns of a text'],
   brief: [
-    '`awk` découpe chaque ligne en colonnes : `$1` la première, `$2` la deuxième, `$0` la ligne entière. Un programme s\'écrit entre guillemets simples : `condition { action }`. Sans condition, l\'action vaut pour toutes les lignes ; sans action, la ligne est écrite.',
-    '`awk` cuts each line into columns: `$1` the first, `$2` the second, `$0` the whole line. A program is written in single quotes: `condition { action }`. Without a condition, the action is for every line; without an action, the line is written.',
+    '`awk` découpe chaque ligne en colonnes : `$1` la première, `$2` la deuxième, `$0` la ligne entière. Un programme s\'écrit entre guillemets simples : `condition { action }`. Sans condition, l\'action vaut pour toutes les lignes ; sans action, la ligne est affichée.',
+    '`awk` cuts each line into columns: `$1` the first, `$2` the second, `$0` the whole line. A program is written in single quotes: `condition { action }`. Without a condition, the action is for every line; without an action, the line is shown.',
   ],
   examples: [
     ['awk \'{ print $1 }\' journal.txt', 'la première colonne', 'the first column'],
     ['awk -F\',\' \'{ print $2, $1 }\' noms.csv', 'les colonnes 2 et 1, séparées par une virgule dans le fichier', 'columns 2 and 1, separated by a comma in the file'],
     ['awk \'$3 > 50\' notes.txt', 'les lignes dont la troisième colonne dépasse 50', 'the lines whose third column is above 50'],
+    ['awk \'NR > 1 { print $1 }\' notes.txt', 'la première colonne, sans la ligne des titres', 'the first column, without the line of titles'],
     ['awk \'{ s += $2 } END { print s }\' heures.txt', 'la somme de la deuxième colonne', 'the sum of the second column'],
     ['awk \'/erreur/ { n++ } END { print n }\' journal.txt', 'combien de lignes contiennent erreur', 'how many lines contain erreur'],
   ],

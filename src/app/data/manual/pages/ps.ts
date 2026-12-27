@@ -9,7 +9,7 @@ export default {
     '`ps` shows the programs running at the moment you type it. Alone, it keeps to your terminal. `ps aux` shows everything, with the share of processor and memory of each. The useful number is the PID: it is the one `kill` asks for.',
   ],
   examples: [
-    ['ps aux | grep firefox', 'cherche un programme', 'looks for a program'],
+    ['ps aux | grep firefox', 'cherche un programme ; sur une vraie machine, la ligne de `grep` peut y être aussi', 'looks for a program; on a real machine, the line of `grep` can be there too'],
     ['ps -p 812', 'un seul processus, par son numéro', 'a single process, by its number'],
     ['ps -eo pid,comm', 'seulement les numéros et les noms', 'only the numbers and the names'],
   ],
@@ -81,7 +81,7 @@ export default {
     {
       title: ['LIRE LES COLONNES', 'READING THE COLUMNS'],
       text: [
-        ['`PID` : numéro. `%CPU`, `%MEM` : part du processeur et de la mémoire. `RSS` : mémoire occupée, en Ko. `TTY` : terminal, ou `?` s\'il n\'y en a pas (`??` sur macOS). `TIME` : temps de calcul, pas durée de vie.', '`PID`: number. `%CPU`, `%MEM`: share of the processor and of the memory. `RSS`: memory used, in KB. `TTY`: terminal, or `?` if there is none (`??` on macOS). `TIME`: computing time, not how long it has lived.'],
+        ['`PID` : numéro. `%CPU` : part du processeur, en moyenne depuis le départ du programme. `%MEM` : part de la mémoire. `RSS` : mémoire occupée, en Ko. `TTY` : terminal, ou `?` s\'il n\'y en a pas (`??` sur macOS). `TIME` : temps de calcul, pas durée de vie.', '`PID`: number. `%CPU`: share of the processor, on average since the program started. `%MEM`: share of the memory. `RSS`: memory used, in KB. `TTY`: terminal, or `?` if there is none (`??` on macOS). `TIME`: computing time, not how long it has lived.'],
         ['`STAT` : `R` travaille, `S` attend, `D` attend le disque, `T` en pause, `Z` terminé mais pas encore effacé.', '`STAT`: `R` working, `S` waiting, `D` waiting for the disk, `T` paused, `Z` finished but not cleared yet.'],
       ],
     },

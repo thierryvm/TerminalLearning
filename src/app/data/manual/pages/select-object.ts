@@ -7,8 +7,8 @@ export default {
   name: 'Select-Object',
   title: ['Garde certaines lignes ou certaines colonnes.', 'Keeps some lines or some columns.'],
   brief: [
-    'Deux usages. Choisir des lignes : `-First`, `-Last`, `-Skip`. Choisir des colonnes : leurs noms, séparés par une virgule. Pour garder les lignes qui remplissent une condition, c\'est `Where-Object`. Une colonne calculée s\'écrit `@{ Name = \'Ko\'; Expression = { $_.Length / 1KB } }`.',
-    'Two uses. Choosing lines: `-First`, `-Last`, `-Skip`. Choosing columns: their names, separated by a comma. To keep the lines that meet a condition, use `Where-Object`. A calculated column is written `@{ Name = \'KB\'; Expression = { $_.Length / 1KB } }`.',
+    'Deux usages. Choisir des lignes : `-First`, `-Last`, `-Skip`. Choisir des colonnes : leurs noms, séparés par une virgule. Pour garder les lignes qui remplissent une condition, c\'est `Where-Object`.',
+    'Two uses. Choosing lines: `-First`, `-Last`, `-Skip`. Choosing columns: their names, separated by a comma. To keep the lines that meet a condition, use `Where-Object`.',
   ],
   examples: [
     ['Get-ChildItem | Select-Object Name, Length', 'Deux colonnes seulement : le nom et la taille.', 'Two columns only: the name and the size.'],
@@ -17,7 +17,7 @@ export default {
   ],
   facts: CMDLET_FACTS['Select-Object'],
   parameters: {
-    Property: ['Les colonnes à garder, dans l\'ordre voulu. `*` : toutes.', 'The columns to keep, in the order you want. `*`: all of them.'],
+    Property: ['Les colonnes à garder, dans l\'ordre voulu. `*` : toutes. Une colonne calculée : `@{ Name = \'Ko\'; Expression = { $_.Length / 1KB } }`.', 'The columns to keep, in the order you want. `*`: all of them. A calculated column: `@{ Name = \'KB\'; Expression = { $_.Length / 1KB } }`.'],
     First: ['Garde ce nombre de lignes au début.', 'Keeps this number of lines from the start.'],
     Last: ['Garde ce nombre de lignes à la fin.', 'Keeps this number of lines from the end.'],
     Skip: ['Saute ce nombre de lignes avant de commencer ; avec `-Last`, à partir de la fin.', 'Skips this number of lines before starting; with `-Last`, from the end.'],

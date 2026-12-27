@@ -7,8 +7,8 @@ export default {
   name: 'Get-Unique',
   title: ['Enlève les lignes répétées qui se suivent.', 'Removes repeated lines that follow each other.'],
   brief: [
-    'Seules deux lignes identiques côte à côte sont réduites à une : triez d\'abord avec `Sort-Object`. Majuscules et minuscules sont distinguées. Deux autres chemins : `Sort-Object -Unique` trie et enlève les doublons, `Select-Object -Unique` les enlève sans trier.',
-    'Only two identical lines side by side are reduced to one: sort first with `Sort-Object`. Capitals and small letters are told apart. Two other ways: `Sort-Object -Unique` sorts and removes duplicates, `Select-Object -Unique` removes them without sorting.',
+    'Seules des lignes identiques l\'une sous l\'autre sont réduites à une : triez d\'abord avec `Sort-Object`. Majuscules et minuscules sont distinguées. Deux autres chemins : `Sort-Object -Unique` trie et enlève les doublons, `Select-Object -Unique` les enlève sans trier.',
+    'Only identical lines one below the other are reduced to one: sort first with `Sort-Object`. Capitals and small letters are told apart. Two other ways: `Sort-Object -Unique` sorts and removes duplicates, `Select-Object -Unique` removes them without sorting.',
   ],
   examples: [
     ['Get-Content mots.txt | Sort-Object | Get-Unique', 'Chaque mot une seule fois.', 'Each word only once.'],

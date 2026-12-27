@@ -6,8 +6,8 @@ export default {
   name: 'Get-Process',
   title: ['Montre les programmes en cours.', 'Shows the programs that are running.'],
   brief: [
-    'Chaque ligne est un processus. `Id` est son numéro, celui que demande `Stop-Process` ; `CPU(s)` est le temps de calcul utilisé, en secondes ; `WS` est la mémoire occupée. Le nom s\'écrit sans `.exe`.',
-    'Each line is a process. `Id` is its number, the one `Stop-Process` asks for; `CPU(s)` is the computing time used, in seconds; `WS` is the memory taken. The name is written without `.exe`.',
+    'Chaque ligne est un processus. `Id` est son numéro, celui que demande `Stop-Process` ; `CPU(s)` est le temps de calcul utilisé, en secondes, et la colonne s\'appelle `CPU` quand on la demande ; `WS` est la mémoire occupée. Le nom s\'écrit sans `.exe`.',
+    'Each line is a process. `Id` is its number, the one `Stop-Process` asks for; `CPU(s)` is the computing time used, in seconds, and the column is called `CPU` when you ask for it; `WS` is the memory taken. The name is written without `.exe`.',
   ],
   examples: [
     ['Get-Process notepad', 'Seulement le Bloc-notes, s\'il est ouvert.', 'Only Notepad, if it is open.'],

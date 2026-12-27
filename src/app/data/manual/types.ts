@@ -2,7 +2,7 @@
  * The manuals of the terminal: `man ls`, `ls --help`, `Get-Help Get-ChildItem`,
  * Ctrl+G in nano, `:help` in vim. The texts are ours, in both languages: the
  * official ones are under the GPL, the GFDL or another licence than this
- * repository's. What they cover is not ours to choose: manualCoverage.test.ts
+ * repository's. What they cover is not ours to choose: manualOptions.test.ts
  * compares every page with the options of the real programs.
  */
 

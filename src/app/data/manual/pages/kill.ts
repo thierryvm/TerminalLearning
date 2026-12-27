@@ -6,7 +6,7 @@ export default {
   title: ['envoie un signal à un processus, le plus souvent pour l\'arrêter', 'sends a signal to a process, most often to stop it'],
   brief: [
     '`kill` demande à un programme de s\'arrêter, grâce à son numéro (PID), que `ps` affiche. Sans option, le programme peut encore enregistrer son travail avant de se fermer. `-9` le coupe net : à garder pour celui qui ne répond plus.',
-    '`kill` asks a program to stop, thanks to its number (PID), which `ps` shows. Without an option, the program can still save its work before it closes. `-9` cuts it off: keep it for one that no longer answers.',
+    '`kill` asks a program to stop. You name it by its number (PID), which `ps` shows. Without an option, the program can still save its work before it closes. `-9` cuts it off: keep it for one that no longer answers.',
   ],
   examples: [
     ['kill 812', 'demande au processus 812 de s\'arrêter', 'asks process 812 to stop'],
@@ -17,8 +17,9 @@ export default {
   options: [
     ['-s sigspec', '-s signal_name', 'Le signal, par son nom : `-s TERM`.', 'The signal, by its name: `-s TERM`.'],
     ['-n signum', '', 'Le signal, par son numéro : `-n 15`.', 'The signal, by its number: `-n 15`.'],
-    ['-l [sigspec]', '-l [exit_status]', 'Liste les signaux. Avec un numéro, donne son nom.', 'Lists the signals. With a number, gives its name.'],
+    ['-l [sigspec]', '-l [exit_status]', 'Liste les signaux. Avec un numéro, donne le nom du signal.', 'Lists the signals. With a number, gives the name of the signal.'],
     ['-L [sigspec]', '', 'Comme `-l`.', 'Like `-l`.'],
+    ['-sigspec', '', 'Le signal collé au tiret, par son numéro ou par son nom : `-9`, `-KILL`.', 'The signal stuck to the dash, by its number or by its name: `-9`, `-KILL`.'],
     ['', '-signal_name', 'Le signal collé au tiret : `-TERM`.', 'The signal stuck to the dash: `-TERM`.'],
     ['', '-signal_number', 'Le numéro collé au tiret : `-9`.', 'The number stuck to the dash: `-9`.'],
   ],
@@ -44,5 +45,5 @@ export default {
     linux: { version: 'GNU bash 5.2', url: 'https://www.gnu.org/software/bash/manual/html_node/Job-Control-Builtins.html' },
     macos: { version: 'shell_cmds-329', url: 'https://github.com/apple-oss-distributions/shell_cmds/blob/shell_cmds-329/kill/kill.1' },
   },
-  plays: { linux: '-s -n -l -L', macos: '-s -l' },
+  plays: { linux: '-s -n -l -L -sigspec', macos: '-s -l -signal_name -signal_number' },
 } satisfies UnixManual;

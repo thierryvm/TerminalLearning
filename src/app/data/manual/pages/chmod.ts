@@ -5,8 +5,8 @@ export default {
   name: 'chmod',
   title: ['change les droits d\'un fichier', 'changes the permissions of a file'],
   brief: [
-    '`chmod` (change mode) dit qui peut lire (`r`), écrire (`w`) et exécuter (`x`) un fichier. On désigne qui : `u` le propriétaire, `g` le groupe, `o` les autres, `a` tous ; puis `+` ajoute, `-` retire, `=` fixe. Les chiffres font tout d\'un coup : `r` vaut 4, `w` 2, `x` 1, un chiffre pour chacun des trois.',
-    '`chmod` (change mode) says who can read (`r`), write (`w`) and execute (`x`) a file. You name who: `u` the owner, `g` the group, `o` the others, `a` everyone; then `+` adds, `-` removes, `=` sets. Digits do it all at once: `r` is 4, `w` 2, `x` 1, one digit for each of the three.',
+    '`chmod` (change mode) dit qui peut lire (`r`), écrire (`w`) et exécuter (`x`) un fichier. On désigne qui : `u` le propriétaire, `g` le groupe, `o` les autres, `a` tous ; puis `+` ajoute, `-` retire, `=` fixe. Les chiffres font tout d\'un coup : un pour le propriétaire, un pour le groupe, un pour les autres. Chacun est une somme : 4 pour lire, 2 pour écrire, 1 pour exécuter. `640` : lire et écrire (4+2), lire (4), rien (0).',
+    '`chmod` (change mode) says who can read (`r`), write (`w`) and execute (`x`) a file. You name who: `u` the owner, `g` the group, `o` the others, `a` everyone; then `+` adds, `-` removes, `=` sets. Digits do it all at once: one for the owner, one for the group, one for the others. Each is a sum: 4 to read, 2 to write, 1 to execute. `640`: read and write (4+2), read (4), nothing (0).',
   ],
   examples: [
     ['chmod u+x lancer.sh', 'le propriétaire peut lancer le script', 'the owner can run the script'],

@@ -5,8 +5,8 @@ export default {
   name: 'uniq',
   title: ['réunit les lignes répétées qui se suivent', 'joins repeated lines that follow each other'],
   brief: [
-    '`uniq` compare chaque ligne à celle d\'avant et n\'écrit pas deux fois la même. Deux lignes égales mais éloignées ne sont pas vues : il faut d\'abord trier. `-c` compte les répétitions, `-d` ne montre que les lignes répétées, `-u` que les autres.',
-    '`uniq` compares each line with the one before and does not write the same one twice. Two equal lines that are far apart are not noticed: sort first. `-c` counts the repeats, `-d` only shows repeated lines, `-u` only the others.',
+    '`uniq` compare chaque ligne à celle d\'avant et n\'affiche pas deux fois la même. Deux lignes égales mais éloignées ne sont pas vues : il faut d\'abord trier. `-c` compte les répétitions, `-d` ne montre que les lignes répétées, `-u` que les autres.',
+    '`uniq` compares each line with the one before and does not show the same one twice. Two equal lines that are far apart are not noticed: sort first. `-c` counts the repeats, `-d` only shows repeated lines, `-u` only the others.',
   ],
   examples: [
     ['sort prenoms.txt | uniq', 'chaque prénom une seule fois', 'each first name only once'],
@@ -15,7 +15,7 @@ export default {
   ],
   usage: { linux: ['uniq [OPTION]... [INPUT [OUTPUT]]'], macos: ['uniq [-cdiu] [-D[septype]] [-f fields] [-s chars] [input [output]]'] },
   options: [
-    ['-c, --count', '-c, --count', 'Écrit devant chaque ligne le nombre de fois qu\'elle se suit.', 'Writes in front of each line how many times it follows itself.'],
+    ['-c, --count', '-c, --count', 'Met devant chaque ligne le nombre de fois qu\'elle se répète à la suite.', 'Puts in front of each line how many times it repeats in a row.'],
     ['-d, --repeated', '-d, --repeated', 'N\'écrit que les lignes répétées, une fois chacune.', 'Only writes repeated lines, once each.'],
     ['-D', '-D', 'Écrit toutes les lignes répétées, chaque copie comprise.', 'Writes every repeated line, each copy included.'],
     ['--all-repeated[=METHOD]', '--all-repeated[=septype]', 'Comme `-D`, en séparant les groupes par une ligne vide : `none` (non), `prepend` (avant) ou `separate` (entre).', 'Like `-D`, with an empty line to separate the groups: `none` (no), `prepend` (before) or `separate` (between).'],
