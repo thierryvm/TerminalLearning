@@ -199,7 +199,7 @@ export const SECURITE_OFFENSIVE_2_EN: ModuleBody['lessons'] = {
     exercise: {
       instruction: 'Your three findings of the module are in `notes.txt`, with a password that must not leave it. Turn them into a clean report, record the retest, take its fingerprint, then erase your notes.',
       hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
-      successMessage: 'Well done, the module is finished! From mandate to report, you carried out a complete test: search, prove without breaking, fix, check, explain. That is exactly the job. The rest happens on legal training machines: Root-Me, TryHackMe or OverTheWire.',
+      successMessage: 'Well done! A report that says everything and leaks nothing. You now know every stage of a test: search, prove without breaking, fix, check, explain. One mission is left to play it all in one go, with no command given.',
       steps: [
         {
           instruction: 'Read your notes again, `notes.txt`. Which line must never reach the client?',

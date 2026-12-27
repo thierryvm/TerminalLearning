@@ -47,7 +47,7 @@ describe('buildPlatformContext — shape', () => {
     expect(moduleLines).toHaveLength(curriculum.length);
     for (let i = 0; i < curriculum.length; i++) {
       expect(moduleLines[i]).toContain(curriculum[i].title);
-      expect(moduleLines[i]).toMatch(/Level \d, \d+ lessons?/);
+      expect(moduleLines[i]).toMatch(/\(\d, \d+\): /);
     }
   });
 });
@@ -176,7 +176,7 @@ describe('buildPlatformContext — lessons and simulator facts', () => {
   });
 
   it('stays small: it travels with every question, on the key of the learner', () => {
-    // 134 lesson titles take 5,000 of them: a new lesson costs about ten tokens a question.
+    // 138 lesson titles take 5,000 of them: a new lesson costs about ten tokens a question.
     expect(buildPlatformContext('fr').length).toBeLessThan(9500);
     expect(buildPlatformContext('en').length).toBeLessThan(9500);
   });

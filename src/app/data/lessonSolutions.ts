@@ -393,6 +393,11 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
     macos: ['cat notes.txt', 'grep -v Soleil2026 notes.txt > rapport.md', 'echo "Retest: 3/3" >> rapport.md', 'shasum -a 256 rapport.md', 'rm notes.txt'],
     windows: ['Get-Content notes.txt', 'Get-Content notes.txt | Where-Object { $_ -notmatch "Soleil2026" } > rapport.md', 'echo "Retest: 3/3" >> rapport.md', 'Get-FileHash rapport.md', 'Remove-Item notes.txt'],
   },
+  'securite-offensive/mission-atelier-soir': {
+    linux: ['echo "Permis : partage. Interdit : salaires" >> ~/carnet.md', 'echo "photos.sh : tout le monde peut le modifier, le serveur le lance" >> ~/carnet.md', 'sha256sum /srv/partage/scripts/photos.sh >> ~/carnet.md', 'echo "Script : photos.sh" > ~/alerte.md && echo "Danger : un inconnu peut lui faire faire ce qu\'il veut" >> ~/alerte.md && echo "Correction : seul root doit pouvoir le modifier" >> ~/alerte.md'],
+    macos: ['echo "Permis : partage. Interdit : salaires" >> ~/carnet.md', 'echo "photos.sh : tout le monde peut le modifier, le serveur le lance" >> ~/carnet.md', 'shasum -a 256 /Volumes/partage/scripts/photos.sh >> ~/carnet.md', 'echo "Script : photos.sh" > ~/alerte.md && echo "Danger : un inconnu peut lui faire faire ce qu\'il veut" >> ~/alerte.md && echo "Correction : seul root doit pouvoir le modifier" >> ~/alerte.md'],
+    windows: ['echo "Permis : partage. Interdit : salaires" >> ~\\carnet.md', 'echo "photos.ps1 : tout le monde peut le modifier, le serveur le lance" >> ~\\carnet.md', 'Get-FileHash C:\\Partage\\scripts\\photos.ps1 >> ~\\carnet.md', 'echo "Script : photos.ps1" > ~\\alerte.md; echo "Danger : un inconnu peut lui faire faire ce qu\'il veut" >> ~\\alerte.md; echo "Correction : retirer au groupe Users le droit de le modifier" >> ~\\alerte.md'],
+  },
   // ── journaux ──
   'journaux/lire-un-journal': {
     linux: ['sudo journalctl -n 5', 'sudo journalctl -u ssh', 'sudo journalctl -p err'],
@@ -431,6 +436,11 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
     linux: ['echo "Adresse : 198.51.100.140" > incident.md', 'echo "Compte : claire" >> incident.md', 'echo "Heure : 03:47" >> incident.md', 'sha256sum journaux/ssh.log journaux/access.log > empreintes.txt'],
     macos: ['echo "Adresse : 198.51.100.140" > incident.md', 'echo "Compte : claire" >> incident.md', 'echo "Heure : 03:47" >> incident.md', 'shasum -a 256 journaux/ssh.log journaux/access.log > empreintes.txt'],
     windows: ['echo "Adresse : 198.51.100.140" > incident.md', 'echo "Compte : claire" >> incident.md', 'echo "Heure : 03:47" >> incident.md', 'Get-FileHash journaux/*.log > empreintes.txt'],
+  },
+  'journaux/mission-atelier-matin': {
+    linux: ['grep -vE "testeur|serveur" ~/acces.log > ~/a-expliquer.txt', 'mkdir -p ~/preuves && cp /srv/partage/scripts/photos.sh ~/preuves/ && sha256sum ~/preuves/photos.sh > ~/preuves/empreinte.txt', 'cp /srv/partage/sauvegardes/23h/photos.sh /srv/partage/scripts/photos.sh', 'sudo chmod 755 /srv/partage/scripts/photos.sh', 'echo "photos.sh a été modifié à 03:12 avec le compte stagiaire : il faut bloquer ce compte" > ~/incident.md'],
+    macos: ['grep -vE "testeur|serveur" ~/acces.log > ~/a-expliquer.txt', 'mkdir -p ~/preuves && cp /Volumes/partage/scripts/photos.sh ~/preuves/ && shasum -a 256 ~/preuves/photos.sh > ~/preuves/empreinte.txt', 'cp /Volumes/partage/sauvegardes/23h/photos.sh /Volumes/partage/scripts/photos.sh', 'sudo chmod 755 /Volumes/partage/scripts/photos.sh', 'echo "photos.sh a été modifié à 03:12 avec le compte stagiaire : il faut bloquer ce compte" > ~/incident.md'],
+    windows: ['Get-Content ~\\acces.log | Where-Object { $_ -notmatch "testeur|serveur" } > ~\\a-expliquer.txt', 'mkdir -Force ~\\preuves; Copy-Item C:\\Partage\\scripts\\photos.ps1 ~\\preuves; Get-FileHash ~\\preuves\\photos.ps1 > ~\\preuves\\empreinte.txt', 'Copy-Item C:\\Partage\\sauvegardes\\23h\\photos.ps1 C:\\Partage\\scripts', 'icacls C:\\Partage\\scripts\\photos.ps1 /remove:g Users', 'echo "photos.ps1 a été modifié à 03:12 avec le compte stagiaire : il faut bloquer ce compte" > ~\\incident.md'],
   },
   'securite-reseau/adresses-reseau': {
     linux: ['ip -br a', 'echo "Pour Claire : 192.168.1.20" > reseau.txt', 'echo "Passerelle : 192.168.1.1" >> reseau.txt'],

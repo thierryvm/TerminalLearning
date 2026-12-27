@@ -9,11 +9,11 @@ import type { DirectoryNode, OutputLine, TerminalState } from './types';
  * puts them in groups, `dscl` reads the directory they are kept in. Written
  * from Apple's manual pages; the exact wording was not captured on a Mac.
  */
-const BASE = (me: string): LocalAccounts => ({
+const BASE = (me: string, admin: boolean): LocalAccounts => ({
   users: [{ name: me, about: '', full: me, enabled: true, id: 501 }],
-  groups: [{ name: 'admin', about: 'Administrators', members: ['root', me], id: 80 }, { name: 'staff', about: 'Staff', members: ['root'], id: 20 }],
+  groups: [{ name: 'admin', about: 'Administrators', members: admin ? ['root', me] : ['root'], id: 80 }, { name: 'staff', about: 'Staff', members: ['root'], id: 20 }],
 });
-export const macAccounts = (state: TerminalState): LocalAccounts => state.localAccounts ?? BASE(state.user);
+export const macAccounts = (state: TerminalState): LocalAccounts => state.localAccounts ?? BASE(state.user, !state.standardAccount);
 const SYSTEM = ['_www', 'daemon', 'nobody', 'root'];
 
 type Result = TextToolResult & { state: TerminalState };

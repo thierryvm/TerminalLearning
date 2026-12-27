@@ -1014,6 +1014,12 @@ We started by reading the people who answer those calls, in Belgium, in France a
 
 Thierry wanted to know whether the Instagram videos were any use. The honest answer was: a few visits, and no way to link a sign-up to a video. We could have tracked people. We chose a plain number per week instead, which does not say who, and which is shown as an estimate.
 
+### The same night, twice (27 December 2026)
+
+“The 2 paths in the 2 directions, that would be really great.” The idea fitted in one sentence, and it started with a critique. The first scenario had the learner leave a witness file on the client's server, to prove the flaw. A real tester does not do that. It also announced another visitor as a big surprise, when a lesson already did.
+
+We kept what matters: a single night, told twice. In the evening, the learner writes a fingerprint in a notebook without quite seeing what it will be for. In the morning, it is the one that says which backup is the right one.
+
 ---
 
 ## Open epilogue

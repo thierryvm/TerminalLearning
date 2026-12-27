@@ -5,6 +5,21 @@
 
 ---
 
+## 🌓 27 décembre 2026 — La même affaire, des deux côtés
+
+*Sécurité offensive, Journaux et détection · deux missions · 138 leçons · français et anglais*
+
+**Le défi :** d'un côté on apprenait à attaquer, de l'autre à défendre. Jamais la même histoire vue des deux côtés.
+
+**La décision :** une petite entreprise fictive, l'Atelier Verdier, et une seule nuit. Le soir, l'élève teste son serveur avec un mandat : il trouve un script que tout le monde peut modifier, note son empreinte, prévient la gérante, et ne touche à rien. Le lendemain, il est de l'autre côté : le journal montre les passages du testeur, et ceux de quelqu'un d'autre. Il trie, garde la preuve, choisit la bonne sauvegarde grâce à l'empreinte de la veille, ferme la porte et explique. Chaque mission se joue aussi seule.
+
+**L'impact :** les parcours Cybersécurité et Hacking éthique se répondent enfin.
+
+- Le terminal est plus fidèle : copier sur un fichier qui existe garde son propriétaire et ses droits, et `icacls` avec un joker affiche les vrais chemins. Le testeur a un compte ordinaire : `sudo` lui répond non, et Windows aussi.
+- Quand le terminal se remplissait, la page s'allongeait d'un grand vide sous la leçon, sur toutes les leçons. Elle garde maintenant sa taille.
+
+**La limite :** une vraie intrusion ne se règle pas en cinq étapes. Si le script modifié avait tourné, il aurait fallu réinstaller la machine, et la leçon le dit.
+
 ## 🔐 27 décembre 2026 — La clé du tuteur se tape sans la machine
 
 *La machine et le tuteur IA · français et anglais*

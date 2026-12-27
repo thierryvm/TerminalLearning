@@ -132,6 +132,8 @@ export interface TerminalState {
   commandHistory: string[];
   /** sudo already asked for the password in this session (its credential cache). */
   sudoAuthenticated?: boolean;
+  /** An ordinary account: `sudo` refuses it, and Windows keeps it out of what belongs to the administrators. */
+  standardAccount?: boolean;
   user: string;
   /** The name the learner's session shows instead of `user` (`commands/account.ts`); absent for a guest. */
   account?: string;
@@ -154,7 +156,7 @@ export interface TerminalState {
   /** The last Python program that ran, for the checks of a lesson: its text, what it printed, the last line of its error. */
   python?: { shown: string; code: string; status: number; out: string; error: string };
   git?: GitState;
-  /** `crontab -r` was run: `crontab -l` has nothing left to list. */
+  /** `crontab -r` was run: `crontab -l` has nothing left to list, nor has `Get-ScheduledTask`. */
   crontabRemoved?: boolean;
   /** The repositories of other folders (see gitRepos.ts). */
   otherRepos?: GitState[];

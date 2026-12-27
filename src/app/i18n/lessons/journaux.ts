@@ -1,5 +1,6 @@
 /** Module « Journaux et détection » in English. Guarded by src/test/i18n/lessons.test.ts. */
 import { JOURNAUX_2_EN } from './journaux-2';
+import { JOURNAUX_3_EN } from './journaux-3';
 import type { ModuleBody } from './types';
 
 export const JOURNAUX_EN: ModuleBody = {
@@ -155,5 +156,6 @@ export const JOURNAUX_EN: ModuleBody = {
       },
     },
     ...JOURNAUX_2_EN,
+    ...JOURNAUX_3_EN,
   },
 };

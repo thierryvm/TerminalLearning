@@ -185,6 +185,8 @@ export function runIcacls(state: TerminalState, args: string[], deps: IcaclsDeps
       status: 0,
     };
   }
+  // The rights of a file belong to its owner and to the administrators.
+  if (state.standardAccount && node.owner !== state.user) return { lines: [{ text: `${target}: Access is denied.`, type: 'error' }, summary(0, 1)], status: 5 };
   const after = entriesAfter(state, node, args.slice(1));
   if (!after) {
     return { lines: [{ text: 'Ici, icacls donne un droit (/grant "groupe:(OI)(CI)M"), le refuse (/deny), retire un compte (/remove groupe) ou coupe l\'héritage (/inheritance:r).', type: 'info' }], status: 0 };
