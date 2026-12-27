@@ -65,6 +65,7 @@ const without = (state: TerminalState, pids: number[]): TerminalState =>
 const SIGNAL_NUMBERS: Record<string, number> = {
   hup: 1, int: 2, quit: 3, ill: 4, trap: 5, abrt: 6, bus: 7, fpe: 8, kill: 9, usr1: 10, segv: 11, usr2: 12,
   pipe: 13, alrm: 14, term: 15, chld: 17, cont: 18, stop: 19, tstp: 20, ttin: 21, ttou: 22, urg: 23, winch: 28,
+  stkflt: 16, xcpu: 24, xfsz: 25, vtalrm: 26, prof: 27, io: 29, pwr: 30, sys: 31,
 };
 const HARMLESS = new Set([0, 17, 18, 19, 20, 21, 22, 23, 28]);
 
@@ -111,22 +112,29 @@ function parseSignal(args: string[]): ParsedSignal {
 }
 
 /** `kill [-signal] pid…` */
+/** `kill -l` of bash: the 31 signals of Linux, then those a program can use as it likes, five to a line. */
+function signalList(): string[] {
+  const names = Object.entries(SIGNAL_NUMBERS).map(([name, n]): [number, string] => [n, name.toUpperCase()]);
+  for (let n = 34; n <= 64; n++) names.push([n, n === 34 ? 'RTMIN' : n === 64 ? 'RTMAX' : n < 50 ? `RTMIN+${n - 34}` : `RTMAX-${64 - n}`]);
+  const cells = names.sort(([a], [b]) => a - b).map(([n, name]) => `${String(n).padStart(2)}) SIG${name}`);
+  return Array.from({ length: Math.ceil(cells.length / 5) }, (_, i) => cells.slice(i * 5, i * 5 + 5).join('\t'));
+}
+
 export function cmdKill(args: string[], state: TerminalState, asRoot: boolean): Signalled {
   const same = (text: string, type: OutputLine['type'] = 'error'): Signalled => ({ lines: [{ text, type }], newState: state });
   if (args[0] === '-l' || args[0] === '-L') {
     // `kill -l 9` → KILL, `kill -l TERM` → 15, as bash answers.
     const asked = args[1];
     if (asked !== undefined) {
-      const n = signalNumber(asked);
-      if (n === undefined || n === 0) return same(`bash: kill: ${asked}: invalid signal specification`);
+      const typed = signalNumber(asked) ?? 0;
+      // 137 is what a shell answers for a program killed by the signal 9.
+      const n = /^\d+$/.test(asked) && Number(asked) > 128 && Number(asked) <= 192 ? Number(asked) - 128 : typed;
+      if (n === 0) return same(`bash: kill: ${asked}: invalid signal specification`);
       const name = Object.entries(SIGNAL_NUMBERS).find(([, value]) => value === n)?.[0].toUpperCase();
       return same(/^\d+$/.test(asked) ? name ?? String(n) : String(n), 'output');
     }
     return {
-      lines: [
-        { text: ' 1) SIGHUP\t 2) SIGINT\t 3) SIGQUIT\t 9) SIGKILL\t15) SIGTERM\t18) SIGCONT\t19) SIGSTOP', type: 'output' },
-        { text: '(simulation : les signaux les plus courants ; un vrai système en liste 64)', type: 'info' },
-      ],
+      lines: signalList().map((text): OutputLine => ({ text, type: 'output' })),
       newState: state,
     };
   }
@@ -265,6 +273,13 @@ export function psFull(state: TerminalState, command: string): string[] {
   ];
 }
 
+/** `ps ax` on Linux: the columns of BSD, taken from those of `ps aux`. */
+export function psBsd(state: TerminalState, command: string, all: boolean, detached: boolean): string[] {
+  const line = (pid: string, tty: string, stat: string, time: string, cmd: string) => `${pid.padStart(5)} ${tty.padEnd(8)} ${stat.padEnd(4)} ${time.padStart(6)} ${cmd}`;
+  const rows = psRows(state, true, command).slice(1).map((l) => /^(\S+)\s+(\d+)(?:\s+\S+){4}\s+(\S+)\s+(\S+)\s+\S+\s+(\S+) (.*)$/.exec(l)).filter((m) => m !== null);
+  return ['  PID TTY      STAT   TIME COMMAND', ...rows.filter((m) => (all || m[1] === state.user) && (detached || m[3] !== '?')).map((m) => line(m[2], m[3], m[4], m[5], m[6]))];
+}
+
 /** Rows of `top` for the processes whose consumption is set, the busiest first. */
 export const loadedTopRows = (state: TerminalState): string[] =>
   processesOf(state)
@@ -287,19 +302,19 @@ function sortRows(rows: string[], command: string): string[] {
 /** Rows of `ps` (the listing command itself is the last row, as in a real shell). */
 export function psRows(state: TerminalState, long: boolean, command: string, sort = command): string[] {
   const procs = processesOf(state);
-  if (long) {
-    const row = (user: string, pid: number, rest: string) => `${user.padEnd(8)} ${String(pid).padStart(5)} ${rest}`;
-    const rows = [
-      ...procs.map((p) => row(p.account ?? (p.owner === 'root' ? 'root' : state.user), p.pid, p.load ? loadedAux(state, p, p.load) : PS_DETAILS[p.pid]?.aux ?? (p.account ? ` 0.0  1.2  68420 24576 ?        Ssl  08:12   0:04 ${p.name}` : ` 0.0  0.1  15000  2048 pts/0    S    10:03   0:00 ${p.name}`))),
-      row(state.user, 5678, ` 0.0  0.1   8000  1024 pts/0    R+   10:05   0:00 ${command}`),
-    ];
-    return ['USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND', ...sortRows(rows, sort)];
-  }
+  const wide = (user: string, pid: number, rest: string) => `${user.padEnd(8)} ${String(pid).padStart(5)} ${rest}`;
+  const rows = sortRows([
+    ...procs.map((p) => wide(p.account ?? (p.owner === 'root' ? 'root' : state.user), p.pid, p.load ? loadedAux(state, p, p.load) : PS_DETAILS[p.pid]?.aux ?? (p.account ? ` 0.0  1.2  68420 24576 ?        Ssl  08:12   0:04 ${p.name}` : ` 0.0  0.1  15000  2048 pts/0    S    10:03   0:00 ${p.name}`))),
+    wide(state.user, 5678, ` 0.0  0.1   8000  1024 pts/0    R+   10:05   0:00 ${command}`),
+  ], sort);
+  if (long) return ['USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND', ...rows];
   const row = (pid: number, tty: string, time: string, cmd: string) => `${String(pid).padStart(5)} ${tty.padEnd(8)} ${time} ${cmd}`;
   return [
     '  PID TTY          TIME CMD',
-    ...procs.map((p) => row(p.pid, p.owner === 'root' ? '?' : 'pts/0', PS_DETAILS[p.pid]?.time ?? '00:00:00', p.name)),
-    row(5678, 'pts/0', '00:00:00', 'ps'),
+    ...rows.map((line) => {
+      const p = procs.find(({ pid }) => pid === Number(line.split(/\s+/)[1]));
+      return p ? row(p.pid, p.owner === 'root' ? '?' : 'pts/0', PS_DETAILS[p.pid]?.time ?? '00:00:00', p.name) : row(5678, 'pts/0', '00:00:00', 'ps');
+    }),
   ];
 }
 

@@ -65,7 +65,7 @@ export const PROCESSUS_EN: ModuleBody = {
         },
         {
           content:
-            '$ ps\n  PID TTY          TIME CMD\n    1 ?        00:00:01 init\n 1234 pts/0    00:00:00 bash\n 2048 pts/0    00:00:02 node\n 3107 pts/0    00:00:00 python3\n 5678 pts/0    00:00:00 ps\n\n$ kill 2048\n# No message: the signal is sent\n\n$ ps\n  PID TTY          TIME CMD\n    1 ?        00:00:01 init\n 1234 pts/0    00:00:00 bash\n 3107 pts/0    00:00:00 python3\n 5678 pts/0    00:00:00 ps',
+            '$ ps\n  PID TTY          TIME CMD\n 1234 pts/0    00:00:00 bash\n 2048 pts/0    00:00:02 node\n 3107 pts/0    00:00:00 python3\n 5678 pts/0    00:00:00 ps\n\n$ kill 2048\n# No message: the signal is sent\n\n$ ps\n  PID TTY          TIME CMD\n 1234 pts/0    00:00:00 bash\n 3107 pts/0    00:00:00 python3\n 5678 pts/0    00:00:00 ps',
           label: 'Stop a process (Linux/macOS)',
           contentByEnv: {
             windows:

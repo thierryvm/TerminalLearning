@@ -46,12 +46,15 @@ export function openManual(name: string, env: TerminalEnv, onScreen: boolean, la
 }
 
 /** bash answers `cd --help` itself, with the status of a wrong call; its echo prints the word. */
-const BASH_BUILTINS = new Set(['cd', 'pwd']);
-const ZSH_BUILTINS = new Set(['cd', 'pwd', 'echo']);
+const BASH_BUILTINS = new Set(['cd', 'pwd', 'kill']);
+const ZSH_BUILTINS = new Set(['cd', 'pwd', 'echo', 'kill']);
 /** Commands of a Mac that do have a help: they come from the same source as those of Linux. */
 const MAC_HELP = new Set(['vim', 'nano']);
 /** What the programs of a Mac end with after their syntax; 64 for the others. */
-const MAC_STATUS: Record<string, number> = { cat: 1, ls: 1, touch: 1, man: 1, grep: 2, uniq: 1, cut: 1, wc: 1, head: 1, tail: 1, tee: 1, find: 1, chmod: 1, sort: 0 };
+const MAC_STATUS: Record<string, number> = { cat: 1, ls: 1, touch: 1, man: 1, grep: 2, uniq: 1, cut: 1, wc: 1, head: 1, tail: 1, tee: 1, find: 1, chmod: 1, sort: 0, sed: 1, awk: 2, ps: 1 };
+
+/** GNU sed and mawk print their whole help when nothing is typed after their name; with this status. */
+const BARE: Record<string, number> = { sed: 1, awk: 0 };
 
 /** `ls --help`, wherever it is among the options: every option on Linux, the syntax on a Mac. */
 export function printHelp(cmd: string, args: string[], env: TerminalEnv, onScreen: boolean): ManualAnswer | null {
@@ -64,16 +67,19 @@ export function printHelp(cmd: string, args: string[], env: TerminalEnv, onScree
   const short = cmd === 'vim' || cmd === 'vi' || cmd === 'nano' || cmd === 'pico' ? options.includes('-h') : false;
   // `grep -e --help file` looks for that word.
   const asked = short || (cmd === 'find' && env === 'linux' && options.includes('-help')) || options.some((a, i) => a === '--help' && !(cmd === 'grep' && /^-[ef]$/.test(options[i - 1] ?? '')));
-  if (!asked || (env === 'macos' ? ZSH_BUILTINS.has(cmd) : cmd === 'echo')) return null;
+  const bare = env === 'linux' && !args.length ? BARE[cmd] : undefined;
+  if (bare === undefined && (!asked || (env === 'macos' ? ZSH_BUILTINS.has(cmd) : cmd === 'echo'))) return null;
   const id = manualId(cmd, env);
   const page = manualOf(id ?? '');
   if (!id || page?.kind !== 'unix') return null;
   const language = manualLanguage();
   if (env === 'macos' && !MAC_HELP.has(id)) {
+    // It takes `--help` for an option it does not know.
+    if (cmd === 'awk') return { lines: [...out(['awk: unknown option --help ignored', 'awk: no program given'], 'error'), ...out([HEADINGS[language].macHelp(cmd)], 'info')], status: 2 };
     const usage = page.usage.macos.map((line, i) => `${i ? '       ' : 'usage: '}${line}`);
     return { lines: [...out(usage), ...out([HEADINGS[language].macHelp(cmd)], 'info')], status: MAC_STATUS[cmd] ?? 64 };
   }
-  return { lines: out(toLines(unixHelp(page, env, language), onScreen)), status: env === 'linux' && BASH_BUILTINS.has(cmd) ? 2 : 0 };
+  return { lines: out(toLines(unixHelp(page, env, language), onScreen)), status: bare ?? (env === 'linux' && BASH_BUILTINS.has(cmd) ? 2 : 0) };
 }
 
 const GET_HELP: PsCmdlet = {

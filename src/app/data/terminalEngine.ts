@@ -40,6 +40,7 @@ import { psNumber, runDf, runDu, type DiskDeps } from './commands/diskUsage';
 import { editorArguments, editorKind } from './commands/editorCommand';
 import { getHelp, manTarget, openManual, printHelp, type ManualAnswer } from './commands/manualCommand';
 import { unplayedOption } from './commands/unplayedOptions';
+import { psShort } from './commands/psOptions';
 import { manualId } from './manual/index';
 import type { ManualPage } from './manual/types';
 import { fileBytes, markedBytes } from './commands/fileBytes';
@@ -106,7 +107,7 @@ import { legible, readLook, wearing } from './commands/keptLook';
 import { parseLook, type TerminalLook } from './commands/lookShape';
 import { gitPromptInfo, isStarshipInit, loadOmz, omzLoaded, omzTheme, pluginList, poshColors, poshInstalled, poshTheme, runOmz, runPosh, runStarship, STARSHIP_CONFIG, STARSHIP_PROGRAM, starshipPreset, starshipRuns, startPosh, startStarship, type PromptToolDeps } from './commands/promptTools';
 import { activityOf } from './commands/activity';
-import { cmdKill, cmdKillall, cmdPkill, processesOf, processRunning, loadedTopRows, psFull, psRows, stopProcess } from './commands/processes';
+import { cmdKill, cmdKillall, cmdPkill, processesOf, processRunning, loadedTopRows, psBsd, psFull, psRows, stopProcess } from './commands/processes';
 import type { WindowsCmdDeps } from './commands/windows';
 
 // ─── Initial Filesystem ───────────────────────────────────────────────────────
@@ -2681,11 +2682,18 @@ function giveTo(node: FSNode, owner: string): FSNode {
   return node;
 }
 
+const MAC_NO_SIGNAL = 'kill: type kill -l for a list of signals';
+/** `kill -l` in the zsh of a Mac: the order is that of its numbers, which are not all those of Linux. */
+const MAC_SIGNALS = 'HUP INT QUIT ILL TRAP ABRT EMT FPE KILL BUS SEGV SYS PIPE ALRM TERM URG STOP TSTP CONT CHLD TTIN TTOU IO XCPU XFSZ VTALRM PROF WINCH INFO USR1 USR2';
+
 /** bash's messages for kill, in zsh 5.9's words. */
 function zshKillLine(l: OutputLine): OutputLine {
   const text = l.text
     .replace(/^bash: kill: \((\d+)\) - (.+)$/, (_, pid: string, why: string) => `kill: kill ${pid} failed: ${why.toLowerCase()}`)
     .replace(/^bash: kill: (.+): arguments must be process or job IDs$/, 'kill: illegal pid: $1')
+    .replace(/^kill: usage: kill .*$/, 'kill: not enough arguments')
+    .replace(/^bash: kill: (.+): invalid signal specification$/, (_, name: string) => `kill: unknown signal: SIG${name.replace(/^SIG/, '')}`)
+    .replace(/^bash: kill: (.+): option requires an argument$/, 'kill: $1: argument expected')
     .replace(/^bash: /, '');
   return { ...l, text };
 }
@@ -6122,14 +6130,21 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
       if (env === 'windows') return handleWindows('get-process', args, newState, env, winDeps) ?? { lines: [], newState };
       // `--sort` belongs to the ps of Linux (procps); macOS sorts with a pipe.
       if (env === 'macos' && args.some((a) => a.startsWith('--'))) return { lines: [{ text: 'ps: illegal option -- -', type: 'error' }], newState, status: 1 };
-      const picked = psOfAccount(args, newState) ?? psColumns(args, newState);
+      const asked = env === 'linux' ? psShort(args) : args;
+      const picked = psOfAccount(asked, newState) ?? psColumns(asked, newState);
       if (picked) return picked;
-      if (args.length === 1 && /^-(?:ef|fe)$/.test(args[0])) return { lines: outLines(psFull(newState, `ps ${args[0]}`)), newState };
+      // `--no-headers`: the same rows, without the titles.
+      const titled = (lines: string[]): CommandOutput => ({ lines: outLines(env === 'linux' && args.some((a) => /^--no-head(?:ers|ing)$/.test(a)) ? lines.slice(1) : lines), newState });
+      // `ps -f` alone keeps to this terminal, `ps -ef` shows them all.
+      if (args.length === 1 && /^-(?:[eA]f|f[eA]?)$/.test(args[0])) return titled(psFull(newState, `ps ${args[0]}`).filter((l) => args[0] !== '-f' || !/ \?{1,2} +\d/.test(l)));
+      if (env === 'linux' && args.length === 1 && /^(?:a|x|ax|xa)w*$/.test(args[0])) return titled(psBsd(newState, `ps ${args[0]}`, args[0].includes('a'), args[0].includes('x')));
       // `ps aux`, `ps -aux`; on macOS `-r` sorts by processor.
       const letters = args.filter((a) => /^-?[a-z]+$/.test(a)).join('');
       const long = ['a', 'u', 'x'].every((letter) => letters.includes(letter));
       const typed = ['ps', ...args].join(' ');
-      return { lines: psRows(newState, long, typed, env === 'macos' && letters.includes('r') ? '--sort=-%cpu' : typed).map((t) => ({ text: t, type: 'output' as const })), newState };
+      const rows = psRows(newState, long, typed, env === 'macos' && /[rm]/.test(letters) ? (letters.includes('m') ? '--sort=-%mem' : '--sort=-%cpu') : asked.join(' '));
+      // `ps` alone keeps to this terminal.
+      return titled(args.some((a) => !a.startsWith('--')) ? rows : rows.filter((l) => !/^ *\d+ \?/.test(l)));
     }
 
     case 'apt':
@@ -6167,8 +6182,12 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
       if (env === 'windows') {
         return handleWindows('stop-process', args, newState, env, winDeps) ?? { lines: [], newState };
       }
+      if (env === 'macos' && args[0] === '-l' && args.length === 1) return { lines: [{ text: MAC_SIGNALS, type: 'output' }], newState };
+      // zsh takes `--help` for the name of a signal.
+      if (env === 'macos' && args[0] === '--help') return { lines: ['kill: unknown signal: SIG-HELP', MAC_NO_SIGNAL].map((text) => ({ text, type: 'error' as const })), newState, status: 1 };
+      if (env === 'macos' && args[0] === '-L') return { lines: ['kill: unknown signal: SIGL', MAC_NO_SIGNAL].map((text) => ({ text, type: 'error' as const })), newState, status: 1 };
       const killed = cmdKill(args, newState, runningAsRoot);
-      return shellOf(env) === 'macos' ? { ...killed, lines: killed.lines.map(zshKillLine) } : killed;
+      return shellOf(env) === 'macos' ? { ...killed, lines: killed.lines.map(zshKillLine).flatMap((l) => (l.text.startsWith('kill: unknown signal') ? [l, { ...l, text: MAC_NO_SIGNAL }] : [l])) } : killed;
     }
 
     case 'clear':

@@ -682,7 +682,6 @@ const ENGINE: Entry[] = [
   ['{0}\'s password: (simulé)', '{0}\'s password: (simulated)'],
 
   // processes
-  ['(simulation : les signaux les plus courants ; un vrai système en liste 64)', '(simulation: the most common signals; a real system lists 64)'],
   ['(simulation : init, le premier processus du système, ignore ce signal)', '(simulation: init, the first process of the system, ignores this signal)'],
   [
     '(simulation : ce signal fermerait le terminal dans lequel vous tapez, il est ignoré ici)',

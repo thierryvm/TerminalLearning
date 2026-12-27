@@ -6,6 +6,8 @@
  */
 import type { OutputLine, TerminalEnv } from './types';
 import { psCmdlet } from './psAliases';
+import { SED_MAC_USAGE } from './sed';
+import { psOption } from './psOptions';
 
 interface Unplayed { letters?: string; long?: string; /** Letters whose value comes next: it is not an option. */ valued?: string }
 
@@ -33,6 +35,7 @@ const MACOS: Record<string, Unplayed> = {
   ls: { letters: 'eOPWy@%,D', valued: 'D' },
   mv: { letters: 'h' },
   rm: { letters: 'xPW' },
+  sed: { letters: 'aHlI', valued: 'efi' },
   sort: { long: 'batch-size radixsort mergesort qsort heapsort mmap' },
   tail: { letters: 'b', long: 'blocks', valued: 'cn' },
   tee: { letters: 'i' },
@@ -48,6 +51,7 @@ const NOT_ON_MAC: Record<string, { letters: string; words?: string; valued?: str
   chmod: { letters: 'c', usage: ['usage: chmod [-fhv] [-R [-H | -L | -P]] mode file ...'] },
   cut: { letters: 'z', valued: 'bcdf', usage: ['usage: cut -b list [-n] [file ...]', '       cut -c list [file ...]', '       cut -f list [-s] [-w | -d delim] [file ...]'] },
   head: { letters: 'qvz', words: 'bytes lines', valued: 'nc', usage: ['usage: head [-n lines | -c bytes] [file ...]'] },
+  sed: { letters: 'sz', valued: 'efiI', usage: SED_MAC_USAGE },
   tail: { letters: 'sz', words: 'blocks bytes lines quiet silent verbose', valued: 'bcn', usage: ['usage: tail [-F | -f | -r] [-q] [-b # | -c # | -n #] [file ...]'] },
   tee: { letters: 'p', usage: ['usage: tee [-ai] [file ...]'] },
   uniq: { letters: 'wz', words: 'all-repeated count repeated skip-fields ignore-case skip-chars unique', valued: 'fs', usage: ['usage: uniq [-cdiu] [-D[septype]] [-f fields] [-s chars] [input [output]]'] },
@@ -107,6 +111,7 @@ export function unplayedOption(cmd: string, args: readonly string[], env: Termin
     const option = (end < 0 ? args : args.slice(0, end)).find((a, i) => /^-./.test(a) && !editor.test(a) && args[i - 1] !== '-c');
     return option ? note(option, cmd) : null;
   }
+  if (cmd === 'ps') return psOption(args, env);
   if (cmd === 'find') return args[0] && FIND[env].test(args[0]) ? note(args[0], cmd) : null;
   const refused = env === 'macos' ? refusedOnMac(cmd, args) : null;
   if (refused) return refused;

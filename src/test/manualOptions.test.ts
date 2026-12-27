@@ -47,7 +47,7 @@ describe('the manuals cover the real options', () => {
   it.each(unix.filter((p) => !['vim', 'nano'].includes(p.name)).map((p) => [p.name, p] as const))('%s on macOS: every letter of its syntax', (_, page) => {
     const known = new Set(listed(page, 'macos').map(root));
     // `[-@ABCFG…]` and `[-m mode]`: a run of letters, or one letter and its value.
-    const letters = page.usage.macos.flatMap((line) => [...line.matchAll(/[[| ]-([\w@%,]+)(?=[\]| ]|$)/g)].flatMap((m) => [...m[1]]));
+    const letters = page.usage.macos.flatMap((line) => [...line.matchAll(/[[| ]-([\w@%,]+)(?=[\]| ]|$)/g)].filter((m) => !m[1].includes('_')).flatMap((m) => [...m[1]]));
     expect([...new Set(letters)].filter((l) => !known.has(`-${l}`))).toEqual([]);
   });
 });
@@ -92,6 +92,10 @@ const VALUE_OF: Record<string, Record<string, string>> = {
   uniq: { METHOD: 'separate', septype: 'separate' },
   cut: { LIST: '2', list: '2', DELIM: 'o', delim: 'o', STRING: '+' },
   wc: { WHEN: 'always' },
+  sed: { script: 's/foo/x/', SUFFIX: '.bak', extension: '.bak', N: '20', file: 'mots.txt' },
+  awk: { value: 'o', fs: 'o', value2: 'n=1' },
+  kill: { sigspec: 'TERM', signal_name: 'TERM', signum: '15', exit_status: '9' },
+  ps: { PID: '1', pid: '1', UID: 'root', uid: 'root', user: 'root', format: 'pid,comm', fmt: 'pid,comm', command: 'bash', spec: '-rss' },
   chmod: { ACE: 'x' },
   find: { PATTERN: '"*.txt"', pattern: '"*.txt"', LETTER: 'd', t: 'd', NAME: 'root', uname: 'root', gname: 'root', LEVELS: '1', FORMAT: '%p' },
 };
@@ -102,6 +106,9 @@ const LINES: Record<string, (option: string) => string> = {
   sort: (o) => `sort ${o} tri.txt`, uniq: (o) => `uniq ${o} suite.txt`, wc: (o) => `wc ${o} a.txt`, tee: (o) => `echo foo | tee ${o} z.md`, chmod: (o) => (/^--reference/.test(o) ? `chmod ${o} z.md` : `chmod ${o} 700 d`),
   cut: (o) => (/^(?:-[bcf]|--(?:bytes|characters|fields))/.test(o) ? `cut ${o} a.txt` : `cut ${/^(?:-d|--delimiter)/.test(o) ? '' : '-d o '}${o} -f 2 a.txt`),
   head: (o) => (/^-(?:n|c|-lines|-bytes)/.test(o) ? `head ${o} dix.txt` : `head ${o} a.txt${/^-(?:q|-quiet|-silent)/.test(o) ? ' z.md' : ''}`), tail: (o) => LINES.head(o).replace(/^head/, 'tail'),
+  sed: (o) => (/^(?:-i|-I|--in-place)/.test(o) ? `sed ${o} s/foo/x/ a.txt` : /^(?:-e|--expression|-f|--file)/.test(o) ? `sed ${o} a.txt` : `sed ${o} 's/foo+/x/p' a.txt`),
+  awk: (o) => (/^-(?:f|v)/.test(o) ? `awk ${o} '{ print n }' a.txt` : `awk ${o} '{ print $1 }' a.txt`),
+  kill: (o) => `kill ${o}${/^-(?:s|n|signal)/.test(o) ? ' 1234' : ''}`, ps: (o) => `ps ${o}`,
   find: (o) => (/^-(?:exec|ok)/.test(o) ? `find . ${o.replace(/ .*/, '')} echo vu {} \\;` : /^-(?:[HLPEXsxDO]|f |help|version|-)/.test(o) ? `find ${o} .` : /^-(?:a|and|o|or)$/.test(o) ? `find . -name a.txt ${o} -name z.md` : /^-not$/.test(o) ? 'find . -not -name z.md' : /^-i?regex /.test(o) ? `find . ${o.replace('*', '.*')}` : `find . ${o.replace('-newerXY', '-newermt')}`),
 };
 /** Marked, though this small folder shows no difference: tried by hand on another one, or the default. */
@@ -109,6 +116,7 @@ const QUIET: Record<string, string> = {
   ls: '-C -h --human-readable', cat: '-v --show-nonprinting', mkdir: '-p --parents', cp: '-a --archive -f --force -R -r --recursive', mv: '-f --force', rm: '-f --force -r -R --recursive -d --dir',
   grep: '-E --extended-regexp -F --fixed-strings -G --basic-regexp -w --word-regexp -s --no-messages -h --no-filename --exclude-dir -e --regexp -f --file --include --exclude', cd: '-L -P', pwd: '-L -P', echo: '-n -e -E', cut: '-d --delimiter -b --bytes -c --characters -f --fields -n --output-delimiter', chmod: '-f --silent --quiet', find: '-true -a -and -P -print -mindepth',
   sort: '-t --field-separator -b --ignore-leading-blanks -d --dictionary-order -f --ignore-case -s --stable -c --check', tail: '-F -f --follow -n --lines', head: '',
+  sed: '-s --separate -u --unbuffered',
 };
 
 /** The options of a page, with the value each one takes, written as on a command line. */

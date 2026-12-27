@@ -8,6 +8,9 @@ export interface SedResult extends TextToolResult {
   writes?: { path: string; content: string }[];
 }
 
+export const SED_MAC_USAGE = ['usage: sed script [-EHalnru] [-i extension] [file ...]',
+  '       sed [-EHalnu] [-i extension] [-e script] ... [-f script_file] ... [file ...]'];
+
 const SPEC: OptionSpec = {
   flags: 'nErsu',
   valued: 'e',
@@ -161,6 +164,7 @@ export function runSed(typed: string[], stdin: string | undefined, read: ReadTex
   const operands = [...parsed.operands];
   if (!scripts.length) {
     const first = operands.shift();
+    if (first === undefined && mac) return { lines: SED_MAC_USAGE.map(error), status: 1 };
     if (first === undefined) return { lines: [error('Usage: sed [OPTION]... {script-only-if-no-other-script} [input-file]...')], status: 1 };
     scripts.push(first);
   }
