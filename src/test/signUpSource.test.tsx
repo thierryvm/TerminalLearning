@@ -62,6 +62,12 @@ describe('sign-up by e-mail', () => {
     expect(sent).not.toHaveBeenCalled();
   });
 
+  it('counts an account confirmed at once, for which no e-mail leaves', async () => {
+    source.rememberReels();
+    source.countEmailSignUp({ ...newcomer, confirmation_sent_at: undefined });
+    await waitFor(() => expect(sent).toHaveBeenCalledOnce());
+  });
+
   it('breaks nothing when the count does not go through', async () => {
     sent.mockRejectedValue(new Error('offline'));
     source.rememberReels();
