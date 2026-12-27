@@ -29,9 +29,13 @@ export function RouteError() {
     Sentry.captureException(error);
   }, [error, reloading]);
 
-  // The file may come back in a few seconds: the page then reloads by itself.
+  // The file may come back in a few seconds: the page then reloads by
+  // itself, unless the visitor has left this screen.
   useEffect(() => {
-    if (stale && !reloading) void window.tlRepairPage?.();
+    if (!stale || reloading) return;
+    const left = new AbortController();
+    void window.tlRepairPage?.(left.signal);
+    return () => left.abort();
   }, [stale, reloading]);
 
   return (

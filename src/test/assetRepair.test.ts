@@ -13,6 +13,8 @@ let onLoad: () => void;
 let server: Record<string, number>;
 let kept: Record<string, number>;
 let downloads: string[];
+/** The page as the server gives it now. */
+let online: string;
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -22,8 +24,10 @@ beforeEach(() => {
   document.body.innerHTML = '<div id="root"><p>La leçon</p></div>';
   server = {};
   kept = { [VENDOR]: 404 };
+  online = document.head.innerHTML;
   downloads = [];
   vi.stubGlobal('fetch', vi.fn(async (url: string, options?: RequestInit) => {
+    if (options?.cache === 'no-store') return new Response(online);
     if (options?.cache === 'reload' || !(url in kept)) {
       downloads.push(url);
       kept[url] = server[url] ?? 200;
@@ -99,6 +103,25 @@ describe('the application did not start', () => {
     expect(reload).toHaveBeenCalledOnce();
   });
 
+  it('a file that keeps vanishing and coming back: three reloads, then no more', async () => {
+    for (let visit = 0; visit < 6; visit += 1) {
+      server[VENDOR] = kept[VENDOR] = 404;
+      onLoad();
+      await vi.advanceTimersByTimeAsync(0);
+      server[VENDOR] = 200;
+      await vi.advanceTimersByTimeAsync(3000);
+    }
+    expect(reload).toHaveBeenCalledTimes(3);
+  });
+
+  it('an older page, whose files will never come back: it reloads into the new version', async () => {
+    server[VENDOR] = 404;
+    online = '<script type="module" src="/assets/index-new.js"></script>';
+    onLoad();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(reload).toHaveBeenCalledOnce();
+  });
+
   it('does not reload twice in a row when the trouble is elsewhere', async () => {
     kept = {};
     onLoad();
@@ -107,6 +130,17 @@ describe('the application did not start', () => {
     await vi.advanceTimersByTimeAsync(600_000);
     expect(reload).toHaveBeenCalledOnce();
   });
+});
+
+it('the visitor has left the error screen: no reload under their hands', async () => {
+  const left = new AbortController();
+  server[VENDOR] = 404;
+  void window.tlRepairPage!(left.signal);
+  await vi.advanceTimersByTimeAsync(0);
+  left.abort();
+  server[VENDOR] = 200;
+  await vi.advanceTimersByTimeAsync(600_000);
+  expect(reload).not.toHaveBeenCalled();
 });
 
 it('the application started: nothing is asked again', async () => {

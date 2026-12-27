@@ -4,7 +4,7 @@ declare global {
     tlAppStarted?: boolean;
     /** Says how many files are still missing. */
     tlRepairAssets?: () => Promise<number>;
-    tlRepairPage?: () => Promise<void>;
+    tlRepairPage?: (signal?: AbortSignal) => Promise<void>;
   }
 }
 

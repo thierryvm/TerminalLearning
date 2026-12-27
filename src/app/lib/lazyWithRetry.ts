@@ -27,7 +27,8 @@ export const STALE_CHUNK_RELOAD_KEY = 'chunk-reload';
  * once per session: after a second deploy in the same session (several prod
  * deploys in one morning), the stale chunk was no longer recovered and React
  * Router's raw error screen showed. A time window keeps the anti-loop property
- * (a real CDN outage reloads at most once a minute) without that blind spot.
+ * (a real CDN outage reloads at most once a minute here; public/asset-repair.js
+ * has its own limit) without that blind spot.
  */
 export const STALE_CHUNK_RELOAD_COOLDOWN_MS = 60_000;
 
