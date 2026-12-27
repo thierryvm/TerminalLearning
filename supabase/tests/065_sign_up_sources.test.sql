@@ -25,6 +25,16 @@ update profiles set role = 'super_admin' where id = '00000000-0000-0000-0000-000
 alter table profiles enable trigger prevent_role_escalation_trigger;
 update profiles set created_at = now() - interval '14 days' where id = '00000000-0000-0000-0000-0000000000a2';
 
+-- Counting begins with a full week: until its Monday, nothing is added.
+select pg_temp.check((select count(*) = 1 and bool_and(extract(isodow from week) = 1
+  and week - (now() at time zone 'Europe/Brussels')::date between 0 and 6) from sign_up_sources), 'the first week is a full one');
+update sign_up_sources set week = date_trunc('week', now() at time zone 'Europe/Brussels')::date + 7;
+set role anon;
+select count_sign_up('reels');
+reset role;
+select pg_temp.check((select count(*) = 1 and sum(times) = 0 from sign_up_sources), 'nothing before the first week');
+update sign_up_sources set week = week - 7;
+
 -- A visitor whose address is not confirmed yet.
 set role anon;
 select count_sign_up('reels');

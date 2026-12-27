@@ -1058,7 +1058,7 @@ We started by reading the people who answer those calls, in Belgium, in France a
 
 ### Counting without tracking (27 December 2026)
 
-Thierry wanted to know whether the Instagram videos were any use. The honest answer was: a few visits, and no way to link a sign-up to a video. We could have tracked people. We chose a plain number per week instead, which does not say who, and which counts too few rather than too many.
+Thierry wanted to know whether the Instagram videos were any use. The honest answer was: a few visits, and no way to link a sign-up to a video. We could have tracked people. We chose a plain number per week instead, which does not say who, and which is shown as an estimate.
 
 ---
 

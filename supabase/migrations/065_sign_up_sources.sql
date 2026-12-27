@@ -6,7 +6,7 @@
 --
 -- What a row holds: a week, a source, a number. Never who, nor an IP address,
 -- nor a page. A week, not a day: few people sign up, and a day would point to
--- one of them.
+-- one of them. A week with a single account still can, for a super_admin.
 --
 -- Security:
 --   - RLS on, no policy, no grant: the table is out of reach of the API
@@ -36,9 +36,10 @@ alter table public.sign_up_sources enable row level security;
 -- No GRANT on purpose: read and written through the two functions below.
 revoke all on table public.sign_up_sources from public, anon, authenticated;
 
--- The first week counted: before it, the panel says "not counted", not zero.
+-- The first week counted is a full one: the Monday of today, or the next. Before
+-- it nothing is counted, and the panel says "not counted", not zero.
 insert into public.sign_up_sources (week, source)
-values (date_trunc('week', now() at time zone 'Europe/Brussels')::date, 'reels');
+values (date_trunc('week', now() at time zone 'Europe/Brussels' + interval '6 days')::date, 'reels');
 
 create function public.count_sign_up(p_source text)
 returns void
@@ -52,7 +53,7 @@ declare
 begin
   update public.sign_up_sources s set times = 0 where s.week < this_week - 371 and s.times > 0;
   insert into public.sign_up_sources as s (week, source, times)
-  values (this_week, p_source, 1)
+  select this_week, p_source, 1 where this_week >= (select min(f.week) from public.sign_up_sources f)
   on conflict (week, source) do update set times = s.times + 1 where s.times < 100000;
 exception
   -- Not one of our sources, or too many at once: nothing is kept, nothing is said.

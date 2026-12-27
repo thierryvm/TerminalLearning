@@ -27,21 +27,37 @@ export function forgetReels(): void {
 function count(): void {
   cameFromReels = false;
   if (!isLiveSite() || isAnalyticsOff()) return;
-  void import('@/lib/supabase')
-    .then(({ supabase }) => supabase?.rpc('count_sign_up', { p_source: 'reels' }))
-    .catch(() => {});
+  const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+  const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+  if (!url || !key) return;
+  // Not through the Supabase client: it would send the session of the new
+  // account, and the logs of the host would then link that account to Instagram.
+  void fetch(`${url}/rest/v1/rpc/count_sign_up`, {
+    method: 'POST',
+    headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_source: 'reels' }),
+    credentials: 'omit',
+    keepalive: true,
+  }).catch(() => {});
 }
 
-/** After the sign-up form. An address that already has an account comes back without an identity. */
+const NEW_ACCOUNT_MS = 60_000;
+
+/**
+ * After the sign-up form. An address that already has an account comes back
+ * without an identity. One never confirmed comes back whole, with a second
+ * e-mail sent long after its creation: it was counted the first time.
+ */
 export function countEmailSignUp(user: User | null | undefined): void {
-  if (cameFromReels && user?.identities?.length) count();
+  if (!cameFromReels || !user?.identities?.length) return;
+  const sentAfter = Date.parse(user.confirmation_sent_at ?? '') - Date.parse(user.created_at);
+  if (sentAfter >= NEW_ACCOUNT_MS) return;
+  count();
 }
-
-const FIRST_SIGN_IN_MS = 60_000;
 
 /** Back from Google or GitHub, which create the account at the first sign-in. */
 export function countProviderSignUp(user: User, backTo: string | null): void {
   if (!backTo?.endsWith(MARK) || user.app_metadata?.provider === 'email') return;
   const age = Date.parse(user.last_sign_in_at ?? '') - Date.parse(user.created_at);
-  if (age < FIRST_SIGN_IN_MS) count();
+  if (age < NEW_ACCOUNT_MS) count();
 }

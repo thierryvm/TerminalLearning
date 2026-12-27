@@ -31,7 +31,7 @@ export const SIGN_UPS_COPY: Record<Locale, SignUpsCopy> = {
     accounts: 'Comptes créés',
     fromReels: 'Venus d\'Instagram',
     notCounted: 'non compté',
-    note: 'C\'est un minimum : quelqu\'un qui voit un reel puis revient plus tard par Google n\'est pas compté.',
+    note: 'C\'est une estimation. Quelqu\'un qui voit un reel puis revient un autre jour n\'est pas compté, et une inscription Google ou GitHub ne l\'est que depuis la leçon d\'une astuce. À l\'inverse, n\'importe qui peut gonfler ce nombre, sans jamais dépasser les comptes créés.',
   },
   en: {
     title: 'Sign-ups',
@@ -45,6 +45,6 @@ export const SIGN_UPS_COPY: Record<Locale, SignUpsCopy> = {
     accounts: 'Accounts created',
     fromReels: 'From Instagram',
     notCounted: 'not counted',
-    note: 'This is a minimum: someone who sees a reel and comes back later through Google is not counted.',
+    note: 'This is an estimate. Someone who sees a reel and comes back another day is not counted, and a Google or GitHub sign-up only is from the lesson of a tip. On the other hand, anyone can inflate this number, though never beyond the accounts created.',
   },
 };

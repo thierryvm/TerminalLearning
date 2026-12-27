@@ -1058,7 +1058,7 @@ On a commencé par lire ceux qui répondent à ces appels, en Belgique, en Franc
 
 ### Compter sans suivre (27 décembre 2026)
 
-Thierry voulait savoir si les vidéos Instagram servaient à quelque chose. La réponse honnête était : quelques visites, et aucun moyen de relier une inscription à une vidéo. On aurait pu suivre les gens. On a préféré un simple nombre par semaine, qui ne dit pas qui, et qui compte plutôt trop peu que trop.
+Thierry voulait savoir si les vidéos Instagram servaient à quelque chose. La réponse honnête était : quelques visites, et aucun moyen de relier une inscription à une vidéo. On aurait pu suivre les gens. On a préféré un simple nombre par semaine, qui ne dit pas qui, et qui s'affiche comme une estimation.
 
 ---
 
