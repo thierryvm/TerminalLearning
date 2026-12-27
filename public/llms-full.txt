@@ -19,7 +19,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ## Curriculum Structure
 
-19 modules, 134 lessons total. Modules unlock progressively as the learner completes prerequisites.
+19 modules, 136 lessons total. Modules unlock progressively as the learner completes prerequisites.
 
 ---
 
@@ -77,7 +77,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 4 — Permissions (7 lessons)
+### Module 4 — Permissions (8 lessons)
 
 **Goal**: Understand and manage Unix file permissions and user privileges.
 
@@ -85,6 +85,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 |--------|----------|-----|
 | Comprendre les permissions | `ls -l` (permission bits) | /app/learn/permissions/comprendre-permissions |
 | chmod — Modifier les permissions | `chmod`, `chmod +x`, octal notation | /app/learn/permissions/chmod |
+| Les droits sur un dossier | `ls -ld`, `chmod 750`, `chmod -R u=rwX,go=rX`, `icacls /grant` | /app/learn/permissions/droits-dossiers |
 | sudo — Élévation de privilèges | `sudo`, `sudo -i`, `sudo -l`, `/etc/sudoers` | /app/learn/permissions/sudo |
 | chown — Propriété des fichiers | `chown`, `chgrp` | /app/learn/permissions/chown |
 | SUID, SGID et sticky bit — Les droits spéciaux | `chmod u-s`, `chmod 4755`, `find -perm -4000`, `ls -l` | /app/learn/permissions/suid-sgid-sticky |
@@ -313,7 +314,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 19 — Sécurité réseau (6 lessons)
+### Module 19 — Sécurité réseau (7 lessons)
 
 **Goal**: Know what a machine shows to the network, on simulated machines only. Read its addresses, find a port open to everyone, unmask a forged sender and a lookalike domain, check the fingerprint of a server, set a firewall without locking yourself out, then lead a small audit alone.
 
@@ -325,6 +326,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 | L'empreinte d'un serveur — Est-ce bien lui ? | `ssh-keyscan`, `ssh-keygen -lf` | /app/learn/securite-reseau/empreinte-serveur |
 | Le pare-feu — Fermer par défaut | `ufw`, `socketfilterfw`, `New-NetFirewallRule` | /app/learn/securite-reseau/pare-feu |
 | Mission — L'audit de la librairie | `ss`, `ssh-keyscan`, `dig`, `ufw` | /app/learn/securite-reseau/mission-reseau |
+| Mission — Mon PC est piraté, je fais quoi ? | `nmcli`, `networksetup`, `Disable-NetAdapter`, `ss`, `kill`, `cp -r` | /app/learn/securite-reseau/pc-pirate |
 
 ---
 

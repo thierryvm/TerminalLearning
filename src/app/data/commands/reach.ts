@@ -1,4 +1,4 @@
-import { activityOf } from './activity';
+import { activityOf, isOffline } from './activity';
 import { ownAddresses } from './interfaces';
 import { parsePsArgs, psList, type PsCmdlet } from './psParams';
 import { addressOf } from './dns';
@@ -14,27 +14,32 @@ const PRIVATE = /^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/;
 
 export function answers(state: TerminalState, address: string): boolean {
   const { cut, cards, dnsServer } = activityOf(state);
-  if (!cut || /^127\.|^::1$/.test(address) || ownAddresses(state).includes(address)) return true;
+  if (/^127\.|^::1$/.test(address) || ownAddresses(state).includes(address)) return true;
+  if (isOffline(state)) return false;
+  if (!cut) return true;
   if (cut === 'names') return address !== dnsServer;
   if (cut === 'internet') return PRIVATE.test(address);
   const gateway = cards?.find((c) => c.gateway)?.gateway ?? '192.168.1.1';
   return PRIVATE.test(address) && address !== gateway;
 }
 
-/** What `ping` shows when nobody answers. */
-export function silentPing(host: string, address: string, count: number, env: TerminalEnv): TextToolResult {
+/** What `ping` shows when nobody answers, or when the message cannot even leave. */
+export function silentPing(host: string, address: string, count: number, env: TerminalEnv, offline = false): TextToolResult {
   const out = (texts: string[]): OutputLine[] => texts.map((text) => ({ text, type: 'output' }));
+  // iputils, captured on Ubuntu 24.04 with every card down (26 December 2026).
+  if (offline && env === 'linux') return { lines: [{ text: 'ping: connect: Network is unreachable', type: 'error' }], status: 2 };
   if (env === 'windows') {
     return {
       status: 1,
       lines: [
-        ...out([host === address ? `Pinging ${host} with 32 bytes of data:` : `Pinging ${host} [${address}] with 32 bytes of data:`, ...Array<string>(count).fill('Request timed out.'), '', `Ping statistics for ${address}:`]),
+        ...out([host === address ? `Pinging ${host} with 32 bytes of data:` : `Pinging ${host} [${address}] with 32 bytes of data:`, ...Array<string>(count).fill(offline ? 'PING: transmit failed. General failure. ' : 'Request timed out.'), '', `Ping statistics for ${address}:`]),
         { text: `    Packets: Sent = ${count}, Received = 0, Lost = ${count} (100% loss),`, type: 'error' },
       ],
     };
   }
   const mac = env === 'macos';
-  const waits = mac ? Array.from({ length: Math.max(0, count - 1) }, (_, i) => `Request timeout for icmp_seq ${i}`) : [''];
+  const refused = offline ? ['ping: sendto: No route to host'] : [];
+  const waits = mac ? [...refused, ...Array.from({ length: Math.max(0, count - 1) }, (_, i) => [...refused, `Request timeout for icmp_seq ${i}`]).flat()] : [''];
   return {
     status: env === 'macos' ? 2 : 1,
     lines: [
@@ -105,7 +110,7 @@ export function runTestNetConnection(state: TerminalState, args: string[]): Text
   if (!address) return { lines: [{ text: `WARNING: Name resolution of ${host} failed`, type: 'error' }, ...lines('', `ComputerName   : ${host}`, 'RemoteAddress  : ', 'InterfaceAlias : ', 'SourceAddress  : ', 'PingSucceeded  : False', '')], status: 0 };
   const own = address.startsWith('127.');
   const ok = answers(state, address);
-  const [source] = own ? ['127.0.0.1'] : ownAddresses(state);
+  const [source = ''] = own ? ['127.0.0.1'] : ownAddresses(state);
   const waits = activityOf(state).sockets.some((s) => s.localPort === port && !s.peer);
   const open = port !== undefined && ok && (own ? waits : port === 80 || port === 443);
   const rows: Array<[string, string]> = [['ComputerName', host], ['RemoteAddress', address], ...(port === undefined ? [] : [['RemotePort', String(port)] as [string, string]]), ['InterfaceAlias', own ? 'Loopback Pseudo-Interface 1' : 'Ethernet'], ['SourceAddress', source]];

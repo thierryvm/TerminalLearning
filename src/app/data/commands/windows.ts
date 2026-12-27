@@ -11,6 +11,7 @@ import { aclEntries, runIcacls } from './icacls';
 import { runGetPsDrive } from './diskUsage';
 import { runFirewallProfile } from './firewall';
 import { runFirewallRule } from './firewallRules';
+import { runNetAdapter } from './networkSwitch';
 import { runFormatHex } from './hexdump';
 import { runGetWinEvent } from './journal';
 import { runQueryUser } from './logins';
@@ -234,6 +235,11 @@ function getHistory(state: TerminalState, args: string[]): OutputLine[] {
 /** New-Item's `-Force`, or a prefix of it (`-f` is enough: no other New-Item parameter starts with f). */
 const FORCE_PARAM = /^-f(o(r(ce?)?)?)?$/i;
 
+/** `Set-ExecutionPolicy` without `-Scope`, in a window that is not an administrator's. */
+const LOCAL_MACHINE_DENIED = [
+  "Set-ExecutionPolicy: Access to the path 'C:\\Program Files\\PowerShell\\7\\powershell.config.json' is denied.",
+  'To change the execution policy for the default (LocalMachine) scope, start PowerShell with the "Run as administrator" option. To change the execution policy for the current user, run "Set-ExecutionPolicy -Scope CurrentUser".',
+];
 const EXECUTION_POLICIES = ['Restricted', 'AllSigned', 'RemoteSigned', 'Unrestricted', 'Bypass', 'Undefined', 'Default'];
 
 /** A cmdlet's lines, failed when one of them is an error. */
@@ -567,16 +573,18 @@ export function handleWindows(
       if (parsed.switches.has('WhatIf')) return { lines: whatIfTo(newState, 'Copy-Item', cpArgs, deps), newState };
       // -Recurse copies a folder with its content, like `cp -r`. Without it,
       // Copy-Item still copies the folder, empty.
-      const [source, destination] = cpArgs;
-      if (!parsed.switches.has('Recurse') && cpArgs.length === 2 && source !== undefined && destination !== undefined && deps.childCount(newState, source) !== undefined) {
-        const into = deps.childCount(newState, destination) !== undefined;
-        const target = into ? `${destination}/${source.replace(/[\\/]+$/, '').split(/[\\/]/).pop()}` : destination;
-        const { lines, newRoot } = deps.cmdMkdir(newState, ['-p', target]);
-        if (newRoot) newState = { ...newState, root: newRoot };
-        return { lines: psErrors('Copy-Item', lines, newState, env, deps), newState };
-      }
-      const { lines, newRoot } = deps.cmdCp(newState, [...(parsed.switches.has('Recurse') ? ['-r'] : []), '--', ...cpArgs]);
-      if (newRoot) newState = { ...newState, root: newRoot };
+      const destination = cpArgs[cpArgs.length - 1] ?? '.';
+      const isFolder = (path: string) => deps.childCount(newState, path) !== undefined;
+      const into = isFolder(destination);
+      const empty = parsed.switches.has('Recurse') || (cpArgs.length > 2 && !into) ? [] : cpArgs.slice(0, -1).filter(isFolder);
+      const whole = cpArgs.slice(0, -1).filter((source) => !empty.includes(source));
+      const lines: OutputLine[] = [];
+      const copied = (result: { lines: OutputLine[]; newRoot?: TerminalState['root'] }) => {
+        lines.push(...result.lines);
+        if (result.newRoot) newState = { ...newState, root: result.newRoot };
+      };
+      for (const source of empty) copied(deps.cmdMkdir(newState, ['-p', into ? `${destination}/${source.replace(/[\\/]+$/, '').split(/[\\/]/).pop()}` : destination]));
+      if (whole.length || !empty.length) copied(deps.cmdCp(newState, [...(parsed.switches.has('Recurse') ? ['-r'] : []), '--', ...whole, ...cpArgs.slice(-1)]));
       return { lines: psErrors('Copy-Item', lines, newState, env, deps), newState };
     }
 
@@ -766,14 +774,8 @@ export function handleWindows(
           newState,
         };
       }
-      if (scope.toLowerCase() === 'localmachine') {
-        return {
-          lines: [
-            { text: `Set-ExecutionPolicy: Access to the path 'C:\\Program Files\\PowerShell\\7\\powershell.config.json' is denied. To change the execution policy for the default (LocalMachine) scope, start PowerShell with the "Run as administrator" option. To change the execution policy for the current user, run "Set-ExecutionPolicy -Scope CurrentUser".`, type: 'error' },
-          ],
-          newState,
-        };
-      }
+      // The whole PC belongs to the administrator, and a simulated window never is one.
+      if (/^localmachine$/i.test(scope)) return { lines: LOCAL_MACHINE_DENIED.map((text) => ({ text, type: 'error' })), newState, status: 1 };
       // Real PowerShell prints nothing on success; the info line says what changed.
       return {
         lines: [{ text: `Politique d'exécution définie sur ${policy} (portée ${scope}). Vérifiez avec Get-ExecutionPolicy.`, type: 'info' }],
@@ -810,7 +812,7 @@ export function handleWindows(
       if (!node) {
         return { lines: [{ text: `Get-Acl: Cannot find path '${deps.winPath(newState, target)}' because it does not exist.`, type: 'error' }], newState, status: 1 };
       }
-      return { lines: aclEntries(newState, node).map((e, i) => ({ text: i ? `      ${e}` : `${target}  ${e}`, type: 'output' })), newState };
+      return { lines: aclEntries(newState, node, deps.resolve(newState, target)).map((e, i) => ({ text: i ? `      ${e}` : `${target}  ${e}`, type: 'output' })), newState };
     }
 
     // ── Get-FileHash: the PowerShell sha256sum → psCrypto.ts ──────────────────
@@ -891,6 +893,15 @@ export function handleWindows(
       return psResult(lines, after);
     }
 
+    // ── The network cards, switched off and on → networkSwitch.ts ─────────────
+    case 'get-netadapter':
+    case 'disable-netadapter':
+    case 'enable-netadapter': {
+      if (env !== 'windows') return null;
+      const { state: after, ...result } = runNetAdapter(newState, cmd, args);
+      return { ...result, newState: after };
+    }
+
     // ── Ports, sessions, logs, bytes → sockets.ts, logins.ts, journal.ts, hexdump.ts
     case 'get-nettcpconnection':
       return env === 'windows' ? psResult(runNetTcp(newState, args).lines, newState) : null;
@@ -917,10 +928,12 @@ export function handleWindows(
 
     case 'takeown': {
       if (env !== 'windows') return null;
-      const fileArg = args.find((a) => !a.startsWith('/'));
+      const named = args.findIndex((a) => /^\/f$/i.test(a));
+      const fileArg = named < 0 ? undefined : args[named + 1];
+      if (named < 0 && args[0] && !args[0].startsWith('/')) return { lines: [{ text: `ERROR: Invalid argument/option - '${args[0]}'.\nType "TAKEOWN /?" for usage.`, type: 'error' }], newState, status: 1 };
       if (!fileArg) return { lines: [{ text: 'ERROR: Invalid syntax. Mandatory option /F missing.\nType "TAKEOWN /?" for usage.', type: 'error' }], newState, status: 1 };
       if (!nodeAt(newState.root, deps.resolve(newState, fileArg))) return { lines: [{ text: 'ERROR: The system cannot find the file specified.', type: 'error' }], newState, status: 1 };
-      return { lines: [{ text: `SUCCESS: The file (or folder): "${fileArg ?? '.'}" now owned by "${newState.user}".`, type: 'success' }], newState };
+      return { lines: [{ text: `SUCCESS: The file (or folder): "${fileArg}" now owned by "${newState.user}".`, type: 'success' }], newState };
     }
 
     // ── jobs equivalents ──────────────────────────────────────────────────────
@@ -981,7 +994,7 @@ export const WINDOWS_COMMANDS = new Set([
   'clear-host', 'cls',
   'md',
   'get-acl', 'icacls', 'takeown', 'get-filehash', 'get-netfirewallprofile', 'set-netfirewallprofile',
-  'get-netipaddress', 'get-netipconfiguration', 'get-netfirewallrule', 'new-netfirewallrule', 'set-netfirewallrule', 'enable-netfirewallrule', 'disable-netfirewallrule', 'remove-netfirewallrule',
+  'get-netadapter', 'disable-netadapter', 'enable-netadapter', 'get-netipaddress', 'get-netipconfiguration', 'get-netfirewallrule', 'new-netfirewallrule', 'set-netfirewallrule', 'enable-netfirewallrule', 'disable-netfirewallrule', 'remove-netfirewallrule',
   ...SERVICE_CMDLETS, ...ACCOUNT_CMDLETS,
   'get-computerinfo', 'systeminfo', 'net', 'net.exe', 'sc.exe', 'gin', 'get-uptime', 'test-connection', 'test-netconnection', 'tnc',
   'get-psdrive', 'gdr', 'compress-archive', 'expand-archive',

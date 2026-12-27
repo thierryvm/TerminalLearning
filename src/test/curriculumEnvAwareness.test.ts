@@ -776,18 +776,23 @@ describe('curriculum — spot-checks per lesson × env', () => {
       expect(play(e, 'linux', ['ls -la ~/.ssh', 'chmod 000 ~/.ssh/id_ed25519'])).toBe(1);
       expect(play(e, 'linux', ['ls -la ~/.ssh', 'chmod 600 ~/.ssh/id_ed25519.pub'])).toBe(1);
     });
-    it('windows: list the folder, then read the ACL of the key', () => {
-      expect(play(e, 'windows', ['Get-ChildItem $HOME/.ssh'])).toBe(1);
-      expect(play(e, 'windows', ['Get-ChildItem $HOME/.ssh', 'Get-Acl $HOME/.ssh/id_ed25519'])).toBe(2);
-      expect(play(e, 'windows', ['Get-ChildItem $HOME\\.ssh', 'icacls $HOME\\.ssh\\id_ed25519'])).toBe(2);
-      expect(play(e, 'windows', ['Get-ChildItem $HOME/.ssh', 'Get-Acl $HOME'])).toBe(1);
+    const READ = 'icacls $HOME\\.ssh\\id_ed25519';
+    it('windows: read the rights of the key, then take the group off', () => {
+      expect(play(e, 'windows', [READ])).toBe(1);
+      expect(play(e, 'windows', ['Get-Acl $HOME/.ssh/id_ed25519', `${READ} /remove "Users"`])).toBe(2);
+      expect(play(e, 'windows', ['cd .ssh', 'icacls id_ed25519', 'icacls id_ed25519 /reset'])).toBe(2);
+      expect(play(e, 'windows', [READ, `${READ} /inheritance:r /grant:r "user:(F)"`, `${READ} /remove "Users"`])).toBe(2);
     });
     it('windows: no dead end, no false positive', () => {
-      expect(play(e, 'windows', ['Get-Acl $HOME/.ssh/id_ed25519'])).toBe(2);
-      expect(play(e, 'windows', ['cd .ssh', 'Get-ChildItem', 'Get-Acl id_ed25519'])).toBe(2);
-      expect(play(e, 'windows', ['Get-ChildItem -Force $HOME/.ssh'])).toBe(1);
-      expect(play(e, 'windows', ['Get-ChildItem $HOME/.ssh', 'Get-Acl $HOME/.ssh/nope_id_ed25519'])).toBe(1);
-      expect(play(e, 'windows', ['Get-ChildItem $HOME/.ssh', 'Remove-Item $HOME/.ssh/id_ed25519', 'Get-Acl $HOME/.ssh/id_ed25519'])).toBe(1);
+      expect(play(e, 'windows', [`${READ} /remove "Users"`])).toBe(2);
+      expect(play(e, 'windows', ['Get-ChildItem $HOME/.ssh', 'Get-Acl $HOME'])).toBe(0);
+      expect(play(e, 'windows', ['Get-Acl $HOME/.ssh/nope_id_ed25519'])).toBe(0);
+      expect(play(e, 'windows', [READ, `${READ} /deny "Users:(R)"`])).toBe(1);
+      expect(play(e, 'windows', [READ, `${READ} /deny "user:(F)" /remove Users`])).toBe(1);
+      expect(play(e, 'windows', [READ, `${READ} /inheritance:r /grant:r "user:(D)" /remove Users`])).toBe(1);
+      expect(play(e, 'windows', [READ, `${READ}.pub /remove "Users"`])).toBe(1);
+      expect(play(e, 'windows', [READ, `${READ} /inheritance:r`, `${READ} /remove "Users"`])).toBe(1);
+      expect(play(e, 'windows', [READ, 'Remove-Item $HOME/.ssh/id_ed25519', READ])).toBe(1);
     });
   });
 

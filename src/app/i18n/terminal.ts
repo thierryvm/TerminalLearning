@@ -18,6 +18,7 @@
 
 import { KEYWORD_HELP, UNIX_HELP, WINDOWS_HELP } from '../data/commands/lessonHelp';
 import { MISSION_TERMINAL } from './terminalMissions';
+import { HACKED_PC_TERMINAL } from './terminalPiratage';
 
 type Entry = readonly [fr: string, en: string];
 
@@ -517,8 +518,8 @@ const ENGINE: Entry[] = [
     'This practice terminal only computes SHA-256: type shasum -a 256 file.',
   ],
   [
-    'Ici, icacls donne un droit (/grant "groupe:(OI)(CI)M"), le retire (/remove groupe) ou coupe l\'héritage (/inheritance:r).',
-    'Here, icacls gives a right (/grant "group:(OI)(CI)M"), takes it back (/remove group) or cuts inheritance (/inheritance:r).',
+    'Ici, icacls donne un droit (/grant "groupe:(OI)(CI)M"), le refuse (/deny), retire un compte (/remove groupe) ou coupe l\'héritage (/inheritance:r).',
+    'Here, icacls gives a right (/grant "group:(OI)(CI)M"), refuses it (/deny), removes an account (/remove group) or cuts inheritance (/inheritance:r).',
   ],
   ['(simulateur : la réponse est « n », rien n\'est écrasé)', '(simulator: the answer is "n", nothing is overwritten)'],
   [
@@ -2117,6 +2118,7 @@ const EXERCISE: Entry[] = [
  */
 const STEP_FEEDBACK: Entry[] = [
   ...MISSION_TERMINAL,
+  ...HACKED_PC_TERMINAL,
   // Module « Dépanner un poste »
   [
     'Il manque le début : le nom du service s\'écrit après `system/`.',

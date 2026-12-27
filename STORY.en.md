@@ -1044,6 +1044,18 @@ Then Thierry pointed out that he had asked for all three systems. The exams had 
 
 He then asked us to make sure nothing breaks any more when pressing “Review” or any other button. The first robot found everything perfect: it was blocking a piece of the site without meaning to, and only read frozen pages. Run again properly, it opened every lesson without an error. The gaps were elsewhere, in the help pages that answered they did not exist.
 
+### The door and the sheet of paper (26 December 2026)
+
+Thierry asked whether our theory was enough to understand permissions, “because I know it is a very complex module”. We read the lessons again, looking for what they did not say. They spoke well of files, and hardly at all of folders. Yet that is where everyone bumps into something: the sheet of paper can be read, but the door of the room is closed.
+
+While writing the exercise, we found out that our terminal let you delete a sheet in a closed room. The door had to be repaired before the lesson could be written.
+
+### The day it happens (27 December 2026)
+
+“Do we have a lesson on what to do if you are hacked?” No. We had taught attacking, investigating, locking down. Nobody had thought of the person watching their mouse move on its own.
+
+We started by reading the people who answer those calls, in Belgium, in France and in the United Kingdom. Their first piece of advice surprised us: cut the network, but do not switch off. And their last one is less fun: you reinstall. The terminal helps to keep a cool head. It does not promise a clean PC, so the lesson does not promise it either.
+
 ### The green tick (27 December 2026)
 
 In our manuals, a small tick says “this works here”. It is easy to draw and hard to deserve.

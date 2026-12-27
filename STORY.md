@@ -1044,6 +1044,18 @@ Puis Thierry a rappelé qu'il avait demandé les trois systèmes. Les épreuves 
 
 Il a ensuite demandé qu'on s'assure que plus rien ne casse en appuyant sur « Revoir » ou sur un autre bouton. Le premier robot a tout trouvé parfait : il bloquait sans le vouloir un morceau du site, et ne lisait que des pages figées. Relancé correctement, il a ouvert toutes les leçons sans erreur. Les manques étaient ailleurs, dans les aides qui répondaient qu'elles n'existaient pas.
 
+### La porte et la feuille (26 décembre 2026)
+
+Thierry a demandé si notre théorie suffisait pour comprendre les droits, « parce que je sais que c'est un module très complexe ». On a relu les leçons en cherchant ce qu'elles ne disaient pas. Elles parlaient bien des fichiers, et presque pas des dossiers. Or c'est là que tout le monde se cogne : la feuille est lisible, mais la porte de la pièce est fermée.
+
+En écrivant l'exercice, on a découvert que notre terminal laissait effacer une feuille dans une pièce fermée. Il a fallu réparer la porte avant d'écrire la leçon.
+
+### Le jour où ça arrive (27 décembre 2026)
+
+« On a une leçon pour savoir quoi faire si on est hacké ? » Non. On avait appris à attaquer, à enquêter, à verrouiller. Personne n'avait pensé à celui qui regarde sa souris bouger toute seule.
+
+On a commencé par lire ceux qui répondent à ces appels, en Belgique, en France et au Royaume-Uni. Leur premier conseil nous a surpris : couper le réseau, mais ne pas éteindre. Et leur dernier est moins drôle : on réinstalle. Le terminal aide à garder la tête froide. Il ne promet pas un PC propre, alors la leçon ne le promet pas non plus.
+
 ### La coche verte (27 décembre 2026)
 
 Dans nos manuels, une petite coche dit « ceci marche ici ». C'est commode à dessiner et pénible à mériter.

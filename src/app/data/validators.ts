@@ -148,8 +148,8 @@ export const validateComprendrePermissions: ValidateFn = (cmd, env) => {
     const c = plainPaths(cmd.trim().toLowerCase());
     // Reading an ACL, not changing it: `icacls notes.txt /grant Everyone:F` must not earn a "bravo".
     if (env === 'windows') return /^(get-acl|icacls)\s+(-path\s+)?documents\/notes\.txt(\s*\|.*)?$/.test(c);
-    // Everything in the current directory: `ls -l documents` lists another one.
-    return /^ls(\s+-[a-ce-z]+)*\s+-[a-ce-z]*l[a-ce-z]*(\s+-[a-ce-z]+)*(\s+\.\/?)?$/.test(c);
+    // Everything in the current directory: `ls -l documents` lists another one, and `ls -L` shows no rights.
+    return /^ls(\s+-[a-ce-z]+)*\s+-[a-ce-z]*l[a-ce-z]*(\s+-[a-ce-z]+)*(\s+\.\/?)?$/i.test(c) && /\s-[a-zA-Z]*l/.test(cmd);
   };
 
 export const validateChmod: ValidateFn = (cmd, env) => {

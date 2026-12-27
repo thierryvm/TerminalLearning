@@ -15,6 +15,31 @@
 
 **The impact:** a student can look up how to sort by size or keep the biggest files. Trying with `-WhatIf` no longer passes an exercise: saying is not doing. Still to come are `git`, `tar`, `curl`, `ssh` and the others, with their short help, and macOS, checked in Apple's pages but not on a real Mac.
 
+## 🚨 27 December 2026 — My PC has been hacked, what do I do?
+
+*Network security · new mission · 136 lessons · French and English*
+
+**The challenge:** the app taught how to attack, read the traces, close the doors. But not what to do on the day the mouse moves on its own. Yet that is when people lose their photos, their accounts and their calm.
+
+**The decision:** a mission plays the scene on Linux, macOS and Windows, in the order the authorities advise: cut the network without switching off, note the intruder and the time, stop it, set the evidence aside, save your data and your note on a USB key. The theory gives the rest, which happens outside the terminal: warn the bank and the police from another device, change your passwords, reinstall. It ends the Cybersecurity and Ethical hacking paths: the victim in one, the attacker in the other.
+
+**The impact:** the terminal can now cut the network and turn it back on (`nmcli`, `networksetup`, `Disable-NetAdapter`), and nothing leaves once it is cut. It also reads a USB key, `E:` included. The Reference page goes up to 110 commands. Everywhere, when an advice already says how to repair a step, the terminal no longer suggests starting all over.
+
+**The limit:** the lesson says it clearly, the terminal does not prove that a PC is clean again. Only a reinstall makes it as new.
+
+## 🔐 27 December 2026 — Permissions, explained all the way
+
+*Permissions module · French and English, three systems*
+
+**The challenge:** “Is our theory enough to really understand permissions?” The answer was no. The rights of a folder took one sentence, the calculation of `755` one line, and nothing said which letters concern the learner.
+
+**The decision:** one idea at a time. A new lesson, “Permissions on a folder”, with a closed folder to repair. The lessons “Understanding permissions” and “chmod” are rewritten: which letters concern me, then the calculation step by step. On Windows, inheritance has its exercise, and the execution policy is no longer presented as a right on a file.
+
+**The impact:** the module now explains why a readable file can answer “Permission denied”, the outage you meet again on the Linux machine.
+
+- The terminal follows: a folder without `x` refuses everything it contains, `umask` exists, and a Windows file receives the rights given to its folder. Results read in a real bash and on a real Windows 11.
+- On Windows, `icacls` behaves like the real one: a personal folder is closed to the other accounts, `/grant` adds without ever taking away, `/deny` writes a refusal in the list. The exercise on the SSH key now ends with a repair, no longer with a mere observation.
+
 ## 🎒 27 December 2026 — The student who knew nothing
 
 *Lessons · terminal · beginners · Linux, macOS and Windows · French and English*

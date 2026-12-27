@@ -22,6 +22,11 @@ export interface FindDeps {
   env: 'linux' | 'macos';
   /** The node at a path typed by the learner, in the current state (it changes as -exec and -delete run). */
   node(typed: string): FSNode | undefined;
+  /** This account may not list the folder; may not enter it. */
+  unread(node: FSNode): boolean;
+  closed(node: FSNode): boolean;
+  /** The way to that path goes through a closed folder. */
+  behind(typed: string): boolean;
   /** The account a `-user` or `-group` value names, or undefined when the machine has none by that name. */
   account(kind: 'user' | 'group', name: string): string | undefined;
   /** Runs one simple command (no pipe, no redirection) in the current state. */
@@ -364,8 +369,15 @@ export function runFind(args: string[], deps: FindDeps): FindResult {
     }
   };
 
-  const visit = (entry: Entry) => {
-    const children = entry.node.type === 'directory' && entry.depth < parsed.maxDepth
+  // `shut`: its folder has no `x`. The name is known, a folder in there cannot be opened (captured on 26 December 2026).
+  const visit = (entry: Entry, shut = false) => {
+    const goesIn = entry.node.type === 'directory' && entry.depth < parsed.maxDepth;
+    const refused = goesIn && (shut || deps.unread(entry.node));
+    if (refused) {
+      lines.push(err(`find: ‘${entry.path}’: Permission denied`));
+      status = 1;
+    }
+    const children = goesIn && !refused && entry.node.type === 'directory'
       ? Object.keys(entry.node.children).sort(byName).map((name) => ({
         path: entry.path.endsWith('/') ? `${entry.path}${name}` : `${entry.path}/${name}`,
         name,
@@ -374,7 +386,7 @@ export function runFind(args: string[], deps: FindDeps): FindResult {
       }))
       : [];
     if (!parsed.deletes && entry.depth >= parsed.minDepth) evaluate(expr, entry);
-    for (const child of children) visit(child);
+    for (const child of children) visit(child, deps.closed(entry.node));
     // After its contents went, a folder is tested as it is now (`-type d -empty -delete` removes parents too).
     if (parsed.deletes && entry.depth >= parsed.minDepth) {
       const live = deps.node(entry.path);
@@ -384,6 +396,11 @@ export function runFind(args: string[], deps: FindDeps): FindResult {
 
   for (const start of starts.length ? starts : ['.']) {
     const node = deps.node(start);
+    if (deps.behind(start)) {
+      lines.push(err(`find: ‘${start}’: Permission denied`));
+      status = 1;
+      continue;
+    }
     if (!node) {
       lines.push(err(`find: ‘${start}’: No such file or directory`));
       status = 1;

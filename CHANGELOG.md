@@ -15,6 +15,31 @@
 
 **L'impact :** un élève peut chercher lui-même comment trier par taille ou garder les plus gros fichiers. Essayer avec `-WhatIf` ne valide plus un exercice : dire n'est pas faire. Restent `git`, `tar`, `curl`, `ssh` et les autres, avec leur aide courte, et macOS, vérifié dans les pages d'Apple mais pas sur un vrai Mac.
 
+## 🚨 27 décembre 2026 — Mon PC est piraté, je fais quoi ?
+
+*Sécurité réseau · nouvelle mission · 136 leçons · français et anglais*
+
+**Le défi :** l'application apprenait à attaquer, à lire les traces, à fermer les portes. Mais pas quoi faire le jour où la souris bouge toute seule. C'est pourtant là qu'on perd ses photos, ses comptes et son sang-froid.
+
+**La décision :** une mission joue la scène sur Linux, macOS et Windows, dans l'ordre conseillé par les autorités : couper le réseau sans éteindre, noter l'intrus et l'heure, l'arrêter, mettre la preuve de côté, sauver ses données et sa note sur une clé USB. La théorie dit le reste, qui se fait hors du terminal : prévenir la banque et la police depuis un autre appareil, changer ses mots de passe, réinstaller. Elle termine les parcours Cybersécurité et Hacking éthique : ici la victime, là l'attaquant.
+
+**L'impact :** le terminal sait maintenant couper et rallumer le réseau (`nmcli`, `networksetup`, `Disable-NetAdapter`), et plus rien ne sort une fois coupé. Il lit aussi une clé USB, `E:` compris. La page Référence passe à 110 commandes. Partout, quand un conseil dit déjà comment réparer une étape, le terminal ne propose plus de tout réinitialiser.
+
+**La limite :** la leçon le dit clairement, le terminal ne prouve pas qu'un PC est redevenu propre. Seule une réinstallation le remet à neuf.
+
+## 🔐 27 décembre 2026 — Les droits, expliqués jusqu'au bout
+
+*Module Permissions · français et anglais, trois systèmes*
+
+**Le défi :** « Est-ce que notre théorie suffit pour bien comprendre les droits ? » La réponse était non. Les droits d'un dossier tenaient en une phrase, le calcul de `755` en une ligne, et rien ne disait quelles lettres concernent l'élève.
+
+**La décision :** une notion à la fois. Une nouvelle leçon, « Les droits sur un dossier », avec un dossier fermé à réparer. Les leçons « Comprendre les permissions » et « chmod » sont réécrites : quelles lettres me concernent, puis le calcul pas à pas. Sous Windows, l'héritage a son exercice, et la politique d'exécution n'est plus présentée comme un droit sur un fichier.
+
+**L'impact :** le module explique maintenant pourquoi un fichier lisible peut répondre « Permission denied », la panne que l'on retrouve sur la machine Linux.
+
+- Le terminal suit : un dossier sans `x` refuse tout ce qu'il contient, `umask` existe, et un fichier Windows reçoit les droits donnés à son dossier. Résultats relevés dans un vrai bash et sur un vrai Windows 11.
+- Sous Windows, `icacls` se comporte comme le vrai : un dossier personnel est fermé aux autres comptes, `/grant` ajoute sans jamais enlever, `/deny` inscrit un refus dans la liste. L'exercice de la clé SSH se termine par une réparation, plus par un simple constat.
+
 ## 🎒 27 décembre 2026 — L'élève qui ne savait rien
 
 *Leçons · terminal · débutants · Linux, macOS et Windows · français et anglais*
