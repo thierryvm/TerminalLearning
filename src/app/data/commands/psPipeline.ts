@@ -5,7 +5,7 @@ import { psClosing } from './psSyntax';
 import { NO_COLUMNS, READS_CSV, importRecords, recordStage, type PsRecordsHost } from './psRecords';
 import { matchesOf, readsObjects, ACCOUNT_STAGE, SERVICE_STAGE } from './psObjects';
 import { hasColumns } from './psTable';
-import { PsError, PsNotSimulated, isPsItem, isPsOpaque, isPsRecord, psNumberOf, psProperty, psText, psTruth, psUnlist, type PsItem, type PsValue } from './psValue';
+import { affordsList, PsError, PsNotSimulated, isPsItem, isPsOpaque, isPsRecord, psNumberOf, psProperty, psText, psTruth, psUnlist, type PsItem, type PsValue } from './psValue';
 
 export interface PsPipelineHost extends PsHost, PsRecordsHost {
   /** The files `Get-ChildItem` lists, or their names with `-Name`. */
@@ -223,7 +223,7 @@ export function runPsPipeline(stages: string[], host: PsPipelineHost, forced: bo
   for (const text of rest) {
     const next = stage(text, values, host);
     if (!next) throw new PsNotSimulated();
-    values = next;
+    values = affordsList(next);
   }
   return values;
 }

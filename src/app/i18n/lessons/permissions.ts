@@ -1,5 +1,6 @@
 /** Module « Permissions » in English. Guarded by src/test/i18n/lessons.test.ts. */
 import type { ModuleBody } from './types';
+import { FOLDER_PERMISSIONS_EN } from './permissions-dossiers';
 import { MISSION_PERMISSIONS_EN } from './missions-1';
 
 const CHOWN_AFTER_SUDO =
@@ -16,9 +17,9 @@ export const PERMISSIONS_EN: ModuleBody = {
       blocks: [
         {
           content:
-            'Every Unix file and directory has permissions that define who can read it, write to it or execute it. You can see them with `ls -l`.',
+            'One machine serves several accounts: you, a colleague, a web server… **Permissions** say, for each file, who can read it, change it or run it. You can see them with `ls -l`.',
           contentByEnv: {
-            windows: 'On Windows, each file carries an access control list (ACL): it says who can read it, change it or run it. You read it with `icacls`.',
+            windows: 'One PC serves several accounts. On Windows, each file carries an access control list (ACL): it says who can read it, change it or run it. You read it with `icacls`.',
           },
         },
         {
@@ -26,28 +27,44 @@ export const PERMISSIONS_EN: ModuleBody = {
             '$ ls -l\ntotal 12\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 Documents\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 Downloads\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 projets\n\n$ ls -l Documents/notes.txt\n-rw-r--r-- 1 user user    143 Mar 30 10:00 Documents/notes.txt',
           contentByEnv: {
             macos: '$ ls -l\ntotal 0\ndrwx------ 2 user staff     64 Mar 30 10:00 Desktop\ndrwx------ 4 user staff    128 Mar 30 10:00 Documents\ndrwx------ 2 user staff     64 Mar 30 10:00 Downloads\ndrwx------ 2 user staff     64 Mar 30 10:00 Library\ndrwx------ 2 user staff     64 Mar 30 10:00 Movies\ndrwx------ 2 user staff     64 Mar 30 10:00 Music\ndrwx------ 2 user staff     64 Mar 30 10:00 Pictures\ndrwxr-xr-x 2 user staff     64 Mar 30 10:00 Public\ndrwxr-xr-x 5 user staff    160 Mar 30 10:00 projets\n\n$ ls -l Documents/notes.txt\n-rw-r--r-- 1 user staff    143 Mar 30 10:00 Documents/notes.txt',
-            windows: 'PS> icacls projets/script.sh\nprojets/script.sh NT AUTHORITY\\SYSTEM:(I)(F)\n                  BUILTIN\\Administrators:(I)(F)\n                  user:(I)(M)\n                  BUILTIN\\Users:(I)(RX)\n\nSuccessfully processed 1 files; Failed processing 0 files',
+            windows: 'PS> icacls projets/script.sh\nprojets/script.sh NT AUTHORITY\\SYSTEM:(I)(F)\n                  BUILTIN\\Administrators:(I)(F)\n                  TERMINAL-LAB\\user:(I)(F)\n\nSuccessfully processed 1 files; Failed processing 0 files',
           },
           label: 'Displaying permissions',
         },
         {
           content:
-            'The first character: `-` = file, `d` = directory. Then: 3 groups of 3 characters for the owner, the group, and the others. r=read, w=write, x=execute. On a directory, `x` lets you enter it.',
+            'The first character says what it is: `-` a file, `d` a folder. Then come three groups of three letters: the owner, the group, the others. On a file:\n• `r` (read): read it.\n• `w` (write): change its content.\n• `x` (execute): run it, if it is a program or a script.\n• `-`: this right is refused.\nOn a folder, these letters have another meaning: `x`, for example, lets you enter it. That is the subject of the lesson “Permissions on a folder”.',
           contentByEnv: {
-            windows: 'Each line gives an account or a group, then its rights: `(F)` full control, `(M)` modify, `(RX)` read and execute, `(R)` read only. `(I)` marks a right inherited from the parent folder.',
+            windows: 'Each line gives an account or a group, then its rights:\n• `(R)`: read. `(RX)`: read and run.\n• `(M)`: also change and delete.\n• `(F)`: full control, including changing the rights.\n• `(I)`: a right received from the parent folder.\nWho are these accounts? `SYSTEM` is Windows itself, `Administrators` the administrators, `Users` all the accounts of the PC.',
           },
         },
         {
           content:
             '-  rw-  r--  r--\n│   │    │    └── Others: read only\n│   │    └─────── Group: read only  \n│   └──────────── Owner: read + write\n└──────────────── Type: file',
           contentByEnv: {
-            windows: 'user:(I)(M)\n│     │  └── Right: modify (M)\n│     └───── Inherited (I) from the parent folder\n└─────────── Account concerned: user',
+            windows: 'TERMINAL-LAB\\user:(I)(F)\n│            │     │  └── Right: full control (F)\n│            │     └───── Inherited (I) from the parent folder\n│            └─────────── Account: user\n└──────────────────────── Name of the PC: TERMINAL-LAB',
           },
           label: 'Breakdown',
         },
         {
           content:
-            'Permissions are also written in octal: r=4, w=2, x=1. So `rwxr-xr-x` = 755 and `rw-r--r--` = 644.',
+            '**Which letters concern you?** The system asks these questions in order, and stops at the first yes:\n1. Are you the owner of the file? Then the first three letters.\n2. If not, are you a member of its group? Then the three in the middle.\n3. If not, you are “the others”: the last three.\nOnly one group of letters counts, never two at once. The `root` account, the administrator, can read and change everything.',
+          contentByEnv: {
+            windows: '**Which lines concern you?** Your account has its own rights, plus those of every group it belongs to. They add up: with `(R)` in your name and `(M)` for your group, you can modify. No line concerns you? You have no right at all. One exception: a refusal set on the file (`DENY`) comes before the permissions.',
+          },
+        },
+        {
+          content:
+            '$ ls -l /etc/shadow\n-rw-r----- 1 root shadow    164 Mar 30 10:00 /etc/shadow\n\n$ groups\nuser sudo\n\n$ cat /etc/shadow\ncat: /etc/shadow: Permission denied\n# You are neither root nor a member of the shadow group: for you, it is ---',
+          contentByEnv: {
+            macos: '$ ls -l Documents/notes.txt\n-rw-r--r-- 1 user staff    143 Mar 30 10:00 Documents/notes.txt\n\n$ whoami\nuser\n# The owner is user, and that is you: for you, it is rw-\n\n$ groups\nstaff admin\n# r-- applies to the other accounts of the staff group, if they can enter Documents',
+            windows: 'PS> whoami\nterminal-lab\\user\n\nPS> icacls Documents/notes.txt\nDocuments/notes.txt NT AUTHORITY\\SYSTEM:(I)(F)\n                    BUILTIN\\Administrators:(I)(F)\n                    TERMINAL-LAB\\user:(I)(F)\n\nSuccessfully processed 1 files; Failed processing 0 files\n# One line in your name, with (F): you can do everything\n# No line for another account of the PC: it cannot open this file',
+          },
+          label: 'Example: who am I for this file?',
+        },
+        {
+          content:
+            'You will also see these rights written with three digits, like `644` or `755`: one digit per group of letters. The next lesson shows the calculation.',
           contentByEnv: {
             windows: 'Linux and macOS write rights differently, with three groups of letters: `rwxr-xr-x`. You will meet this notation on servers.',
           },
@@ -66,50 +83,64 @@ export const PERMISSIONS_EN: ModuleBody = {
       blocks: [
         {
           content:
-            '`chmod` (Change Mode) changes the permissions of a file. You can use octal or symbolic notation.',
+            '`chmod` (change mode) changes the rights of a file that belongs to you. There are two ways to write them: with **letters**, to change a single right, or with **digits**, to set them all at once.',
           contentByEnv: {
-            windows:
-              'On Windows, permissions are managed with `icacls` (a command line interface) or `Set-ExecutionPolicy` for PowerShell scripts. The concept of rwx bits does not exist, but access control (ACL) is similar.',
-          },
-        },
-        {
-          content: '$ chmod 600 Documents/notes.txt\n$ ls -l Documents/notes.txt\n-rw------- 1 user user    143 Mar 30 10:00 Documents/notes.txt',
-          label: 'Octal notation (Linux/macOS)',
-          contentByEnv: {
-            macos: '$ chmod 600 Documents/notes.txt\n$ ls -l Documents/notes.txt\n-rw------- 1 user staff    143 Mar 30 10:00 Documents/notes.txt',
-            windows:
-              'PS> icacls Documents\\notes.txt\nnotes.txt BUILTIN\\Administrators:(I)(F)\n          NT AUTHORITY\\SYSTEM:(I)(F)\n          user:(I)(M)\n\nPS> Set-ExecutionPolicy -Scope Process RemoteSigned\n# Allows local scripts that are not signed, in this window only\n# Scopes: Process (this window), CurrentUser (your account), LocalMachine (the whole PC)',
-          },
-          labelByEnv: {
-            windows: 'Display and change permissions (Windows)',
+            windows: 'Two Windows settings are often confused:\n• The **rights of a file**, with `icacls`: who can read it, change it, delete it.\n• The **execution policy**, with `Set-ExecutionPolicy`: does PowerShell agree to run scripts? It is not a right on a file. It is a guard rail against a script run by mistake.',
           },
         },
         {
           content:
-            '$ chmod +x outil.sh    # add execute for everyone\n$ chmod u+x outil.sh   # add execute for the owner\n$ chmod o-r Documents/notes.txt # remove read from the others\n$ chmod 644 Documents/notes.txt # rw-r--r--',
-          label: 'Symbolic notation (Linux/macOS)',
+            '$ chmod +x outil.sh    # add execute for everyone\n$ chmod u+x outil.sh   # add execute for the owner\n$ chmod o-r Documents/notes.txt # remove read from the others',
           contentByEnv: {
-            windows:
-              'PS> icacls Documents\\notes.txt /grant "user:(R)"\n# Grant read to a user\nPS> icacls Documents\\notes.txt /deny "bob:(W)"\n# Deny write to the account bob\nPS> icacls Documents\\notes.txt /reset\n# Reset to the inherited permissions',
+            windows: 'PS> icacls Documents\\notes.txt /grant "user:(R)"\n# Grant read to an account\nPS> icacls Documents\\notes.txt /deny "Guests:(W)"\n# Deny write to the group of guests\nPS> icacls Documents\\notes.txt /reset\n# Go back to the rights received from the parent folder',
           },
+          label: 'With letters (Linux/macOS)',
           labelByEnv: {
             windows: 'icacls — change the access rights',
           },
         },
         {
           content:
-            'Symbolic notation: u=owner, g=group, o=others, a=all. Operators: +=add, -=remove, ==set exactly.',
+            'Letters are read from left to right, “who, what to do, which right”:\n• Who: `u` the owner (user), `g` the group, `o` the others, `a` everyone (all).\n• What to do: `+` add, `-` remove, `=` set exactly.\n• Which right: `r`, `w` or `x`.\nWithout the first letter, `+x` usually applies to everyone; `a+x` guarantees it.',
           contentByEnv: {
-            windows:
-              'Windows permissions rely on ACLs (Access Control Lists). Each entry (ACE) defines a user/group and its rights: F=Full, M=Modify, R=Read, W=Write, X=Execute.',
+            windows: 'An `icacls` command is read from left to right: the file, the action, then the account and its right, in quotes.\n• `/grant` grants. The right is **added** to those the account already has: to give less, remove the account first.\n• `/remove` takes the account off the list. A line marked `(I)` does not go away like this: it comes from the parent folder, and that is where you remove it.\n• `/deny` refuses.\n• `/reset` erases your settings and goes back to the rights of the parent folder.\nA refusal comes before a permission: prefer removing a right to refusing it.',
           },
         },
         {
           content:
-            'Never make a sensitive file executable or readable by everyone. Configuration files that contain passwords must have the permissions 600 (rw-------).',
+            '**With digits**, each right has a value: `r` is worth **4**, `w` is worth **2**, `x` is worth **1**, and a missing right is worth **0**. You add them up for each group of letters. Three groups give three digits, always in the same order: you, the group, the others.',
           contentByEnv: {
-            windows:
-              'Never give "Full Control" to "Everyone" on a sensitive file. `.env` files must be accessible to your user account only.',
+            windows: 'The execution policy has several values:\n• `Restricted`: no script at all. It is the setting of a new Windows.\n• `RemoteSigned`: your scripts run. A downloaded script must carry the signature of a publisher you trust. It is the right choice for most people.\n• `Bypass`: everything runs, with no question. To be avoided.',
+          },
+        },
+        {
+          content:
+            'rw-          r--          ---\n4+2+0 = 6    4+0+0 = 4    0+0+0 = 0\n\nrw-r-----  =  640\n\n# The other way round:\n# 5 is 4+1, so r-x\n# There is only one way to get there',
+          contentByEnv: {
+            windows: 'PS> Get-ExecutionPolicy\nRestricted\n\nPS> Set-ExecutionPolicy -Scope Process RemoteSigned\n# -Scope: for whom?\n# Process: this window, until it is closed\n# CurrentUser: your account, even after a restart\n# LocalMachine: the whole PC, for the administrator only',
+          },
+          label: 'The calculation, step by step',
+          labelByEnv: {
+            windows: 'Allow scripts, and for whom',
+          },
+        },
+        {
+          content:
+            '# 644  rw-r--r--  ordinary file\n# 600  rw-------  secret, for you alone\n# 755  rwxr-xr-x  script for everyone\n# 700  rwx------  script for you alone\n\n$ chmod 600 Documents/notes.txt\n$ ls -l Documents/notes.txt\n-rw------- 1 user user    143 Mar 30 10:00 Documents/notes.txt',
+          contentByEnv: {
+            macos: '# 644  rw-r--r--  ordinary file\n# 600  rw-------  secret, for you alone\n# 755  rwxr-xr-x  script for everyone\n# 700  rwx------  script for you alone\n\n$ chmod 600 Documents/notes.txt\n$ ls -l Documents/notes.txt\n-rw------- 1 user staff    143 Mar 30 10:00 Documents/notes.txt',
+            windows: 'PS> icacls Documents\\notes.txt /grant "Guests:(R)"\nprocessed file: Documents\\notes.txt\nSuccessfully processed 1 files; Failed processing 0 files\n\nPS> icacls Documents\\notes.txt\nDocuments\\notes.txt BUILTIN\\Guests:(R)\n                    NT AUTHORITY\\SYSTEM:(I)(F)\n                    BUILTIN\\Administrators:(I)(F)\n                    TERMINAL-LAB\\user:(I)(F)\n\nSuccessfully processed 1 files; Failed processing 0 files\n# The new line has no (I): this right is set here, it is not inherited',
+          },
+          label: 'The four modes to know, and a try',
+          labelByEnv: {
+            windows: 'Grant a right, then check',
+          },
+        },
+        {
+          content:
+            'Give the right that is missing, to the one who misses it, and nothing more. A file that contains a password is set to `600`: you alone can read it.',
+          contentByEnv: {
+            windows: 'Give the right that is missing, to the one who misses it, and nothing more. Never give full control `(F)` to `Everyone`. A `.env` file, which contains passwords, must be readable by your account only.',
           },
         },
       ],
@@ -215,7 +246,7 @@ export const PERMISSIONS_EN: ModuleBody = {
             macos:
               '$ sudo launchctl kickstart -k system/com.openssh.sshd\n[sudo] password for user: ****\n\n$ sudo -i          # open a root shell\n$ sudo dscacheutil -flushcache  # flush the DNS cache\n$ sudo -l          # list the commands you may run',
             windows:
-              'PS> Start-Process powershell -Verb RunAs\n# Opens a new administrator PowerShell window\n\nPS> Start-Process notepad -ArgumentList "C:\\Windows\\System32\\hosts" -Verb RunAs\n# Open a system file with admin rights',
+              'PS> Start-Process powershell -Verb RunAs\n# Opens a new administrator PowerShell window\n\nPS> Start-Process notepad -ArgumentList "C:\\Windows\\System32\\drivers\\etc\\hosts" -Verb RunAs\n# Open a system file with admin rights',
           },
         },
         {
@@ -298,7 +329,7 @@ export const PERMISSIONS_EN: ModuleBody = {
             macos:
               '$ ls -l /usr/bin/passwd\n-rwsr-xr-x 1 root wheel     11 Mar 30 10:00 /usr/bin/passwd\n#  ↑ s instead of x: passwd runs with root rights',
             windows:
-              'PS> icacls projets/script.sh\nprojets/script.sh NT AUTHORITY\\SYSTEM:(I)(F)\n                  BUILTIN\\Administrators:(I)(F)\n                  user:(I)(M)\n                  BUILTIN\\Users:(I)(RX)\n\nSuccessfully processed 1 files; Failed processing 0 files\n# (F) full control · (M) modify · (RX) read and execute · (I) inherited',
+              'PS> icacls projets/script.sh\nprojets/script.sh NT AUTHORITY\\SYSTEM:(I)(F)\n                  BUILTIN\\Administrators:(I)(F)\n                  TERMINAL-LAB\\user:(I)(F)\n\nSuccessfully processed 1 files; Failed processing 0 files\n# (F) full control · (M) modify · (RX) read and execute · (I) inherited',
           },
           labelByEnv: {
             windows: 'Reading the rights of a file with icacls',
@@ -306,7 +337,7 @@ export const PERMISSIONS_EN: ModuleBody = {
         },
         {
           content:
-            'The three special bits:\n• **SUID** (`4000`, `u+s`): an `s` instead of the owner\'s `x`. The program runs with the owner\'s rights.\n• **SGID** (`2000`, `g+s`): an `s` instead of the group\'s `x`. A program runs with the group\'s rights (`chage`, group `shadow`); in a folder, new files take the folder\'s group.\n• **Sticky bit** (`1000`, `+t`): a `t` instead of the last `x`. In a shared folder such as `/tmp`, everyone can delete only their own files.\nAn upper case letter (`S`, `T`) marks the special bit without the execute right: it is almost always a mistake.',
+            'The three special bits are written with a letter, or with a digit placed **in front of** the other three: `4755` is `755` plus the SUID.\n• **SUID** (`4000`, `u+s`): an `s` instead of the owner\'s `x`. The program runs with the owner\'s rights.\n• **SGID** (`2000`, `g+s`): an `s` instead of the group\'s `x`. A program runs with the group\'s rights (`chage`, group `shadow`); in a folder, new files take the folder\'s group.\n• **Sticky bit** (`1000`, `+t`): a `t` instead of the last `x`. In a shared folder such as `/tmp`, everyone can delete only their own files.\nAn upper case letter (`S`, `T`) marks the special bit without the execute right: it is almost always a mistake.',
           contentByEnv: {
             windows:
               'Reading an `icacls` list:\n• `(F)` full control, `(M)` modify, `(RX)` read and execute, `(R)` read only.\n• `(I)`: a right inherited from the parent folder.\n• A program run by `SYSTEM` must give only `(RX)` to `BUILTIN\\Users`. An `(F)` or an `(M)` for `Users` or `Everyone` lets anyone replace it.',
@@ -393,7 +424,7 @@ export const PERMISSIONS_EN: ModuleBody = {
         },
         {
           content:
-            '# Recommended permissions:\n# 600 (rw-------)  Private files (.ssh/id_rsa, .env, configs)\n# 644 (rw-r--r--)  Public files (web pages, readable scripts)\n# 700 (rwx------)  Private directories (.ssh/)\n# 755 (rwxr-xr-x)  Public executable scripts, ordinary directories\n# 777 (rwxrwxrwx)  DANGER — everyone can do everything',
+            '# Recommended permissions:\n# 600 (rw-------)  Private files (.ssh/id_ed25519, .env, configs)\n# 644 (rw-r--r--)  Files that others read (web pages)\n# 700 (rwx------)  Private directories (.ssh/)\n# 755 (rwxr-xr-x)  Public executable scripts, ordinary directories\n# 777 (rwxrwxrwx)  DANGER — everyone can do everything',
           label: 'Permissions reference',
           contentByEnv: {
             windows:
@@ -405,15 +436,34 @@ export const PERMISSIONS_EN: ModuleBody = {
         },
         {
           content:
-            '`chmod 777` on a file that can be reached from the web can let anyone modify this file — attackers included. Never use it in production.',
+            '**Why never `777`?** The last 7 gives everything to “the others”: every account of the machine, including the one of the web server. If an attacker takes over this server through a flaw of the site, they can rewrite your files. And if one of them is a script that you run, their code then runs with **your** rights. `777` makes the error disappear, and the protection with it. Look for who is missing which right instead.',
           contentByEnv: {
             windows:
-              'Giving "Everyone: Full Control" on a network share or a web file is the equivalent of `chmod 777`. It is a major security hole.',
+              '**Why never `(F)` for `Everyone`?** This group holds every account: each of them could read, change or delete your files, and even take away your own access. So could a malicious program started by another account. The error goes away, and the protection with it. Look instead for who misses which right.',
           },
         },
         {
           content:
-            'Useful commands for an audit:\n• `find / -perm -4000 2>/dev/null` — find SUID files (run as root)\n• `ls -la /etc` — check a whole folder, hidden files included\n• `umask` — display the default mask for new files',
+            '**Where do the rights of a new file come from?** The system starts from `666` for a file and `777` for a folder, then removes what the mask, `umask`, says. With the mask `022`, writing (2) is removed from the group and from the others: `644` and `755` remain. Some systems choose `002`, which leaves writing to the group.',
+          contentByEnv: {
+            windows: '**Where do the rights of a new file come from?** From its folder, by inheritance. So keep a private file in a private folder: it will be private from its creation.',
+          },
+        },
+        {
+          content:
+            '$ umask\n0022\n$ touch public.txt\n$ umask 077     # until the terminal is closed\n$ touch prive.txt\n$ ls -l public.txt prive.txt\n-rw------- 1 user user      0 Mar 30 10:00 prive.txt\n-rw-r--r-- 1 user user      0 Mar 30 10:00 public.txt',
+          contentByEnv: {
+            macos: '$ umask\n022\n$ touch public.txt\n$ umask 077     # until the terminal is closed\n$ touch prive.txt\n$ ls -l public.txt prive.txt\n-rw------- 1 user staff      0 Mar 30 10:00 prive.txt\n-rw-r--r-- 1 user staff      0 Mar 30 10:00 public.txt',
+            windows: 'PS> icacls Documents /grant "Guests:(OI)(CI)(R)"\nprocessed file: Documents\nSuccessfully processed 1 files; Failed processing 0 files\n\nPS> Set-Content Documents\\essai.txt "bonjour"\nPS> icacls Documents\\essai.txt\nDocuments\\essai.txt BUILTIN\\Guests:(I)(R)\n                    NT AUTHORITY\\SYSTEM:(I)(F)\n                    BUILTIN\\Administrators:(I)(F)\n                    TERMINAL-LAB\\user:(I)(F)\n\nSuccessfully processed 1 files; Failed processing 0 files\n# Just created, it already received the right given to its folder',
+          },
+          label: 'umask: the starting rights',
+          labelByEnv: {
+            windows: 'A new file receives the rights of its folder',
+          },
+        },
+        {
+          content:
+            'Useful commands for an audit:\n• `find / -perm -4000 2>/dev/null` — find the SUID files seen in the previous lesson (`2>/dev/null` hides the refusal messages)\n• `ls -la /etc` — check a whole folder, hidden files included\n• `umask` — check the starting rights of new files',
           contentByEnv: {
             windows:
               'Windows security audit:\n• `icacls C:\\Users\\user\\.ssh` — check the SSH rights\n• `Get-Acl C:\\path | Format-List` — detailed audit of the permissions\n• `auditpol /get /category:*` — see the active audit policy',
@@ -421,39 +471,40 @@ export const PERMISSIONS_EN: ModuleBody = {
         },
         {
           content:
-            'Check your `.ssh` folder regularly: the private key `id_rsa` must be set to `600`, the `.ssh` directory to `700`. If other accounts can read the key, it is your own `ssh` client that refuses to use it (`UNPROTECTED PRIVATE KEY FILE`).',
+            'The `.ssh` folder keeps the keys that open a remote server to you. The **private key**, here `id_ed25519`, replaces a password: whoever reads it can sign in as you. It must be set to `600`, the `.ssh` directory to `700`. If other accounts can read the key, it is your own `ssh` client that refuses to use it (`UNPROTECTED PRIVATE KEY FILE`).',
           contentByEnv: {
             windows:
-              'On Windows, check that your private SSH key is accessible to your account only: right-click → Properties → Security → Advanced. Remove every access except your own.',
+              'The `.ssh` folder keeps the keys that open a remote server to you. The **private key**, here `id_ed25519`, replaces a password: whoever reads it can sign in as you. Only your account, `SYSTEM` and `Administrators` must be listed. Otherwise your own `ssh` client refuses to use it (`UNPROTECTED PRIVATE KEY FILE`).',
           },
         },
       ],
       exercise: {
         instruction: 'Your `~/.ssh` folder (simulated) contains a badly protected private key. Inspect it, find the file that is too open, then keep it for yourself alone.',
-        instructionByEnv: { windows: 'Your `$HOME/.ssh` folder (simulated) contains a private key. List it, then read who can access the key.' },
+        instructionByEnv: { windows: 'Your `$HOME/.ssh` folder (simulated) contains a badly protected private key. Find who can read it, then shut the door on them.' },
         hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
         steps: [
           {
-            instruction: 'Display all the contents of your `~/.ssh` folder, with the permissions and the hidden files.',
-            instructionByEnv: { windows: 'List the contents of your `$HOME/.ssh` folder.' },
-            hint: 'One option for the long format, another for the hidden files, then the path of the folder.',
-            hintByEnv: { windows: 'The verb Get, a hyphen, ChildItem, then the path of the folder.' },
+            instruction: 'Display the contents of your `~/.ssh` folder, with the rights of each file.',
+            instructionByEnv: { windows: 'Who can access the private key `$HOME/.ssh/id_ed25519`? Display the list of its rights.' },
+            hint: 'The command that lists, the option for the long format, then the path of the folder.',
+            hintByEnv: { windows: 'The Windows tool that reads and changes rights, then the full path of the key.' },
           },
           {
-            instruction: 'The private key `id_ed25519` can be read by everyone (`-rw-r--r--`). Keep it for yourself alone: you can read and write it, the others have no right at all.',
-            instructionByEnv: { windows: 'Who can access the private key `id_ed25519`? Display the list of its rights.' },
+            instruction: 'The private key `id_ed25519` can be read by everyone (`-rw-r--r--`). Keep it for yourself alone: the group and the others must have no right left.',
+            instructionByEnv: { windows: 'One group is too many: `Users`, that is every account on the PC. Take it off the list of the key.' },
             hint: 'The command that changes rights, a number of three digits (read 4 + write 2 for you, 0 for the group, 0 for the others), then the path of the key.',
-            hintByEnv: { windows: 'The PowerShell command that reads an ACL, then the full path of the key.' },
+            hintByEnv: { windows: 'The same tool: the path of the key, the action that removes an account, then the name of the group in quotes.' },
           },
         ],
         successMessage:
           'Excellent! A private key must be accessible to you alone: you now know how to check it.',
         successMessageByEnv: {
           windows:
-            'You found the problem: the `BUILTIN\\Users` line shows that every account on this PC can read your private key. On a real PC, you stop the inheritance of rights and keep only your own account (this terminal does not simulate it).',
+            'Excellent! Every account on this PC could read your private key. Only Windows, the administrators and you are left: `ssh` will accept it.',
         },
       },
     },
+    ...FOLDER_PERMISSIONS_EN,
     ...MISSION_PERMISSIONS_EN,
   },
 };

@@ -452,6 +452,8 @@ describe('Get-ChildItem — the table PowerShell prints', () => {
   it('Copy-Item copies a folder without -Recurse, empty', () => {
     expect(run('Copy-Item Documents vide', 'Get-ChildItem -Name vide')).toEqual([]);
     expect(run('Copy-Item Documents vide', 'Get-ChildItem -Name -Directory')).toEqual(['Documents', 'Downloads', 'projets', 'vide']);
+    // Several at once: each folder arrives empty, each file whole.
+    expect(run('mkdir la', 'Copy-Item Documents, projets, Documents\\notes.txt la', 'Get-ChildItem -Recurse -Name la').sort()).toEqual(['Documents', 'notes.txt', 'projets']);
   });
 
   // New-Item also prints the item it made; that table is not simulated yet, so only the absence of an error is checked.
@@ -787,7 +789,8 @@ describe('help <cmd> — targeted contextual help', () => {
   it('returns linux examples for linux env', () => {
     const state = makeState();
     const text = processCommand(state, 'help ls', 'linux').lines.map((l) => l.text).join('\n');
-    expect(text).toContain('ls -la');
+    // `ls -la` is the answer of an exercise: the help shows another one.
+    expect(text).toContain('ls -lh');
   });
 
   it('returns windows examples for windows env', () => {
@@ -3188,7 +3191,14 @@ describe('PowerShell: $PROFILE, (Get-Content).Count, execution policy', () => {
     expect(set.lines[0].type).toBe('info');
     expect(set.lines[0].text).toContain('CurrentUser');
     expect(processCommand(set.newState, 'Get-ExecutionPolicy', 'windows').lines[0].text).toBe('RemoteSigned');
-    expect(processCommand(s(), 'Set-ExecutionPolicy -ExecutionPolicy bypass', 'windows').newState.executionPolicy).toBe('Bypass');
+    expect(processCommand(s(), 'Set-ExecutionPolicy -Scope Process -ExecutionPolicy bypass', 'windows').newState.executionPolicy).toBe('Bypass');
+  });
+
+  it('Set-ExecutionPolicy without a scope is refused: the whole PC belongs to the administrator', () => {
+    const { lines, newState } = processCommand(s(), 'Set-ExecutionPolicy RemoteSigned', 'windows');
+    expect(lines[0].text).toMatch(/is denied\.$/);
+    expect(lines[1].text).toContain('-Scope CurrentUser');
+    expect(processCommand(newState, 'Get-ExecutionPolicy', 'windows').lines[0].text).toBe('Restricted');
   });
 
   it('Set-ExecutionPolicy rejects a missing or unknown policy', () => {
@@ -3996,8 +4006,9 @@ describe('sort, uniq, cut (Phase 5d, lot 1)', () => {
     expect(sh('sort -hr sizes.txt', 'linux', sizes)).toEqual(['3G', '2M', '10K', '1.5K', '1K', '500']);
     expect(sh("cut -d '' -f1 fruits.txt")).toEqual(FRUITS.split('\n'));
     for (const cmd of ['sort --help', 'uniq --help', 'cut --help']) {
-      const out = processCommand(home(), cmd, 'linux').lines;
-      expect(out.map((l) => l.type), cmd).toEqual(['info']);
+      // The short help of the command, no longer a line that sends to another page.
+      const said = processCommand(home(), cmd, 'linux').lines.map((l) => l.text);
+      expect(said[0], cmd).toMatch(new RegExp(`^${cmd.split(' ')[0].toUpperCase()} — `));
     }
     expect(processCommand(home(), 'Get-Content fruits.txt | Sort-Object { $_.Length + 1 }', 'windows').lines.map((l) => l.type)).toEqual(['info']);
   });

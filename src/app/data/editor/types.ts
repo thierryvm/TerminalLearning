@@ -57,6 +57,8 @@ export interface Session {
   /** Printed by the shell once the editor is closed. */
   status: number;
   numbers: boolean;
+  /** The editor's own help covers the text (Ctrl+G, F1, `:help`): the word it was asked about, '' for none. Null: closed. */
+  help: string | null;
   vim: VimState;
 }
 

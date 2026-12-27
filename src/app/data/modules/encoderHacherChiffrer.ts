@@ -112,7 +112,7 @@ export const encoderHacherChiffrer: Lesson = {
         },
       },
       {
-        instruction: 'Le mot de passe se lit en une commande : ce n\'était pas un chiffrement. Passez à l\'agent de sauvegarde. Lisez l\'empreinte publiée par son éditeur : le fichier finit par `.sha256`.',
+        instruction: 'Le mot de passe se lit en une commande : ce n\'était pas un chiffrement. Passez à l\'agent de sauvegarde. Lisez l\'empreinte publiée par son éditeur : le fichier finit par `.sha256`. Il est posé à côté pour l\'exercice : en vrai, prenez-le sur le site de l\'éditeur.',
         hint: 'Listez le dossier `audit` pour trouver le nom exact, puis affichez ce fichier.',
         check: ({ env, lines }) => output(lines).includes(fingerprint(agentOf(env).released)),
         warn: ({ env, state }) => auditBroken(state, `${agentOf(env).name}.sha256`, fingerprint(agentOf(env).released)),

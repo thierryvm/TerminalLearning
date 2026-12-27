@@ -10,6 +10,7 @@ import { shownLines } from './journauxChecks';
 import { mentions, misplaced, noteOf, PASTED, pasted, WIPED } from './reseauChecks';
 import { empreinteServeur, pareFeu } from './securiteReseauDefense';
 import { missionReseau } from './securiteReseauMission';
+import { missionPiratage } from './securiteReseauPiratage';
 
 const NETWORK_NOTE = 'reseau.txt';
 const COLLEAGUE = '192.168.1.44';
@@ -120,6 +121,17 @@ const portsExposes: Lesson = {
       },
     },
     {
+      type: 'tip',
+      content:
+        '**Vous croiserez aussi `netstat`.** C\'est l\'ancienne commande : elle répond aux mêmes questions que `ss`, mais beaucoup de Linux récents ne l\'installent plus.\n\n**« Mon PC est-il piraté ? »** Ces commandes montrent qui attend et qui parle, pas si la machine est piratée. Des dizaines de connexions sont normales (navigateur, mises à jour, synchronisation), et un programme malveillant bien fait peut passer inaperçu. Elles servent à repérer un programme ou une adresse que vous ne reconnaissez pas, pour ensuite enquêter.',
+      contentByEnv: {
+        macos:
+          '**Vous croiserez aussi `netstat`.** macOS le fournit toujours, pour lister les connexions, mais `lsof` dit plus clairement quel programme est derrière.\n\n**« Mon PC est-il piraté ? »** Ces commandes montrent qui attend et qui parle, pas si la machine est piratée. Des dizaines de connexions sont normales (navigateur, mises à jour, synchronisation), et un programme malveillant bien fait peut passer inaperçu. Elles servent à repérer un programme ou une adresse que vous ne reconnaissez pas, pour ensuite enquêter.',
+        windows:
+          '**Vous croiserez aussi `netstat -ano`**, très présent dans les vidéos. C\'est la commande classique, toujours là sous Windows : `-a` ajoute les ports qui attendent, `-n` garde les numéros, `-o` donne le numéro du programme (colonne `PID`). `tasklist` ou `Get-Process -Id 1234` donne ensuite son nom.\n\n**« Mon PC est-il piraté ? »** Ces commandes montrent qui attend et qui parle, pas si la machine est piratée. Des dizaines de connexions sont normales (navigateur, mises à jour, synchronisation), et un programme malveillant bien fait peut passer inaperçu. Elles servent à repérer un programme ou une adresse que vous ne reconnaissez pas, pour ensuite enquêter.',
+      },
+    },
+    {
       type: 'info',
       content:
         '**Quelques ports à connaître.**\n• 22 : SSH, la porte des administrateurs.\n• 80 et 443 : les sites web.\n• 3306 et 5432 : les bases de données MySQL et PostgreSQL.\n• 6379 : Redis, une mémoire rapide pour les sites. Dans sa configuration d\'origine, il ne demande aucun mot de passe.\n• 3389 : le bureau à distance de Windows.',
@@ -164,12 +176,11 @@ const portsExposes: Lesson = {
       {
         instruction: 'Quel programme se cache derrière ce port ? Ajoutez son nom à `constat.md`, tel que le système l\'affiche.',
         hint: 'Une option de `ss` nomme les programmes, à condition d\'avoir les droits d\'administrateur.',
-        hintByEnv: { macos: 'Le nom est dans la première colonne de votre liste.', windows: 'Relevez le numéro dans `OwningProcess`, puis demandez le nom de ce processus.' },
+        hintByEnv: { macos: 'Le nom est dans la première colonne de votre liste.', windows: 'Relevez le numéro du programme (`OwningProcess`, ou `PID`), puis demandez le nom de ce processus.' },
         // macOS cuts the name to nine letters, as lsof does.
-        check: (ctx) => portKept(ctx) && /\bredis-ser/i.test(finding(ctx)),
+        check: (ctx) => portKept(ctx) && /\bredis(-ser(ver)?)?\b/i.test(finding(ctx)),
         warn: (ctx) => {
           if (!portKept(ctx)) return pasted(finding(ctx)) ? PASTED : WIPED;
-          if (/redis/i.test(finding(ctx))) return 'C\'est bien lui. Écrivez le nom du programme en entier, comme le système l\'affiche.';
           return ctx.env === 'linux' && /\bss\b.*-\w*p/.test(ctx.command) && !/sudo/.test(ctx.command) ? 'Le nom manque : ce programme appartient à un autre compte. Il faut les droits d\'administrateur.' : undefined;
         },
       },
@@ -263,11 +274,11 @@ const dnsTrompeurs: Lesson = {
 export const securiteReseau: Module = {
   id: 'securite-reseau',
   title: 'Sécurité réseau',
-  description: 'Ce qu\'une machine montre au réseau : adresses, ports ouverts, domaines trompeurs, empreintes de serveurs et pare-feu, sur des machines fictives',
+  description: 'Ce qu\'une machine montre au réseau : adresses, ports ouverts, domaines trompeurs, empreintes de serveurs, pare-feu, et que faire quand un PC est piraté, sur des machines fictives',
   iconName: 'Network',
   color: '#14b8a6',
   level: 5,
   prerequisites: ['permissions', 'redirection', 'reseau'],
   unlocks: [],
-  lessons: [adressesReseau, portsExposes, dnsTrompeurs, empreinteServeur, pareFeu, missionReseau],
+  lessons: [adressesReseau, portsExposes, dnsTrompeurs, empreinteServeur, pareFeu, missionReseau, missionPiratage],
 };

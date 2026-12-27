@@ -1022,6 +1022,44 @@ It was right and we were wrong. We corrected the sentence, and took the “GDPR 
 
 Signing out erased an unencrypted tutor key without saying anything. The erasure stayed, because devices get shared. The account menu now warns first, and lets you turn back.
 
+### The student who read the instructions (26 December 2026)
+
+“When you need the help, I would like it to be as complete as the official version.” Thierry was not asking for one more lesson. He was asking for the instructions to be true.
+
+Ours were ten lines long. We wrote them again, option by option, taking the lists from the real programs. Then we did what he had asked: an imaginary student, without the answers, who tries to manage by reading the help. They almost always managed. And they took one sentence at its word, the one that promises that `vim -R` opens a file without any risk of changing it. They changed it.
+
+Complete instructions are a commitment. Once they say everything, each sentence becomes a promise to keep.
+
+### The student who knew nothing (26 December 2026)
+
+“When you run the tests, you already know every subject by heart.” Thierry was right, and it was awkward: hundreds of green checks, and not a single one made by someone discovering it all.
+
+So we asked a student to know nothing. An AI cannot do that, it does not forget. We gave it a rule: for each command, show the sentence of the course that justifies it. It passed everything, which proved nothing. It was its paths, walked again with hesitations and mistakes, that spoke. The course said “`rm -i` asks before deleting”. The terminal deleted.
+
+Then Thierry added that every exercise had to look like real life. Nobody lists a folder for the pleasure of typing two letters. You do it before sending it to someone.
+
+The student then went on to the job paths: cybersecurity, ethical hacking. It passed everywhere. And in the hacking exam, it was given an authorisation for one client, then sent to search the site of another. The first rule of the trade, broken by the exercise that teaches it.
+
+Then Thierry pointed out that he had asked for all three systems. The exams had only been sat on Linux, and the report said so in one line. On Windows, one exam was enough to show what that hid: the student was asked for Linux commands, and the “Review” link opened the Windows lesson.
+
+He then asked us to make sure nothing breaks any more when pressing “Review” or any other button. The first robot found everything perfect: it was blocking a piece of the site without meaning to, and only read frozen pages. Run again properly, it opened every lesson without an error. The gaps were elsewhere, in the help pages that answered they did not exist.
+
+### The door and the sheet of paper (26 December 2026)
+
+Thierry asked whether our theory was enough to understand permissions, “because I know it is a very complex module”. We read the lessons again, looking for what they did not say. They spoke well of files, and hardly at all of folders. Yet that is where everyone bumps into something: the sheet of paper can be read, but the door of the room is closed.
+
+While writing the exercise, we found out that our terminal let you delete a sheet in a closed room. The door had to be repaired before the lesson could be written.
+
+### The day it happens (27 December 2026)
+
+“Do we have a lesson on what to do if you are hacked?” No. We had taught attacking, investigating, locking down. Nobody had thought of the person watching their mouse move on its own.
+
+We started by reading the people who answer those calls, in Belgium, in France and in the United Kingdom. Their first piece of advice surprised us: cut the network, but do not switch off. And their last one is less fun: you reinstall. The terminal helps to keep a cool head. It does not promise a clean PC, so the lesson does not promise it either.
+
+### Counting without tracking (27 December 2026)
+
+Thierry wanted to know whether the Instagram videos were any use. The honest answer was: a few visits, and no way to link a sign-up to a video. We could have tracked people. We chose a plain number per week instead, which does not say who, and which is shown as an estimate.
+
 ---
 
 ## Open epilogue
@@ -1037,4 +1075,4 @@ This journal will keep being written as long as the project keeps being built. T
 ---
 
 *Terminal Learning is an open source project, built by volunteers in Belgium.*
-*Last updated: 26 December 2026.*
+*Last updated: 27 December 2026.*

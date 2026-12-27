@@ -88,7 +88,8 @@ Thierry a aussi trouvé qu'on arrivait « face à un terminal qui attend que je 
 
 - **Une étape du parcours** : dans le parcours Admin système, « Répare une vraie machine » suit le module qui finit d'enseigner ce que demande la panne (`outagesAfter`, `src/lib/machine/outageLessons.ts`).
 - **Une panne s'ouvre quand ses leçons sont faites**, avec les règles des modules : une leçon faite une fois compte pour toujours, et l'accès libre ouvre tout. Avant, la page montre les leçons qui manquent.
-- **Tout est enseigné avant** : `curl localhost` dans la leçon sur les services, `nginx -t` dans celle sur nano.
+- **Tout est enseigné avant** : `curl localhost` dans la leçon sur les services, `nginx -t` dans celle sur nano, le droit `x` d'un dossier dans « Comprendre les permissions », puis en détail dans « Les droits sur un dossier ».
+- **Une panne ouverte ne se referme pas** (règle de Thierry du 22 décembre). Cette dernière leçon est arrivée après la panne « Accès refusé pour tout le monde » : qui avait déjà fait les trois autres la garde ouverte, avec la leçon en conseil. Un nouvel élève la rencontre en chemin, juste après « chmod » : elle est conseillée, jamais exigée.
 
 Puis, parce que « ça doit se mériter » (Thierry), **trois variantes par panne** (`setups`, `outages.ts`), de même difficulté et tirées au hasard à chaque démarrage :
 

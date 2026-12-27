@@ -10,7 +10,8 @@ import { LessonPage } from '../app/components/LessonPage';
 import { FREE_ACCESS_KEY, setFreeAccess, useFreeAccess } from '../app/lib/freeAccess';
 import { getLessonById } from '../app/data/curriculum';
 
-let unlocked = (id: string) => id === 'navigation';
+let unlocked: (id: string) => boolean = (id) => id === 'navigation';
+let navigationEarned = false;
 
 vi.mock('../app/context/ProgressContext', () => ({
   useProgress: () => ({
@@ -19,12 +20,15 @@ vi.mock('../app/context/ProgressContext', () => ({
     isLessonCompleted: () => false,
     isModuleUnlocked: (id: string) => unlocked(id),
     unlockTree: [
+      { moduleId: 'navigation', unlocked: true, earned: navigationEarned, missingPrerequisites: [], missingPrerequisiteLabels: [] },
       { moduleId: 'lecture', unlocked: false, missingPrerequisites: ['fichiers'], missingPrerequisiteLabels: ['Fichiers & Dossiers'] },
     ],
   }),
 }));
 vi.mock('../app/context/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('../app/context/EnvironmentContext', () => ({ useEnvironment: () => ({ selectedEnv: 'linux' }) }));
+const rememberReels = vi.hoisted(() => vi.fn());
+vi.mock('../lib/signUpSource', () => ({ rememberReels }));
 vi.mock('../app/hooks/useLessonSEO', () => ({ useLessonSEO: () => undefined }));
 vi.mock('@/lib/hooks/useUserRole', () => ({ useUserRole: () => ({ role: 'student' }) }));
 vi.mock('../app/components/ai/AiTutorPanel', () => ({ AiTutorPanel: () => null, isAiTutorEnabled: () => false }));
@@ -47,6 +51,7 @@ function open(path: string) {
 beforeEach(() => {
   localStorage.removeItem(FREE_ACCESS_KEY);
   unlocked = (id: string) => id === 'navigation';
+  navigationEarned = false;
 });
 
 describe('locked lesson preview', () => {
@@ -77,14 +82,25 @@ describe('locked lesson preview', () => {
     expect(screen.getAllByLabelText('Commande terminal').length).toBeGreaterThan(0);
     expect(localStorage.getItem(FREE_ACCESS_KEY)).toBeNull();
     tip.unmount();
+    // Counted if the visitor then signs up from another page.
+    expect(rememberReels).toHaveBeenCalledOnce();
     open('/app/learn/lecture/cat?from=reels');
     expect(screen.getByText('Tu lis cette leçon en aperçu.')).toBeInTheDocument();
+    expect(rememberReels).toHaveBeenCalledOnce();
   });
 
   it('resumes the guided path at the first lesson not done in an open module', () => {
     open('/app/learn/lecture/cat');
     fireEvent.click(screen.getByRole('button', { name: 'Reprendre le parcours guidé' }));
     expect(screen.getByTestId('where').textContent).toBe('/app/learn/navigation/orientation');
+  });
+
+  it('resumes after a finished module, even if a lesson was added to it', () => {
+    navigationEarned = true;
+    unlocked = (id: string) => id === 'navigation' || id === 'fichiers';
+    open('/app/learn/lecture/cat');
+    fireEvent.click(screen.getByRole('button', { name: 'Reprendre le parcours guidé' }));
+    expect(screen.getByTestId('where').textContent).toBe('/app/learn/fichiers/mkdir');
   });
 
   it('turns free access on', () => {

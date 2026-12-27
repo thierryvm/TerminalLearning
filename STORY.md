@@ -1022,6 +1022,44 @@ Il avait raison contre nous. On a corrigé la phrase, et retiré de l'accueil le
 
 Se déconnecter effaçait une clé du tuteur non chiffrée sans rien dire. L’effacement est resté, parce qu’un appareil se partage. Le menu du compte prévient maintenant avant, et laisse revenir en arrière.
 
+### L'élève qui lisait la notice (26 décembre 2026)
+
+« Quand on a besoin d'utiliser l'aide, je voudrais qu'elle soit aussi complète que la version officielle. » Thierry ne demandait pas une leçon de plus. Il demandait que la notice soit vraie.
+
+La nôtre tenait en dix lignes. On l'a réécrite, option par option, en relevant les listes sur les vrais programmes. Puis on a fait ce qu'il avait demandé : un élève imaginaire, sans les réponses, qui essaie de s'en sortir en lisant l'aide. Il s'en est presque toujours sorti. Et il a pris une phrase au mot, celle qui promet que `vim -R` ouvre un fichier sans risquer de le changer. Il l'a changé.
+
+Une notice complète oblige. Dès qu'elle dit tout, chaque phrase devient une promesse à tenir.
+
+### L'élève qui ne savait rien (26 décembre 2026)
+
+« Toi, quand tu fais les tests, tu connais déjà tous les sujets par cœur. » Thierry avait raison, et c'était gênant : des centaines de vérifications au vert, et pas une seule faite par quelqu'un qui découvre.
+
+On a donc demandé à un élève de ne rien savoir. C'est impossible à une IA, qui n'oublie pas. On lui a imposé une règle : pour chaque commande, montrer la phrase du cours qui la justifie. Il a tout réussi, ce qui ne prouvait rien. Ce sont ses chemins, repris avec des hésitations et des erreurs, qui ont parlé. Le cours disait « `rm -i` demande avant d'effacer ». Le terminal effaçait.
+
+Puis Thierry a ajouté que chaque exercice devait ressembler à la vraie vie. Personne ne liste un dossier pour le plaisir de taper deux lettres. On le fait avant de l'envoyer à quelqu'un.
+
+L'élève est ensuite parti du côté des métiers : la cybersécurité, le hacking éthique. Il a réussi partout. Et à l'épreuve de hacking, on lui donnait une autorisation pour un client, puis on l'envoyait fouiller le site d'un autre. La première règle du métier, enfreinte par l'exercice qui l'enseigne.
+
+Puis Thierry a rappelé qu'il avait demandé les trois systèmes. Les épreuves n'avaient été passées que sous Linux, et le compte rendu le disait en une ligne. Sous Windows, il a suffi d'une épreuve pour voir ce que ça cachait : on demandait à l'élève des commandes Linux, et le lien « Revoir » lui ouvrait la leçon Windows.
+
+Il a ensuite demandé qu'on s'assure que plus rien ne casse en appuyant sur « Revoir » ou sur un autre bouton. Le premier robot a tout trouvé parfait : il bloquait sans le vouloir un morceau du site, et ne lisait que des pages figées. Relancé correctement, il a ouvert toutes les leçons sans erreur. Les manques étaient ailleurs, dans les aides qui répondaient qu'elles n'existaient pas.
+
+### La porte et la feuille (26 décembre 2026)
+
+Thierry a demandé si notre théorie suffisait pour comprendre les droits, « parce que je sais que c'est un module très complexe ». On a relu les leçons en cherchant ce qu'elles ne disaient pas. Elles parlaient bien des fichiers, et presque pas des dossiers. Or c'est là que tout le monde se cogne : la feuille est lisible, mais la porte de la pièce est fermée.
+
+En écrivant l'exercice, on a découvert que notre terminal laissait effacer une feuille dans une pièce fermée. Il a fallu réparer la porte avant d'écrire la leçon.
+
+### Le jour où ça arrive (27 décembre 2026)
+
+« On a une leçon pour savoir quoi faire si on est hacké ? » Non. On avait appris à attaquer, à enquêter, à verrouiller. Personne n'avait pensé à celui qui regarde sa souris bouger toute seule.
+
+On a commencé par lire ceux qui répondent à ces appels, en Belgique, en France et au Royaume-Uni. Leur premier conseil nous a surpris : couper le réseau, mais ne pas éteindre. Et leur dernier est moins drôle : on réinstalle. Le terminal aide à garder la tête froide. Il ne promet pas un PC propre, alors la leçon ne le promet pas non plus.
+
+### Compter sans suivre (27 décembre 2026)
+
+Thierry voulait savoir si les vidéos Instagram servaient à quelque chose. La réponse honnête était : quelques visites, et aucun moyen de relier une inscription à une vidéo. On aurait pu suivre les gens. On a préféré un simple nombre par semaine, qui ne dit pas qui, et qui s'affiche comme une estimation.
+
 ---
 
 ## Épilogue ouvert
@@ -1037,4 +1075,4 @@ Ce journal continuera d'être écrit tant que le projet continue d'être constru
 ---
 
 *Terminal Learning est un projet open source, construit bénévolement en Belgique.*
-*Dernière mise à jour : 26 décembre 2026.*
+*Dernière mise à jour : 27 décembre 2026.*

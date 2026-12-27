@@ -11,6 +11,7 @@ import { aclEntries, runIcacls } from './icacls';
 import { runGetPsDrive } from './diskUsage';
 import { runFirewallProfile } from './firewall';
 import { runFirewallRule } from './firewallRules';
+import { runNetAdapter } from './networkSwitch';
 import { runFormatHex } from './hexdump';
 import { runGetWinEvent } from './journal';
 import { runQueryUser } from './logins';
@@ -22,7 +23,21 @@ import { COPY_ITEM, MOVE_ITEM, REMOVE_ITEM, RENAME_ITEM, parsePsArgs, psList, ps
 import type { PsArgs } from './psParams';
 import { getProcessRows, processSelector, stopProcesses, whatStops, tasklistRows } from './processes';
 
+/**
+ * `Select-String user,pass`: the words of a list, which the shell joined in
+ * one (`joined`). In quotes, `"user,pass"` is one text with a comma.
+ */
+export function patternList(line: string, joined: string): string[] | undefined {
+  for (const [list] of line.matchAll(/(?:'[^']*'|"[^"]*"|[^\s,'"|]+)(?:\s*,\s*(?:'[^']*'|"[^"]*"|[^\s,'"|]+))*/g)) {
+    const items = [...list.matchAll(/'([^']*)'|"([^"]*)"|[^\s,'"]+/g)].map((m) => m[1] ?? m[2] ?? m[0]);
+    if (items.length > 1 && items.join(',') === joined.replace(/\s*,\s*/g, ',')) return items;
+  }
+  return undefined;
+}
+
 export interface WindowsCmdDeps {
+  /** The words of the list a pattern was typed as, or undefined when it is one text. */
+  patterns: (typed: string) => string[] | undefined;
   /** Compress-Archive and Expand-Archive, with the files they leave on disk. */
   archive: (state: TerminalState, cmdlet: 'compress-archive' | 'expand-archive', args: string[]) => CommandOutput;
   cmdPwd: (state: TerminalState, env: TerminalEnv) => OutputLine[];
@@ -185,6 +200,11 @@ function getHistory(state: TerminalState, args: string[]): OutputLine[] {
 /** New-Item's `-Force`, or a prefix of it (`-f` is enough: no other New-Item parameter starts with f). */
 const FORCE_PARAM = /^-f(o(r(ce?)?)?)?$/i;
 
+/** `Set-ExecutionPolicy` without `-Scope`, in a window that is not an administrator's. */
+const LOCAL_MACHINE_DENIED = [
+  "Set-ExecutionPolicy: Access to the path 'C:\\Program Files\\PowerShell\\7\\powershell.config.json' is denied.",
+  'To change the execution policy for the default (LocalMachine) scope, start PowerShell with the "Run as administrator" option. To change the execution policy for the current user, run "Set-ExecutionPolicy -Scope CurrentUser".',
+];
 const EXECUTION_POLICIES = ['Restricted', 'AllSigned', 'RemoteSigned', 'Unrestricted', 'Bypass', 'Undefined', 'Default'];
 
 /** A cmdlet's lines, failed when one of them is an error. */
@@ -405,7 +425,11 @@ export function handleWindows(
         const i = args.findIndex((a) => names.includes(a.toLowerCase()));
         return i >= 0 ? args[i + 1] : undefined;
       };
-      const isDir = valueOf(['-itemtype', '-type'])?.toLowerCase() === 'directory';
+      const type = valueOf(['-itemtype', '-type'])?.toLowerCase();
+      if (type && /^(?:symboliclink|hardlink|junction)$/.test(type)) return { lines: [{ text: `New-Item: les liens (-ItemType ${valueOf(['-itemtype', '-type'])}) ne sont pas simulés dans ce terminal d'entraînement.`, type: 'info' }], newState, status: 1 };
+      // The start of the word is enough: `-ItemType dir`.
+      const isDir = !!type && ['directory', 'container'].some((known) => known.startsWith(type));
+      if (type && !isDir && !'file'.startsWith(type)) return { lines: [{ text: 'New-Item: The type is not a known type for the file system. Only "file","directory" or "symboliclink" can be specified.', type: 'error' }], newState };
       const named = args.findIndex((a) => a.toLowerCase() === '-path');
       const at = named >= 0 ? named + 1 : args.findIndex((a, i) => !a.startsWith('-') && !(i > 0 && NAMED.includes(args[i - 1].toLowerCase())));
       // `New-Item a, b` (or `a,b`) is a list of paths: one item each, like PowerShell 7.
@@ -507,16 +531,18 @@ export function handleWindows(
       if (parsed.values.Destination === undefined) cpArgs.push('.');
       // -Recurse copies a folder with its content, like `cp -r`. Without it,
       // Copy-Item still copies the folder, empty.
-      const [source, destination] = cpArgs;
-      if (!parsed.switches.has('Recurse') && cpArgs.length === 2 && source !== undefined && destination !== undefined && deps.childCount(newState, source) !== undefined) {
-        const into = deps.childCount(newState, destination) !== undefined;
-        const target = into ? `${destination}/${source.replace(/[\\/]+$/, '').split(/[\\/]/).pop()}` : destination;
-        const { lines, newRoot } = deps.cmdMkdir(newState, ['-p', target]);
-        if (newRoot) newState = { ...newState, root: newRoot };
-        return { lines: psErrors('Copy-Item', lines, newState, env, deps), newState };
-      }
-      const { lines, newRoot } = deps.cmdCp(newState, [...(parsed.switches.has('Recurse') ? ['-r'] : []), '--', ...cpArgs]);
-      if (newRoot) newState = { ...newState, root: newRoot };
+      const destination = cpArgs[cpArgs.length - 1] ?? '.';
+      const isFolder = (path: string) => deps.childCount(newState, path) !== undefined;
+      const into = isFolder(destination);
+      const empty = parsed.switches.has('Recurse') || (cpArgs.length > 2 && !into) ? [] : cpArgs.slice(0, -1).filter(isFolder);
+      const whole = cpArgs.slice(0, -1).filter((source) => !empty.includes(source));
+      const lines: OutputLine[] = [];
+      const copied = (result: { lines: OutputLine[]; newRoot?: TerminalState['root'] }) => {
+        lines.push(...result.lines);
+        if (result.newRoot) newState = { ...newState, root: result.newRoot };
+      };
+      for (const source of empty) copied(deps.cmdMkdir(newState, ['-p', into ? `${destination}/${source.replace(/[\\/]+$/, '').split(/[\\/]/).pop()}` : destination]));
+      if (whole.length || !empty.length) copied(deps.cmdCp(newState, [...(parsed.switches.has('Recurse') ? ['-r'] : []), '--', ...whole, ...cpArgs.slice(-1)]));
       return { lines: psErrors('Copy-Item', lines, newState, env, deps), newState };
     }
 
@@ -650,11 +676,13 @@ export function handleWindows(
       // Case-insensitive unless -CaseSensitive; each match reads `<file>:<line>:<text>`, like PowerShell.
       const caseSensitive = words.some((a) => a.toLowerCase() === '-casesensitive');
       const invert = words.some((a) => /^-notm(a(t(ch?)?)?)?$/i.test(a));
+      const simple = words.some((a) => /^-si(m(p(l(e(m(a(t(ch?)?)?)?)?)?)?)?)?$/i.test(a));
       const firstOnly = words.some((a) => /^-li(st?)?$/i.test(a));
+      const searched = (deps.patterns(pattern) ?? [pattern]).map((p) => (simple ? p.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&') : p)).join('|');
       const lines = readPaths(newState, filePath, deps).flatMap(({ path, found }): OutputLine[] => {
         if ('error' in deps.readFile(newState, path)) return found ? [] : [{ text: `Select-String: Cannot find path '${deps.winPath(newState, path)}' because it does not exist.`, type: 'error' }];
         const shown = path.replace(/\//g, '\\');
-        const matched = deps.cmdGrep(newState, [caseSensitive ? '-n' : '-in', ...(invert ? ['-v'] : []), pattern, path]);
+        const matched = deps.cmdGrep(newState, [caseSensitive ? '-n' : '-in', ...(invert ? ['-v'] : []), searched, path]);
         // The search is grep's; the errors are Select-String's.
         return (firstOnly ? matched.slice(0, 1) : matched).map((l) => (l.type === 'output' ? { ...l, text: `${shown}:${l.text}` } : { ...l, text: l.text.replace(/^grep:/, 'Select-String:') }));
       });
@@ -694,7 +722,7 @@ export function handleWindows(
         else if (!a.startsWith('-') && value === undefined) value = args[i];
       }
       if (!value) {
-        return { lines: [{ text: 'Set-ExecutionPolicy: indiquez une politique, par exemple Set-ExecutionPolicy RemoteSigned', type: 'error' }], newState };
+        return { lines: [{ text: 'Set-ExecutionPolicy: indiquez une politique, par exemple Set-ExecutionPolicy -Scope CurrentUser RemoteSigned', type: 'error' }], newState };
       }
       const policy = EXECUTION_POLICIES.find((p) => p.toLowerCase() === value!.toLowerCase());
       if (!policy) {
@@ -703,6 +731,8 @@ export function handleWindows(
           newState,
         };
       }
+      // The whole PC belongs to the administrator, and a simulated window never is one.
+      if (/^localmachine$/i.test(scope)) return { lines: LOCAL_MACHINE_DENIED.map((text) => ({ text, type: 'error' })), newState, status: 1 };
       // Real PowerShell prints nothing on success; the info line says what changed.
       return {
         lines: [{ text: `Politique d'exécution définie sur ${policy} (portée ${scope}). Vérifiez avec Get-ExecutionPolicy.`, type: 'info' }],
@@ -739,7 +769,7 @@ export function handleWindows(
       if (!node) {
         return { lines: [{ text: `Get-Acl: Cannot find path '${deps.winPath(newState, target)}' because it does not exist.`, type: 'error' }], newState, status: 1 };
       }
-      return { lines: aclEntries(newState, node).map((e, i) => ({ text: i ? `      ${e}` : `${target}  ${e}`, type: 'output' })), newState };
+      return { lines: aclEntries(newState, node, deps.resolve(newState, target)).map((e, i) => ({ text: i ? `      ${e}` : `${target}  ${e}`, type: 'output' })), newState };
     }
 
     // ── Get-FileHash: the PowerShell sha256sum → psCrypto.ts ──────────────────
@@ -820,6 +850,15 @@ export function handleWindows(
       return psResult(lines, after);
     }
 
+    // ── The network cards, switched off and on → networkSwitch.ts ─────────────
+    case 'get-netadapter':
+    case 'disable-netadapter':
+    case 'enable-netadapter': {
+      if (env !== 'windows') return null;
+      const { state: after, ...result } = runNetAdapter(newState, cmd, args);
+      return { ...result, newState: after };
+    }
+
     // ── Ports, sessions, logs, bytes → sockets.ts, logins.ts, journal.ts, hexdump.ts
     case 'get-nettcpconnection':
       return env === 'windows' ? psResult(runNetTcp(newState, args).lines, newState) : null;
@@ -846,10 +885,12 @@ export function handleWindows(
 
     case 'takeown': {
       if (env !== 'windows') return null;
-      const fileArg = args.find((a) => !a.startsWith('/'));
+      const named = args.findIndex((a) => /^\/f$/i.test(a));
+      const fileArg = named < 0 ? undefined : args[named + 1];
+      if (named < 0 && args[0] && !args[0].startsWith('/')) return { lines: [{ text: `ERROR: Invalid argument/option - '${args[0]}'.\nType "TAKEOWN /?" for usage.`, type: 'error' }], newState, status: 1 };
       if (!fileArg) return { lines: [{ text: 'ERROR: Invalid syntax. Mandatory option /F missing.\nType "TAKEOWN /?" for usage.', type: 'error' }], newState, status: 1 };
       if (!nodeAt(newState.root, deps.resolve(newState, fileArg))) return { lines: [{ text: 'ERROR: The system cannot find the file specified.', type: 'error' }], newState, status: 1 };
-      return { lines: [{ text: `SUCCESS: The file (or folder): "${fileArg ?? '.'}" now owned by "${newState.user}".`, type: 'success' }], newState };
+      return { lines: [{ text: `SUCCESS: The file (or folder): "${fileArg}" now owned by "${newState.user}".`, type: 'success' }], newState };
     }
 
     // ── jobs equivalents ──────────────────────────────────────────────────────
@@ -910,7 +951,7 @@ export const WINDOWS_COMMANDS = new Set([
   'clear-host', 'cls',
   'md',
   'get-acl', 'icacls', 'takeown', 'get-filehash', 'get-netfirewallprofile', 'set-netfirewallprofile',
-  'get-netipaddress', 'get-netipconfiguration', 'get-netfirewallrule', 'new-netfirewallrule', 'set-netfirewallrule', 'enable-netfirewallrule', 'disable-netfirewallrule', 'remove-netfirewallrule',
+  'get-netadapter', 'disable-netadapter', 'enable-netadapter', 'get-netipaddress', 'get-netipconfiguration', 'get-netfirewallrule', 'new-netfirewallrule', 'set-netfirewallrule', 'enable-netfirewallrule', 'disable-netfirewallrule', 'remove-netfirewallrule',
   ...SERVICE_CMDLETS, ...ACCOUNT_CMDLETS,
   'get-computerinfo', 'systeminfo', 'net', 'net.exe', 'sc.exe', 'gin', 'get-uptime', 'test-connection', 'test-netconnection', 'tnc',
   'get-psdrive', 'gdr', 'compress-archive', 'expand-archive',

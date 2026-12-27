@@ -13,7 +13,7 @@ import { COUNTS_LINES, MEASURE, runPsPipeline, type PsPipelineHost } from './psP
 import { READS_CSV, importRecords } from './psRecords';
 import { hasColumns, showColumns } from './psTable';
 import { PsProblem, psSplit, readPsScript, type PsStatement } from './psSyntax';
-import { PsError, PsNotSimulated, isPsItem, isPsMeasure, isPsOpaque, psList, psNumberOf, psText, psTruth, psUnlist, type PsItem, type PsMeasure, type PsValue } from './psValue';
+import { affordsList, PsError, PsNotSimulated, isPsItem, isPsMeasure, isPsOpaque, psList, psNumberOf, psText, psTruth, psUnlist, type PsItem, type PsMeasure, type PsValue } from './psValue';
 import { psCompute } from './psOperators';
 
 /** Functions, loops and brackets one inside the other, past what the simulator follows. */
@@ -128,6 +128,7 @@ export class PsRun {
 
   /** Sends values out: gathered by who asked for them, or shown. */
   private send(values: PsValue[]): void {
+    affordsList(values);
     if (this.gathered) { this.gathered.push(...values); return; }
     for (let i = 0; i < values.length; i++) {
       const v = values[i];
@@ -158,7 +159,7 @@ export class PsRun {
     this.gathered = [];
     try {
       this.all(readNested(text), false);
-      return this.gathered;
+      return affordsList(this.gathered);
     } finally { this.gathered = outer; }
   }
 
