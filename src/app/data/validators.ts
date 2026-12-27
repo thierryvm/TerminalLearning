@@ -31,7 +31,7 @@ export const validateLs: ValidateFn = (cmd, env) => {
     const c = cmd.trim().toLowerCase();
     if (env === 'windows') return /^(get-childitem|gci|dir|ls)(\s+-[a-z]+)*(\s+[.~]\/?)?$/.test(c);
     // The current directory: `ls projets` lists another one.
-    return /^ls(\s+-[\w-]+)*(\s+[.~]\/?)?$/.test(c);
+    return /^ls(\s+-[\w-]+)*(\s+[.~]\/?)?$/.test(c) && !/--help/.test(c); // `ls --help` lists nothing.
   };
 
 export const validateLsLa: ValidateFn = (cmd, env) => {
@@ -51,7 +51,7 @@ export const validateCommandAnatomy: ValidateFn = (cmd, env) => {
     if (env === 'windows') {
       return /^(get-help|man|help)\s+(get-childitem|gci|dir|ls)(\s+-(full|detailed|examples))?$/.test(c) || /^(get-childitem|gci|dir|ls)\s+(--help|-\?|\/\?)$/.test(c);
     }
-    return c === 'man ls' || c === 'ls --help';
+    return /^man\s+(-l\s*\S+\s+|--locale[= ]\S+\s+)?(1\s+)?ls$/.test(c) || c === 'ls --help';
   };
 
 export const validateCd: ValidateFn = (cmd, env) => {
@@ -187,8 +187,8 @@ export const validateSecurityPermissions: ValidateFn = (cmd, env) => {
 export const validatePs: ValidateFn = (cmd, env) => {
     const c = cmd.trim().toLowerCase();
     if (env === 'windows') return /^(get-process|gps|tasklist|ps)(\s*\|.*|\s+\*|\s+\/.*)?$/.test(c);
-    // The whole list: `-p 1` shows a single process.
-    return /^ps(\s+(?!-p|--pid).*)?$/.test(c);
+    // The whole list: `-p 1` shows a single process, `--help` none.
+    return /^ps(\s+(?!-p|--pid).*)?$/.test(c) && !/\s--help\b/.test(c);
   };
 
 /** The parameters of each cmdlet come in any order: `Sort-Object -Descending WS`, `Select-Object Name -First 5`. */

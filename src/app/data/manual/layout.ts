@@ -1,0 +1,136 @@
+/** Lays a manual out in one language, for one system: what the reader shows and what a pipe receives. */
+import { HEADINGS } from './headings';
+import type { Block, CmdletManual, KeysManual, ManualLanguage, ManualPage, Said, UnixManual, UnixSystem } from './types';
+
+const head = (text: string): Block => ({ kind: 'head', text });
+const text = (said: string): Block => ({ kind: 'text', text: said });
+const code = (line: string): Block => ({ kind: 'code', text: line });
+
+interface In { language: ManualLanguage }
+const pick = ([fr, en]: Said, { language }: In) => (language === 'fr' ? fr : en);
+const word = (row: readonly [string, string, string], { language }: In) => (language === 'fr' ? row[1] : row[2]);
+
+/** The options of this system, with those this terminal plays marked. */
+function optionRows(page: UnixManual, system: UnixSystem, how: In): Block[] {
+  const plays = new Set(page.plays[system].split(' ').filter(Boolean));
+  return page.options.filter((o) => o[system === 'linux' ? 0 : 1]).map((o) => {
+    const term = o[system === 'linux' ? 0 : 1];
+    return { kind: 'row', term, text: how.language === 'fr' ? o[2] : o[3], here: optionNames(term).some((name) => plays.has(name)) };
+  });
+}
+
+/** `-w, --width=COLS`: `-w` and `--width`. */
+export const optionNames = (term: string): string[] => term.split(', ').map((t) => (t === '-,' ? t : t.replace(/(?<=.)(?:\[?[=[ ].*)$/, '')));
+
+export function unixPage(page: UnixManual, system: UnixSystem, language: ManualLanguage): ManualPage {
+  const how = { language };
+  const h = HEADINGS[language];
+  const rows = optionRows(page, system, how);
+  const { version, url } = page.source[system];
+  return {
+    title: `${page.name}(1)`,
+    blocks: [
+      head(h.name), text(`${page.name} - ${pick(page.title, how)}`),
+      head(h.brief), text(pick(page.brief, how)),
+      head(h.examples), ...page.examples.map((e): Block => ({ kind: 'row', term: e[0], text: word(e, how) })),
+      head(h.synopsis), ...page.usage[system].map(code),
+      ...(rows.length ? [head(h.options), ...(rows.some((r) => r.kind === 'row' && r.here) ? [text(h.here)] : []), ...rows] : []),
+      ...(page.notes ?? []).filter((n) => !n.on || n.on === system).flatMap((n) => [head(pick(n.title, how)), ...n.text.map((t) => text(pick(t, how)))]),
+      head(h.status), ...page.status.map((s): Block => ({ kind: 'row', term: s[0], text: word(s, how) })),
+      head(h.see), text(page.see.join(', ')),
+      head(h.about), text(h.source(version, url)),
+    ],
+  };
+}
+
+/** What `ls --help` prints: the syntax, every option, where to read more. */
+export function unixHelp(page: UnixManual, system: UnixSystem, language: ManualLanguage): Block[] {
+  const how = { language };
+  return [
+    ...page.usage[system].map((line, i) => text(`${i ? (language === 'fr' ? '         ou :' : '   or:') : language === 'fr' ? 'Utilisation :' : 'Usage:'} ${line}`)),
+    text(capital(pick(page.title, how))),
+    head(''), ...optionRows(page, system, how).map((r): Block => (r.kind === 'row' ? { ...r, here: false } : r)),
+    head(''), text(HEADINGS[language].more(`man ${page.name}`)),
+  ];
+}
+const capital = (said: string) => `${said[0].toUpperCase()}${said.slice(1)}.`;
+
+export type HelpView = 'default' | 'detailed' | 'full' | 'examples' | 'parameters';
+
+/** The help of a cmdlet, in the order of Get-Help. `only`: the names asked with -Parameter. */
+export function cmdletPage(page: CmdletManual, view: HelpView, language: ManualLanguage, only?: (name: string) => boolean): ManualPage {
+  const how = { language };
+  const h = HEADINGS[language];
+  const plays = new Set(page.plays.split(' ').filter(Boolean));
+  const colon = language === 'fr' ? ' : ' : ': ';
+  const parameters = page.facts.parameters.filter((p) => !only || only(p.name)).map((p): Block => ({
+    kind: 'row',
+    term: p.type === 'SwitchParameter' ? `-${p.name}` : `-${p.name} <${p.type}>`,
+    text: pick(page.parameters[p.name], how),
+    here: plays.has(p.name),
+    ...(view === 'full' || view === 'parameters' ? { detail: [
+      [h.required, p.required ? h.yes : h.no],
+      [h.position, p.position === undefined ? h.no : h.positionAt(p.position)],
+      [h.pipeline, p.pipeline === undefined ? h.no : p.pipeline === 'name' ? h.byName : h.byValue],
+      ...(p.aliases?.length ? [[h.also, p.aliases.map((a) => `-${a}`).join(', ')]] : []),
+    ].map((pair) => pair.join(colon)).join(' · ') } : {}),
+  }));
+  if (view === 'parameters') return { title: page.name, blocks: parameters };
+  const examples = [head('EXAMPLES'), ...page.examples.map((e): Block => ({ kind: 'row', term: e[0], text: word(e, how) }))];
+  const top = [head('NAME'), text(page.name), head('SYNOPSIS'), text(pick(page.title, how))];
+  if (view === 'examples') return { title: page.name, blocks: [...top, ...examples] };
+  return {
+    title: page.name,
+    blocks: [
+      ...top,
+      head('SYNTAX'), ...page.facts.syntax.map(code),
+      head('DESCRIPTION'), text(pick(page.brief, how)),
+      ...(view === 'default' ? [] : [head('PARAMETERS'), ...(plays.size ? [text(h.here)] : []), ...parameters]),
+      ...(view === 'default' ? [] : examples),
+      ...(page.facts.aliases.length ? [head('ALIASES'), text(page.facts.aliases.join(', '))] : []),
+      head('RELATED LINKS'), text(page.see.join(', ')),
+      head('REMARKS'), ...(view === 'default' ? h.winRemarks(page.name).map(text) : []), text(h.winSource(page.url)), text(h.winNew),
+    ],
+  };
+}
+
+export function keysPage(page: KeysManual, language: ManualLanguage): ManualPage {
+  const how = { language };
+  const h = HEADINGS[language];
+  return {
+    title: pick(page.title, how),
+    blocks: [
+      ...page.brief.map((b) => text(pick(b, how))),
+      text(h.keysHere),
+      ...page.sections.flatMap((s) => [head(pick(s.title, how)), ...s.rows.map((r): Block => ({ kind: 'row', term: r[0], text: word([r[0], r[1], r[2]], how), here: r[3] }))]),
+      head(h.about), text(h.keysSource(page.source.version, page.source.url)),
+    ],
+  };
+}
+
+const bare = (said: string) => said.replace(/`([^`]+)`/g, '$1');
+
+/**
+ * As lines of text. `onScreen`: an option, then its words on the next line,
+ * which reads well however narrow the window is. In a pipe both are on one
+ * line: `ls --help | grep taille` finds the option with its explanation.
+ */
+export function toLines(blocks: readonly Block[], onScreen: boolean): string[] {
+  const out: string[] = [];
+  // Under a title, the text moves to the right, as in a real manual.
+  let under = '';
+  for (const b of blocks) {
+    if (b.kind === 'head') {
+      if (out.length) out.push('');
+      if (b.text) out.push(b.text);
+      under = b.text ? '    ' : '';
+    } else if (b.kind === 'text') out.push(under + bare(b.text));
+    else if (b.kind === 'code') out.push(`    ${b.text}`);
+    else {
+      const term = `  ${b.here ? '✓ ' : ''}${b.term}`;
+      if (onScreen) out.push(term, `      ${bare(b.text)}`, ...(b.detail ? [`      ${b.detail}`] : []));
+      else out.push(`${term.padEnd(28)}  ${bare(b.text)}`);
+    }
+  }
+  return out;
+}

@@ -5,7 +5,7 @@
 
 ---
 
-## 🔐 26 December 2026 — Permissions, explained all the way
+## 🔐 27 December 2026 — Permissions, explained all the way
 
 *Permissions module · French and English, three systems*
 
@@ -17,6 +17,16 @@
 
 - The terminal follows: a folder without `x` refuses everything it contains, `umask` exists, and a Windows file receives the rights given to its folder. Results read in a real bash and on a real Windows 11.
 - On Windows, `icacls` behaves like the real one: a personal folder is closed to the other accounts, `/grant` adds without ever taking away, `/deny` refuses. The exercise on the SSH key now ends with a repair, no longer with a mere observation.
+
+## 📖 27 December 2026 — The manual, in full
+
+*Terminal · beginners · Linux, macOS and Windows · French and English*
+
+**The challenge:** in our terminals, `man ls` was ten lines long. A real manual has dozens, and a student who was stuck could not find the option they were looking for. The help of nano and vim did not open at all.
+
+**The decision:** for the commands the lessons use most, the help now lists every option of the real program. A short summary opens the page, for beginners. A green tick says what works in this training terminal. The manual opens full size, scrolls, can be searched with `/` and closes with `q`, on a phone too. In nano, Ctrl+G opens the help; in vim, `:help` or F1. The texts are our own: the official manuals have their licences, and we give the link. The page of `man` also tells how a real Linux machine works: French manuals are installed with `manpages-fr`, and many pages stay in English. `man -L en ls` lets you get used to it.
+
+**The impact:** the lists of options come from the real programs and a test compares them. An agent did the exercises of these commands with the help of the manuals, on the three systems. It found a serious trap: `vim -R`, which promises read-only, saved the file anyway. An option that this terminal does not play is now refused, instead of being silently ignored. Still to do: the other commands, which keep their short help.
 
 ## 🔑 26 December 2026 — A warning before a key is erased
 

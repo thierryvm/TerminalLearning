@@ -308,8 +308,7 @@ describe('the terminal in English: what the commands print', () => {
 
   it('keeps what stands in columns in its column', () => {
     const column = (text: string) => text.search(/\S\s{2,}\S/) + 1;
-    // `source file  or  . file` holds two spaces of its own: it is one cell, not two columns.
-    const moved = PRINTED.filter((p) => !/^║/.test(p.fr) && p.en !== p.fr && column(p.fr) > 0 && !/source fichier {2}ou/.test(p.fr))
+    const moved = PRINTED.filter((p) => !/^║/.test(p.fr) && p.en !== p.fr && column(p.fr) > 0)
       .filter((p) => {
         const second = (text: string) => text.length - text.slice(column(text)).trimStart().length;
         // The English may only push the next column further when its own text is longer.
