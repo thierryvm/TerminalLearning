@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '../types/database';
 import type { ModuleOutline } from '../data/outline';
@@ -306,8 +306,6 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const [progress, setProgress] = useState<ProgressState>(loadProgress);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('local');
   const [currBundle, setCurrBundle] = useState<CurriculumBundle | null>(() => preloadedBundle);
-  // Keep a stable ref so callbacks can read the latest bundle without stale closures
-  const currBundleRef = useRef<CurriculumBundle | null>(null);
   // The restart being sent to the account: a lesson done right after it waits,
   // so the account never archives a lesson of the new run.
   const restartJob = useRef<Promise<void>>(Promise.resolve());
@@ -328,14 +326,9 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('storage', onStorage);
   }, []);
 
-  // Sync ref with state in a layout effect to avoid ESLint warns about refs during render
-  useLayoutEffect(() => {
-    currBundleRef.current = currBundle;
-  }, [currBundle]);
-
   // ── Lazy-load curriculum + unlocking (excluded from main bundle) ──────────
   useEffect(() => {
-    if (currBundleRef.current) return;
+    if (currBundle) return;
     let cancelled = false;
 
     // Recover from a failed/partial curriculum bundle load WITHOUT crashing.
@@ -365,7 +358,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     });
 
     return () => { cancelled = true; };
-  }, []);
+  }, [currBundle]);
 
   // ── Sync on auth change ────────────────────────────────────────────────────
   useEffect(() => {
@@ -650,23 +643,23 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
   const isModuleCompleted = useCallback(
     (moduleId: string) => {
-      const mod = currBundleRef.current?.curriculum.find((m) => m.id === moduleId);
+      const mod = currBundle?.curriculum.find((m) => m.id === moduleId);
       if (!mod) return false;
       return mod.lessons.every((l) => progress.completedLessons[`${moduleId}/${l.id}`]);
     },
-    [progress]
+    [progress, currBundle]
   );
 
   const getModuleProgress = useCallback(
     (moduleId: string) => {
-      const mod = currBundleRef.current?.curriculum.find((m) => m.id === moduleId);
+      const mod = currBundle?.curriculum.find((m) => m.id === moduleId);
       if (!mod) return { completed: 0, total: 0 };
       const completed = mod.lessons.filter(
         (l) => progress.completedLessons[`${moduleId}/${l.id}`]
       ).length;
       return { completed, total: mod.lessons.length };
     },
-    [progress]
+    [progress, currBundle]
   );
 
   const startOver = useCallback((scope: string) => {
