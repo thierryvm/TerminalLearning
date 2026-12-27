@@ -1,6 +1,6 @@
 import { grepPattern } from './grepPattern';
 import { affordsPattern } from './patternWork';
-import { MAX_PS_LIST, PsError, PsNotSimulated, psList, psNumberOf, psText, psTruth, type PsValue } from './psValue';
+import { affordsText, MAX_PS_LIST, PsError, PsNotSimulated, psList, psNumberOf, psText, psTruth, type PsValue } from './psValue';
 
 /** The operators of PowerShell on values: `+`, `-eq`, `-like`, `-replace`, `-f`… Texts are compared without case. */
 
@@ -117,7 +117,14 @@ export function psCompare(name: string, a: PsValue, b: PsValue): PsValue {
         if (Number(n) > groups) return all.replace(/\$/g, '$$$$');
         return Number(n) === 0 ? '$&' : `$${n.replace(/^0+/, '').padStart(2, '0')}`;
       });
-      const change = (v: PsValue) => { afford(from ?? '', psText(v).length); return psText(v).replace(pattern, by); };
+      const change = (v: PsValue) => {
+        const text = psText(v);
+        afford(from ?? '', text.length);
+        affordsText(text.length);
+        // `$&` and `$1` put back at most the text itself, once for each `$`.
+        affordsText(text.length * (1 + (by.match(/\$/g)?.length ?? 0)) + (text.match(pattern)?.length ?? 0) * by.length);
+        return text.replace(pattern, by);
+      };
       return Array.isArray(a) ? a.map(change) : change(a);
     }
     // On the left, a list is filtered: `1, 2, 3 -gt 1` gives 2 and 3.

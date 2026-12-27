@@ -146,6 +146,20 @@ function strip(text: string, characters: PsValue, atStart: boolean): string {
   return text.slice(from, to);
 }
 
+/** The size every text of the terminal keeps to. */
+export function affordsText(size: number): void {
+  if (size > MAX_PS_TEXT) throw new PsNotSimulated();
+}
+
+/** `.Replace('a', 'b')`: .NET refuses to look for nothing. */
+function replaced(text: string, from: string, to: string): string {
+  if (!from) throw new PsError('Exception calling "Replace" with "2" argument(s): "The value cannot be an empty string. (Parameter \'oldValue\')"', 'MethodInvocationException');
+  affordsText(text.length);
+  const pieces = text.split(from);
+  affordsText(text.length + (pieces.length - 1) * (to.length - from.length));
+  return pieces.join(to);
+}
+
 export function psMethod(v: PsValue, name: string, args: PsValue[]): PsValue {
   if (v === null) throw new PsError('You cannot call a method on a null-valued expression.');
   const key = name.toLowerCase();
@@ -166,7 +180,7 @@ export function psMethod(v: PsValue, name: string, args: PsValue[]): PsValue {
     }
     case 'padright': return v.padEnd(Math.min(psNumberOf(args[0] ?? 0), 1000), plainText(args[1]) || ' ');
     case 'indexof': return v.indexOf(plainText(args[0]));
-    case 'replace': return v.split(plainText(args[0])).join(plainText(args[1]));
+    case 'replace': return replaced(v, plainText(args[0]), plainText(args[1]));
     case 'split': return args.length === 1 && plainText(args[0]) ? v.split(plainText(args[0])) : v.split(/\s/);
     case 'startswith': return v.startsWith(plainText(args[0]));
     case 'endswith': return v.endsWith(plainText(args[0]));
