@@ -38,6 +38,48 @@ export const isPsOpaque = (v: PsValue): v is PsOpaque => typeof v === 'object' &
 export const MAX_PS_LIST = 10_000;
 /** The longest text a variable keeps. */
 export const MAX_PS_TEXT = 100_000;
+const TOO_LONG = "Ce terminal d'entraînement s'arrête là : la commande produit trop de texte.";
+/** All the texts of one list together. */
+const MAX_PS_LIST_TEXT = 1_000_000;
+
+/** The size every text of the terminal keeps to. */
+export function affordsText(size: number): void {
+  if (size > MAX_PS_TEXT) throw new PsNotSimulated(TOO_LONG);
+}
+
+export function joinedTexts(texts: string[], by: string): string {
+  affordsText(texts.reduce((size, text) => size + text.length, Math.max(0, texts.length - 1) * by.length));
+  return texts.join(by);
+}
+
+/** The letters a value holds, its columns, its path and its own list included. */
+function lettersOf(v: PsValue): number {
+  if (typeof v === 'string') return v.length;
+  if (Array.isArray(v)) return v.reduce<number>((size, one) => size + lettersOf(one), v.length);
+  if (isPsItem(v)) return v.path.length;
+  if (isPsRecord(v)) return v.row.reduce((size, [name, cell]) => size + name.length + lettersOf(cell), 0);
+  return isPsOpaque(v) ? v.shown.reduce((size, line) => size + line.length, 0) : 0;
+}
+
+/** Hands a list on when its values, together, keep to the size of a list. */
+export function affordsList(values: PsValue[]): PsValue[] {
+  let size = 0;
+  for (const v of values) if ((size += lettersOf(v)) > MAX_PS_LIST_TEXT) throw new PsNotSimulated(TOO_LONG);
+  return values;
+}
+
+/** What each value of a list becomes, one value or several, within the size of a list. */
+export function changeEach(list: PsValue[], change: (v: PsValue) => PsValue): PsValue[] {
+  const out: PsValue[] = [];
+  let size = 0;
+  for (const v of list) {
+    for (const one of psList(change(v))) {
+      size += lettersOf(one);
+      if (out.push(one) > MAX_PS_LIST || size > MAX_PS_LIST_TEXT) throw new PsNotSimulated(TOO_LONG);
+    }
+  }
+  return out;
+}
 
 export const isPsItem = (v: PsValue): v is PsItem => typeof v === 'object' && v !== null && 'path' in v;
 export const isPsMeasure = (v: PsValue): v is PsMeasure => typeof v === 'object' && v !== null && 'count' in v;
@@ -53,7 +95,7 @@ function numberText(n: number): string {
 
 export function psText(v: PsValue): string {
   if (v === null) return '';
-  if (Array.isArray(v)) return v.map((one) => (Array.isArray(one) ? 'System.Object[]' : psText(one))).join(' ');
+  if (Array.isArray(v)) return joinedTexts(v.map((one) => (Array.isArray(one) ? 'System.Object[]' : psText(one))), ' ');
   if (typeof v === 'number') return numberText(v);
   if (isPsOpaque(v)) {
     if (v.shown.length !== 1) throw new PsNotSimulated();
@@ -146,11 +188,20 @@ function strip(text: string, characters: PsValue, atStart: boolean): string {
   return text.slice(from, to);
 }
 
+/** `.Replace('a', 'b')`: .NET refuses to look for nothing. */
+function replaced(text: string, from: string, to: string): string {
+  if (!from) throw new PsError('Exception calling "Replace" with "2" argument(s): "The value cannot be an empty string. (Parameter \'oldValue\')"', 'MethodInvocationException');
+  affordsText(text.length);
+  const pieces = text.split(from);
+  affordsText(text.length + (pieces.length - 1) * (to.length - from.length));
+  return pieces.join(to);
+}
+
 export function psMethod(v: PsValue, name: string, args: PsValue[]): PsValue {
   if (v === null) throw new PsError('You cannot call a method on a null-valued expression.');
   const key = name.toLowerCase();
   // `(Get-Content f).Replace('a', 'b')`: each line in its turn.
-  if (Array.isArray(v) && /^(?:replace|toupper|tolower|trim|trimstart|trimend|substring|split|padleft|padright)$/.test(key)) return v.flatMap((one) => psMethod(one, name, args));
+  if (Array.isArray(v) && /^(?:replace|toupper|tolower|trim|trimstart|trimend|substring|split|padleft|padright)$/.test(key)) return changeEach(v, (one) => psMethod(one, name, args));
   if (key === 'tostring' && !args.length) return psText(v);
   if (typeof v !== 'string') throw new PsNotSimulated();
   switch (key) {
@@ -166,8 +217,11 @@ export function psMethod(v: PsValue, name: string, args: PsValue[]): PsValue {
     }
     case 'padright': return v.padEnd(Math.min(psNumberOf(args[0] ?? 0), 1000), plainText(args[1]) || ' ');
     case 'indexof': return v.indexOf(plainText(args[0]));
-    case 'replace': return v.split(plainText(args[0])).join(plainText(args[1]));
-    case 'split': return args.length === 1 && plainText(args[0]) ? v.split(plainText(args[0])) : v.split(/\s/);
+    case 'replace':
+      if (args.length !== 2) throw new PsNotSimulated();
+      // A variable never set changes nothing (PowerShell 7.7).
+      return args[0] === null ? v : replaced(v, plainText(args[0]), plainText(args[1]));
+    case 'split': affordsText(v.length); return changeEach(args.length === 1 && plainText(args[0]) ? v.split(plainText(args[0])) : v.split(/\s/), (one) => one);
     case 'startswith': return v.startsWith(plainText(args[0]));
     case 'endswith': return v.endsWith(plainText(args[0]));
     case 'contains': return v.includes(plainText(args[0]));
@@ -179,8 +233,11 @@ export function psMethod(v: PsValue, name: string, args: PsValue[]): PsValue {
 export function psIndex(v: PsValue, at: PsValue): PsValue {
   if (v === null) throw new PsError('Cannot index into a null array.');
   if (isPsOpaque(v)) throw new PsNotSimulated();
+  if (typeof v === 'string') affordsText(v.length);
   const list = typeof v === 'string' ? [...v] : psList(v);
-  if (Array.isArray(at)) return at.map((i) => psIndex(v, i));
-  const i = psNumberOf(at);
-  return list[i < 0 ? list.length + i : i] ?? null;
+  const pick = (one: PsValue): PsValue => {
+    const i = psNumberOf(one);
+    return list[i < 0 ? list.length + i : i] ?? null;
+  };
+  return Array.isArray(at) ? affordsList(at.map(pick)) : pick(at);
 }
