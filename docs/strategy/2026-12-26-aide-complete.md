@@ -25,12 +25,14 @@ Unix : sort, uniq, cut, wc, head, tail, tee, find, chmod, sed, awk, ps, kill. Po
 
 - **Le moteur a suivi les manuels.** 189 lignes Unix comparées avec Ubuntu 24.04, 163 lignes PowerShell avec PowerShell 7.7. Relevés gardés dans `src/test/fixtures/` (`powershellObjects.json`, `manualOptions.json`).
 - **`-WhatIf`** est joué par les commandes qui créent, copient, déplacent, renomment ou écrivent, avec la phrase du vrai PowerShell. Il ne valide jamais un exercice (`exerciseSteps.ts`).
+- **`-ErrorAction`** tait l'erreur d'une commande qui échoue, jamais une faute de frappe dans la ligne, et l'échec reste connu de `||` et de `$?`.
 
 ## Suite
 
 1. Une page sur les pipes et les redirections : aucune aide complète n'explique `2>`.
 2. PowerShell : Import-Csv, Get-Service, Get-ComputerInfo, Test-NetConnection, Get-LocalUser, Add-LocalGroupMember, icacls, Start-Job, Get-Job, Get-Command, Get-Member.
 3. git, tar, curl, ssh et le reste.
+4. Le tableau de `Get-Process` au format de PowerShell 7 : il est encore à celui de Windows PowerShell 5.1.
 
 ## Limites
 
