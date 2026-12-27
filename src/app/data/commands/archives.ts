@@ -15,6 +15,10 @@ export interface ArchiveDeps {
   place: (typed: string) => string;
   /** The account cannot read this node. */
   denied: (node: FSNode) => boolean;
+  /** A folder this account may not enter: what it holds cannot be packed. */
+  closed: (node: FSNode) => boolean;
+  /** The way to that path goes through a closed folder. */
+  behind: (typed: string) => boolean;
 }
 
 /** What a command leaves on disk: folders and files, in order, at the paths typed. */
@@ -163,11 +167,13 @@ export function runTar(args: string[], deps: ArchiveDeps): ArchiveResult {
     const self = deps.place(file);
     const excluded = excluder(asked.exclude);
     const entries: Entry[] = [];
+    const shut = new Set<FSNode>();
     let failed = false;
     let stripped = false;
     for (const typed of asked.operands) {
       const from = dir === undefined || /^([\\/~]|[a-z]:)/i.test(typed) ? typed : under(dir, typed);
       const node = deps.node(from);
+      if (deps.behind(from)) { lines.push(err(`${me}: ${typed}: Cannot stat: Permission denied`)); failed = true; continue; }
       if (!node) { lines.push(err(`${me}: ${typed}: Cannot stat: No such file or directory`)); failed = true; continue; }
       const full = clean(typed);
       const lead = /^(?:[a-z]:)?(?:\/|\.\.(?:\/|$))+/i.exec(full)?.[0];
@@ -181,8 +187,11 @@ export function runTar(args: string[], deps: ArchiveDeps): ArchiveResult {
         if (excluded(inside)) return false;
         const at = `${deps.place(from)}${inside.slice(name.length)}`.replace(/^\/\//, '/');
         if (at === self) { if (gnu) lines.push(err(`tar: ${inside}: file is the archive; not dumped`)); return false; }
-        if (!deps.denied(n)) return true;
-        lines.push(err(`${me}: ${inside}: Cannot open: Permission denied`));
+        if (!shut.has(n) && !deps.denied(n)) {
+          if (n.type === 'directory' && deps.closed(n)) for (const child of Object.values(n.children)) shut.add(child);
+          return true;
+        }
+        lines.push(err(`${me}: ${inside}: Cannot ${shut.has(n) ? 'stat' : 'open'}: Permission denied`));
         failed = true;
         return false;
       }));
@@ -286,6 +295,7 @@ export function runZip(args: string[], deps: ArchiveDeps): ArchiveResult {
   const entries = new Map((before?.entries ?? []).map((e) => [e.name, e]));
   const lines: OutputLine[] = [];
   const self = deps.place(archive);
+  const shut = new Set<FSNode>();
   let found = false;
   let status = 0;
   for (const source of sources) {
@@ -294,7 +304,10 @@ export function runZip(args: string[], deps: ArchiveDeps): ArchiveResult {
     const name = inZip(source);
     const added = entriesOf(node, name, recursive, (n, inside) => {
       if (`${deps.place(source)}${inside.slice(name.length)}`.replace(/^\/\//, '/') === self) return false;
-      if (!deps.denied(n)) return true;
+      if (!shut.has(n) && !deps.denied(n)) {
+        if (n.type === 'directory' && deps.closed(n)) for (const child of Object.values(n.children)) shut.add(child);
+        return true;
+      }
       lines.push(err(`\tzip warning: could not open for reading: ${inside}`));
       status = 18;
       return false;

@@ -25,6 +25,9 @@ export interface DiskDeps {
   find: (typed: string) => { node: FSNode; path: string[] } | null;
   /** The account cannot open this folder. */
   denied: (node: FSNode) => boolean;
+  /** A folder this account may not enter, and a path that goes through one. */
+  closed: (node: FSNode) => boolean;
+  behind: (typed: string) => boolean;
 }
 
 /** What a node takes on disk: whole blocks of 4 KB. A folder takes one on ext4, none on a Mac (APFS). */
@@ -92,14 +95,18 @@ export function runDu(args: string[], deps: DiskDeps): TextToolResult {
     let sum = own(node);
     if (node.type === 'directory') {
       if (deps.denied(node)) { lines.push(err(`du: cannot read directory '${name}': Permission denied`)); status = 1; }
-      else for (const [child, n] of Object.entries(node.children)) sum += walk(n, [...path, child], `${name.replace(/\/$/, '')}/${child}`, level + 1);
+      else if (deps.closed(node)) {
+        for (const child of Object.keys(node.children)) lines.push(err(`du: cannot access '${name.replace(/\/$/, '')}/${child}': Permission denied`));
+        if (Object.keys(node.children).length) status = 1;
+      } else for (const [child, n] of Object.entries(node.children)) sum += walk(n, [...path, child], `${name.replace(/\/$/, '')}/${child}`, level + 1);
     }
     if (level === 0 || (level <= depth && (node.type === 'directory' || has('a')))) lines.push(out(`${shown(sum)}\t${name}`));
     return sum;
   };
   for (const typed of parsed.operands.length ? parsed.operands : ['.']) {
     const found = deps.find(typed);
-    if (found) total += walk(found.node, found.path, typed, 0);
+    if (deps.behind(typed)) { lines.push(err(env === 'macos' ? `du: ${typed}: Permission denied` : `du: cannot access '${typed}': Permission denied`)); status = 1; }
+    else if (found) total += walk(found.node, found.path, typed, 0);
     else { lines.push(err(env === 'macos' ? `du: ${typed}: No such file or directory` : `du: cannot access '${typed}': No such file or directory`)); status = 1; }
   }
   if (has('c')) lines.push(out(`${shown(total)}\ttotal`));

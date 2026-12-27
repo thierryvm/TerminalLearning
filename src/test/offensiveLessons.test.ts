@@ -128,7 +128,7 @@ describe('icacls', () => {
   });
   it('gives the right back, and never claims a change it does not make', () => {
     expect(run('windows', [`icacls ${SCRIPT} /remove Users`, `icacls ${SCRIPT} /grant "Users:(M)"`, `icacls ${SCRIPT}`], start).texts[0]).toContain('Users:(M)');
-    expect(run('windows', [`icacls ${SCRIPT} /deny "alice:(W)"`], start).types).toEqual(['info']);
+    expect(run('windows', [`icacls ${SCRIPT} /setintegritylevel high`], start).types).toEqual(['info']);
   });
   it('keeps the tree whole on the root and on inherited names', () => {
     expect(Object.keys(run('windows', ['icacls C:\\ /grant Users:M']).state.root.children)).not.toContain('undefined');

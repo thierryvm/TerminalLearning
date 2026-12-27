@@ -1,6 +1,6 @@
 # Ajouter une leçon ne referme pas les modules suivants
 
-> Décision du 26 décembre 2026. Règle de Thierry, 21 décembre : ce qui a été déverrouillé une fois le reste.
+> Décision du 26 décembre 2026. Règle de Thierry, 22 décembre : ce qui a été déverrouillé une fois le reste.
 
 ## Le problème
 

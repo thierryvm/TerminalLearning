@@ -46,7 +46,7 @@ export function earnedLessons(state: ProgressState): LessonFlags {
 /**
  * Does this module open the ones that ask for it? Every lesson done at least
  * once, except those added later: a learner who had finished the module could
- * not do them, and what was open must stay open (@thierry, 21 December 2026).
+ * not do them, and what was open must stay open (@thierry, 22 December 2026).
  */
 export function isModuleEarned(
   module: { id: string; lessons: readonly { id: string; addedLater?: true }[] },
