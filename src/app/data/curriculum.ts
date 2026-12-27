@@ -1620,7 +1620,7 @@ export const curriculum: Module[] = [
           {
             type: 'info',
             content:
-              'Le premier caractère dit ce que c\'est : `-` un fichier, `d` un dossier. Ensuite viennent trois groupes de trois lettres : le propriétaire, le groupe, les autres. Sur un fichier :\n• `r` (read) : le lire.\n• `w` (write) : modifier son contenu.\n• `x` (execute) : le lancer, si c\'est un programme ou un script.\n• `-` : ce droit est refusé.\nSur un dossier, ces lettres ont un autre sens. C\'est le sujet de la leçon « Les droits sur un dossier ».',
+              'Le premier caractère dit ce que c\'est : `-` un fichier, `d` un dossier. Ensuite viennent trois groupes de trois lettres : le propriétaire, le groupe, les autres. Sur un fichier :\n• `r` (read) : le lire.\n• `w` (write) : modifier son contenu.\n• `x` (execute) : le lancer, si c\'est un programme ou un script.\n• `-` : ce droit est refusé.\nSur un dossier, ces lettres ont un autre sens : `x`, par exemple, permet d\'y entrer. C\'est le sujet de la leçon « Les droits sur un dossier ».',
             contentByEnv: {
               windows: 'Chaque ligne donne un compte ou un groupe, puis ses droits :\n• `(R)` : lire. `(RX)` : lire et lancer.\n• `(M)` : en plus, modifier et supprimer.\n• `(F)` : contrôle total, y compris changer les droits.\n• `(I)` : droit reçu du dossier parent.\nQui sont ces comptes ? `SYSTEM` est Windows lui-même, `Administrators` les administrateurs, `Users` tous les comptes du PC.',
             },

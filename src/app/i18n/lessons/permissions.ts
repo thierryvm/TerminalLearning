@@ -33,7 +33,7 @@ export const PERMISSIONS_EN: ModuleBody = {
         },
         {
           content:
-            'The first character says what it is: `-` a file, `d` a folder. Then come three groups of three letters: the owner, the group, the others. On a file:\n• `r` (read): read it.\n• `w` (write): change its content.\n• `x` (execute): run it, if it is a program or a script.\n• `-`: this right is refused.\nOn a folder, these letters have another meaning. That is the subject of the lesson “Permissions on a folder”.',
+            'The first character says what it is: `-` a file, `d` a folder. Then come three groups of three letters: the owner, the group, the others. On a file:\n• `r` (read): read it.\n• `w` (write): change its content.\n• `x` (execute): run it, if it is a program or a script.\n• `-`: this right is refused.\nOn a folder, these letters have another meaning: `x`, for example, lets you enter it. That is the subject of the lesson “Permissions on a folder”.',
           contentByEnv: {
             windows: 'Each line gives an account or a group, then its rights:\n• `(R)`: read. `(RX)`: read and run.\n• `(M)`: also change and delete.\n• `(F)`: full control, including changing the rights.\n• `(I)`: a right received from the parent folder.\nWho are these accounts? `SYSTEM` is Windows itself, `Administrators` the administrators, `Users` all the accounts of the PC.',
           },

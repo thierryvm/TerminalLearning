@@ -36,7 +36,7 @@ type IsEarned = (moduleId: string, lessonId: string) => boolean;
 export const missingLessons = (id: OutageId, isEarned: IsEarned) =>
   OUTAGE_LESSONS[id].filter((l) => !l.addedLater && !isEarned(l.moduleId, l.lessonId));
 
-/** The outages this lesson prepares, all their other lessons being done too. */
+/** The outages this lesson prepares, all their required lessons being done. */
 export const outagesOpenedBy = (moduleId: string, lessonId: string, isEarned: IsEarned) =>
   IDS.filter((id) => OUTAGE_LESSONS[id].some((l) => l.moduleId === moduleId && l.lessonId === lessonId) && missingLessons(id, isEarned).length === 0);
 
