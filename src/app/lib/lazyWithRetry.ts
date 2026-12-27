@@ -1,4 +1,5 @@
 import { createElement, lazy, useState, type ComponentType, type LazyExoticComponent } from 'react';
+import { reloadWithFreshAssets } from './assetRepair';
 
 /**
  * Stale chunk auto-recovery — shared between the router (routes.ts), lazily
@@ -26,7 +27,8 @@ export const STALE_CHUNK_RELOAD_KEY = 'chunk-reload';
  * once per session: after a second deploy in the same session (several prod
  * deploys in one morning), the stale chunk was no longer recovered and React
  * Router's raw error screen showed. A time window keeps the anti-loop property
- * (a real CDN outage reloads at most once a minute) without that blind spot.
+ * (a real CDN outage reloads at most once a minute here; public/asset-repair.js
+ * has its own limit) without that blind spot.
  */
 export const STALE_CHUNK_RELOAD_COOLDOWN_MS = 60_000;
 
@@ -45,6 +47,7 @@ export function isStaleChunkError(err: unknown): boolean {
     msg.includes('error loading dynamically imported module') ||
     msg.includes('Importing a module script failed') ||
     msg.includes('is not a valid JavaScript MIME type') ||
+    msg.includes('Unable to preload CSS') ||
     msg.includes('text/html')
   );
 }
@@ -69,7 +72,7 @@ export function reloadOnceForStaleChunk(): boolean {
     return false;
   }
   reloadPending = true;
-  window.location.reload();
+  reloadWithFreshAssets();
   return true;
 }
 

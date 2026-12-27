@@ -15,6 +15,8 @@
 
 **The impact:** on that same slow phone, no more empty screen. The home page and the dashboard load about half as much code, and the dashboard shows up in 3.8 seconds instead of 6.5. A button pressed too early, such as “Sign in”, answers a moment later, instead of not at all.
 
+- A visitor arriving right while a new version went online could keep, for up to seven days, a page they could read but without the application, even after reloading. The page now asks again for the missing file and reloads by itself.
+
 ## 🌓 27 December 2026 — The same case, from both sides
 
 *Offensive security, Logs and detection · two missions · 138 lessons · French and English*

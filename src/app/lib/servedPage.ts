@@ -1,5 +1,6 @@
 import { keepReadingPlace } from './readingPlace';
 import { repeatEarlyClick } from './earlyClick';
+import { reloadWithFreshAssets } from './assetRepair';
 
 let waiting = false;
 /** True as long as the served text is all the visitor has, its code on the way or lost: an automatic reload would take that text away, offline for good (main.tsx). */
@@ -22,7 +23,7 @@ function showReloadNotice(): void {
   button.type = 'button';
   button.className = 'min-h-11 text-emerald-400 hover:text-emerald-300 hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50';
   button.textContent = copy.action;
-  button.addEventListener('click', () => window.location.reload());
+  button.addEventListener('click', reloadWithFreshAssets);
   notice.append(copy.text, button);
   document.body.append(notice);
 }
@@ -40,7 +41,11 @@ export async function takeOver(root: HTMLElement, pageCode: Promise<boolean>, st
   // Nothing to read yet: an empty page (dev server), or only its loader.
   if (!root.hasChildNodes() || root.querySelector('[data-loading]')) return start();
   waiting = true;
-  if (!(await pageCode)) return showReloadNotice();
+  if (!(await pageCode)) {
+    showReloadNotice();
+    // The page reloads by itself if its files come back.
+    return void window.tlRepairPage?.();
+  }
   waiting = false;
   // The entrance animations of that first render are skipped, then work as usual on scroll.
   root.classList.add('tl-served');
