@@ -19,6 +19,8 @@ interface ManualReaderProps {
   wanted?: string;
   /** Touch screens: keys the size of a finger. */
   coarse: boolean;
+  /** Touch screens: leaves the right end of the bar free, for the tutor's floating button. */
+  reserveEnd?: boolean;
   onClose: () => void;
   /** vim only: the order typed after `:`. */
   onOrder?: (order: string) => void;
@@ -27,7 +29,7 @@ interface ManualReaderProps {
 const KEY = 'rounded-sm bg-[var(--github-text-primary)] px-1 text-[var(--github-bg)]';
 const LINE = 20;
 
-export function ManualReader({ page, kind, wanted = '', coarse, onClose, onOrder }: ManualReaderProps) {
+export function ManualReader({ page, kind, wanted = '', coarse, reserveEnd = false, onClose, onOrder }: ManualReaderProps) {
   const t = APP_COPY[useLocale()].terminal.manual;
   const box = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
@@ -171,7 +173,7 @@ export function ManualReader({ page, kind, wanted = '', coarse, onClose, onOrder
             />
           </form>
         ) : (
-          <div role="toolbar" aria-label={t.keys} className={coarse ? 'flex gap-1 overflow-x-auto py-1 [scrollbar-width:none]' : 'flex flex-wrap gap-x-4 px-2 py-0.5'}>
+          <div role="toolbar" aria-label={t.keys} className={coarse ? `flex gap-1 overflow-x-auto py-1 [scrollbar-width:none] ${reserveEnd ? 'me-14' : ''}` : 'flex flex-wrap gap-x-4 px-2 py-0.5'}>
             {buttons.map(([action, key, label]) => (
               <button
                 key={action}
