@@ -15,6 +15,16 @@
 
 **The impact:** the administrator panel shows eight weeks of sign-ups, and the share that came from Instagram. It is a minimum, and says so. Along the way, signing in from the lesson of a tip finally brings you back to that lesson.
 
+## 🔑 26 December 2026 — A warning before a key is erased
+
+*AI tutor · French and English*
+
+**The challenge:** signing out erased an unencrypted API key without a word, and a provider often shows it only once.
+
+**The decision:** the erasure stays, it protects the next person on the same device. But the site now says so first: under the “Encrypt this key” box, then when you sign out from the account menu, with a button to cancel.
+
+**The impact:** you choose knowing what is kept and what is erased.
+
 ## 👁️ 26 December 2026 — An eye to read your password back
 
 *Accounts · signing in, signing up and choosing a new password*
