@@ -80,7 +80,7 @@ const ROWS: Row[] = [
     'Affiche le propriétaire et les droits d\'un fichier ou d\'un dossier.',
     'Shows the owner and the rights of a file or a folder.',
     ['Get-Acl Documents']],
-  ['icacls', 'icacls chemin [/grant compte:(droit)] [/deny compte:(droit)] [/remove compte] [/inheritance:e|d|r]', 'icacls path [/grant account:(right)] [/deny account:(right)] [/remove account] [/inheritance:e|d|r]',
+  ['icacls', 'icacls chemin [/grant compte:(droit)] [/deny compte:(droit)] [/remove compte] [/inheritance:e|d|r] [/reset]', 'icacls path [/grant account:(right)] [/deny account:(right)] [/remove account] [/inheritance:e|d|r] [/reset]',
     'Affiche ou modifie les droits d\'un fichier ou d\'un dossier. (R) lire, (W) écrire, (M) modifier, (F) tout. /deny refuse un droit.',
     'Shows or changes the rights of a file or a folder. (R) read, (W) write, (M) modify, (F) full control. /deny refuses a right.',
     ['icacls Documents']],

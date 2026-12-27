@@ -99,7 +99,7 @@ export const runSl = (): TextToolResult => ({ status: 0, lines: [
 ].map(out) });
 
 /** Commands of the shell itself: `command -v` prints their name, `which` does not see them. */
-const BUILT_IN = new Set(['cd', 'echo', 'pwd', 'export', 'alias', 'unalias', 'history', 'jobs', 'fg', 'bg', 'source', 'type', 'command', 'read', 'exit', 'test', '[', 'printf', 'kill', 'help', 'true', 'false']);
+const BUILT_IN = new Set(['cd', 'umask', 'echo', 'pwd', 'export', 'alias', 'unalias', 'history', 'jobs', 'fg', 'bg', 'source', 'type', 'command', 'read', 'exit', 'test', '[', 'printf', 'kill', 'help', 'true', 'false']);
 const BOTH = new Set(['echo', 'pwd', 'test', '[', 'printf', 'kill', 'true', 'false']);
 const IN_SBIN = new Set(['useradd', 'usermod', 'userdel', 'adduser', 'deluser', 'groupadd', 'groupdel', 'addgroup', 'delgroup', 'ufw', 'nginx', 'cron', 'sshd']);
 const GAMES = new Set(['cowsay', 'sl']);

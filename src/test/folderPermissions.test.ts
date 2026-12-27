@@ -99,6 +99,30 @@ describe('chmod -R', () => {
   });
 });
 
+describe('rm -r', () => {
+  const FULL = ['mkdir -p club/sous', 'echo a > club/planning.txt', 'echo c > club/sous/c.txt'];
+  const no = (...paths: string[]) => paths.map((p) => `rm: cannot remove '${p}': Permission denied`);
+  it.each([
+    ['chmod 644 club', 'rm -rf club', no('club/sous', 'club/planning.txt'), ['planning.txt', 'sous', 'sous/c.txt']],
+    ['chmod 000 club', 'rm -r club', no('club'), ['planning.txt', 'sous', 'sous/c.txt']],
+    ['chmod 300 club', 'rm -r club', no('club'), ['planning.txt', 'sous', 'sous/c.txt']],
+    // The folder below is emptied, then cannot be taken out of its parent.
+    ['chmod 555 club', 'rm -r club', no('club/sous', 'club/planning.txt'), ['planning.txt', 'sous']],
+    ['chmod 555 club/sous', 'rm -rfv club', [...no('club/sous/c.txt'), "removed 'club/planning.txt'"], ['sous', 'sous/c.txt']],
+  ])('%s, then %s: keeps what it may not remove', (close, command, printed, kept) => {
+    expect(last([...FULL, close, command]).sort()).toEqual([...printed].sort());
+    expect(last([...FULL, close, command, 'chmod 755 club club/sous', 'find club -mindepth 1']).sort()).toEqual(kept.map((k) => `club/${k}`).sort());
+    expect(last([...FULL, close, command, 'echo $?'])).toEqual(['1']);
+  });
+  it('removes an empty folder whatever its rights, and all of it for root', () => {
+    expect(last(['mkdir v', 'chmod 000 v', 'rm -r v', 'ls -d v'])).toEqual(["ls: cannot access 'v': No such file or directory"]);
+    expect(last([...FULL, 'chmod 000 club', 'sudo rm -rf club', 'ls -d club'])).toEqual(["ls: cannot access 'club': No such file or directory"]);
+  });
+  it('says what it removes, the folder last', () => {
+    expect(last(['mkdir w', 'echo a > w/a', 'rm -rv w'])).toEqual(["removed 'w/a'", "removed directory 'w'"]);
+  });
+});
+
 describe('umask', () => {
   it.each<[EnvId, string[], string[]]>([
     ['linux', ['umask'], ['0022']],
@@ -106,6 +130,9 @@ describe('umask', () => {
     ['linux', ['umask -S'], ['u=rwx,g=rx,o=rx']],
     ['linux', ['umask -S 027'], ['u=rwx,g=rx,o=']],
     ['linux', ['umask u=rwx,go=', 'umask'], ['0077']],
+    ['linux', ['umask -p'], ['umask 0022']],
+    ['linux', ['umask -p -S'], ['umask -S u=rwx,g=rx,o=rx']],
+    ['linux', ['umask -r'], ['bash: umask: -r: invalid option', 'umask: usage: umask [-p] [-S] [mode]']],
     ['linux', ['umask 0800'], ['bash: umask: 0800: octal number out of range']],
   ])('[%s] %j', (env, commands, expected) => expect(last(commands, env)).toEqual(expected));
 
@@ -114,6 +141,11 @@ describe('umask', () => {
     expect(last([...START, 'umask 027', 'touch p', 'ls -l p'])[0]).toMatch(/^-rw-r-----/);
     expect(last(['umask 077', 'echo x > p', 'ls -l p'])[0]).toMatch(/^-rw-------/);
   });
+  it('is a word of the shell: no program carries its name', () => {
+    expect(last(['which umask'])).toEqual([]);
+    expect(last(['command -v umask'])).toEqual(['umask']);
+  });
+
   it('is not a PowerShell command', () => expect(last(['umask'], 'windows').join('\n')).toMatch(/absente de PowerShell/));
 });
 

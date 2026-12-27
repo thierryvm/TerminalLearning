@@ -16,7 +16,7 @@
 **L'impact :** le module explique maintenant pourquoi un fichier lisible peut répondre « Permission denied », la panne que l'on retrouve sur la machine Linux.
 
 - Le terminal suit : un dossier sans `x` refuse tout ce qu'il contient, `umask` existe, et un fichier Windows reçoit les droits donnés à son dossier. Résultats relevés dans un vrai bash et sur un vrai Windows 11.
-- Sous Windows, `icacls` se comporte comme le vrai : un dossier personnel est fermé aux autres comptes, `/grant` ajoute sans jamais enlever, `/deny` refuse. L'exercice de la clé SSH se termine par une réparation, plus par un simple constat.
+- Sous Windows, `icacls` se comporte comme le vrai : un dossier personnel est fermé aux autres comptes, `/grant` ajoute sans jamais enlever, `/deny` inscrit un refus dans la liste. L'exercice de la clé SSH se termine par une réparation, plus par un simple constat.
 
 ## 🎒 27 décembre 2026 — L'élève qui ne savait rien
 
