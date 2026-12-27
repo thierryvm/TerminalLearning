@@ -1,5 +1,5 @@
 import { stripComment } from '@/app/data/commands/shellSyntax';
-import { useState, useCallback, useLayoutEffect, useMemo, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useState, useCallback, useEffect, useLayoutEffect, useMemo, useRef, type CSSProperties, type ReactNode } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import {
   ChevronLeft, ChevronRight, CheckCircle2, Terminal,
@@ -15,6 +15,7 @@ import { useEnvironment } from '../context/EnvironmentContext';
 import { useLessonSEO } from '../hooks/useLessonSEO';
 import { setFreeAccess } from '../lib/freeAccess';
 import { terminalAccount } from '../../lib/username';
+import { rememberReels } from '../../lib/signUpSource';
 import { showAccount, withAccount } from '../data/commands/account';
 import { useLessonLook } from '../hooks/useLessonLook';
 import { KeepLook } from './lesson/KeepLook';
@@ -35,7 +36,7 @@ import { forgetLessonWork, writeLessonWork, type StepHelp, type TerminalScreen }
 import { TerminalEmulator, type CommandDetail } from './TerminalEmulator';
 import { BackLink } from './BackLink';
 import { Button } from './ui/button';
-import { AiTutorPanel, isAiTutorEnabled } from './ai/AiTutorPanel';
+import { AiTutor, aiTutorEnabled } from './AiTutor';
 import { buildLessonContent } from '../data/lessonContext';
 import { CareerPathLessonNote } from './paths/CareerPathLessonNote';
 import { BlockRenderer } from './lesson/LessonBlocks';
@@ -285,7 +286,7 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
       const messages = result.messages.map((l) => ({ ...l, text: stripInlineMarkdown(showAccount(say(l.text), account)) }));
       if (result.index === step && !result.completed && step < exerciseSteps(exercise).length) {
         const answer = stepAnswer(lessonKey, selectedEnv, step);
-        const kind = attemptKind({ command: ran, answer, env: selectedEnv, prevState, state, lines });
+        const kind = attemptKind({ command: ran, answer, env: selectedEnv, prevState, state, lines, mission: exercise.mission });
         const tries = stepHelp.tries + (kind === 'try' ? 1 : 0);
         const looks = stepHelp.looks + (kind === 'look' ? 1 : 0);
         const now = effort(tries, looks);
@@ -555,7 +556,7 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
             initialState={buildInitialState}
             localize={output}
             look={looks.worn}
-            reserveKeyBarEnd={isAiTutorEnabled()}
+            reserveKeyBarEnd={aiTutorEnabled()}
           />
         </div>
       </div>
@@ -599,10 +600,11 @@ function LockedLessonPreview({ mod, lesson, moduleId, lessonId }: {
     return required ? moduleTitle(required, locale) : id;
   });
 
-  // Where the guided path resumes: the first lesson never done in an open
-  // module. After a restart, that is the one that still opens something.
+  // Where the guided path resumes: the first lesson never done of an open
+  // module not finished yet. A lesson added to a finished one opens nothing.
+  const isFinished = (id: string) => unlockTree.find((u) => u.moduleId === id)?.earned;
   const resume = curriculum
-    .filter((m) => isModuleUnlocked(m.id))
+    .filter((m) => isModuleUnlocked(m.id) && !isFinished(m.id))
     .flatMap((m) => m.lessons.map((l) => ({ moduleId: m.id, lessonId: l.id })))
     .find((t) => !isLessonEarned(t.moduleId, t.lessonId));
 
@@ -703,6 +705,9 @@ export function LessonPage() {
     [frenchLesson, language, moduleId],
   );
 
+  const fromReel = opensFromReel(moduleId, lessonId, search);
+  useEffect(() => { if (fromReel) rememberReels(); }, [fromReel]);
+
   const movedTo = currentLessonKey(`${moduleId}/${lessonId}`);
   if (movedTo !== `${moduleId}/${lessonId}`) return <Navigate to={to(`/app/learn/${movedTo}`)} replace />;
 
@@ -729,7 +734,7 @@ export function LessonPage() {
   // The English lesson is loaded on demand: wait for it rather than flash the French one.
   if (!mod || !lesson) return <PageLoader />;
 
-  if (!isModuleUnlocked(moduleId) && !opensFromReel(moduleId, lessonId, search)) {
+  if (!isModuleUnlocked(moduleId) && !fromReel) {
     return <LockedLessonPreview mod={mod} lesson={lesson} moduleId={moduleId} lessonId={lessonId} />;
   }
 
@@ -742,7 +747,7 @@ export function LessonPage() {
         moduleId={moduleId}
         lessonId={lessonId}
       />
-      <AiTutorPanel
+      <AiTutor
         lang={locale}
         // No role on purpose: in a lesson everyone, teachers included, gets the
         // tutor of the lesson (staff prompts do not know the lesson).

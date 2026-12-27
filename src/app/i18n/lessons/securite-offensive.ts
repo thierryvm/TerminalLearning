@@ -1,5 +1,6 @@
 /** Module « Sécurité offensive » in English. Guarded by src/test/i18n/lessons.test.ts. */
 import { SECURITE_OFFENSIVE_2_EN } from './securite-offensive-2';
+import { SECURITE_OFFENSIVE_3_EN } from './securite-offensive-3';
 import type { ModuleBody } from './types';
 
 export const SECURITE_OFFENSIVE_EN: ModuleBody = {
@@ -318,7 +319,7 @@ export const SECURITE_OFFENSIVE_EN: ModuleBody = {
             hint: 'The theory decodes another word. Replace it with the value of `DB_PASS`, with its capitals and its two `=`.',
           },
           {
-            instruction: 'The password can be read with one command: it was not encryption. Move on to the backup agent. Read the fingerprint published by its publisher: the file ends with `.sha256`.',
+            instruction: 'The password can be read with one command: it was not encryption. Move on to the backup agent. Read the fingerprint published by its publisher: the file ends with `.sha256`. It sits next to the file for the exercise: in real life, take it from the publisher\'s site.',
             hint: 'List the folder `audit` to find the exact name, then display this file.',
           },
           {
@@ -349,7 +350,7 @@ export const SECURITE_OFFENSIVE_EN: ModuleBody = {
           content: '# A line of /etc/crontab: when, which account, which command\n*/10 *	* * *	root	/usr/local/bin/menage.sh\n\n# The rights of this script, displayed by ls -l\n-rwxrwxrwx 1 root root 120 Mar 30 10:00 /usr/local/bin/menage.sh',
           contentByEnv: {
             macos: '# In a .plist file of /Library/LaunchDaemons: the command that runs\n<string>/usr/local/bin/menage.sh</string>\n\n# The rights of this script, displayed by ls -l\n-rwxrwxrwx 1 root wheel 120 Mar 30 10:00 /usr/local/bin/menage.sh',
-            windows: '# In a file of C:\\Windows\\System32\\Tasks: the account and the command\n<UserId>S-1-5-18</UserId>\n<Arguments>-File C:\\ProgramData\\Menage\\menage.ps1</Arguments>\n\n# The rights of this script, displayed by icacls\nC:\\ProgramData\\Menage\\menage.ps1 BUILTIN\\Users:(M)\n                                 NT AUTHORITY\\SYSTEM:(I)(F)\n                                 BUILTIN\\Administrators:(I)(F)\n                                 BUILTIN\\Users:(I)(RX)',
+            windows: '# In a file of C:\\Windows\\System32\\Tasks: the account and the command\n<UserId>S-1-5-18</UserId>\n<Arguments>-File C:\\ProgramData\\Menage\\menage.ps1</Arguments>\n\n# The rights of this script, displayed by: icacls path-of-the-script\nC:\\ProgramData\\Menage\\menage.ps1 BUILTIN\\Users:(M)\n                                 NT AUTHORITY\\SYSTEM:(I)(F)\n                                 BUILTIN\\Administrators:(I)(F)\n                                 BUILTIN\\Users:(I)(RX)',
           },
           label: 'A file open to everyone, a root task that runs it',
           labelByEnv: { windows: 'A SYSTEM task, a script open to everyone' },
@@ -442,5 +443,6 @@ export const SECURITE_OFFENSIVE_EN: ModuleBody = {
       },
     },
     ...SECURITE_OFFENSIVE_2_EN,
+    ...SECURITE_OFFENSIVE_3_EN,
   },
 };

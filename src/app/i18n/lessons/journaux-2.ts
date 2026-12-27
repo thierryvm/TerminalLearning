@@ -21,7 +21,7 @@ export const JOURNAUX_2_EN: ModuleBody['lessons'] = {
           'SSH writes `Accepted` when the login succeeds, and `Failed password` when it fails. `invalid user` marks an account that does not exist: the attacker guesses the names too.\n\n**Ranking, in four beats.** This is the most useful chain of the whole module.\n• `grep -oE` keeps only the piece that matches, instead of the whole line. Between square brackets, you write the allowed characters, and `+` means “one or more”. `port [0-9]+` keeps the word “port”, then digits. An address mixes digits and dots: `[0-9.]`.\n• `sort` puts identical lines side by side.\n• `uniq -c` merges identical lines and counts them.\n• `sort -rn` ranks by number, from the largest to the smallest.',
         contentByEnv: {
           windows:
-            'SSH writes `Accepted` when the login succeeds, and `Failed password` when it fails. `invalid user` marks an account that does not exist: the attacker guesses the names too.\n\n**Ranking, in three beats.** This is the most useful chain of the whole module.\n• `ForEach-Object { ($_ -split \' \')[-2] }` cuts each line at the spaces and keeps only one word. `[0]` is the first word, `[-1]` the last, `[-2]` the one before the last. On a line of failure, count from the end to find the place of the address.\n• `Group-Object` merges identical values and counts them.\n• `Sort-Object Count -Descending` ranks by number, from the largest to the smallest.',
+            'SSH writes `Accepted` when the login succeeds, and `Failed password` when it fails. `invalid user` marks an account that does not exist: the attacker guesses the names too.\n\n**Ranking, in three beats.** This is the most useful chain of the whole module.\n• `ForEach-Object { ($_ -split \' \')[-2] }` cuts each line at the spaces and keeps only one word. `[0]` is the first word, `[-1]` the last, `[-2]` the one before the last. On a line of failure, count from the end to find the place of the address. If you see port numbers, it is not the right place.\n• `Group-Object` merges identical values and counts them.\n• `Sort-Object Count -Descending` ranks by number, from the largest to the smallest.',
         },
       },
       {
@@ -42,6 +42,14 @@ export const JOURNAUX_2_EN: ModuleBody['lessons'] = {
       {
         content:
           'Professionals give each attack technique a common name, in a public and free catalogue: MITRE ATT&CK. Brute force has the number `T1110` there. Writing it in your report avoids any confusion between two teams.',
+      },
+      {
+        content:
+          '**Above a threshold.** To keep only what comes back at least ten times, filter the count after `uniq -c`: `awk \'$1 >= 10 { print $2 }\'`. The first column is the count, the second the value counted. In a script, the apostrophes of `awk` clash with those around the line: write the file with `nano` instead.',
+        contentByEnv: {
+          windows:
+            '**Above a threshold.** Rank with `Sort-Object Count -Descending`: what is over the threshold sits at the top. The `Count` column gives the count, `Name` the value counted.',
+        },
       },
     ],
     exercise: {

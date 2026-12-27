@@ -50,6 +50,12 @@ const fr = {
     profile: 'Mon profil',
     signingOut: 'Déconnexion…',
     signOut: 'Se déconnecter',
+    eraseWarning:
+      'Tu es encore connecté. La déconnexion efface de cet appareil les clés du tuteur IA non chiffrées.',
+    eraseKeepHint:
+      'Pour en garder une : annule, puis colle-la de nouveau dans les paramètres IA en cochant « Chiffrer cette clé ». Il te faut la clé sous la main.',
+    eraseConfirm: 'Effacer et se déconnecter',
+    eraseCancel: 'Annuler',
     account: (name: string, sync: string) => `Compte de ${name} — ${sync}`,
     accountMenu: (name: string, sync: string) => `Compte de ${name} — ${sync}. Menu`,
     menu: (name: string) => `Menu utilisateur ${name}`,
@@ -206,6 +212,7 @@ const fr = {
   },
   terminal: {
     input: 'Commande terminal',
+    firstCommand: 'tapez ici ↵',
     output: 'Sortie du terminal',
     leaveHint: 'Tab complète la commande. Pour quitter le terminal au clavier : Échap puis Tab.',
     python: {
@@ -220,6 +227,28 @@ const fr = {
     editor: (program: string, file: string) => (file ? `Éditeur ${program}, fichier ${file}` : `Éditeur ${program}`),
     editorLeave: 'Maj+Tab quitte l\'éditeur au clavier, sans fermer le fichier.',
     editorKeys: 'Raccourcis de l\'éditeur',
+    manual: {
+      label: (title: string) => `Manuel : ${title}`,
+      loading: 'Le manuel s’ouvre…',
+      unavailable: 'Cette aide n’a pas pu être chargée. Vérifiez la connexion, puis rouvrez-la.',
+      keys: 'Se déplacer dans le manuel',
+      space: 'Espace',
+      close: 'Quitter',
+      pageDown: 'Page suivante',
+      pageUp: 'Page précédente',
+      search: 'Chercher',
+      next: 'Résultat suivant',
+      // On a phone, the four buttons must fit side by side.
+      short: { 'page-down': 'Bas', 'page-up': 'Haut', search: 'Chercher', next: 'Suivant' } as Record<string, string>,
+      end: 'Fin du manuel. Remontez, ou quittez.',
+      here: 'fonctionne ici',
+      searchField: 'Mot à chercher, puis Entrée',
+      orderField: 'Commande de vim, puis Entrée',
+      found: (at: number, all: number, word: string) => `${at} sur ${all} : « ${word} »`,
+      missing: (word: string) => `« ${word} » n’est pas dans cette page.`,
+      nothingYet: 'Cherchez d’abord un mot avec /.',
+      vimLeave: 'Dans vim, on ferme l’aide avec :q puis Entrée.',
+    },
     arrow: { Esc: 'Échap', Left: 'curseur à gauche', Down: 'curseur en bas', Up: 'curseur en haut', Right: 'curseur à droite', Tab: 'tabulation' } as Record<string, string>,
     table: (label: string) => `Tableau : ${label}`,
     key: {
@@ -302,6 +331,12 @@ const en: AppCopy = {
     profile: 'My profile',
     signingOut: 'Signing out…',
     signOut: 'Sign out',
+    eraseWarning:
+      'You are still signed in. Signing out erases unencrypted AI tutor keys from this device.',
+    eraseKeepHint:
+      'To keep one: cancel, then paste it again in the AI settings with “Encrypt this key” ticked. You need the key at hand.',
+    eraseConfirm: 'Erase and sign out',
+    eraseCancel: 'Cancel',
     account: (name, sync) => `${name}'s account — ${sync}`,
     accountMenu: (name, sync) => `${name}'s account — ${sync}. Menu`,
     menu: (name) => `User menu for ${name}`,
@@ -456,6 +491,7 @@ const en: AppCopy = {
   },
   terminal: {
     input: 'Terminal command',
+    firstCommand: 'type here ↵',
     output: 'Terminal output',
     leaveHint: 'Tab completes the command. To leave the terminal with the keyboard: Escape, then Tab.',
     python: {
@@ -470,6 +506,27 @@ const en: AppCopy = {
     editor: (program, file) => (file ? `${program} editor, file ${file}` : `${program} editor`),
     editorLeave: 'Shift+Tab leaves the editor with the keyboard, without closing the file.',
     editorKeys: 'Editor shortcuts',
+    manual: {
+      label: (title) => `Manual: ${title}`,
+      loading: 'Opening the manual…',
+      unavailable: 'This help could not be loaded. Check the connection, then open it again.',
+      keys: 'Move through the manual',
+      space: 'Space',
+      close: 'Quit',
+      pageDown: 'Next page',
+      pageUp: 'Previous page',
+      search: 'Search',
+      next: 'Next result',
+      short: { 'page-down': 'Down', 'page-up': 'Up', search: 'Search', next: 'Next' },
+      end: 'End of the manual. Go back up, or quit.',
+      here: 'works here',
+      searchField: 'Word to look for, then Enter',
+      orderField: 'vim command, then Enter',
+      found: (at, all, word) => `${at} of ${all}: “${word}”`,
+      missing: (word) => `“${word}” is not on this page.`,
+      nothingYet: 'First look for a word with /.',
+      vimLeave: 'In vim, close the help with :q then Enter.',
+    },
     arrow: { Esc: 'Escape', Left: 'cursor left', Down: 'cursor down', Up: 'cursor up', Right: 'cursor right', Tab: 'tab' },
     table: (label) => `Table: ${label}`,
     key: {

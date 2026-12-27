@@ -79,9 +79,6 @@ const securite: Exercise = {
         (ctx.env !== 'windows' && /^grep\b.*\|/.test(ctx.command.trim()) && !printed(ctx.lines).trim()
           ? 'Rien trouvé : sans l\'option qui convient, `grep` cherche la barre elle-même, pas l\'un ou l\'autre mot. La théorie montre cette option.'
           : undefined) ??
-        (ctx.env === 'windows' && /\b(select-string|sls)\b.*,/i.test(ctx.command) && !printed(ctx.lines).trim()
-          ? 'Le simulateur ne connaît pas la liste avec une virgule : mettez les deux mots entre les mêmes guillemets, séparés par une barre verticale.'
-          : undefined) ??
         (PRIVATE.every((l) => showed(ctx, l))
           ? /^(grep|egrep|findstr|select-string|sls)\b/i.test(ctx.command.trim()) && PUBLIC.some((l) => showed(ctx, l))
             ? 'Les deux bonnes lignes y sont, mais avec d\'autres. Cherchez seulement l\'e-mail et le mot de passe.'

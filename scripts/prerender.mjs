@@ -24,14 +24,13 @@ import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { createServer } from 'vite';
 import { cardPng } from './og-hero.mjs';
-import { withHead, withBody, withSitemapUrls, withAlternates } from './prerender-html.mjs';
+import { withHead, withBody, withLoader, withSitemapUrls, withAlternates } from './prerender-html.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = resolve(root, 'dist');
 
 async function main() {
   const shell = readFileSync(resolve(dist, 'index.html'), 'utf-8');
-  writeFileSync(resolve(dist, 'app-shell.html'), shell);
   const vite = await createServer({
     root,
     logLevel: 'error',
@@ -45,7 +44,8 @@ async function main() {
     consoleError(...args);
   };
   try {
-    const { renderPages, renderHome, looseImages, shareOf } = await vite.ssrLoadModule('/scripts/prerender-entry.tsx');
+    const { renderPages, renderHome, looseImages, shareOf, loadingLabel } = await vite.ssrLoadModule('/scripts/prerender-entry.tsx');
+    writeFileSync(resolve(dist, 'app-shell.html'), withLoader(shell, loadingLabel('fr')));
     const extraSitemap = [];
     const home = renderHome('fr');
     writeFileSync(resolve(dist, 'index.html'), withBody(shell, home.body));
@@ -57,7 +57,8 @@ async function main() {
       const share = shareOf(page);
       images.push({ path: share.image, card: page.card });
       const head = withHead(shell, seo, { share, personal });
-      const html = withBody(alternates ? withAlternates(head, alternates === true ? '/' : alternates) : head, body);
+      const linked = alternates ? withAlternates(head, alternates === true ? '/' : alternates) : head;
+      const html = body ? withBody(linked, body) : withLoader(linked, loadingLabel(seo.lang ?? 'fr'));
       const out = resolve(dist, `.${seo.path}`, 'index.html');
       mkdirSync(dirname(out), { recursive: true });
       writeFileSync(out, html);

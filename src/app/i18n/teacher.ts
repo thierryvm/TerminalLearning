@@ -1,4 +1,5 @@
-import { curriculum, type Module } from '../data/curriculum';
+import { curriculumOutline as curriculum } from '../data/curriculumOutline';
+import type { ModuleOutline } from '../data/outline';
 import type { CsvLabels } from '@/lib/teacher/classProgress';
 import type { EvaluationLevel } from '@/lib/teacher/evaluations';
 import { lessonTitle, moduleTitle } from './curriculum';
@@ -417,7 +418,7 @@ export function localizeTeacherError(message: string, locale: Locale): string {
  * The curriculum with the titles a reader of `locale` knows: the class page
  * names modules and next lessons with them, on screen and in the CSV export.
  */
-export function curriculumFor(locale: Locale): Module[] {
+export function curriculumFor(locale: Locale): ModuleOutline[] {
   if (locale === 'fr') return curriculum;
   return curriculum.map((mod) => ({
     ...mod,

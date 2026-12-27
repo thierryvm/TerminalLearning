@@ -9,16 +9,17 @@ import {
   validatePing, validateCurl, validateWget, validateDns, validateSsh, validateScp,
 } from './validators';
 import {
-  gitRepoEmpty, gitRepoWithChange, gitRepoWithCommit, gitRepoWithBranch, gitRepoWithConflict, gitRepoBehindRemote, gitRepoPushed, gitRepoWithWorkflow, powershellProfile, sshDirectoryOpenKey, rootOwnedReport, messyDownloads, suidAudit, scriptNotExecutable, stuckServer, STUCK_SERVER, exposedShellHistory, SHELL_HISTORY_FILE,
+  gitRepoEmpty, gitRepoWithChange, gitRepoWithCommit, gitRepoWithBranch, gitRepoWithConflict, gitRepoBehindRemote, gitRepoPushed, gitRepoWithWorkflow, powershellProfile, sshDirectoryOpenKey, rootOwnedReport, messyDownloads, colleagueFolder, suidAudit, scriptNotExecutable, stuckServer, STUCK_SERVER, exposedShellHistory, SHELL_HISTORY_FILE,
   type LessonSetup,
 } from './lessonSetup';
 import type { FSNode, OutputLine, TerminalState } from './commands/types';
 import { nodeAt } from './commands/gitTree';
+import { aclEntries } from './commands/icacls';
 import {
   branchContains, hasConflictMarkers, homeDirExists, homeFileContent, homeFileMode, homeFileOwner, inHomeDir, onServer, printed, printedError, pushed, repoFile, repoInHomeDir, stepAccepts, systemFile,
 } from './exerciseSteps';
 import {
-  countsReportLines, notesCopied, onlyNotesDeleted, reportRenamed, showsFirstLines, showsImportantLines, showsPathVariable, countsCurrentDirectory, listShownAndSaved, listsHereInFull, notesSent, readsRights, showsErrorFile, zipDownloaded, showsShellConfig, showsWholeFile,
+  countsReportLines, skipsBlankLines, listsDocumentsAsAsked, listsAnotherFolder, notesCopied, onlyNotesDeleted, reportRenamed, showsFirstLines, showsImportantLines, showsPathVariable, countsCurrentDirectory, listShownAndSaved, listsHereInFull, notesSent, readsRights, showsErrorFile, zipDownloaded, showsShellConfig, showsWholeFile,
 } from './exerciseResults';
 import {
   colleagueErased, hasColleagueCommit, inTeamRepo, madeElsewhere, originIsProject, pageCommitted, pageStaged, pageWritten, showsColleagueCommit, versionOf,
@@ -35,6 +36,7 @@ import { depannage } from './modules/depannage';
 import { systeme } from './modules/systeme';
 import { donnees } from './modules/donnees';
 import { securiteReseau } from './modules/securiteReseau';
+import { droitsDossiers } from './modules/droitsDossiers';
 import { missionLecture } from './modules/missionLecture';
 import { missionNavigation, missionPermissions, missionProcessus } from './modules/missionsBase';
 import { missionGit, missionGithub } from './modules/missionsGit';
@@ -108,9 +110,34 @@ const sshDirOpens = (state: TerminalState): boolean => {
   return dir?.type === 'directory' && dir.permissions[3] === 'x';
 };
 
+const SSH_DIR_CLOSED = 'Le dossier `~/.ssh` a perdu le droit d\'entrer (`x`) : `ssh` ne peut plus atteindre vos clés. Un dossier privé se règle en `700`.';
+
 /** security-permissions on Windows: the ACL of the private key was read (and the key is still there). */
 const sshKeyAclRead = (ctx: ExerciseCheckContext): boolean =>
   readsRights('.ssh/id_ed25519')(ctx) && homeFileMode(ctx.state, '.ssh', 'id_ed25519') !== undefined;
+
+const KEY_PATH = ['home', 'user', '.ssh', 'id_ed25519'];
+const sshKeyEntries = (state: TerminalState): string[] => {
+  const key = nodeAt(state.root, KEY_PATH);
+  return key ? aclEntries(state, key, KEY_PATH) : [];
+};
+/** The learner can still read the key: a grant with reading in it, and no refusal. */
+const readsOwnKey = (state: TerminalState): boolean => {
+  const mine = sshKeyEntries(state).filter((e) => e.startsWith('TERMINAL-LAB\\user:'));
+  return mine.some((e) => /\((?:F|M|RX?)(?:,[A-Z]+)*\)$/.test(e)) && !mine.some((e) => e.includes('(DENY)'));
+};
+/** The account keeps its own line, and nobody else but Windows and the administrators has one. */
+const sshKeyPrivate = (state: TerminalState): boolean => {
+  const entries = sshKeyEntries(state);
+  return readsOwnKey(state) &&
+    entries.every((e) => /^(?:TERMINAL-LAB\\user|NT AUTHORITY\\SYSTEM|BUILTIN\\Administrators):/.test(e));
+};
+const windowsKeyAdvice = (state: TerminalState, command: string, lines: OutputLine[]): string | undefined => {
+  if (sshKeyPrivate(state) || !/\bicacls\b/i.test(command)) return undefined;
+  if (!readsOwnKey(state)) return 'Vous ne pouvez plus lire votre propre clé. Annulez vos réglages : une action d\'`icacls` revient aux droits du dossier parent.';
+  if (printedError(lines)) return 'La commande a échoué : vérifiez le chemin de la clé, `$HOME\\.ssh\\id_ed25519`, et le nom du groupe.';
+  return /\/deny/i.test(command) ? 'Refuser ne suffit pas : le groupe reste dans la liste. Retirez-le plutôt.' : undefined;
+};
 
 /** suid-sgid-sticky: the home-made tool an administrator made setuid root by mistake. */
 const BACKUP_TOOL = ['usr', 'local', 'bin', 'sauvegarde'];
@@ -187,15 +214,19 @@ const notADate = (ctx: ExerciseCheckContext): string | undefined => {
 /** arborescence: the learner's ~/Documents is gone (moved or deleted), so the copy cannot be checked. */
 const DOCUMENTS_GONE = 'Le dossier `Documents` n\'est plus à sa place (déplacé ou supprimé). Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.';
 
-/** The command printed the path `a/b` (bash), `a\b` (PowerShell), or `b` in PowerShell's table for the directory `a`. */
+/** The command printed the path `a/b` (bash), `a\b` (PowerShell), or `b` under the heading of the folder `a` (`ls -R`, PowerShell's table). */
 const foundPath = (lines: OutputLine[], ...segments: string[]): boolean => {
   const text = printed(lines);
   if (text.includes(segments.join('/')) || text.includes(segments.join('\\'))) return true;
   const name = segments[segments.length - 1];
   const parent = `\\${segments.slice(0, -1).join('\\')}`;
   let directory = '';
+  let listed = '';
+  const folder = segments.slice(0, -1).join('/');
   return text.split('\n').some((line) => {
     directory = /^\s+Directory: (.*)$/.exec(line)?.[1] ?? directory;
+    listed = /^(\S.*):$/.exec(line)?.[1] ?? listed;
+    if (listed.endsWith(folder) && line.split(/\s+/).includes(name)) return true;
     return directory.endsWith(parent) && line.endsWith(` ${name}`);
   });
 };
@@ -335,6 +366,11 @@ export interface Lesson {
   description: string;
   blocks: ContentBlock[];
   exercise?: Exercise;
+  /**
+   * Added to a module that learners may already have finished. It shows as to
+   * do, and never locks the next modules again (`isModuleEarned`).
+   */
+  addedLater?: true;
 }
 
 export interface Module {
@@ -388,7 +424,7 @@ export const curriculum: Module[] = [
           {
             type: 'tip',
             content:
-              'Dans ce simulateur, tapez `help` à tout moment pour voir la liste des commandes disponibles. Tapez `help <commande>` pour obtenir les détails d\'une commande spécifique.',
+              'Pour taper une commande : cliquez (ou touchez l\'écran) dans le terminal (sur téléphone, ouvrez-le avec le bouton «\u00a0Terminal\u00a0»), écrivez-la, puis appuyez sur la touche **Entrée**. La réponse s\'affiche juste en dessous. Dans ce cours, `<commande>` veut dire « mettez ici le nom d\'une commande », sans les signes `<` et `>`.\n\nDans ce simulateur, tapez `help` à tout moment pour voir la liste des commandes disponibles. Tapez `help <commande>` pour obtenir les détails d\'une commande spécifique.',
           },
           {
             type: 'code',
@@ -400,7 +436,7 @@ export const curriculum: Module[] = [
             },
             contentByEnv: {
               windows:
-                'PS> help\nCommandes disponibles — PowerShell / Windows:\n  Get-Location   Set-Location   Get-ChildItem ...\n\nPS> help Get-ChildItem\nGet-ChildItem\nListe le contenu d\'un répertoire.',
+                'PS> help\nCommandes disponibles — PowerShell / Windows:\n  Get-Location   Set-Location   Get-ChildItem ...\n\nPS> help Get-ChildItem\nNAME\n    Get-ChildItem\n\nSYNOPSIS\n    Liste ce que contient un dossier.',
               macos:
                 '% help\nCommandes disponibles — macOS / zsh:\n  pwd   ls   cd   mkdir ...\n\n% help ls\nLS — ls [-la] [chemin]\nListe le contenu d\'un répertoire.',
             },
@@ -410,6 +446,8 @@ export const curriculum: Module[] = [
             content:
               'Dans un **vrai terminal Linux/macOS**, les outils d\'aide natifs sont :\n- `man <commande>` — manuel complet (q pour quitter)\n- `<commande> --help` — aide rapide\n- `whatis <commande>` — description en une ligne\n- `apropos <mot-clé>` — trouver une commande par description',
             contentByEnv: {
+              macos:
+                'Dans un **vrai terminal macOS**, les outils d\'aide natifs sont :\n- `man <commande>` — manuel complet (q pour quitter)\n- `<commande> --help` — souvent la syntaxe seulement : pour le détail, prenez `man`\n- `whatis <commande>` — description en une ligne\n- `apropos <mot-clé>` — trouver une commande par description',
               windows:
                 'Dans un **vrai PowerShell**, les outils d\'aide natifs sont :\n- `Get-Help <commande>` — aide complète\n- `<commande> -?` — aide rapide\n- `Get-Command` — lister toutes les commandes disponibles\n- `Get-Member` — explorer les propriétés d\'un objet',
             },
@@ -431,7 +469,7 @@ export const curriculum: Module[] = [
             {
               instruction: 'Affichez la liste de toutes les commandes que ce simulateur connaît.',
               hint: 'Un seul mot, le premier que montre la théorie : « aide », en anglais.',
-              check: ({ command, lines }) => /^help$/i.test(command.trim()) && !printedError(lines),
+              check: ({ command, env, lines }) => (env === 'windows' ? /^(help|get-command|gcm)$/i : /^help$/i).test(command.trim()) && !printedError(lines),
               warn: ({ command, lines }) =>
                 /^(help|man|get-help)\s+\S/i.test(command.trim()) && !printedError(lines)
                   ? 'C\'est la fiche d\'une seule commande. Pour voir la liste, tapez le mot tout seul.'
@@ -571,9 +609,9 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ ls -l\ntotal 12\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 Documents\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 Downloads\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 projets',
+            content: '$ ls -l\ntotal 12\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 Documents\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 Downloads\ndrwxr-xr-x 3 user user   4096 Mar 30 10:00 projets',
             contentByEnv: {
-              macos: '$ ls -l\ntotal 0\ndrwx------ 2 user staff     64 Mar 30 10:00 Desktop\ndrwx------ 4 user staff    128 Mar 30 10:00 Documents\ndrwx------ 2 user staff     64 Mar 30 10:00 Downloads\ndrwx------ 2 user staff     64 Mar 30 10:00 Library\ndrwx------ 2 user staff     64 Mar 30 10:00 Movies\ndrwx------ 2 user staff     64 Mar 30 10:00 Music\ndrwx------ 2 user staff     64 Mar 30 10:00 Pictures\ndrwxr-xr-x 2 user staff     64 Mar 30 10:00 Public\ndrwxr-xr-x 5 user staff    160 Mar 30 10:00 projets',
+              macos: '$ ls -l\ntotal 0\ndrwx------ 2 user staff     64 Mar 30 10:00 Desktop\ndrwx------ 4 user staff    128 Mar 30 10:00 Documents\ndrwx------ 2 user staff     64 Mar 30 10:00 Downloads\ndrwx------ 2 user staff     64 Mar 30 10:00 Library\ndrwx------ 2 user staff     64 Mar 30 10:00 Movies\ndrwx------ 2 user staff     64 Mar 30 10:00 Music\ndrwx------ 2 user staff     64 Mar 30 10:00 Pictures\ndrwxr-xr-x 2 user staff     64 Mar 30 10:00 Public\ndrwxr-xr-x 6 user staff    192 Mar 30 10:00 projets',
               windows: 'PS> Get-ChildItem\n\n    Directory: C:\\Users\\user\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd-r--           3/30/2026 10:00 AM                Contacts\nd-r--           3/30/2026 10:00 AM                Desktop\nd-r--           3/30/2026 10:00 AM                Documents\nd-r--           3/30/2026 10:00 AM                Downloads\nd-r--           3/30/2026 10:00 AM                Favorites\nd-r--           3/30/2026 10:00 AM                Links\nd-r--           3/30/2026 10:00 AM                Music\nd-r--           3/30/2026 10:00 AM                Pictures\nd----           3/30/2026 10:00 AM                projets\nd-r--           3/30/2026 10:00 AM                Saved Games\nd-r--           3/30/2026 10:00 AM                Searches\nd-r--           3/30/2026 10:00 AM                Videos',
             },
             label: 'ls -l (format long)',
@@ -592,7 +630,7 @@ export const curriculum: Module[] = [
             content: '$ ls -a\n.  ..  .bashrc  Documents  Downloads  .profile  projets  .zshrc',
             contentByEnv: {
               macos: '$ ls -a\n.  ..  .bashrc  .profile  .zshrc  Desktop  Documents  Downloads  Library  Movies  Music  Pictures  Public  projets',
-              windows: 'PS> cd projets\nPS> git init\nInitialized empty Git repository in C:/Users/user/projets/.git/\n\n# Sans -Force, le dossier .git n\'apparaît pas\nPS> Get-ChildItem -Name\n.env\nREADME.md\nscript.sh\n\n# Avec -Force, il apparaît : h (caché) dans la colonne Mode\nPS> Get-ChildItem -Force\n\n    Directory: C:\\Users\\user\\projets\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd--h-           3/30/2026 10:00 AM                .git\n-a---           3/30/2026 10:00 AM            223 .env\n-a---           3/30/2026 10:00 AM            116 README.md\n-a---           3/30/2026 10:00 AM             67 script.sh',
+              windows: 'PS> cd projets\n# Sans -Force, le dossier .git n\'apparaît pas\nPS> Get-ChildItem -Name\n.env\nREADME.md\nscript.sh\n\n# Avec -Force, il apparaît : h (caché) dans la colonne Mode\nPS> Get-ChildItem -Force\n\n    Directory: C:\\Users\\user\\projets\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd--h-           3/30/2026 10:00 AM                .git\n-a---           3/30/2026 10:00 AM            223 .env\n-a---           3/30/2026 10:00 AM            116 README.md\n-a---           3/30/2026 10:00 AM             67 script.sh',
             },
             label: 'ls -a (fichiers cachés)',
             labelByEnv: { windows: 'Get-ChildItem -Force (éléments cachés)' },
@@ -615,12 +653,14 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'En une seule commande, affichez tout le répertoire courant : les détails de chaque fichier, et les fichiers cachés.',
-          instructionByEnv: { windows: 'Affichez le contenu du répertoire courant, éléments cachés compris.' },
-          hint: 'Une option donne le format long, une autre montre les cachés. Un seul tiret suffit pour les deux lettres.',
-          hintByEnv: { windows: 'Ajoutez un paramètre à la commande qui liste : le mot anglais pour « forcer ».' },
+          instruction: 'Un collègue vous transmet son dossier `projets`. Avant de l\'envoyer plus loin, regardez tout ce qu\'il contient vraiment, en une seule commande : les détails de chaque fichier, et ce qui est caché.',
+          instructionByEnv: { windows: 'Un collègue vous transmet son dossier `projets`. Avant de l\'envoyer plus loin, affichez tout ce qu\'il contient vraiment, éléments cachés compris.' },
+          hint: 'Nommez le dossier après les options. Une option donne le format long, une autre montre les cachés. Un seul tiret suffit pour les deux lettres.',
+          hintByEnv: { windows: 'Nommez le dossier, puis ajoutez un paramètre à la commande qui liste : le mot anglais pour « forcer ».' },
+          setup: colleagueFolder,
           validate: validateLsLa,
-          successMessage: 'Bravo ! Vous maîtrisez maintenant les options de listage avancées.',
+          refuse: listsAnotherFolder,
+          successMessage: 'Bravo ! Le dossier caché `.git` garde tout l\'historique d\'un projet, et `.env` contient souvent des mots de passe : à vérifier avant d\'envoyer un dossier à quelqu\'un.',
         },
       },
       {
@@ -632,6 +672,9 @@ export const curriculum: Module[] = [
             type: 'text',
             content:
               'Vous venez d\'utiliser `ls -la`. Derrière, il y a un modèle universel que partagent presque toutes les commandes du terminal. Le comprendre une fois, c\'est savoir lire n\'importe quelle commande.',
+            contentByEnv: {
+              windows: 'Vous venez d\'utiliser `Get-ChildItem -Force`. Derrière, il y a un modèle universel que partagent presque toutes les commandes du terminal. Le comprendre une fois, c\'est savoir lire n\'importe quelle commande.',
+            },
           },
           {
             type: 'code',
@@ -652,7 +695,7 @@ export const curriculum: Module[] = [
           {
             type: 'text',
             content:
-              'Combiner les options courtes : `-la` est un raccourci pour `-l -a`. L\'ordre n\'a pas d\'importance — `-la` et `-al` sont identiques.',
+              'Combiner les options courtes : `-la` est un raccourci pour `-l -a`. L\'ordre n\'a pas d\'importance — `-la` et `-al` sont identiques. La majuscule, elle, compte : avec `ls`, `-s` affiche la place occupée sur le disque, alors que `-S` classe du plus gros au plus petit.',
             contentByEnv: {
               windows: 'En PowerShell, on ne combine pas les paramètres en une seule lettre : on les liste séparément, par ex. `Get-ChildItem -Force -Recurse`.',
             },
@@ -661,12 +704,16 @@ export const curriculum: Module[] = [
             type: 'info',
             content:
               'Une option peut attendre une valeur. Exemples : `--sort=size` (trier par taille) ou `-u alice` (préciser un utilisateur). Ce n\'est plus un simple oui/non : la valeur fait partie de l\'option.',
+            contentByEnv: {
+              windows: 'Un paramètre peut attendre une valeur, écrite après lui : `-Filter *.txt` (seulement les fichiers texte) ou `-Path Documents` (quel dossier). Ce n\'est plus un simple oui/non : la valeur fait partie du paramètre.',
+            },
           },
           {
             type: 'tip',
             content:
               'Pour découvrir les options d\'un outil, deux réflexes : `man <commande>` (le manuel complet) ou `<commande> --help` (l\'aide rapide) — comme vu dans la leçon « Comment demander de l\'aide ».',
             contentByEnv: {
+              macos: 'Pour découvrir les options d\'un outil sur un Mac, le réflexe est `man <commande>` (le manuel complet), comme vu dans la leçon « Comment demander de l\'aide ». `<commande> --help` n\'y donne souvent que la syntaxe.',
               windows: 'En PowerShell, le réflexe est `Get-Help <commande>` (ex. `Get-Help Get-ChildItem`). L\'équivalent rapide est `<commande> -?`.',
             },
           },
@@ -680,13 +727,33 @@ export const curriculum: Module[] = [
             type: 'info',
             content:
               'Note de pro — le séparateur `--`. Tout ce qui suit `--` est traité comme un argument, et non plus comme une option. Pratique pour agir sur un fichier dont le nom commence par un tiret : `rm -- -rf` supprime le fichier nommé `-rf` au lieu d\'interpréter `-rf` comme des options.',
+            contentByEnv: {
+              windows: 'Note de pro — un fichier dont le nom commence par un tiret serait pris pour un paramètre. Écrivez `.\\` devant : `Remove-Item .\\-brouillon.txt` supprime le fichier nommé `-brouillon.txt`.',
+            },
           },
         ],
         exercise: {
-          instruction: 'Ouvrez le manuel de la commande qui liste un répertoire, et repérez-y une option que vous ne connaissez pas.',
-          hint: 'La théorie montre la commande qui ouvre un manuel. Ajoutez un espace, puis le nom de la commande à étudier.',
-          validate: validateCommandAnatomy,
-          successMessage: 'Parfait ! Vous savez maintenant lire et explorer n\'importe quelle commande : nom, options (courtes ou longues), arguments.',
+          instruction: 'Votre disque se remplit : ouvrez le manuel qu\'il faut, puis classez des fichiers par taille.',
+          instructionByEnv: { windows: 'Un collègue veut une simple liste de noms : trouvez dans l\'aide comment l\'obtenir, puis faites-le.' },
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande d\'aide avec un autre exemple.',
+          steps: [
+            {
+              instruction: 'Ouvrez le manuel de la commande qui liste un répertoire : c\'est là que sont décrites toutes ses options, dont le classement par taille.',
+              instructionByEnv: { windows: 'Ouvrez l\'aide de la commande qui liste un dossier, pour y chercher le paramètre qui n\'affiche que les noms.' },
+              hint: 'La théorie montre la commande qui ouvre un manuel. Ajoutez un espace, puis le nom de la commande à étudier.',
+              hintByEnv: { windows: 'La théorie montre la commande qui ouvre une aide. Ajoutez un espace, puis le nom complet de la commande à étudier.' },
+              check: (ctx) => stepAccepts(validateCommandAnatomy, ctx),
+            },
+            {
+              instruction: 'Affichez le contenu de `Documents`, du plus gros fichier au plus petit.',
+              instructionByEnv: { windows: 'Affichez les noms des fichiers de `Documents`, sans dates ni tailles.' },
+              hint: 'Dans le manuel, cherchez ce qui parle de taille (size) : attention à la majuscule. Donnez aussi le nom du dossier.',
+              hintByEnv: { windows: 'Dans l\'aide, parcourez les paramètres et cherchez celui qui parle des noms. Donnez aussi le nom du dossier.' },
+              check: listsDocumentsAsAsked,
+            },
+          ],
+          successMessage: 'Parfait ! Vous avez cherché une option dans le manuel parce que vous en aviez besoin : c\'est comme cela qu\'on lit n\'importe quelle commande.',
+          successMessageByEnv: { windows: 'Parfait ! Vous avez cherché un paramètre dans l\'aide parce que vous en aviez besoin : c\'est comme cela qu\'on lit n\'importe quelle commande.' },
         },
       },
       {
@@ -866,7 +933,7 @@ export const curriculum: Module[] = [
               'Pour créer un fichier avec du contenu, utilisez `echo "contenu" > fichier.txt` ou un éditeur de texte comme `nano`.',
             contentByEnv: {
               windows:
-                'Pour créer un fichier avec du contenu, utilisez `echo "contenu" > fichier.txt` ou un éditeur de texte comme le Bloc-notes : `notepad fichier.txt`.',
+                'Pour créer un fichier avec du contenu, utilisez `echo "contenu" > fichier.txt`  ou un éditeur de texte comme le Bloc-notes : `notepad fichier.txt`. Sur un vrai PC, il s\'ouvre dans sa propre fenêtre ; ici, le fichier s\'ouvre dans l\'éditeur du terminal.',
             },
           },
         ],
@@ -978,6 +1045,9 @@ export const curriculum: Module[] = [
             type: 'warning',
             content:
               'Si le fichier de destination existe déjà, `mv` l\'écrasera sans avertissement. Faites attention !',
+            contentByEnv: {
+              windows: 'Si le fichier de destination existe déjà, `Move-Item` refuse et affiche une erreur. Le paramètre `-Force` le remplace, sans avertissement ni retour possible : vérifiez avant de l\'ajouter.',
+            },
           },
         ],
         exercise: {
@@ -1539,10 +1609,12 @@ export const curriculum: Module[] = [
         ],
         exercise: {
           instruction: 'Combien de lignes contient `Documents/rapport.md` ? Faites-les compter par le terminal, et rien que les lignes.',
+          instructionByEnv: { windows: 'Combien de lignes contient `Documents/rapport.md`, lignes vides comprises ? Faites-les compter par le terminal, et rien que les lignes.' },
           hint: 'La commande compte trois choses. Une option d\'une lettre ne garde que les lignes (lines, en anglais).',
           hintByEnv: { windows: 'Lisez le fichier entre parenthèses, puis demandez combien il y a d\'éléments.' },
           validate: validateWc,
           reached: countsReportLines,
+          refuse: skipsBlankLines,
           successMessage: 'Parfait ! Vous savez analyser la taille d\'un fichier.',
         },
       },
@@ -1571,9 +1643,9 @@ export const curriculum: Module[] = [
           {
             type: 'text',
             content:
-              'Chaque fichier et répertoire Unix a des permissions qui définissent qui peut le lire, l\'écrire ou l\'exécuter. On les voit avec `ls -l`.',
+              'Une même machine sert à plusieurs comptes : vous, un collègue, un serveur web… Les **permissions** disent, pour chaque fichier, qui peut le lire, le modifier ou le lancer. On les voit avec `ls -l`.',
             contentByEnv: {
-              windows: 'Sous Windows, chaque fichier porte une liste de contrôle d\'accès (ACL, Access Control List) : elle dit qui peut le lire, le modifier ou l\'exécuter. On la lit avec `icacls`.',
+              windows: 'Un même PC sert à plusieurs comptes. Sous Windows, chaque fichier porte une liste de contrôle d\'accès (ACL, Access Control List) : elle dit qui peut le lire, le modifier ou le lancer. On la lit avec `icacls`.',
             },
           },
           {
@@ -1581,30 +1653,48 @@ export const curriculum: Module[] = [
             content: '$ ls -l\ntotal 12\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 Documents\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 Downloads\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 projets\n\n$ ls -l Documents/notes.txt\n-rw-r--r-- 1 user user    143 Mar 30 10:00 Documents/notes.txt',
             contentByEnv: {
               macos: '$ ls -l\ntotal 0\ndrwx------ 2 user staff     64 Mar 30 10:00 Desktop\ndrwx------ 4 user staff    128 Mar 30 10:00 Documents\ndrwx------ 2 user staff     64 Mar 30 10:00 Downloads\ndrwx------ 2 user staff     64 Mar 30 10:00 Library\ndrwx------ 2 user staff     64 Mar 30 10:00 Movies\ndrwx------ 2 user staff     64 Mar 30 10:00 Music\ndrwx------ 2 user staff     64 Mar 30 10:00 Pictures\ndrwxr-xr-x 2 user staff     64 Mar 30 10:00 Public\ndrwxr-xr-x 5 user staff    160 Mar 30 10:00 projets\n\n$ ls -l Documents/notes.txt\n-rw-r--r-- 1 user staff    143 Mar 30 10:00 Documents/notes.txt',
-              windows: 'PS> icacls projets/script.sh\nprojets/script.sh NT AUTHORITY\\SYSTEM:(I)(F)\n                  BUILTIN\\Administrators:(I)(F)\n                  user:(I)(M)\n                  BUILTIN\\Users:(I)(RX)\n\nSuccessfully processed 1 files; Failed processing 0 files',
+              windows: 'PS> icacls projets/script.sh\nprojets/script.sh NT AUTHORITY\\SYSTEM:(I)(F)\n                  BUILTIN\\Administrators:(I)(F)\n                  TERMINAL-LAB\\user:(I)(F)\n\nSuccessfully processed 1 files; Failed processing 0 files',
             },
             label: 'Affichage des permissions',
           },
           {
             type: 'info',
             content:
-              'Le premier caractère : `-` = fichier, `d` = répertoire. Ensuite : 3 groupes de 3 caractères pour le propriétaire, le groupe, et les autres. r=lecture, w=écriture, x=exécution. Sur un répertoire, `x` permet d\'y entrer.',
+              'Le premier caractère dit ce que c\'est : `-` un fichier, `d` un dossier. Ensuite viennent trois groupes de trois lettres : le propriétaire, le groupe, les autres. Sur un fichier :\n• `r` (read) : le lire.\n• `w` (write) : modifier son contenu.\n• `x` (execute) : le lancer, si c\'est un programme ou un script.\n• `-` : ce droit est refusé.\nSur un dossier, ces lettres ont un autre sens : `x`, par exemple, permet d\'y entrer. C\'est le sujet de la leçon « Les droits sur un dossier ».',
             contentByEnv: {
-              windows: 'Chaque ligne donne un compte ou un groupe, puis ses droits : `(F)` contrôle total, `(M)` modification, `(RX)` lecture et exécution, `(R)` lecture seule. `(I)` signale un droit hérité du dossier parent.',
+              windows: 'Chaque ligne donne un compte ou un groupe, puis ses droits :\n• `(R)` : lire. `(RX)` : lire et lancer.\n• `(M)` : en plus, modifier et supprimer.\n• `(F)` : contrôle total, y compris changer les droits.\n• `(I)` : droit reçu du dossier parent.\nQui sont ces comptes ? `SYSTEM` est Windows lui-même, `Administrators` les administrateurs, `Users` tous les comptes du PC.',
             },
           },
           {
             type: 'code',
             content: '-  rw-  r--  r--\n│   │    │    └── Autres : lecture seule\n│   │    └─────── Groupe : lecture seule  \n│   └──────────── Propriétaire : lecture + écriture\n└──────────────── Type : fichier',
             contentByEnv: {
-              windows: 'user:(I)(M)\n│     │  └── Droit : modifier (M)\n│     └───── Hérité (I) du dossier parent\n└─────────── Compte concerné : user',
+              windows: 'TERMINAL-LAB\\user:(I)(F)\n│            │     │  └── Droit : contrôle total (F)\n│            │     └───── Hérité (I) du dossier parent\n│            └─────────── Compte : user\n└──────────────────────── Nom du PC : TERMINAL-LAB',
             },
             label: 'Décomposition',
           },
           {
+            type: 'text',
+            content:
+              '**Quelles lettres vous concernent ?** Le système se pose ces questions dans l\'ordre, et s\'arrête au premier oui :\n1. Êtes-vous le propriétaire du fichier ? Alors les trois premières lettres.\n2. Sinon, faites-vous partie de son groupe ? Alors les trois du milieu.\n3. Sinon, vous êtes « les autres » : les trois dernières.\nUn seul groupe de lettres compte, jamais deux à la fois. Le compte `root`, l\'administrateur, peut tout lire et tout modifier.',
+            contentByEnv: {
+              windows: '**Quelles lignes vous concernent ?** Votre compte a ses droits, plus ceux de tous les groupes dont il fait partie. Ils s\'additionnent : avec `(R)` à votre nom et `(M)` pour votre groupe, vous pouvez modifier. Aucune ligne ne vous concerne ? Vous n\'avez aucun droit. Une exception : un refus posé sur le fichier (`DENY`) passe avant les autorisations.',
+            },
+          },
+          {
+            type: 'code',
+            content:
+              '$ ls -l /etc/shadow\n-rw-r----- 1 root shadow    164 Mar 30 10:00 /etc/shadow\n\n$ groups\nuser sudo\n\n$ cat /etc/shadow\ncat: /etc/shadow: Permission denied\n# Vous n\'êtes ni root, ni membre du groupe shadow : pour vous, c\'est ---',
+            contentByEnv: {
+              macos: '$ ls -l Documents/notes.txt\n-rw-r--r-- 1 user staff    143 Mar 30 10:00 Documents/notes.txt\n\n$ whoami\nuser\n# Le propriétaire est user, et c\'est vous : pour vous, c\'est rw-\n\n$ groups\nstaff admin\n# r-- vaut pour les autres comptes du groupe staff, s\'ils peuvent entrer dans Documents',
+              windows: 'PS> whoami\nterminal-lab\\user\n\nPS> icacls Documents/notes.txt\nDocuments/notes.txt NT AUTHORITY\\SYSTEM:(I)(F)\n                    BUILTIN\\Administrators:(I)(F)\n                    TERMINAL-LAB\\user:(I)(F)\n\nSuccessfully processed 1 files; Failed processing 0 files\n# Une ligne à votre nom, avec (F) : vous pouvez tout faire\n# Aucune ligne pour un autre compte du PC : il ne peut pas ouvrir ce fichier',
+            },
+            label: 'Exemple : qui suis-je pour ce fichier ?',
+          },
+          {
             type: 'tip',
             content:
-              'Les permissions sont aussi représentées en octal : r=4, w=2, x=1. Donc `rwxr-xr-x` = 755 et `rw-r--r--` = 644.',
+              'Vous verrez aussi ces droits écrits avec trois chiffres, comme `644` ou `755` : un chiffre par groupe de lettres. La leçon suivante montre le calcul.',
             contentByEnv: {
               windows: 'Linux et macOS notent les droits autrement, avec trois groupes de lettres : `rwxr-xr-x`. Vous croiserez cette écriture sur les serveurs.',
             },
@@ -1628,31 +1718,19 @@ export const curriculum: Module[] = [
           {
             type: 'text',
             content:
-              '`chmod` (Change Mode) modifie les permissions d\'un fichier. Vous pouvez utiliser la notation octale ou symbolique.',
+              '`chmod` (change mode) modifie les droits d\'un fichier qui vous appartient. Il y a deux façons de les écrire : avec des **lettres**, pour changer un seul droit, ou avec des **chiffres**, pour les fixer tous d\'un coup.',
             contentByEnv: {
-              windows:
-                'Sur Windows, les permissions sont gérées par `icacls` (interface ligne de commande) ou `Set-ExecutionPolicy` pour les scripts PowerShell. Le concept de bits rwx n\'existe pas, mais le contrôle d\'accès (ACL) est similaire.',
+              windows: 'Deux réglages de Windows se confondent souvent :\n• Les **droits d\'un fichier**, avec `icacls` : qui peut le lire, le modifier, le supprimer.\n• La **politique d\'exécution**, avec `Set-ExecutionPolicy` : PowerShell accepte-t-il de lancer des scripts ? Ce n\'est pas un droit sur un fichier. C\'est un garde-fou contre le script lancé par erreur.',
             },
           },
           {
             type: 'code',
-            content: '$ chmod 600 Documents/notes.txt\n$ ls -l Documents/notes.txt\n-rw------- 1 user user    143 Mar 30 10:00 Documents/notes.txt',
-            label: 'Notation octale (Linux/macOS)',
+            content:
+              '$ chmod +x outil.sh    # ajouter exécution à tous\n$ chmod u+x outil.sh   # ajouter exécution au propriétaire\n$ chmod o-r Documents/notes.txt # retirer lecture aux autres',
             contentByEnv: {
-              macos: '$ chmod 600 Documents/notes.txt\n$ ls -l Documents/notes.txt\n-rw------- 1 user staff    143 Mar 30 10:00 Documents/notes.txt',
-              windows: 'PS> icacls Documents\\notes.txt\nnotes.txt BUILTIN\\Administrators:(I)(F)\n          NT AUTHORITY\\SYSTEM:(I)(F)\n          user:(I)(M)\n\nPS> Set-ExecutionPolicy -Scope Process RemoteSigned\n# Autorise les scripts locaux non signés, dans cette fenêtre seulement\n# Portées : Process (cette fenêtre), CurrentUser (votre compte), LocalMachine (tout le PC)',
+              windows: 'PS> icacls Documents\\notes.txt /grant "user:(R)"\n# Accorder la lecture à un compte\nPS> icacls Documents\\notes.txt /deny "Guests:(W)"\n# Refuser l\'écriture au groupe des invités\nPS> icacls Documents\\notes.txt /reset\n# Revenir aux droits reçus du dossier parent',
             },
-            labelByEnv: {
-              windows: 'Afficher et modifier les permissions (Windows)',
-            },
-          },
-          {
-            type: 'code',
-            content: '$ chmod +x outil.sh    # ajouter exécution à tous\n$ chmod u+x outil.sh   # ajouter exécution au propriétaire\n$ chmod o-r Documents/notes.txt # retirer lecture aux autres\n$ chmod 644 Documents/notes.txt # rw-r--r--',
-            label: 'Notation symbolique (Linux/macOS)',
-            contentByEnv: {
-              windows: 'PS> icacls Documents\\notes.txt /grant "user:(R)"\n# Accorder lecture à un utilisateur\nPS> icacls Documents\\notes.txt /deny "bob:(W)"\n# Refuser l\'écriture au compte bob\nPS> icacls Documents\\notes.txt /reset\n# Réinitialiser aux permissions héritées',
-            },
+            label: 'Avec des lettres (Linux/macOS)',
             labelByEnv: {
               windows: 'icacls — modifier les droits d\'accès',
             },
@@ -1660,19 +1738,50 @@ export const curriculum: Module[] = [
           {
             type: 'info',
             content:
-              'Notation symbolique : u=propriétaire, g=groupe, o=autres, a=tous. Opérateurs : +=ajouter, -=retirer, ==définir exactement.',
+              'Une écriture avec des lettres se lit de gauche à droite, « qui, quoi faire, quel droit » :\n• Qui : `u` le propriétaire (user), `g` le groupe, `o` les autres (others), `a` tout le monde (all).\n• Quoi faire : `+` ajouter, `-` retirer, `=` fixer exactement.\n• Quel droit : `r`, `w` ou `x`.\nSans la première lettre, `+x` vaut en général pour tout le monde ; `a+x` le garantit.',
             contentByEnv: {
-              windows:
-                'Les permissions Windows reposent sur des ACL (Access Control Lists). Chaque entrée (ACE) définit un utilisateur/groupe et ses droits : F=Full, M=Modify, R=Read, W=Write, X=Execute.',
+              windows: 'Une commande `icacls` se lit de gauche à droite : le fichier, l\'action, puis le compte et son droit, entre guillemets.\n• `/grant` accorde. Le droit s\'**ajoute** à ceux que le compte a déjà : pour en donner moins, retirez d\'abord le compte.\n• `/remove` retire le compte de la liste. Une ligne marquée `(I)` ne part pas ainsi : elle vient du dossier parent, et c\'est là qu\'on la retire.\n• `/deny` refuse.\n• `/reset` efface vos réglages et revient aux droits du dossier parent.\nUn refus passe avant une autorisation : préférez retirer un droit plutôt que refuser.',
+            },
+          },
+          {
+            type: 'text',
+            content:
+              '**Avec des chiffres**, chaque droit a une valeur : `r` vaut **4**, `w` vaut **2**, `x` vaut **1**, et un droit absent vaut **0**. On additionne pour chaque groupe de lettres. Trois groupes donnent trois chiffres, toujours dans le même ordre : vous, le groupe, les autres.',
+            contentByEnv: {
+              windows: 'La politique d\'exécution a plusieurs valeurs :\n• `Restricted` : aucun script. C\'est le réglage d\'un Windows neuf.\n• `RemoteSigned` : vos scripts passent. Un script téléchargé doit porter la signature d\'un éditeur de confiance. C\'est le bon choix pour la plupart des gens.\n• `Bypass` : tout passe, sans question. À éviter.',
+            },
+          },
+          {
+            type: 'code',
+            content:
+              'rw-          r--          ---\n4+2+0 = 6    4+0+0 = 4    0+0+0 = 0\n\nrw-r-----  =  640\n\n# Dans l\'autre sens :\n# 5, c\'est 4+1, donc r-x\n# Il n\'y a qu\'une façon d\'y arriver',
+            contentByEnv: {
+              windows: 'PS> Get-ExecutionPolicy\nRestricted\n\nPS> Set-ExecutionPolicy -Scope Process RemoteSigned\n# -Scope : pour qui ?\n# Process : cette fenêtre, jusqu\'à sa fermeture\n# CurrentUser : votre compte, même après un redémarrage\n# LocalMachine : tout le PC, réservé à l\'administrateur',
+            },
+            label: 'Le calcul, pas à pas',
+            labelByEnv: {
+              windows: 'Autoriser les scripts, et pour qui',
+            },
+          },
+          {
+            type: 'code',
+            content:
+              '# 644  rw-r--r--  fichier ordinaire\n# 600  rw-------  secret, pour vous seul\n# 755  rwxr-xr-x  script pour tous\n# 700  rwx------  script pour vous seul\n\n$ chmod 600 Documents/notes.txt\n$ ls -l Documents/notes.txt\n-rw------- 1 user user    143 Mar 30 10:00 Documents/notes.txt',
+            contentByEnv: {
+              macos: '# 644  rw-r--r--  fichier ordinaire\n# 600  rw-------  secret, pour vous seul\n# 755  rwxr-xr-x  script pour tous\n# 700  rwx------  script pour vous seul\n\n$ chmod 600 Documents/notes.txt\n$ ls -l Documents/notes.txt\n-rw------- 1 user staff    143 Mar 30 10:00 Documents/notes.txt',
+              windows: 'PS> icacls Documents\\notes.txt /grant "Guests:(R)"\nprocessed file: Documents\\notes.txt\nSuccessfully processed 1 files; Failed processing 0 files\n\nPS> icacls Documents\\notes.txt\nDocuments\\notes.txt BUILTIN\\Guests:(R)\n                    NT AUTHORITY\\SYSTEM:(I)(F)\n                    BUILTIN\\Administrators:(I)(F)\n                    TERMINAL-LAB\\user:(I)(F)\n\nSuccessfully processed 1 files; Failed processing 0 files\n# La nouvelle ligne n\'a pas de (I) : ce droit est posé ici, il n\'est pas hérité',
+            },
+            label: 'Les quatre modes à connaître, et un essai',
+            labelByEnv: {
+              windows: 'Accorder un droit, puis vérifier',
             },
           },
           {
             type: 'warning',
             content:
-              'Ne rendez jamais un fichier sensible exécutable ou lisible par tous. Les fichiers de configuration contenant des mots de passe doivent avoir les permissions 600 (rw-------).',
+              'Donnez le droit qui manque, à celui à qui il manque, et rien de plus. Un fichier qui contient un mot de passe se règle en `600` : vous seul pouvez le lire.',
             contentByEnv: {
-              windows:
-                'Ne donnez jamais "Full Control" à "Everyone" sur un fichier sensible. Les fichiers `.env` ne doivent être accessibles qu\'à votre compte utilisateur.',
+              windows: 'Donnez le droit qui manque, à celui à qui il manque, et rien de plus. Ne donnez jamais le contrôle total `(F)` à `Everyone`, c\'est-à-dire à tout le monde. Un fichier `.env`, qui contient des mots de passe, ne doit être lisible que par votre compte.',
             },
           },
         ],
@@ -1688,6 +1797,7 @@ export const curriculum: Module[] = [
           successMessage: 'Super ! Vous maîtrisez les permissions d\'exécution.',
         },
       },
+      droitsDossiers,
       {
         id: 'sudo',
         title: 'sudo — Élévation de privilèges',
@@ -1709,7 +1819,7 @@ export const curriculum: Module[] = [
             labelByEnv: { macos: 'sudo — exemples courants', windows: 'Ouvrir un programme en administrateur' },
             contentByEnv: {
               macos: '$ sudo launchctl kickstart -k system/com.openssh.sshd\n[sudo] password for user: ****\n\n$ sudo -i          # ouvrir un shell root\n$ sudo dscacheutil -flushcache  # vider le cache DNS\n$ sudo -l          # lister les commandes autorisées',
-              windows: 'PS> Start-Process powershell -Verb RunAs\n# Ouvre une nouvelle fenêtre PowerShell administrateur\n\nPS> Start-Process notepad -ArgumentList "C:\\Windows\\System32\\hosts" -Verb RunAs\n# Ouvrir un fichier système avec droits admin',
+              windows: 'PS> Start-Process powershell -Verb RunAs\n# Ouvre une nouvelle fenêtre PowerShell administrateur\n\nPS> Start-Process notepad -ArgumentList "C:\\Windows\\System32\\drivers\\etc\\hosts" -Verb RunAs\n# Ouvrir un fichier système avec droits admin',
             },
           },
           {
@@ -1904,7 +2014,7 @@ export const curriculum: Module[] = [
             label: 'Un programme SUID : un s à la place du x',
             contentByEnv: {
               macos: '$ ls -l /usr/bin/passwd\n-rwsr-xr-x 1 root wheel     11 Mar 30 10:00 /usr/bin/passwd\n#  ↑ s à la place du x : passwd tourne avec les droits de root',
-              windows: 'PS> icacls projets/script.sh\nprojets/script.sh NT AUTHORITY\\SYSTEM:(I)(F)\n                  BUILTIN\\Administrators:(I)(F)\n                  user:(I)(M)\n                  BUILTIN\\Users:(I)(RX)\n\nSuccessfully processed 1 files; Failed processing 0 files\n# (F) contrôle total · (M) modification · (RX) lecture et exécution · (I) hérité',
+              windows: 'PS> icacls projets/script.sh\nprojets/script.sh NT AUTHORITY\\SYSTEM:(I)(F)\n                  BUILTIN\\Administrators:(I)(F)\n                  TERMINAL-LAB\\user:(I)(F)\n\nSuccessfully processed 1 files; Failed processing 0 files\n# (F) contrôle total · (M) modification · (RX) lecture et exécution · (I) hérité',
             },
             labelByEnv: {
               windows: 'Lire les droits d\'un fichier avec icacls',
@@ -1913,7 +2023,7 @@ export const curriculum: Module[] = [
           {
             type: 'info',
             content:
-              'Les trois bits spéciaux :\n• **SUID** (`4000`, `u+s`) : un `s` à la place du `x` du propriétaire. Le programme tourne avec les droits du propriétaire.\n• **SGID** (`2000`, `g+s`) : un `s` à la place du `x` du groupe. Un programme tourne avec les droits du groupe (`chage`, groupe `shadow`) ; dans un dossier, les nouveaux fichiers prennent le groupe du dossier.\n• **Sticky bit** (`1000`, `+t`) : un `t` à la place du dernier `x`. Dans un dossier partagé comme `/tmp`, chacun ne peut supprimer que ses propres fichiers.\nUne majuscule (`S`, `T`) signale le bit spécial sans le droit d\'exécution : c\'est presque toujours une erreur.',
+              'Les trois bits spéciaux s\'écrivent avec une lettre, ou avec un chiffre placé **devant** les trois autres : `4755`, c\'est `755` plus le SUID.\n• **SUID** (`4000`, `u+s`) : un `s` à la place du `x` du propriétaire. Le programme tourne avec les droits du propriétaire.\n• **SGID** (`2000`, `g+s`) : un `s` à la place du `x` du groupe. Un programme tourne avec les droits du groupe (`chage`, groupe `shadow`) ; dans un dossier, les nouveaux fichiers prennent le groupe du dossier.\n• **Sticky bit** (`1000`, `+t`) : un `t` à la place du dernier `x`. Dans un dossier partagé comme `/tmp`, chacun ne peut supprimer que ses propres fichiers.\nUne majuscule (`S`, `T`) signale le bit spécial sans le droit d\'exécution : c\'est presque toujours une erreur.',
             contentByEnv: {
               windows:
                 'Lire une liste `icacls` :\n• `(F)` contrôle total, `(M)` modification, `(RX)` lecture et exécution, `(R)` lecture seule.\n• `(I)` : droit hérité du dossier parent.\n• Un programme exécuté par `SYSTEM` ne doit donner que `(RX)` à `BUILTIN\\Users`. Un `(F)` ou un `(M)` pour `Users` ou `Everyone` permet de le remplacer.',
@@ -2050,7 +2160,7 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Permissions recommandées :\n# 600 (rw-------)  Fichiers privés (.ssh/id_rsa, .env, configs)\n# 644 (rw-r--r--)  Fichiers publics (pages web, scripts lisibles)\n# 700 (rwx------)  Répertoires privés (.ssh/)\n# 755 (rwxr-xr-x)  Scripts exécutables publics, répertoires normaux\n# 777 (rwxrwxrwx)  DANGER — tout le monde peut tout faire',
+            content: '# Permissions recommandées :\n# 600 (rw-------)  Fichiers privés (.ssh/id_ed25519, .env, configs)\n# 644 (rw-r--r--)  Fichiers que les autres lisent (pages web)\n# 700 (rwx------)  Répertoires privés (.ssh/)\n# 755 (rwxr-xr-x)  Scripts exécutables publics, répertoires normaux\n# 777 (rwxrwxrwx)  DANGER — tout le monde peut tout faire',
             label: 'Référence des permissions',
             contentByEnv: {
               windows: '# Droits Windows recommandés :\n# FullControl (F)  — Administrateur uniquement pour fichiers système\n# Modify (M)       — Votre compte pour vos fichiers de travail\n# ReadAndExecute   — Utilisateurs normaux sur les scripts/exécutables\n# Read (R)         — Lecture seule sur les configs partagées\n# Évitez "Everyone: Full Control" sur tout fichier sensible',
@@ -2062,16 +2172,37 @@ export const curriculum: Module[] = [
           {
             type: 'warning',
             content:
-              '`chmod 777` sur un fichier accessible depuis le web peut permettre à n\'importe qui de modifier ce fichier — y compris des attaquants. Ne l\'utilisez jamais en production.',
+              '**Pourquoi jamais `777` ?** Le dernier 7 donne tout aux « autres » : chaque compte de la machine, y compris celui du serveur web. Si un attaquant prend ce serveur par une faille du site, il peut réécrire vos fichiers. Et si l\'un d\'eux est un script que vous lancez, son code tourne alors avec **vos** droits. `777` fait disparaître l\'erreur, et la protection avec. Cherchez plutôt à qui il manque quel droit.',
             contentByEnv: {
               windows:
-                'Donner "Everyone: Full Control" sur un partage réseau ou un fichier web est l\'équivalent de `chmod 777`. C\'est une faille de sécurité majeure.',
+                '**Pourquoi jamais `(F)` à `Everyone` ?** Ce groupe réunit tous les comptes : chacun pourrait lire, modifier ou effacer vos fichiers, et même vous en retirer l\'accès. Un programme malveillant lancé par un autre compte aussi. L\'erreur disparaît, et la protection avec. Cherchez plutôt à qui il manque quel droit.',
+            },
+          },
+          {
+            type: 'text',
+            content:
+              '**D\'où viennent les droits d\'un fichier neuf ?** Le système part de `666` pour un fichier et de `777` pour un dossier, puis retire ce que dit le masque, `umask`. Avec le masque `022`, on retire l\'écriture (2) au groupe et aux autres : il reste `644` et `755`. Certains systèmes choisissent `002`, qui laisse l\'écriture au groupe.',
+            contentByEnv: {
+              windows: '**D\'où viennent les droits d\'un fichier neuf ?** De son dossier, par héritage. Rangez donc un fichier privé dans un dossier privé : il le sera dès sa création.',
+            },
+          },
+          {
+            type: 'code',
+            content:
+              '$ umask\n0022\n$ touch public.txt\n$ umask 077     # jusqu\'à la fermeture du terminal\n$ touch prive.txt\n$ ls -l public.txt prive.txt\n-rw------- 1 user user      0 Mar 30 10:00 prive.txt\n-rw-r--r-- 1 user user      0 Mar 30 10:00 public.txt',
+            contentByEnv: {
+              macos: '$ umask\n022\n$ touch public.txt\n$ umask 077     # jusqu\'à la fermeture du terminal\n$ touch prive.txt\n$ ls -l public.txt prive.txt\n-rw------- 1 user staff      0 Mar 30 10:00 prive.txt\n-rw-r--r-- 1 user staff      0 Mar 30 10:00 public.txt',
+              windows: 'PS> icacls Documents /grant "Guests:(OI)(CI)(R)"\nprocessed file: Documents\nSuccessfully processed 1 files; Failed processing 0 files\n\nPS> Set-Content Documents\\essai.txt "bonjour"\nPS> icacls Documents\\essai.txt\nDocuments\\essai.txt BUILTIN\\Guests:(I)(R)\n                    NT AUTHORITY\\SYSTEM:(I)(F)\n                    BUILTIN\\Administrators:(I)(F)\n                    TERMINAL-LAB\\user:(I)(F)\n\nSuccessfully processed 1 files; Failed processing 0 files\n# Tout juste créé, il a déjà reçu le droit donné à son dossier',
+            },
+            label: 'umask : les droits de départ',
+            labelByEnv: {
+              windows: 'Un fichier neuf reçoit les droits de son dossier',
             },
           },
           {
             type: 'info',
             content:
-              'Commandes utiles pour l\'audit :\n• `find / -perm -4000 2>/dev/null` — trouver les fichiers SUID (exécutés comme root)\n• `ls -la /etc` — vérifier un dossier entier, fichiers cachés compris\n• `umask` — afficher le masque par défaut pour les nouveaux fichiers',
+              'Commandes utiles pour l\'audit :\n• `find / -perm -4000 2>/dev/null` — trouver les fichiers SUID, vus à la leçon précédente (`2>/dev/null` cache les messages de refus)\n• `ls -la /etc` — vérifier un dossier entier, fichiers cachés compris\n• `umask` — vérifier les droits de départ des nouveaux fichiers',
             contentByEnv: {
               windows:
                 'Audit de sécurité Windows :\n• `icacls C:\\Users\\user\\.ssh` — vérifier les droits SSH\n• `Get-Acl C:\\path | Format-List` — audit détaillé des permissions\n• `auditpol /get /category:*` — voir la politique d\'audit active',
@@ -2080,23 +2211,23 @@ export const curriculum: Module[] = [
           {
             type: 'tip',
             content:
-              'Vérifiez régulièrement votre dossier `.ssh` : la clé privée `id_rsa` doit être en `600`, le répertoire `.ssh` en `700`. Si d\'autres comptes peuvent lire la clé, c\'est votre propre client `ssh` qui refuse de s\'en servir (`UNPROTECTED PRIVATE KEY FILE`).',
+              'Le dossier `.ssh` garde les clés qui vous ouvrent un serveur à distance. La **clé privée**, ici `id_ed25519`, remplace un mot de passe : qui la lit peut se connecter à votre place. Elle doit être en `600`, le répertoire `.ssh` en `700`. Si d\'autres comptes peuvent lire la clé, c\'est votre propre client `ssh` qui refuse de s\'en servir (`UNPROTECTED PRIVATE KEY FILE`).',
             contentByEnv: {
               windows:
-                'Sur Windows, vérifiez que votre clé SSH privée n\'est accessible qu\'à votre compte : clic droit → Propriétés → Sécurité → Avancé. Retirez tous les accès sauf le vôtre.',
+                'Le dossier `.ssh` garde les clés qui vous ouvrent un serveur à distance. La **clé privée**, ici `id_ed25519`, remplace un mot de passe : qui la lit peut se connecter à votre place. Seuls votre compte, `SYSTEM` et `Administrators` doivent y figurer. Sinon, votre propre client `ssh` refuse de s\'en servir (`UNPROTECTED PRIVATE KEY FILE`).',
             },
           },
         ],
         exercise: {
           instruction: 'Votre dossier `~/.ssh` (simulé) contient une clé privée mal protégée. Inspectez-le, trouvez le fichier trop ouvert, puis réservez-le à vous seul.',
-          instructionByEnv: { windows: 'Votre dossier `$HOME/.ssh` (simulé) contient une clé privée. Listez-le, puis lisez qui peut accéder à la clé.' },
+          instructionByEnv: { windows: 'Votre dossier `$HOME/.ssh` (simulé) contient une clé privée mal protégée. Trouvez qui peut la lire, puis fermez-lui la porte.' },
           hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           steps: [
             {
-              instruction: 'Affichez tout le contenu de votre dossier `~/.ssh`, avec les permissions et les fichiers cachés.',
-              instructionByEnv: { windows: 'Listez le contenu de votre dossier `$HOME/.ssh`.' },
-              hint: 'Une option pour le format long, une autre pour les fichiers cachés, puis le chemin du dossier.',
-              hintByEnv: { windows: 'Le verbe Get, un tiret, ChildItem, puis le chemin du dossier.' },
+              instruction: 'Affichez le contenu de votre dossier `~/.ssh`, avec les droits de chaque fichier.',
+              instructionByEnv: { windows: 'Qui peut accéder à la clé privée `$HOME/.ssh/id_ed25519` ? Affichez la liste de ses droits.' },
+              hint: 'La commande qui liste, l\'option du format long, puis le chemin du dossier.',
+              hintByEnv: { windows: 'L\'outil de Windows qui lit et change les droits, puis le chemin complet de la clé.' },
               // Observation step, checked on what the terminal shows: any listing
               // that displays the key counts (`cd ~/.ssh` then `ls -l`, `ls -lah`…).
               // Also done when the learner goes straight to the second step.
@@ -2104,22 +2235,24 @@ export const curriculum: Module[] = [
                 if (printedError(ctx.lines)) return false;
                 const shown = printed(ctx.lines);
                 if (ctx.env === 'windows') {
-                  return (/^(get-childitem|gci|dir|ls)\b/i.test(ctx.command.trim()) && /\bid_ed25519\b/.test(shown)) || sshKeyAclRead(ctx);
+                  return sshKeyAclRead(ctx) || sshKeyPrivate(ctx.state);
                 }
                 return (stepAccepts(validateSecurityPermissions, ctx) && /^-[rwx-]{9}\s.*\bid_ed25519$/m.test(shown)) || sshKeyClosed(ctx.state);
               },
+              // `chmod -R 600 ~/.ssh` closes the folder before it reaches the key.
+              warn: ({ env, state }) => (env !== 'windows' && !sshDirOpens(state) ? SSH_DIR_CLOSED : undefined),
             },
             {
-              instruction: 'La clé privée `id_ed25519` est lisible par tout le monde (`-rw-r--r--`). Réservez-la à vous seul : vous pouvez la lire et l\'écrire, les autres n\'ont aucun droit.',
-              instructionByEnv: { windows: 'Qui peut accéder à la clé privée `id_ed25519` ? Affichez la liste de ses droits.' },
+              instruction: 'La clé privée `id_ed25519` est lisible par tout le monde (`-rw-r--r--`). Réservez-la à vous seul : le groupe et les autres ne doivent plus avoir aucun droit.',
+              instructionByEnv: { windows: 'Un groupe est de trop : `Users`, c\'est-à-dire tous les comptes du PC. Retirez-le de la liste de la clé.' },
               hint: 'La commande qui change les droits, un nombre de trois chiffres (lecture 4 + écriture 2 pour vous, 0 pour le groupe, 0 pour les autres), puis le chemin de la clé.',
-              hintByEnv: { windows: 'La commande PowerShell qui lit une ACL, puis le chemin complet de la clé.' },
-              check: (ctx) => (ctx.env === 'windows' ? sshKeyAclRead(ctx) : sshKeyClosed(ctx.state) && sshDirOpens(ctx.state)),
+              hintByEnv: { windows: 'Le même outil : le chemin de la clé, l\'action qui retire un compte, puis le nom du groupe entre guillemets.' },
+              check: (ctx) => (ctx.env === 'windows' ? sshKeyPrivate(ctx.state) : sshKeyClosed(ctx.state) && sshDirOpens(ctx.state)),
               warn: ({ command, env, state, lines }) => {
                 const mode = homeFileMode(state, '.ssh', 'id_ed25519');
                 if (mode === undefined) return 'La clé `~/.ssh/id_ed25519` n\'existe plus à cet endroit. Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.';
-                if (env === 'windows') return undefined;
-                if (!sshDirOpens(state)) return 'Le dossier `~/.ssh` a perdu le droit d\'entrer (`x`) : `ssh` ne peut plus atteindre vos clés. Un dossier privé se règle en `700`.';
+                if (env === 'windows') return windowsKeyAdvice(state, command, lines);
+                if (!sshDirOpens(state)) return SSH_DIR_CLOSED;
                 if (!/\bchmod\b/.test(command)) return undefined;
                 if (printedError(lines)) return 'La commande a échoué : vérifiez le chemin de la clé, `~/.ssh/id_ed25519`.';
                 if (mode[1] !== 'r') return 'Vous ne pouvez plus lire votre propre clé. Rendez-vous la lecture et l\'écriture avec `chmod 600 ~/.ssh/id_ed25519`.';
@@ -2131,7 +2264,7 @@ export const curriculum: Module[] = [
           setup: sshDirectoryOpenKey,
           successMessage: 'Excellent ! Une clé privée ne doit être accessible qu\'à vous : vous savez maintenant le vérifier.',
           successMessageByEnv: {
-            windows: 'Vous avez trouvé le problème : la ligne `BUILTIN\\Users` montre que tous les comptes de ce PC peuvent lire votre clé privée. Sur un vrai PC, on coupe l\'héritage des droits et on ne garde que son propre compte (ce terminal ne le simule pas).',
+            windows: 'Excellent ! Tous les comptes de ce PC pouvaient lire votre clé privée. Il ne reste que Windows, les administrateurs et vous : `ssh` l\'acceptera.',
           },
         },
       },
@@ -2427,6 +2560,9 @@ export const curriculum: Module[] = [
             type: 'text',
             content:
               'Par défaut, les commandes affichent leur résultat dans le terminal. Vous pouvez rediriger cette sortie vers un fichier avec `>` (écraser) ou `>>` (ajouter).',
+            contentByEnv: {
+              windows: 'Par défaut, les commandes affichent leur résultat dans le terminal. Vous pouvez rediriger cette sortie vers un fichier avec `>` (écraser) ou `>>` (ajouter).\n\nAvec `Write-Output`, mettez une phrase entre guillemets : sans eux, chaque mot part sur sa propre ligne.',
+            },
           },
           {
             type: 'code',
@@ -2576,6 +2712,9 @@ export const curriculum: Module[] = [
             type: 'warning',
             content:
               'Ne redirigez pas `2>/dev/null` systématiquement pour "éviter les messages d\'erreur". Vous masquez des problèmes réels. Utilisez-le uniquement pour les erreurs que vous avez analysées et décidé d\'ignorer.',
+            contentByEnv: {
+              windows: 'Ne redirigez pas `2>$null` systématiquement pour "éviter les messages d\'erreur". Vous masquez des problèmes réels. Utilisez-le uniquement pour les erreurs que vous avez analysées et décidé d\'ignorer.',
+            },
           },
         ],
         exercise: {
@@ -3445,10 +3584,10 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Générer une paire de clés ED25519 (recommandé)\n# À chaque question, Entrée accepte la valeur proposée\n$ ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\nEnter file in which to save the key (/home/user/.ssh/id_ed25519):\nEnter passphrase for "/home/user/.ssh/id_ed25519" (empty for no passphrase):\nEnter same passphrase again:\nYour identification has been saved in /home/user/.ssh/id_ed25519\nYour public key has been saved in /home/user/.ssh/id_ed25519.pub\n…\n\n# Copier la clé publique sur un serveur\n$ ssh-copy-id user@serveur.example.com',
+            content: '# Générer une paire de clés ED25519 (recommandé)\n# À chaque question, Entrée accepte la valeur proposée\n# La passphrase est un mot de passe qui protège la clé : rien ne s\'affiche pendant la frappe\n$ ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\nEnter file in which to save the key (/home/user/.ssh/id_ed25519):\nEnter passphrase for "/home/user/.ssh/id_ed25519" (empty for no passphrase):\nEnter same passphrase again:\nYour identification has been saved in /home/user/.ssh/id_ed25519\nYour public key has been saved in /home/user/.ssh/id_ed25519.pub\n…\n\n# Copier la clé publique sur un serveur\n$ ssh-copy-id user@serveur.example.com',
             contentByEnv: {
-              macos: '# Générer une paire de clés ED25519 (recommandé)\n# À chaque question, Entrée accepte la valeur proposée\n$ ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\nEnter file in which to save the key (/Users/user/.ssh/id_ed25519):\nEnter passphrase for "/Users/user/.ssh/id_ed25519" (empty for no passphrase):\nEnter same passphrase again:\nYour identification has been saved in /Users/user/.ssh/id_ed25519\nYour public key has been saved in /Users/user/.ssh/id_ed25519.pub\n…\n\n# Copier la clé publique sur un serveur\n$ ssh-copy-id user@serveur.example.com',
-              windows: '# Générer une paire de clés ED25519 (recommandé)\n# À chaque question, Entrée accepte la valeur proposée\nPS> ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\n…\n\n# ssh-copy-id n\'existe pas sous Windows : envoyez la clé publique avec ssh\nPS> Get-Content $env:USERPROFILE\\.ssh\\id_ed25519.pub | ssh user@serveur.example.com "cat >> ~/.ssh/authorized_keys"',
+              macos: '# Générer une paire de clés ED25519 (recommandé)\n# À chaque question, Entrée accepte la valeur proposée\n# La passphrase est un mot de passe qui protège la clé : rien ne s\'affiche pendant la frappe\n$ ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\nEnter file in which to save the key (/Users/user/.ssh/id_ed25519):\nEnter passphrase for "/Users/user/.ssh/id_ed25519" (empty for no passphrase):\nEnter same passphrase again:\nYour identification has been saved in /Users/user/.ssh/id_ed25519\nYour public key has been saved in /Users/user/.ssh/id_ed25519.pub\n…\n\n# Copier la clé publique sur un serveur\n$ ssh-copy-id user@serveur.example.com',
+              windows: '# Générer une paire de clés ED25519 (recommandé)\n# À chaque question, Entrée accepte la valeur proposée\n# La passphrase est un mot de passe qui protège la clé : rien ne s\'affiche pendant la frappe\nPS> ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\n…\n\n# ssh-copy-id n\'existe pas sous Windows : envoyez la clé publique avec ssh\nPS> Get-Content $env:USERPROFILE\\.ssh\\id_ed25519.pub | ssh user@serveur.example.com "cat >> ~/.ssh/authorized_keys"',
             },
             label: 'Générer des clés SSH',
           },
@@ -3795,7 +3934,7 @@ export const curriculum: Module[] = [
           },
           {
             type: 'warning',
-            content: 'Un `.gitignore` ajouté après que des fichiers ont déjà été commités ne les supprime PAS de l\'historique. Pour supprimer des secrets déjà commités, utilisez `git filter-repo` ou contactez GitHub Support — et considérez les secrets compromis.',
+            content: 'Un `.gitignore` ajouté après que des fichiers ont déjà été commités ne les supprime PAS de l\'historique. Et si Git suit déjà un fichier, le `.gitignore` n\'y change rien : `git rm --cached config.ini` arrête de le suivre sans l\'effacer du disque, puis enregistrez ce changement avec un commit. Pour supprimer des secrets déjà commités, utilisez `git filter-repo` ou contactez GitHub Support — et considérez les secrets compromis.',
           },
           {
             type: 'tip',

@@ -1,5 +1,5 @@
 /** The journal of failures as the admin panel shows it, and as Claude receives it. */
-import { curriculum } from '@/app/data/curriculum';
+import { curriculumOutline as curriculum } from '@/app/data/curriculumOutline';
 import { EXAM_INDEX } from '@/app/data/exams/examIndex';
 import type { Database } from '@/app/types/database';
 

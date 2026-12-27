@@ -5,9 +5,12 @@
  */
 import { readFileSync, readdirSync, statSync } from 'fs';
 import { join, resolve } from 'path';
+import { createElement } from 'react';
+import { render } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
+import { PageLoader } from '../app/components/PageLoader';
 // @ts-expect-error — plain ESM build script, no type declarations
-import { withHead, withBody, withSitemapUrls } from '../../scripts/prerender-html.mjs';
+import { withHead, withBody, withLoader, withSitemapUrls } from '../../scripts/prerender-html.mjs';
 import { PAGE_SEO, commandPageSeo } from '../app/data/pageSeo';
 import { LANDING_COPY } from '../app/i18n/landing';
 import { renderHome } from '../../scripts/prerender-entry';
@@ -46,6 +49,20 @@ describe('prerendered head', () => {
   it('fills #root and drops inline styles the CSP would block', () => {
     const out = withBody(shell, '<main style="color:red">Texte</main>') as string;
     expect(out).toContain('<div id="root"><main>Texte</main></div>');
+  });
+});
+
+describe('a page that depends on the learner is served with a loader', () => {
+  it('the same one as the app, with its label, and no content', () => {
+    const out = new DOMParser().parseFromString(withLoader(shell, 'Chargement') as string, 'text/html');
+    const served = out.querySelector('#root > [data-loading]')!;
+    const { container } = render(createElement(PageLoader));
+    const live = container.firstElementChild!;
+    expect(served.className).toBe(live.className);
+    expect(served.firstElementChild!.className).toBe(live.firstElementChild!.className);
+    expect(served.getAttribute('role')).toBe(live.getAttribute('role'));
+    expect(served.getAttribute('aria-label')).toBe('Chargement');
+    expect(served.textContent).toBe('');
   });
 });
 
@@ -89,7 +106,7 @@ describe('the home page is served with its text', () => {
   it('other pages without a file of their own get the empty shell, not the home page', () => {
     expect(vercel.rewrites[vercel.rewrites.length - 1]).toEqual({ source: '/((?!api|assets|python|vm/|manifest|favicon).*)', destination: '/app-shell.html' });
     expect(vercel.rewrites.some((r) => r.destination === '/index.html')).toBe(false);
-    expect(readFileSync(join(ROOT, 'scripts/prerender.mjs'), 'utf-8')).toContain("writeFileSync(resolve(dist, 'app-shell.html'), shell)");
+    expect(readFileSync(join(ROOT, 'scripts/prerender.mjs'), 'utf-8')).toContain("writeFileSync(resolve(dist, 'app-shell.html'), withLoader(shell, ");
   });
 });
 

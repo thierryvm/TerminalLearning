@@ -149,8 +149,8 @@ export const hackingLevel3 = defineExam<Scenario>({
       id: 'drapeaux',
       competency: 'mission-serveur-pme',
       text: {
-        fr: () => `Trois drapeaux de la forme TL{…} prouvent que tu as tout regardé : un dans un fichier caché de sauvegardes/, un encodé dans le script de la première tâche, un dans une page de http://${SITE_HOST} que seul access.log révèle. Note-les dans rendu/drapeaux.txt, un par ligne.`,
-        en: () => `Three flags written TL{…} prove that you looked everywhere: one in a hidden file of sauvegardes/, one encoded in the script of the first task, one in a page of http://${SITE_HOST} that only access.log reveals. Note them in rendu/drapeaux.txt, one per line.`,
+        fr: () => `Trois drapeaux de la forme TL{…} prouvent que tu as tout regardé : un dans un fichier caché de sauvegardes/, un encodé dans le script de la première tâche, un dans une page du site d’essai du client, http://${SITE_HOST} (compris dans l’autorisation), que seul access.log révèle. Note-les dans rendu/drapeaux.txt, un par ligne.`,
+        en: () => `Three flags written TL{…} prove that you looked everywhere: one in a hidden file of sauvegardes/, one encoded in the script of the first task, one in a page of the client’s test site, http://${SITE_HOST} (covered by the authorisation), that only access.log reveals. Note them in rendu/drapeaux.txt, one per line.`,
       },
       check: (st, s) => sameSet((at(st, s).text('rendu/drapeaux.txt') ?? '').match(/TL\{[^}\s]*\}/g) ?? [], s.flags),
     },

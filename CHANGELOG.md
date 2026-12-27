@@ -5,6 +5,112 @@
 
 ---
 
+## ⚡ 27 décembre 2026 — Le texte ne disparaît plus
+
+*Vitesse · téléphone et ordinateur · français et anglais*
+
+**Le défi :** à force d'ajouter des leçons, chaque page les téléchargeait toutes, même la page de confidentialité. Sur un téléphone lent, une leçon s'affichait, disparaissait cinq secondes, puis revenait en haut.
+
+**La décision :** le texte reste à l'écran jusqu'à ce que l'application soit prête, et le lecteur garde sa place. Les pages qui ne montrent aucune leçon n'en reçoivent plus que le sommaire. Un contrôle refuse désormais une version qui alourdirait de nouveau l'accueil ou le tableau de bord.
+
+**L'impact :** sur ce même téléphone lent, plus d'écran vide. L'accueil et le tableau de bord chargent environ deux fois moins de code, et le tableau de bord s'affiche en 3,8 secondes au lieu de 6,5. Un bouton pressé trop tôt, comme « Se connecter », répond quelques instants plus tard, au lieu de rien.
+
+## 🌓 27 décembre 2026 — La même affaire, des deux côtés
+
+*Sécurité offensive, Journaux et détection · deux missions · 138 leçons · français et anglais*
+
+**Le défi :** d'un côté on apprenait à attaquer, de l'autre à défendre. Jamais la même histoire vue des deux côtés.
+
+**La décision :** une petite entreprise fictive, l'Atelier Verdier, et une seule nuit. Le soir, l'élève teste son serveur avec un mandat : il trouve un script que tout le monde peut modifier, note son empreinte, prévient la gérante, et ne touche à rien. Le lendemain, il est de l'autre côté : le journal montre les passages du testeur, et ceux de quelqu'un d'autre. Il trie, garde la preuve, choisit la bonne sauvegarde grâce à l'empreinte de la veille, ferme la porte et explique. Chaque mission se joue aussi seule.
+
+**L'impact :** les parcours Cybersécurité et Hacking éthique se répondent enfin.
+
+- Le terminal est plus fidèle : copier sur un fichier qui existe garde son propriétaire et ses droits, et `icacls` avec un joker affiche les vrais chemins. Le testeur a un compte ordinaire : `sudo` lui répond non, et Windows aussi.
+- Quand le terminal se remplissait, la page s'allongeait d'un grand vide sous la leçon, sur toutes les leçons. Elle garde maintenant sa taille.
+
+**La limite :** une vraie intrusion ne se règle pas en cinq étapes. Si le script modifié avait tourné, il aurait fallu réinstaller la machine, et la leçon le dit.
+
+## 🔐 27 décembre 2026 — La clé du tuteur se tape sans la machine
+
+*La machine et le tuteur IA · français et anglais*
+
+**Le défi :** la machine Linux reste ouverte pendant qu'on lit une leçon. Si un jour son écran cédait à une attaque, il pourrait prendre le clavier pendant quelques secondes. Personne n'y est arrivé, mais une clé d'accès ne se confie pas à « personne n'y est arrivé ».
+
+**La décision :** tant que la machine tourne, la clé du tuteur et sa phrase de passe ne se tapent pas. Le site explique pourquoi et propose de fermer la machine. La page de la machine prévient aussi avant le démarrage.
+
+**L'impact :** ta clé ne se tape jamais pendant que la machine est ouverte. Rien ne se ferme sans toi. Le mot de passe du compte, lui, se tapait déjà sur une page où la machine est fermée.
+
+## 📈 27 décembre 2026 — Savoir si Instagram amène des élèves
+
+*Panneau administrateur · confidentialité*
+
+**Le défi :** des vidéos courtes présentent le site sur Instagram, et rien ne disait si quelqu'un créait un compte après les avoir vues.
+
+**La décision :** un compteur par semaine, sans nom, sans compte et sans adresse IP. Il ajoute 1 quand une inscription suit la page des astuces, et la page Confidentialité l'explique. Ceux qui ont coupé la mesure d'audience ne sont pas comptés.
+
+**L'impact :** le panneau administrateur montre huit semaines d'inscriptions, et la part venue d'Instagram. C'est une estimation, écrite comme telle. Au passage, se connecter depuis la leçon d'une astuce ramène enfin à cette leçon.
+
+## 🚨 27 décembre 2026 — Mon PC est piraté, je fais quoi ?
+
+*Sécurité réseau · nouvelle mission · 136 leçons · français et anglais*
+
+**Le défi :** l'application apprenait à attaquer, à lire les traces, à fermer les portes. Mais pas quoi faire le jour où la souris bouge toute seule. C'est pourtant là qu'on perd ses photos, ses comptes et son sang-froid.
+
+**La décision :** une mission joue la scène sur Linux, macOS et Windows, dans l'ordre conseillé par les autorités : couper le réseau sans éteindre, noter l'intrus et l'heure, l'arrêter, mettre la preuve de côté, sauver ses données et sa note sur une clé USB. La théorie dit le reste, qui se fait hors du terminal : prévenir la banque et la police depuis un autre appareil, changer ses mots de passe, réinstaller. Elle termine les parcours Cybersécurité et Hacking éthique : ici la victime, là l'attaquant.
+
+**L'impact :** le terminal sait maintenant couper et rallumer le réseau (`nmcli`, `networksetup`, `Disable-NetAdapter`), et plus rien ne sort une fois coupé. Il lit aussi une clé USB, `E:` compris. La page Référence passe à 110 commandes. Partout, quand un conseil dit déjà comment réparer une étape, le terminal ne propose plus de tout réinitialiser.
+
+**La limite :** la leçon le dit clairement, le terminal ne prouve pas qu'un PC est redevenu propre. Seule une réinstallation le remet à neuf.
+
+## 🔐 27 décembre 2026 — Les droits, expliqués jusqu'au bout
+
+*Module Permissions · français et anglais, trois systèmes*
+
+**Le défi :** « Est-ce que notre théorie suffit pour bien comprendre les droits ? » La réponse était non. Les droits d'un dossier tenaient en une phrase, le calcul de `755` en une ligne, et rien ne disait quelles lettres concernent l'élève.
+
+**La décision :** une notion à la fois. Une nouvelle leçon, « Les droits sur un dossier », avec un dossier fermé à réparer. Les leçons « Comprendre les permissions » et « chmod » sont réécrites : quelles lettres me concernent, puis le calcul pas à pas. Sous Windows, l'héritage a son exercice, et la politique d'exécution n'est plus présentée comme un droit sur un fichier.
+
+**L'impact :** le module explique maintenant pourquoi un fichier lisible peut répondre « Permission denied », la panne que l'on retrouve sur la machine Linux.
+
+- Le terminal suit : un dossier sans `x` refuse tout ce qu'il contient, `umask` existe, et un fichier Windows reçoit les droits donnés à son dossier. Résultats relevés dans un vrai bash et sur un vrai Windows 11.
+- Sous Windows, `icacls` se comporte comme le vrai : un dossier personnel est fermé aux autres comptes, `/grant` ajoute sans jamais enlever, `/deny` inscrit un refus dans la liste. L'exercice de la clé SSH se termine par une réparation, plus par un simple constat.
+
+## 🎒 27 décembre 2026 — L'élève qui ne savait rien
+
+*Leçons · terminal · débutants · Linux, macOS et Windows · français et anglais*
+
+**Le défi :** nos propres tests réussissent toujours, parce qu'ils connaissent déjà les réponses. Un élève, lui, lit la leçon, essaie, se trompe. La première leçon ne disait pas où taper, le terminal annonçait des commandes qu'il ne connaissait pas, et `rm -i` effaçait sans poser sa question.
+
+**La décision :** une IA a joué le débutant sur les trois premiers modules, sous Linux et Windows : elle devait citer la phrase du cours qui justifiait chaque commande. Ses parcours, rejoués avec des gestes d'élève, ont montré douze défauts. Ils sont corrigés : `rm -i` et `Remove-Item -Confirm` demandent, `whatis`, `apropos` et `Get-Command` répondent, explorer pendant une mission ne compte plus comme une erreur. Deux exercices sonnaient faux : on vérifie maintenant le dossier d'un collègue avant de l'envoyer, et on cherche dans le manuel une option parce que le disque se remplit. La leçon sur les ports explique aussi `netstat`, vu dans les vidéos, et ce qu'il ne prouve pas.
+
+**L'impact :** un débutant sait où taper, et ce que le cours conseille fonctionne. Restent à passer au même crible les autres modules, et macOS, qui est simulé : nous n'avons pas de vrai Mac.
+
+**Puis les parcours cybersécurité et hacking éthique :** le même élève les a suivis, épreuves comprises. Il n'a jamais été bloqué, mais a trouvé des exercices qui félicitaient à tort et des messages qui ne disaient pas vrai. Sont corrigés : la phrase sans guillemets qui réussissait sous Windows, la politique d'exécution acceptée sans droits d'administrateur, `git rm --cached` demandé à l'épreuve sans être enseigné, le site fouillé qui n'était pas dans l'autorisation, et le durcissement SSH qui ne disait pas qu'il reste à l'appliquer.
+
+**Les épreuves sur les trois systèmes :** repassées sous Windows et sous macOS (simulé). Les épreuves de serveur se jouent sous Linux, et « Revoir » renvoyait à la leçon du système de l'élève, avec d'autres commandes : la leçon s'ouvre désormais en version Linux, sans changer son réglage. Redémarrer SSH faisait disparaître le serveur web de `ps`. L'aide connaît `base64`, montre `>` et `|`, et complète `chmod`, `cut`, `dig` et `ssh-keyscan`.
+
+**Chaque bouton qui ouvre une leçon :** les 134 leçons ont été ouvertes dans un vrai navigateur sous les trois systèmes, puis « Revoir », « Suivant » et les cartes du tableau de bord cliqués : aucune page cassée. Il restait des manques derrière ces boutons : des listes « Revoir » qui n'enseignaient pas la commande à trouver, et plus de cinquante commandes des leçons qui répondaient « pas d'aide ». Les listes sont complétées, et ces commandes ont une aide courte, que les exercices ne permettent pas de recopier.
+
+## 📖 27 décembre 2026 — Le manuel, en entier
+
+*Terminal · débutants · Linux, macOS et Windows · français et anglais*
+
+**Le défi :** dans nos terminaux, `man ls` tenait en dix lignes. Un vrai manuel en compte des dizaines, et un élève bloqué n'y trouvait pas l'option qu'il cherchait. L'aide de nano et de vim, elle, ne s'ouvrait pas du tout.
+
+**La décision :** pour les commandes les plus utilisées dans les leçons, l'aide liste maintenant toutes les options du vrai programme. Un résumé court ouvre la page, pour qui débute. Une coche verte dit ce qui fonctionne dans ce terminal d'entraînement. Le manuel s'ouvre en grand, se fait défiler, se fouille avec `/` et se ferme avec `q`, aussi depuis un téléphone. Dans nano, Ctrl+G ouvre l'aide ; dans vim, `:help` ou F1. Les textes sont les nôtres : les manuels officiels ont leurs licences, nous donnons le lien. La page de `man` dit aussi la réalité d'une machine Linux : le manuel français s'installe avec `manpages-fr`, et beaucoup de pages restent en anglais. `man -L en ls` permet de s'y habituer.
+
+**L'impact :** les listes d'options viennent des vrais programmes et un test les compare. Un agent a fait les exercices de ces commandes en s'aidant des manuels, dans les trois systèmes. Il a trouvé un piège sérieux : `vim -R`, qui promet la lecture seule, enregistrait quand même. Une option que ce terminal ne joue pas est désormais refusée, au lieu d'être ignorée en silence. Reste à faire : les autres commandes, qui gardent leur aide courte.
+
+## 🔑 26 décembre 2026 — Prévenir avant d’effacer une clé
+
+*Tuteur IA · français et anglais*
+
+**Le défi :** se déconnecter effaçait une clé API non chiffrée sans un mot, et un fournisseur ne la montre souvent qu’une fois.
+
+**La décision :** l’effacement reste, il protège la personne suivante sur le même appareil. Mais le site le dit avant : sous la case « Chiffrer cette clé », puis quand on se déconnecte depuis le menu du compte, avec un bouton pour annuler.
+
+**L’impact :** on choisit en sachant ce qu’on garde et ce qu’on efface.
+
 ## 👁️ 26 décembre 2026 — Un œil pour relire son mot de passe
 
 *Comptes · connexion, inscription et nouveau mot de passe*

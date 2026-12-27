@@ -247,6 +247,7 @@ describe('validateRedirectionSortie', () => {
   it('accepts basic echo redirect', () => expect(validateRedirectionSortie('echo "Bonjour le monde!" > bonjour.txt', linux)).toBe(true));
   it('accepts without quotes', () => expect(validateRedirectionSortie("echo Bonjour le monde! > bonjour.txt", linux)).toBe(true));
   it('accepts Write-Output on windows', () => expect(validateRedirectionSortie('Write-Output "Bonjour le monde!" > bonjour.txt', win)).toBe(true));
+  it('rejects an unquoted phrase on windows: it writes one word per line', () => expect(validateRedirectionSortie('Write-Output Bonjour le monde! > bonjour.txt', win)).toBe(false));
   it('rejects "echo hello > other.txt"', () => expect(validateRedirectionSortie('echo hello > other.txt', linux)).toBe(false));
 });
 

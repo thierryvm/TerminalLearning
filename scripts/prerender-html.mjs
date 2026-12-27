@@ -89,6 +89,20 @@ export function withBody(html, body) {
   return html.replace(shell, `<div id="root">${clean}</div>`);
 }
 
+/**
+ * A page that depends on the learner (progress, session) is served without content: a turning circle
+ * says that it is on its way, instead of a black screen until the code has arrived. Same look as
+ * PageLoader.tsx, which takes its place.
+ */
+export function withLoader(html, label) {
+  const shell = '<div id="root"></div>';
+  if (!html.includes(shell)) throw new Error('prerender: empty #root not found in index.html');
+  return html.replace(
+    shell,
+    `<div id="root"><div data-loading class="min-h-dvh bg-[var(--github-bg)] flex items-center justify-center" role="status" aria-label="${escapeAttr(label)}"><div class="w-8 h-8 border-2 border-emerald-500/30 border-t-emerald-400 rounded-full animate-spin"></div></div></div>`,
+  );
+}
+
 /** Add one <url> per path before </urlset>, dated like the rest of the sitemap. */
 export function withSitemapUrls(xml, paths) {
   if (!xml.includes('</urlset>')) throw new Error('prerender: </urlset> not found in sitemap.xml');

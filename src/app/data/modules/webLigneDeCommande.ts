@@ -45,10 +45,10 @@ export const webLigneDeCommande: Lesson = {
     },
     {
       type: 'code',
-      content: '# Un robots.txt ordinaire, toujours à la racine du site : https://example.com/robots.txt\nUser-agent: *\nDisallow: /panier/\n\n# Les en-têtes d\'un autre site\n$ curl -I https://example.com\nHTTP/2 200\ncontent-type: application/json; charset=utf-8\nserver: example.com\nx-content-type-options: nosniff',
+      content: '# Sans -I, curl affiche le contenu de la page : curl adresse\n# Un robots.txt ordinaire, toujours à la racine du site : https://example.com/robots.txt\nUser-agent: *\nDisallow: /panier/\n\n# Les en-têtes d\'un autre site\n$ curl -I https://example.com\nHTTP/2 200\ncontent-type: application/json; charset=utf-8\nserver: example.com\nx-content-type-options: nosniff',
       contentByEnv: {
-        macos: '# Un robots.txt ordinaire, toujours à la racine du site : https://example.com/robots.txt\nUser-agent: *\nDisallow: /panier/\n\n# Les en-têtes d\'un autre site\n$ curl -I https://example.com\nHTTP/2 200\ncontent-type: application/json; charset=utf-8\nserver: example.com\nx-content-type-options: nosniff',
-        windows: '# Un robots.txt ordinaire, toujours à la racine du site : https://example.com/robots.txt\nUser-agent: *\nDisallow: /panier/\n\n# Les en-têtes d\'un autre site (curl.exe marche dans toutes les versions de PowerShell)\nPS> curl.exe -I https://example.com\nHTTP/2 200\ncontent-type: application/json; charset=utf-8\nserver: example.com\nx-content-type-options: nosniff',
+        macos: '# Sans -I, curl affiche le contenu de la page : curl adresse\n# Un robots.txt ordinaire, toujours à la racine du site : https://example.com/robots.txt\nUser-agent: *\nDisallow: /panier/\n\n# Les en-têtes d\'un autre site\n$ curl -I https://example.com\nHTTP/2 200\ncontent-type: application/json; charset=utf-8\nserver: example.com\nx-content-type-options: nosniff',
+        windows: '# Sans -I, curl affiche le contenu de la page : curl adresse\n# Un robots.txt ordinaire, toujours à la racine du site : https://example.com/robots.txt\nUser-agent: *\nDisallow: /panier/\n\n# Les en-têtes d\'un autre site (curl.exe marche dans toutes les versions de PowerShell)\nPS> curl.exe -I https://example.com\nHTTP/2 200\ncontent-type: application/json; charset=utf-8\nserver: example.com\nx-content-type-options: nosniff',
       },
       label: 'Les en-têtes, puis robots.txt',
     },

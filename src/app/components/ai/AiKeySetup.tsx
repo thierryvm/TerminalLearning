@@ -51,6 +51,8 @@ import { AI_TUTOR_COPY, localizePassphraseError } from '../../i18n/aiTutor';
 import { useLocale } from '../../i18n/locale';
 import { localizePath } from '../../i18n/paths';
 import { Rich } from '../../i18n/Rich';
+import { CloseMachineFirst } from '../machine/CloseMachineFirst';
+import { useMachineRun } from '../machine/machineRun';
 import { Button } from '../ui/button';
 
 export interface AiKeySetupProps {
@@ -71,9 +73,13 @@ export function AiKeySetup({ provider, onSaved, className }: AiKeySetupProps) {
 
   const locale = useLocale();
   const t = AI_TUTOR_COPY[locale].keySetup;
+  const { running } = useMachineRun();
+  // Once the machine is closed, the keyboard goes to the field that took its place.
+  const [hadMachine] = useState(running);
   const keyInputId = useId();
   const passphraseId = useId();
   const passphraseConfirmId = useId();
+  const logoutNoteId = useId();
 
   const expectedPrefix = PROVIDER_PREFIX_HINT[provider];
   const providerHint = t.providerHelp[provider];
@@ -146,6 +152,8 @@ export function AiKeySetup({ provider, onSaved, className }: AiKeySetupProps) {
     }
   };
 
+  if (running) return <div className={className ?? 'p-4'}><CloseMachineFirst /></div>;
+
   return (
     <form
       onSubmit={onSubmit}
@@ -175,6 +183,7 @@ export function AiKeySetup({ provider, onSaved, className }: AiKeySetupProps) {
         id={keyInputId}
         name="ai-tutor-api-key"
         type="password"
+        autoFocus={hadMachine}
         autoComplete="off"
         spellCheck={false}
         value={value}
@@ -188,6 +197,7 @@ export function AiKeySetup({ provider, onSaved, className }: AiKeySetupProps) {
           <input
             type="checkbox"
             checked={encryptOpt}
+            aria-describedby={logoutNoteId}
             onChange={handleEncryptChange}
             className="mt-0.5 h-4 w-4 cursor-pointer accent-emerald-500"
           />
@@ -198,6 +208,9 @@ export function AiKeySetup({ provider, onSaved, className }: AiKeySetupProps) {
             </span>
           </span>
         </label>
+        <p id={logoutNoteId} className="text-xs text-[var(--github-text-secondary)]">
+          {t.logoutNote}
+        </p>
         {encryptOpt && (
           <div className="flex flex-col gap-2 pl-6">
             <label htmlFor={passphraseId} className="text-xs text-[var(--github-text-secondary)]">

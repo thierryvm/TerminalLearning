@@ -1,5 +1,6 @@
 /** Module « Journaux et détection » in English. Guarded by src/test/i18n/lessons.test.ts. */
 import { JOURNAUX_2_EN } from './journaux-2';
+import { JOURNAUX_3_EN } from './journaux-3';
 import type { ModuleBody } from './types';
 
 export const JOURNAUX_EN: ModuleBody = {
@@ -23,7 +24,7 @@ export const JOURNAUX_EN: ModuleBody = {
         },
         {
           content:
-            '**Where to look on Linux.** `journalctl` reads the log of the system. You need `sudo` to see the lines of other accounts. Without an option, it shows everything: learn to cut.\n• `-n 2`: only the last 2 lines.\n• `-u cron`: only one service, here `cron`.\n• `-p warning`: only what is serious, from this level up.\n• `--since "1 hour ago"`: only the last hour.\n\nMany programs also write to files, under `/var/log`. The web site has its folder there, for example `/var/log/nginx`.',
+            '**Where to look on Linux.** `journalctl` reads the log of the system. You need `sudo` to see the lines of other accounts. Without an option, it shows everything: learn to cut.\n• `-n 2`: only the last 2 lines.\n• `-u cron`: only one service, here `cron`. It is the name of the service, not always the one written in the line: the `sshd` lines come from the service `ssh`.\n• `-p warning`: only what is serious, from this level up.\n• `--since "1 hour ago"`: only the last hour.\n\nMany programs also write to files, under `/var/log`. The web site has its folder there, for example `/var/log/nginx`.',
           contentByEnv: {
             macos:
               '**Where to look.** The log of a Mac is read with the Console app, or with `log show`. It holds millions of lines. In security, you will mostly read the logs of **servers**, nearly always on Linux, exported to a file. That is the case here.\n• `tail -n 2`: only the last 2 lines of a file.\n• `grep CRON`: only the lines of one program, here `CRON`.\n• `grep "New session"`: only the lines that contain these words, in this order. The quotes keep the words together.',
@@ -124,7 +125,10 @@ export const JOURNAUX_EN: ModuleBody = {
         },
         {
           content:
-            'Other Windows numbers worth knowing, even if you work on Linux: `4720` (an account was created), `4672` (a login with administrator rights) and `1102` (the security log was cleared). The last one should always wake someone up.',
+            'Windows servers give a number to each event. Five to know: `4624` (login succeeded), `4625` (login failed), `4720` (an account was created), `4672` (a login with administrator rights) and `1102` (the security log was cleared). The last one should always wake someone up.',
+          contentByEnv: {
+            windows: 'Other numbers worth knowing: `4720` (an account was created), `4672` (a login with administrator rights) and `1102` (the security log was cleared). The last one should always wake someone up.',
+          },
         },
       ],
       exercise: {
@@ -152,5 +156,6 @@ export const JOURNAUX_EN: ModuleBody = {
       },
     },
     ...JOURNAUX_2_EN,
+    ...JOURNAUX_3_EN,
   },
 };

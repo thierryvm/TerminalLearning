@@ -10,10 +10,10 @@ export const SECURITE_OFFENSIVE_2_EN: ModuleBody['lessons'] = {
           'A browser shows a page. `curl` shows what the server really answered, and that is where a tester works. Each answer starts with a code.\n• **200**: the file exists, here it is.\n• **301** or **302**: it is somewhere else.\n• **403**: forbidden. So something probably exists at this address.\n• **404**: nothing here.\n• **500**: the server made a mistake, and its error page sometimes says too much.',
       },
       {
-        content: '# An ordinary robots.txt, always at the root of the site: https://example.com/robots.txt\nUser-agent: *\nDisallow: /panier/\n\n# The headers of another site\n$ curl -I https://example.com\nHTTP/2 200\ncontent-type: application/json; charset=utf-8\nserver: example.com\nx-content-type-options: nosniff',
+        content: '# Without -I, curl shows the content of the page: curl address\n# An ordinary robots.txt, always at the root of the site: https://example.com/robots.txt\nUser-agent: *\nDisallow: /panier/\n\n# The headers of another site\n$ curl -I https://example.com\nHTTP/2 200\ncontent-type: application/json; charset=utf-8\nserver: example.com\nx-content-type-options: nosniff',
         contentByEnv: {
-          macos: '# An ordinary robots.txt, always at the root of the site: https://example.com/robots.txt\nUser-agent: *\nDisallow: /panier/\n\n# The headers of another site\n$ curl -I https://example.com\nHTTP/2 200\ncontent-type: application/json; charset=utf-8\nserver: example.com\nx-content-type-options: nosniff',
-          windows: '# An ordinary robots.txt, always at the root of the site: https://example.com/robots.txt\nUser-agent: *\nDisallow: /panier/\n\n# The headers of another site (curl.exe works in every version of PowerShell)\nPS> curl.exe -I https://example.com\nHTTP/2 200\ncontent-type: application/json; charset=utf-8\nserver: example.com\nx-content-type-options: nosniff',
+          macos: '# Without -I, curl shows the content of the page: curl address\n# An ordinary robots.txt, always at the root of the site: https://example.com/robots.txt\nUser-agent: *\nDisallow: /panier/\n\n# The headers of another site\n$ curl -I https://example.com\nHTTP/2 200\ncontent-type: application/json; charset=utf-8\nserver: example.com\nx-content-type-options: nosniff',
+          windows: '# Without -I, curl shows the content of the page: curl address\n# An ordinary robots.txt, always at the root of the site: https://example.com/robots.txt\nUser-agent: *\nDisallow: /panier/\n\n# The headers of another site (curl.exe works in every version of PowerShell)\nPS> curl.exe -I https://example.com\nHTTP/2 200\ncontent-type: application/json; charset=utf-8\nserver: example.com\nx-content-type-options: nosniff',
         },
         label: 'The headers, then robots.txt',
       },
@@ -125,7 +125,11 @@ export const SECURITE_OFFENSIVE_2_EN: ModuleBody['lessons'] = {
         windows: 'This laptop connects in stations and coffee shops. Check its firewall, turn it on, keep a trace of what it blocks, then check the settings in force.',
       },
       hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
-      successMessage: 'Well done! You read, fixed, then read the setting in force again: that is the method of all hardening. Write down the old value, the new one and the reason: your report will need them.',
+      successMessage: 'Well done! You read, fixed, then read again: that is the method of all hardening. On a real server, one step is left: apply it with `sudo systemctl reload ssh`, then try from a second terminal. Write down the old value, the new one and the reason.',
+      successMessageByEnv: {
+        macos: 'Well done! You read, fixed, then read again: that is the method of all hardening. On a real Mac, the next connection reads the setting again: try from a second terminal. Write down the old value, the new one and the reason.',
+        windows: 'Well done! You read, fixed, then read the setting in force again: that is the method of all hardening. Write down the old value, the new one and the reason: your report will need them.',
+      },
       steps: [
         {
           instruction: 'Can `root` log in remotely? Display the value in force of the setting `PermitRootLogin`.',
@@ -146,8 +150,8 @@ export const SECURITE_OFFENSIVE_2_EN: ModuleBody['lessons'] = {
           hintByEnv: { windows: 'The same cmdlet, with the setting that the theory calls `LogBlocked`.' },
         },
         {
-          instruction: 'Writing a setting is not applying it. Display what SSH keeps for these two settings: both lines must end with `no`.',
-          instructionByEnv: { windows: 'Writing a setting is not applying it. Read the profile again: `Enabled` and `LogBlocked` must be `True`.' },
+          instruction: 'Writing a line proves nothing. Display what SSH reads for these two settings: both lines must end with `no`.',
+          instructionByEnv: { windows: 'Do not trust what you typed. Read the profile again: `Enabled` and `LogBlocked` must be `True`.' },
           hint: 'The command of step 1. The theory shows how to look for two words at once, separated by a vertical bar.',
           hintByEnv: { windows: 'Exactly the command of step 1.' },
         },
@@ -195,7 +199,7 @@ export const SECURITE_OFFENSIVE_2_EN: ModuleBody['lessons'] = {
     exercise: {
       instruction: 'Your three findings of the module are in `notes.txt`, with a password that must not leave it. Turn them into a clean report, record the retest, take its fingerprint, then erase your notes.',
       hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
-      successMessage: 'Well done, the module is finished! From mandate to report, you carried out a complete test: search, prove without breaking, fix, check, explain. That is exactly the job. The rest happens on legal training machines: Root-Me, TryHackMe or OverTheWire.',
+      successMessage: 'Well done! A report that says everything and leaks nothing. You now know every stage of a test: search, prove without breaking, fix, check, explain. One mission is left to play it all in one go, with no command given.',
       steps: [
         {
           instruction: 'Read your notes again, `notes.txt`. Which line must never reach the client?',

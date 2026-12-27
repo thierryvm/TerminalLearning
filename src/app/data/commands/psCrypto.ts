@@ -10,7 +10,7 @@ import { decodeBase64, encodeBase64, sha256Hex, storedBytes } from './encoding';
 
 /** How the files named on the command line are found and read. */
 export interface HashFiles {
-  read: (path: string) => { content: string } | { error: 'missing' | 'directory' };
+  read: (path: string) => { content: string } | { error: 'missing' | 'directory' | 'denied' };
   winPath: (path: string) => string;
   /** A path with wildcards, expanded; a plain path comes back as it is. */
   expand: (path: string) => string[];

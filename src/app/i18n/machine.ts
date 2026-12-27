@@ -62,6 +62,7 @@ export interface MachineCopy {
   read: string;
   missing: (n: number) => string;
   done: string;
+  advised: string;
   free: string;
   hold: string;
   linux: string;
@@ -89,6 +90,7 @@ const fr: MachineCopy = {
     'Elle n’a pas accès à Internet : apt ne peut rien télécharger.',
     'Elle est plus lente qu’un vrai serveur. Une commande peut prendre plusieurs secondes.',
     'Rien n’est enregistré : cet exercice ne compte ni dans ta progression ni dans ton attestation.',
+    'Tu utilises le tuteur IA ? Enregistre ta clé avant de démarrer. Par sécurité, taper une clé ou une phrase de passe demande de fermer la machine, donc de recommencer la panne. Une clé chiffrée redemande sa phrase à chaque page.',
   ],
   small: 'Prévue pour un ordinateur : sur un téléphone, l’écran est étroit et la machine peut être très lente.',
   choose: 'Choisis une panne',
@@ -125,6 +127,7 @@ const fr: MachineCopy = {
   read: 'À lire avant',
   missing: (n) => (n === 1 ? 'Encore une leçon avant d’ouvrir cette panne.' : `Encore ${n} leçons avant d’ouvrir cette panne.`),
   done: 'faite',
+  advised: '(conseillée)',
   free: 'Chaque panne s’ouvre quand tu as fait ses leçons : elles donnent tout ce qu’il faut pour réparer. Tu connais déjà les bases ? Tu peux tout débloquer, les modules aussi.',
   hold: 'Tout débloquer',
   linux: 'La machine est toujours un Linux. Ces leçons s’ouvrent donc en version Linux, et ton système revient quand tu les quittes.',
@@ -204,6 +207,7 @@ const fr: MachineCopy = {
       lessons: [
         { to: '/app/learn/permissions/comprendre-permissions', label: 'Comprendre les permissions' },
         { to: '/app/learn/permissions/chmod', label: 'Changer les droits avec chmod' },
+        { to: '/app/learn/permissions/droits-dossiers', label: 'Les droits sur un dossier' },
         { to: '/app/learn/journaux/lire-un-journal', label: 'Lire un journal' },
       ],
     },
@@ -261,6 +265,7 @@ const en: MachineCopy = {
     'It has no Internet access: apt cannot download anything.',
     'It is slower than a real server. A command can take several seconds.',
     'Nothing is saved: this exercise counts neither in your progress nor in your certificate.',
+    'Do you use the AI tutor? Save your key before you start. To be safe, typing a key or a passphrase means closing the machine, so starting the outage again. An encrypted key asks for its passphrase on each page.',
   ],
   small: 'Made for a computer: on a phone, the screen is narrow and the machine can be very slow.',
   choose: 'Choose an outage',
@@ -297,6 +302,7 @@ const en: MachineCopy = {
   read: 'Read this first',
   missing: (n) => (n === 1 ? 'One more lesson before this outage opens.' : `${n} more lessons before this outage opens.`),
   done: 'done',
+  advised: '(recommended)',
   free: 'Each outage opens once you have done its lessons: they give you all you need for the repair. Do you already know the basics? You can unlock everything, the modules too.',
   hold: 'Unlock everything',
   linux: 'The machine is always a Linux. So these lessons open in their Linux version, and your system comes back when you leave them.',
@@ -376,6 +382,7 @@ const en: MachineCopy = {
       lessons: [
         { to: '/app/learn/permissions/comprendre-permissions', label: 'Understand permissions' },
         { to: '/app/learn/permissions/chmod', label: 'Change permissions with chmod' },
+        { to: '/app/learn/permissions/droits-dossiers', label: 'Permissions on a folder' },
         { to: '/app/learn/journaux/lire-un-journal', label: 'Read a log' },
       ],
     },

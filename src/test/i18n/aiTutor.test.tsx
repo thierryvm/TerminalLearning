@@ -330,9 +330,9 @@ describe('AI tutor panel: the same in both languages', () => {
 describe('the reference page gives the tutor the language of the page', () => {
   it('no longer forces French', () => {
     const source = readFileSync('src/app/components/CommandReference.tsx', 'utf-8');
-    expect(source).toContain('<AiTutorPanel lang={locale} role={role} />');
+    expect(source).toContain('<AiTutor lang={locale} role={role} />');
     for (const file of ['Dashboard.tsx', 'LessonPage.tsx', 'CommandReference.tsx']) {
-      expect(readFileSync(`src/app/components/${file}`, 'utf-8'), file).not.toMatch(/<AiTutorPanel[^>]*lang="fr"/);
+      expect(readFileSync(`src/app/components/${file}`, 'utf-8'), file).not.toMatch(/<AiTutor[^>]*lang="fr"/);
     }
   });
 });

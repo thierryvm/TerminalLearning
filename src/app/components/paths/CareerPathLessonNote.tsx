@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { ArrowRight, Compass, Lock, Server } from 'lucide-react';
 import { COMPETENCY_LEVELS } from '../../data/competencies';
-import { curriculum } from '../../data/curriculum';
+import { curriculumOutline as curriculum } from '../../data/curriculumOutline';
 import { OUTAGE_NAMES, outagesAfter, outagesOpenedBy } from '@/lib/machine/outageLessons';
 import { MACHINE_READY } from '@/lib/machine/ready';
 import { levelsPassed } from '../../data/exams/examIndex';

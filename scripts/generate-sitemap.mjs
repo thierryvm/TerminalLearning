@@ -84,6 +84,7 @@ const SITEMAP_URLS = [
   // Module: Permissions
   { path: '/app/learn/permissions/comprendre-permissions', changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/permissions/chmod',                  changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/permissions/droits-dossiers',        changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/permissions/chown',                  changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/permissions/sudo',                   changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/permissions/suid-sgid-sticky',       changefreq: 'monthly', priority: '0.8' },
@@ -202,17 +203,20 @@ const SITEMAP_URLS = [
   { path: '/app/learn/securite-offensive/web-ligne-de-commande',    changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/securite-offensive/durcir-une-machine',       changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/securite-offensive/rapport-pentest',          changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/securite-offensive/mission-atelier-soir',     changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/journaux/lire-un-journal',                    changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/journaux/connexions',                         changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/journaux/force-brute',                        changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/journaux/journal-web',                        changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/journaux/mission-enquete',                    changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/journaux/mission-atelier-matin',              changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/securite-reseau/adresses-reseau',               changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/securite-reseau/ports-exposes',                 changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/securite-reseau/dns-domaines-trompeurs',        changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/securite-reseau/empreinte-serveur',             changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/securite-reseau/pare-feu',                      changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/securite-reseau/mission-reseau',                changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/securite-reseau/pc-pirate',                     changefreq: 'monthly', priority: '0.8' },
 ];
 
 function renderUrl({ path, changefreq, priority, isLanding }) {

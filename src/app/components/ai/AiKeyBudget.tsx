@@ -21,6 +21,8 @@ import {
 import { PROVIDER_LABELS } from '@/lib/ai/providers/meta';
 import { AI_KEY_BUDGET_COPY, formatUsd } from '@/app/i18n/aiKeyBudget';
 import { useLocale } from '@/app/i18n/locale';
+import { CloseMachineFirst } from '../machine/CloseMachineFirst';
+import { useMachineRun } from '../machine/machineRun';
 import { Button } from '../ui/button';
 
 const TIMEOUT_MS = 10_000;
@@ -51,6 +53,7 @@ function BillingLink({ href, label, newTab }: { href: string; label: string; new
 
 export function AiKeyBudget({ provider }: Props) {
   const locale = useLocale();
+  const { running } = useMachineRun();
   const t = AI_KEY_BUDGET_COPY[locale];
   const inputId = useId();
   const [state, setState] = useState<State>({ step: 'idle' });
@@ -165,37 +168,43 @@ export function AiKeyBudget({ provider }: Props) {
           }}
           className="flex flex-col gap-2"
         >
-          <label htmlFor={inputId} className="text-xs text-[var(--github-text-secondary)]">
-            {t.passphraseLabel}
-          </label>
+          {running ? <CloseMachineFirst /> : (
+            <label htmlFor={inputId} className="text-xs text-[var(--github-text-secondary)]">
+              {t.passphraseLabel}
+            </label>
+          )}
           <div className="flex flex-wrap gap-2">
-            {/* Same field as AiPassphrasePrompt, `one-time-code` included: no
-                password manager autofill on a shared computer. */}
-            <input
-              id={inputId}
-              type="password"
-              autoComplete="one-time-code"
-              spellCheck={false}
-              autoFocus
-              value={passphrase}
-              onChange={(e) => {
-                setPassphrase(e.target.value);
-                setWrongPassphrase(false);
-              }}
-              aria-invalid={wrongPassphrase}
-              aria-describedby={wrongPassphrase ? `${inputId}-error` : undefined}
-              className="min-h-11 w-full min-w-0 rounded-md border border-[var(--github-border-primary)] bg-[var(--github-bg)] px-3 text-base text-[var(--github-text-primary)] outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 sm:min-h-8 sm:w-72 md:text-sm"
-            />
-            <Button
-              type="submit"
-              variant="emerald-soft"
-              size="sm"
-              disabled={passphrase.length === 0}
-              aria-disabled={loading}
-              className={`min-h-11 text-xs sm:min-h-8 ${waiting}`}
-            >
-              {t.show}
-            </Button>
+            {!running && (
+              <>
+                {/* Same field as AiPassphrasePrompt, `one-time-code` included: no
+                    password manager autofill on a shared computer. */}
+                <input
+                  id={inputId}
+                  type="password"
+                  autoComplete="one-time-code"
+                  spellCheck={false}
+                  autoFocus
+                  value={passphrase}
+                  onChange={(e) => {
+                    setPassphrase(e.target.value);
+                    setWrongPassphrase(false);
+                  }}
+                  aria-invalid={wrongPassphrase}
+                  aria-describedby={wrongPassphrase ? `${inputId}-error` : undefined}
+                  className="min-h-11 w-full min-w-0 rounded-md border border-[var(--github-border-primary)] bg-[var(--github-bg)] px-3 text-base text-[var(--github-text-primary)] outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 sm:min-h-8 sm:w-72 md:text-sm"
+                />
+                <Button
+                  type="submit"
+                  variant="emerald-soft"
+                  size="sm"
+                  disabled={passphrase.length === 0}
+                  aria-disabled={loading}
+                  className={`min-h-11 text-xs sm:min-h-8 ${waiting}`}
+                >
+                  {t.show}
+                </Button>
+              </>
+            )}
             <Button
               type="button"
               variant="ghost-gh"

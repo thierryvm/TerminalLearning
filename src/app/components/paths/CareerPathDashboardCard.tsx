@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { ArrowRight, CheckCircle2, ClipboardCheck, Compass, Lock } from 'lucide-react';
-import { curriculum } from '../../data/curriculum';
+import { curriculumOutline as curriculum } from '../../data/curriculumOutline';
 import { useProgress } from '../../context/ProgressContext';
 import { keyLessons, nextKeyLesson, useCareerPath } from '../../lib/careerPathChoice';
 import { Card } from '../ui/card';

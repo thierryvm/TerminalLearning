@@ -68,7 +68,9 @@ const withoutQuotes = (command: string): string => command.replace(/'[^']*'|"[^"
 /** Does this answer need the notion? */
 export function needs(note: ReminderNote, answer: string, env: EnvId): boolean {
   const uses = on(note.uses, env);
-  return uses !== undefined && uses.test(note.inQuotes ? answer : withoutQuotes(answer));
+  // `help mkdir` reads about `mkdir` without using it: reminding it would give the answer of lesson one.
+  const run = answer.replace(/^(\s*(?:help|man|get-help))\s+[\w.-]+/i, '$1');
+  return uses !== undefined && uses.test(note.inQuotes ? run : withoutQuotes(run));
 }
 
 export function remindersOf(moduleId: string, lessonId: string, env: EnvId): Reminder[] {

@@ -2,7 +2,7 @@ import { Link, useNavigate } from 'react-router';
 import {
   CheckCircle2, ChevronRight, LayoutDashboard, BookOpen, Lock, Footprints, LockOpen, Route, Server,
 } from 'lucide-react';
-import { curriculum } from '../data/curriculum';
+import { curriculumOutline as curriculum } from '../data/curriculumOutline';
 import { useProgress } from '../context/ProgressContext';
 import { forgetAllLessonWork } from '../lib/lessonWork';
 import { MODULE_ICONS } from '../data/moduleIcons';
@@ -11,7 +11,7 @@ import { setFreeAccess, useFreeAccess } from '../lib/freeAccess';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
 import { Progress } from './ui/progress';
-import { AiTutorPanel } from './ai/AiTutorPanel';
+import { AiTutor } from './AiTutor';
 import { StaffQuickActions } from './dashboard/StaffQuickActions';
 import { TicketUpdateNotice } from './dashboard/TicketUpdateNotice';
 import { MyAssignmentsSection } from './profile/MyAssignmentsSection';
@@ -121,7 +121,7 @@ export function Dashboard() {
     <div className="min-h-full bg-[var(--github-bg)] text-[var(--github-text-primary)] p-6 lg:p-8 md:pr-32">
       {/* AI tutor panel — no lessonContext on the dashboard, the user can still
           ask "what should I learn next?" style questions. */}
-      <AiTutorPanel lang={locale} role={role} />
+      <AiTutor lang={locale} role={role} />
       {/* Header */}
       <div className="mb-6">
         <div className="flex items-center gap-3 mb-4">

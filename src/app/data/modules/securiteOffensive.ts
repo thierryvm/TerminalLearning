@@ -15,6 +15,7 @@ import { durcirUneMachine } from './durcirUneMachine';
 import { elevationPrivileges } from './elevationPrivileges';
 import { encoderHacherChiffrer } from './encoderHacherChiffrer';
 import { output, refused, typedByHand } from './offensiveChecks';
+import { missionAtelierSoir } from './missionAtelierSoir';
 import { rapportPentest } from './rapportPentest';
 import { webLigneDeCommande } from './webLigneDeCommande';
 
@@ -447,5 +448,6 @@ export const securiteOffensive: Module = {
     webLigneDeCommande,
     durcirUneMachine,
     rapportPentest,
+    missionAtelierSoir,
   ],
 };
