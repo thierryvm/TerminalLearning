@@ -189,9 +189,9 @@ const fr = {
         après environ 90 jours. Si tu crées un compte après être passé par la{' '}
         <A href="/reels">page des astuces Instagram</A>, notre base ajoute aussi 1 au nombre
         d'inscriptions de la semaine venues de cette page ou de la leçon d'une astuce : ni ton
-        compte, ni ton adresse IP ne sont notés avec ce nombre, effacé après environ un an. Une
-        semaine où une seule personne s'inscrit, l'administrateur peut toutefois la deviner. Pour
-        cela, le site retient ce passage tant qu'il reste ouvert dans l'onglet, sans rien écrire de
+        compte, ni ton adresse IP ne sont notés avec ce nombre, effacé après environ un an. Si une
+        seule personne s'inscrit dans la semaine, l'administrateur peut toutefois la deviner. Pour
+        compter, le site retient ce passage tant qu'il reste ouvert dans l'onglet, sans rien écrire de
         plus dans ton navigateur.
       </>
     ) as ReactNode,
@@ -558,8 +558,8 @@ const en: PrivacyCopy = {
         <A href="/en/reels">Instagram tips page</A>, our database also adds 1 to the number of
         sign-ups of the week that came from that page or from the lesson of a tip: neither your
         account nor your IP address is noted with that number, erased after about a year. In a
-        week when only one person signs up, though, the administrator can guess who. To do
-        so, the site remembers this while it stays open in the tab, and writes nothing more in
+        week when only one person signs up, though, the administrator can guess who. To
+        count, the site remembers this while it stays open in the tab, and writes nothing more in
         your browser.
       </>
     ),
