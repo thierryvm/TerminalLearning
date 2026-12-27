@@ -10,7 +10,9 @@ const UNIX = [
   'awk', 'cat', 'cd', 'chmod', 'cp', 'cut', 'echo', 'find', 'grep', 'head', 'kill', 'ls', 'man', 'mkdir', 'mv', 'nano', 'ps', 'pwd', 'rm', 'sed', 'sort', 'tail', 'tee', 'touch', 'uniq', 'vim', 'wc',
 ];
 const CMDLETS = [
-  'copy-item', 'get-childitem', 'get-content', 'get-help', 'get-location', 'move-item', 'new-item', 'remove-item', 'select-string', 'set-content', 'set-location',
+  'add-content', 'copy-item', 'foreach-object', 'get-childitem', 'get-content', 'get-help', 'get-location', 'get-process',
+  'get-unique', 'group-object', 'measure-object', 'move-item', 'new-item', 'remove-item', 'rename-item', 'select-object',
+  'select-string', 'set-content', 'set-location', 'sort-object', 'stop-process', 'tee-object', 'where-object',
 ];
 /** The helps that open inside an editor (Ctrl+G, F1, `:help`). */
 export const EDITOR_HELP = { nano: 'nanoKeys', pico: 'picoKeys', vim: 'vimKeys' } as const;

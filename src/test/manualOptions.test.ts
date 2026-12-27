@@ -167,6 +167,9 @@ describe('parameters on Windows', () => {
     const LINE: Record<string, string> = {
       'Get-ChildItem': 'Get-ChildItem', 'Set-Location': 'Set-Location d', 'Get-Location': 'Get-Location', 'Get-Content': 'Get-Content a.txt', 'Set-Content': 'Set-Content a.txt z', 'New-Item': 'New-Item n.txt',
       'Copy-Item': 'Copy-Item a.txt b.txt', 'Move-Item': 'Move-Item a.txt b.txt', 'Remove-Item': 'Remove-Item a.txt', 'Select-String': 'Select-String foo a.txt', 'Get-Help': 'Get-Help Get-Date',
+      'Rename-Item': 'Rename-Item a.txt b.txt', 'Sort-Object': 'Get-Content a.txt | Sort-Object', 'Group-Object': 'Get-Content a.txt | Group-Object', 'Measure-Object': 'Get-Content a.txt | Measure-Object', 'Select-Object': 'Get-Content a.txt | Select-Object',
+      'Where-Object': 'Get-ChildItem | Where-Object Name', 'ForEach-Object': 'Get-Content a.txt | ForEach-Object', 'Get-Unique': 'Get-Content a.txt | Get-Unique', 'Add-Content': 'Add-Content a.txt z', 'Tee-Object': 'Get-Content a.txt | Tee-Object',
+      'Get-Process': 'Get-Process', 'Stop-Process': 'Stop-Process',
     };
     const refused = cmdlets.flatMap((p) => p.facts.parameters
       .filter((f) => !['Path', 'LiteralPath', 'Destination', 'Name', 'Value', 'Pattern'].includes(f.name))
@@ -183,12 +186,49 @@ describe('parameters on Windows', () => {
     expect(said('Get-Content a.txt -TotalCount 1')).toBe('foo');
     expect(said('Get-ChildItem -Depth 1 -Name')).toMatch(/c\.log/);
     expect(said('Get-ChildItem -File -Name')).toBe('a.txt');
+    expect(said('Rename-Item a.txt b.txt -WhatIf')).toMatch(/^What if: .*b\.txt/);
+    expect(said('Get-Content a.txt | Sort-Object -Bottom 1')).toBe('Foo');
+    expect(said('Get-Content a.txt | Sort-Object -Unique')).toBe('b.r\nbxr\nfoo');
+    expect(said('Get-Content a.txt | Group-Object -NoElement')).toMatch(/2 foo/);
+    expect(said('(Get-Content a.txt | Measure-Object -Character).Characters')).toBe('12');
+    expect(said('Get-Content a.txt | Select-Object -Skip 1 -Last 1')).toBe('b.r');
+    expect(said('Get-Content a.txt | Select-Object -SkipIndex 0, 1')).toBe('b.r\nbxr');
+    expect(said("Get-ChildItem | Where-Object Name -clike 'A*'")).toBe('');
+    expect(said("1..3 | ForEach-Object -Begin { $t = 0 } -Process { $t += $_ } -End { $t }")).toBe('6');
+    expect(said('Get-Content a.txt | Get-Unique -CaseInsensitive')).toBe('foo\nb.r\nbxr');
+    expect(said('Add-Content a.txt z -PassThru')).toBe('z');
+    expect(said('Stop-Process -Name WindowsTerminal -WhatIf')).toMatch(/^What if: /);
+  });
+
+  /** What the page marks ✓ is played: never « not simulated », never an unknown parameter. */
+  it.each(cmdlets.map((p) => [p.name, p] as const))('%s: its examples and its marked parameters are played', (_, page) => {
+    const refused = /n'est pas simulé|ne simule pas|cannot be found that matches parameter name|is ambiguous/;
+    expect(page.examples.map(([command]) => said(command)).filter((t) => refused.test(t))).toEqual([]);
+    const names = page.facts.parameters.map((p): string => p.name);
+    expect(page.plays.split(' ').filter(Boolean).filter((n) => !names.includes(n))).toEqual([]);
+  });
+
+  it('a switch turned off by :$false changes nothing', () => {
+    expect(said('Add-Content a.txt z -Confirm:$false -WhatIf:$false; Get-Content a.txt -Tail 1')).toBe('z');
+    expect(run('Add-Content a.txt z -WhatIf:$true').newState.root).toEqual(place.root);
+  });
+
+  // Read on PowerShell 7.7, 27 December 2026.
+  it.each([
+    ['Add-Content a.txt z -WhatIf', '"Add Content" on target "Path: ~\\a.txt"'], ['Set-Content n.txt z -WhatIf', '"Set Content" on target "Path: ~\\n.txt"'],
+    ['New-Item a.txt -WhatIf', '"Create File" on target "Destination: ~\\a.txt"'], ['New-Item -ItemType Directory nd -WhatIf', '"Create Directory" on target "Destination: ~\\nd"'],
+    ['Copy-Item a.txt d -WhatIf', '"Copy File" on target "Item: ~\\a.txt Destination: ~\\d\\a.txt"'], ['Copy-Item d nn -Recurse -WhatIf', '"Copy Directory" on target "Item: ~\\d Destination: ~\\nn"'],
+    ['Move-Item a.txt zz/a.txt -WhatIf', '"Move File" on target "Item: ~\\a.txt Destination: ~\\zz\\a.txt"'], ['Move-Item *.txt d -WhatIf', '"Move File" on target "Item: ~\\a.txt Destination: ~\\d\\a.txt"'],
+  ])('%s: says it, and does nothing', (line, message) => {
+    const r = run(line);
+    expect(r.lines.map((l) => l.text)).toEqual([`What if: Performing the operation ${message.split('~').join('C:\\Users\\user')}.`]);
+    expect(r.newState.root).toEqual(place.root);
   });
 
   it('writes nothing when a parameter it cannot play would have stopped it', () => {
-    const r = run('Set-Content a.txt perdu -WhatIf');
-    expect(r.lines[0].text).toMatch(/-WhatIf de Set-Content n'est pas simulé/);
+    const r = run('Set-Content a.txt perdu -Confirm');
+    expect(r.lines[0].text).toMatch(/-Confirm de Set-Content n'est pas simulé/);
     expect(r.newState.root).toEqual(place.root);
-    expect(run('New-Item n.txt -WhatIf').newState.root).toEqual(place.root);
+    expect(run('New-Item n.txt -Confirm').newState.root).toEqual(place.root);
   });
 });

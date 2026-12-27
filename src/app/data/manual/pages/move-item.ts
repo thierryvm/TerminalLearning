@@ -31,5 +31,5 @@ export default {
   },
   see: ['Rename-Item', 'Copy-Item', 'Remove-Item'],
   url: 'https://learn.microsoft.com/powershell/module/microsoft.powershell.management/move-item',
-  plays: 'Path LiteralPath Destination Force',
+  plays: 'Path LiteralPath Destination Force WhatIf',
 } satisfies CmdletManual;

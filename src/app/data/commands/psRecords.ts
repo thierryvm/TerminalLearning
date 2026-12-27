@@ -38,7 +38,7 @@ export function readWords(cmdlet: string, text: string, valued: string[], flags:
     const matches = all.filter((n) => n.toLowerCase().startsWith(key));
     const known = matches.find((n) => n.toLowerCase() === key) ?? (matches.length === 1 ? matches[0] : undefined);
     if (!known) throw new PsError(matches.length ? `Parameter cannot be processed because the parameter name '${name[1]}' is ambiguous.` : `A parameter cannot be found that matches parameter name '${name[1]}'.`, cmdlet);
-    if (later.includes(known)) throw new PsNotSimulated();
+    if (later.includes(known)) throw new PsNotSimulated(`Le paramètre -${known} de ${cmdlet} n'est pas simulé dans ce terminal d'entraînement.`);
     if (flags.includes(known)) { found.options.set(known, null); continue; }
     const value = name[2] ?? words[++i];
     if (value === undefined || /^-[A-Za-z]/.test(value)) throw new PsError(`Missing an argument for parameter '${known}'.`, cmdlet);
@@ -130,9 +130,10 @@ function select(rest: string, input: PsValue[], host: PsRecordsHost): PsValue[] 
   const places = (name: string) => (w.options.has(name) ? new Set(names(w.options.get(name), host).map((n) => psNumberOf(n))) : null);
   const [index, without] = [places('Index'), places('SkipIndex')];
   let kept = index || without ? input.filter((_, i) => (index ? index.has(i) : !without!.has(i))) : w.options.has('SkipLast') ? input.slice(skip, Math.max(skip, input.length - size('SkipLast')!)) : first !== undefined && last !== undefined ? input.slice(skip).filter((_, i, all) => i < first || i >= all.length - last) : last !== undefined ? input.slice(0, input.length - skip).slice(last ? -last : input.length) : input.slice(skip, first === undefined ? undefined : skip + first);
-  const asked = names(w.options.get('Property') ?? w.loose.shift(), host);
-  if (w.loose.length) throw new PsError(`A positional parameter cannot be found that accepts argument '${w.loose[0]}'.`, 'Select-Object');
   const not = names(w.options.get('ExcludeProperty'), host).map((n) => n.toLowerCase());
+  // Left out of nothing: out of every column.
+  const asked = names(w.options.get('Property') ?? w.loose.shift() ?? (not.length && kept.every(isPsRecord) ? '*' : ''), host);
+  if (w.loose.length) throw new PsError(`A positional parameter cannot be found that accepts argument '${w.loose[0]}'.`, 'Select-Object');
   const expand = w.options.get('ExpandProperty');
   if (expand) {
     if (asked.length) throw new PsNotSimulated();
@@ -201,7 +202,8 @@ function sort(rest: string, input: PsValue[], host: PsRecordsHost): PsValue[] {
 }
 
 function group(rest: string, input: PsValue[], host: PsRecordsHost): PsValue[] {
-  const w = readWords('Group-Object', rest, ['Property', 'Culture'], ['NoElement', 'CaseSensitive'], ['AsHashTable', 'AHT', 'AsString', 'InputObject']);
+  const w = readWords('Group-Object', rest, ['Property', 'Culture'], ['NoElement', 'CaseSensitive', 'AsString'], ['AsHashTable', 'AHT', 'InputObject']);
+  if (w.options.has('AsString')) throw new PsError('The command cannot be run because the AsString parameter requires that you specify the AsHashtable parameter.', 'Group-Object');
   const exact = w.options.has('CaseSensitive');
   const by = columns(w).map((n) => reader(n, host, 'Group-Object'));
   // Lines of text are grouped by what they say.

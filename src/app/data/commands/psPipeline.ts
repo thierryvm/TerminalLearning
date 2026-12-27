@@ -68,9 +68,8 @@ function forItem(rest: string, item: PsItem, host: PsPipelineHost): string {
   return `'${item.path.replace(/'/g, "''")}' ${words.trim()}`;
 }
 
-/** `Measure-Object -Line`: a table of its own. */
-export const COUNTS_LINES = /^measure(?:-object)?\s+-l(?:i(?:ne?)?)?$/i;
-export const MEASURE = /^measure(?:-object)?(?:\s+(?:-property\s+)?([A-Za-z]\w*))?((?:\s+-(?:sum|average|maximum|minimum))*)$/i;
+/** `Measure-Object`, whatever it counts: `$c = … | measure -Word` keeps the count, not the table it would show. */
+export const MEASURE = /^measure(?:-object)?(?=\s|$)/i;
 
 /** Runs one stage on the values that come in; null when it is not one of those known here. */
 function stage(text: string, input: PsValue[], host: PsPipelineHost): PsValue[] | null {
@@ -156,8 +155,8 @@ export function needsPsPipeline(stages: string[]): boolean {
   const [first, ...rest] = stages;
   if (!rest.length) return false;
   if (READS_CSV.test(first) || rest.some((s) => CSV_STAGE.test(s))) return true;
-  if (rest.slice(0, -1).some((s) => MEASURE.test(s) || COUNTS_LINES.test(s))) return true;
-  if (/^(?:get-content|gc|cat|type)\s/i.test(first) && rest.some((s) => MEASURE.exec(s)?.[1] || /^(?:select-object|select)\s+(?:-property\s+)?[a-z]\w*/i.test(s) || /^(?:import-csv|ipcsv)(?=\s|$)/i.test(s))) return true;
+  if (rest.slice(0, -1).some((s) => MEASURE.test(s))) return true;
+  if (/^(?:get-content|gc|cat|type)\s/i.test(first) && rest.some((s) => /^(?:select-object|select)\s+(?:-property\s+)?[a-z]\w*/i.test(s) || /^(?:import-csv|ipcsv)(?=\s|$)/i.test(s))) return true;
   if (rest.some((s) => /^(?:select-object|select)\s+-in?d?e?x?\s/i.test(s)) && /^(?:get-content|gc|cat|type)\s/i.test(first)) return true;
   if ((LISTING.test(first) || TEXTS.test(first)) && rest.some(needsValueStage)) return true;
   if (LISTING.test(first) && rest.some((s) => SEARCHES.test(s))) return true;

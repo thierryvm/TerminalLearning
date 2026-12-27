@@ -9,7 +9,7 @@ import { computerInfo, uptimeRecord } from './machine';
 import { accountRecords } from './localAccounts';
 import { serviceRecords } from './services';
 import { startsValue, usesPsValues } from './psDetect';
-import { COUNTS_LINES, MEASURE, runPsPipeline, type PsPipelineHost } from './psPipeline';
+import { MEASURE, runPsPipeline, type PsPipelineHost } from './psPipeline';
 import { READS_CSV, importRecords } from './psRecords';
 import { hasColumns, showColumns } from './psTable';
 import { PsProblem, psSplit, readPsScript, type PsStatement } from './psSyntax';
@@ -302,7 +302,7 @@ export class PsRun {
       const forced = startsValue(first) && (!/^["'](?!-)/.test(first) || psSplit(first, ',').length > 1)
         || /^(?:echo|write-output)\s[\s\S]*,/i.test(first) || this.usesValues(first) || this.engine.calls(this.state, first.split(/\s/)[0])
         // `$c = … | Measure-Object`: kept, it is a count, not the table it would show.
-        || (this.gathered !== null && (MEASURE.test(stages[stages.length - 1]) || COUNTS_LINES.test(stages[stages.length - 1])));
+        || (this.gathered !== null && MEASURE.test(stages[stages.length - 1]));
       const values = runPsPipeline(stages, this.host, forced);
       if (values) this.send(values);
       return values !== null;

@@ -39,6 +39,18 @@
     "Move-Item": ["Confirm", "Credential", "Destination", "Exclude", "Filter", "Force", "Include", "LiteralPath", "PassThru", "Path", "WhatIf"],
     "Remove-Item": ["Confirm", "Credential", "Exclude", "Filter", "Force", "Include", "LiteralPath", "Path", "Recurse", "WhatIf"],
     "Select-String": ["AllMatches", "CaseSensitive", "Context", "Culture", "Encoding", "Exclude", "Include", "InputObject", "List", "LiteralPath", "NoEmphasis", "NotMatch", "Path", "Pattern", "Quiet", "Raw", "SimpleMatch"],
-    "Get-Help": ["Category", "Component", "Detailed", "Examples", "Full", "Functionality", "Name", "Online", "Parameter", "Path", "Role"]
+    "Get-Help": ["Category", "Component", "Detailed", "Examples", "Full", "Functionality", "Name", "Online", "Parameter", "Path", "Role"],
+    "Rename-Item": ["Confirm", "Credential", "Force", "LiteralPath", "NewName", "PassThru", "Path", "WhatIf"],
+    "Sort-Object": ["Bottom", "CaseSensitive", "Culture", "Descending", "InputObject", "Property", "Stable", "Top", "Unique"],
+    "Group-Object": ["AsHashTable", "AsString", "CaseSensitive", "Culture", "InputObject", "NoElement", "Property"],
+    "Measure-Object": ["AllStats", "Average", "Character", "IgnoreWhiteSpace", "InputObject", "Line", "Maximum", "Minimum", "Property", "StandardDeviation", "Sum", "Word"],
+    "Select-Object": ["CaseInsensitive", "ExcludeProperty", "ExpandProperty", "First", "Index", "InputObject", "Last", "Property", "Skip", "SkipIndex", "SkipLast", "Unique", "Wait"],
+    "Where-Object": ["CContains", "CEQ", "CGE", "CGT", "CIn", "CLE", "CLT", "CLike", "CMatch", "CNE", "CNotContains", "CNotIn", "CNotLike", "CNotMatch", "Contains", "EQ", "FilterScript", "GE", "GT", "In", "InputObject", "Is", "IsNot", "LE", "LT", "Like", "Match", "NE", "Not", "NotContains", "NotIn", "NotLike", "NotMatch", "Property", "Value"],
+    "ForEach-Object": ["ArgumentList", "AsJob", "Begin", "Confirm", "End", "InputObject", "MemberName", "Parallel", "Process", "RemainingScripts", "ThrottleLimit", "TimeoutSeconds", "UseNewRunspace", "WhatIf"],
+    "Get-Unique": ["AsString", "CaseInsensitive", "InputObject", "OnType"],
+    "Add-Content": ["AsByteStream", "Confirm", "Credential", "Encoding", "Exclude", "Filter", "Force", "Include", "LiteralPath", "NoNewline", "PassThru", "Path", "Value", "WhatIf"],
+    "Tee-Object": ["Append", "Encoding", "FilePath", "InputObject", "LiteralPath", "Variable"],
+    "Get-Process": ["FileVersionInfo", "Id", "IncludeUserName", "InputObject", "Module", "Name"],
+    "Stop-Process": ["Confirm", "Force", "Id", "InputObject", "Name", "PassThru", "WhatIf"]
   }
 }

@@ -167,6 +167,7 @@ describe('promises kept', () => {
   it('does not count a help, nor an option it refused, as the exercise', () => {
     const passes = (lessonKey: string, env: TerminalEnv, line: string) => replayLesson({ lessonKey, env, commands: [line] }).ok;
     for (const env of ['linux', 'macos'] as const) expect([passes('processus/ps', env, 'ps --help'), passes('processus/ps', env, 'ps aux')], env).toEqual([false, true]);
+    expect(passes('processus/kill', 'windows', 'Stop-Process -Id 3107 -WhatIf')).toBe(false);
     expect([passes('fichiers/touch', 'windows', 'New-Item memo.txt -WhatIf'), passes('fichiers/touch', 'windows', 'New-Item memo.txt')]).toEqual([false, true]);
   });
 

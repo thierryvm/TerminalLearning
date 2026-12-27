@@ -1,7 +1,7 @@
 {
 "source": "PowerShell 7.7, écran de 120 colonnes, relevé du 27/12/2026",
 "setup": ["mkdir d", "Set-Content d/c.log 'journal'", "Set-Content n.txt 'poire','Abricot','abricot','noix','noix','cerise rouge'", "Set-Content v.txt 'app 1','app 2'", "Set-Content r.md 'titre'"],
-"noted": ["Get-Content n.txt | Group-Object -AsHashTable", "Get-Content n.txt | Group-Object -AsHashTable -AsString", "Get-ChildItem | Select-Object zzz", "Get-ChildItem | Select-Object -ExpandProperty zzz", "Get-Content n.txt | Where-Object { $_ -isnot [string] }", "Get-ChildItem | Where-Object Name -is [string] | Select-Object Name", "Get-Content n.txt | Where-Object", "1..3 | ForEach-Object -Parallel { $_ * 2 } -ThrottleLimit 1", "Get-Content n.txt | ForEach-Object -WhatIf { $_ }"],
+"noted": ["Get-Content n.txt | Group-Object -AsHashTable", "Get-Content n.txt | Group-Object -AsHashTable -AsString", "Get-ChildItem | Select-Object zzz", "Get-ChildItem | Select-Object -ExpandProperty zzz", "Get-Content n.txt | Where-Object { $_ -isnot [string] }", "Get-ChildItem | Where-Object Name -is [string] | Select-Object Name", "1..3 | ForEach-Object -Parallel { $_ * 2 } -ThrottleLimit 1", "Get-Content n.txt | ForEach-Object -WhatIf { $_ }"],
 "runs": [
 ["Get-Content n.txt | Select-Object -Skip 1 -Last 1", "noix"],
 ["Get-Content n.txt | Select-Object -First 1 -Last 1", "poire\ncerise rouge"],
@@ -121,7 +121,6 @@
 ["Add-Content -LiteralPath v.txt -Value z; Get-Content v.txt", "app 1\napp 2\nz"],
 ["Add-Content v.txt z -Encoding utf8; Get-Content v.txt", "app 1\napp 2\nz"],
 ["Add-Content v.txt z -Force; Get-Content v.txt", "app 1\napp 2\nz"],
-["Add-Content v.txt z -WhatIf", ""],
 ["'un','deux' | Add-Content v.txt; Get-Content v.txt", "app 1\napp 2\nun\ndeux"],
 ["Rename-Item v.txt w.txt; Get-ChildItem -Name", "d\nn.txt\nr.md\nw.txt"],
 ["Rename-Item -Path v.txt -NewName w.txt; Get-ChildItem -Name", "d\nn.txt\nr.md\nw.txt"],

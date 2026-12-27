@@ -38,13 +38,13 @@ export function needsValueStage(text: string): boolean {
   const around = aroundBlocks(rest);
   const has = (flags: string) => new RegExp(String.raw`(?:^|\s)-(?:${flags})\w*(?=[\s:]|$)`, 'i').test(around);
   switch (cmdlet) {
-    case 'sort-object': return has('cul') || /\{\}\s*,|,\s*\{\}/.test(around) || /(?:^|\s)(?!-)(?<!-(?:top|bottom)\s+)[a-z]\w*/i.test(around);
-    case 'group-object': return has('p|cul') || /(?:^|\s)(?!-)(?:[a-z]|\{)/i.test(around);
-    case 'select-object': return has('skipl|skipi|i|exp') || (has('l') && has('f|s')) || /@\{/.test(rest);
-    case 'measure-object': return has('a|s|m|ig|p') || /(?:^|\s)(?!-)[a-z]\w*/i.test(around);
-    case 'where-object': return has('not?|in|notin|cin|cnotin|contains|notcontains|is|isnot|p|v') || (/^[a-z]/i.test(around) && /\s-\w+/.test(around));
-    case 'foreach-object': return has('b|e|m|a') || (around.match(/\{\}/g) ?? []).length > 1 || /^[a-z]/i.test(around);
-    case 'tee-object': return has('v');
+    case 'sort-object': return has('cul|in') || /\{\}\s*,|,\s*\{\}/.test(around) || /(?:^|\s)(?!-)(?<!-(?:top|bottom)\s+)[a-z]\w*/i.test(around);
+    case 'group-object': return has('p|cul|as|ah|in') || /(?:^|\s)(?!-)(?:[a-z]|\{)/i.test(around);
+    case 'select-object': return has('skipl|skipi|i|ex') || (has('l') && has('f|s')) || /@\{/.test(rest);
+    case 'measure-object': return has('a|s|m|i|p') || /(?:^|\s)(?!-)[a-z]\w*/i.test(around);
+    case 'where-object': return !rest.trim() || has('not?|in|notin|cin|cnotin|contains|notcontains|is|isnot|p|v') || (/^[a-z]/i.test(around) && /\s-\w+/.test(around));
+    case 'foreach-object': return has('b|e|m|a|i|r|pa|t|u|w|c') || (around.match(/\{\}/g) ?? []).length > 1 || /^[a-z]/i.test(around);
+    case 'tee-object': return has('v|in') || !around.replace(/(?:^|\s)-a\w*/i, '').trim();
     default: return false;
   }
 }
@@ -52,17 +52,19 @@ export function needsValueStage(text: string): boolean {
 /** `{ $_.Length }` without its brackets; null for another word. */
 const blockIn = (word: string): string | null => /^\{([\s\S]*)\}$/.exec(word.trim())?.[1].trim() ?? null;
 
-const COMPARES = ['EQ', 'NE', 'GT', 'GE', 'LT', 'LE', 'Like', 'NotLike', 'Match', 'NotMatch', 'Contains', 'NotContains', 'In', 'NotIn'];
+const COMPARES = ['EQ', 'NE', 'GT', 'LT', 'GE', 'LE', 'Like', 'NotLike', 'Match', 'NotMatch', 'Contains', 'NotContains', 'In', 'NotIn'];
 const COMPARISONS = COMPARES.flatMap((name) => [name, `C${name}`, `I${name}`]);
 /** `a.txt` is a text and `3` a number; a list keeps its commas. */
 const operand = (word: string): string => psSplit(word, ',').map((w) => w.trim()).map((w) => (/^(?:['"$(@]|-?\d+(?:\.\d+)?(?:[KMGT]B)?$)/i.test(w) ? w : `'${w.replace(/'/g, "''")}'`)).join(',');
+
+const missing = (cmdlet: string, names: string) => new PsError(`Cannot process command because of one or more missing mandatory parameters: ${names}.`, cmdlet);
 
 /** `Where-Object Length -gt 100`, `-Property Length -GT -Value 100`, `-Not PSIsContainer`: one comparison, without a block. */
 function where(rest: string, input: PsValue[], host: PsStagesHost): PsValue[] | null {
   if (/^(?:-f\w*\s*)?\{/i.test(rest)) return null;
   const w = readWords('Where-Object', rest, ['Property', 'Value'], ['Not', ...COMPARISONS], ['Is', 'IsNot', 'InputObject', 'FilterScript']);
   const property = w.options.get('Property') ?? w.loose.shift();
-  if (!property) throw new PsNotSimulated();
+  if (!property) throw missing('Where-Object', `FilterScript Property ${COMPARES.flatMap((name) => [`Property ${name}`, `Property C${name}`]).slice(1).join(' ')} Property Is Property IsNot Property Not`);
   const asked = COMPARISONS.find((name) => w.options.has(name));
   const value = w.options.get('Value') ?? w.loose.shift();
   if (w.loose.length) throw new PsError(`A positional parameter cannot be found that accepts argument '${w.loose[0]}'.`, 'Where-Object');
@@ -91,7 +93,8 @@ function forEach(rest: string, input: PsValue[], host: PsStagesHost): PsValue[] 
   const [each, ...others] = option('Process') !== undefined ? [option('Process')!, ...blocks as string[]] : blocks.length > 1 && option('Begin') === undefined ? [blocks[1]!, ...blocks.slice(2) as string[]] : blocks as string[];
   const begin = option('Begin') ?? (option('Process') === undefined && blocks.length > 1 ? blocks[0]! : undefined);
   const end = option('End') ?? (others.length === 1 ? others[0] : undefined);
-  if (each === undefined || others.length > 1) throw new PsNotSimulated();
+  if (each === undefined) throw missing('ForEach-Object', 'Process');
+  if (others.length > 1) throw new PsNotSimulated();
   const out: PsValue[] = begin ? host.command(begin) : [];
   for (const value of input) {
     if (host.turn()) return out;
@@ -113,7 +116,7 @@ function measure(rest: string, input: PsValue[], host: PsStagesHost): PsValue[] 
   if (property && !/^length$/i.test(property) && input.length && input.every((v) => typeof v === 'string')) throw new PsNotSimulated(NO_COLUMNS);
   const wants = (name: string) => w.options.has(name) || w.options.has('AllStats');
   const text = ['Line', 'Word', 'Character'].filter((name) => w.options.has(name));
-  if (text.length) {
+  if (text.length || w.options.has('IgnoreWhiteSpace')) {
     const lines = input.flatMap((v) => psText(property ? psProperty(v, property) : v).split('\n'));
     const cell = (name: string, value: number): PsValue => (text.includes(name) ? value : null);
     const characters = lines.reduce((sum, l) => sum + [...(w.options.has('IgnoreWhiteSpace') ? l.replace(/\s/g, '') : l)].length, 0);
@@ -182,8 +185,10 @@ export function valueStage(text: string, input: PsValue[], host: PsStagesHost): 
     case 'foreach-object': return forEach(rest, input, host);
     case 'select-object': return selectColumns(rest, input, host);
     case 'tee-object': {
-      const w = readWords('Tee-Object', rest, ['Variable'], [], ['FilePath', 'LiteralPath', 'Append', 'Encoding', 'InputObject']);
-      host.keep(wordValue(w.options.get('Variable')!, host), input);
+      const w = readWords('Tee-Object', rest, ['Variable'], ['Append'], ['FilePath', 'LiteralPath', 'Encoding', 'InputObject']);
+      const name = w.options.get('Variable');
+      if (!name) throw missing('Tee-Object', 'FilePath');
+      host.keep(wordValue(name, host), input);
       return input;
     }
     default: return null;

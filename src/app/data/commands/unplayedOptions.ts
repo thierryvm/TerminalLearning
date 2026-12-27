@@ -83,8 +83,11 @@ const FIND: Record<'linux' | 'macos', RegExp> = { linux: /^-(?:[HL]|O\d*|D)$/, m
 /** By their full name; the first letters are enough, as in PowerShell. */
 const POWERSHELL: Record<string, string> = {
   'Get-Content': 'readcount filter include exclude force credential delimiter wait asbytestream stream',
-  'Set-Content': 'passthru filter include exclude credential whatif confirm asbytestream stream',
-  'New-Item': 'credential whatif confirm',
+  'Set-Content': 'filter include exclude credential confirm asbytestream stream',
+  'Add-Content': 'filter include exclude credential confirm asbytestream stream',
+  'New-Item': 'credential confirm',
+  'Get-Process': 'inputobject includeusername module fileversioninfo',
+  'Stop-Process': 'inputobject passthru confirm',
   'Select-String': 'inputobject raw include exclude context culture',
   'Set-Location': 'passthru stackname',
   'Get-Location': 'stack stackname',
@@ -142,6 +145,8 @@ function unplayedParameter(cmd: string, args: readonly string[]): OutputLine[] |
   if (!cmdlet) return null;
   const names = POWERSHELL[cmdlet].split(' ');
   for (const arg of args) {
+    // `-Confirm:$false` asks for nothing.
+    if (/:\$?false$/i.test(arg)) continue;
     const typed = /^-([a-z]{3,})(?::|$)/i.exec(arg)?.[1].toLowerCase();
     // `-stack` is a parameter, and the start of `-stackname`.
     const name = typed && (names.includes(typed) ? typed : names.find((n) => n.startsWith(typed)));

@@ -35,5 +35,5 @@ export default {
   },
   see: ['Add-Content', 'Get-Content', 'Out-File'],
   url: 'https://learn.microsoft.com/powershell/module/microsoft.powershell.management/set-content',
-  plays: 'Path LiteralPath Value Force NoNewline',
+  plays: 'Path LiteralPath Value PassThru Force NoNewline WhatIf',
 } satisfies CmdletManual;

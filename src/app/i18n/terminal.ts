@@ -719,10 +719,9 @@ const ENGINE: Entry[] = [
     'PowerShell demande une confirmation avant de supprimer un dossier qui n\'est pas vide. Ce terminal d\'entraînement ne pose pas la question : ajoute -Recurse pour supprimer le dossier et tout son contenu.',
     'PowerShell asks for confirmation before deleting a folder that is not empty. This practice terminal does not ask the question: add -Recurse to delete the folder and everything in it.',
   ],
-  ['Stop-Process: -Id ou -Name requis', 'Stop-Process: -Id or -Name is required'],
   [
-    'Stop-Process: Cannot bind parameter \'Id\'. Cannot convert value "{0}" to type "System.Int32". Pour un nom : Stop-Process -Name {1}',
-    'Stop-Process: Cannot bind parameter \'Id\'. Cannot convert value "{0}" to type "System.Int32". For a name: Stop-Process -Name {1}',
+    'Stop-Process: Cannot bind parameter \'InputObject\'. Cannot convert the "{0}" value of type "System.String" to type "System.Diagnostics.Process". Pour un nom : Stop-Process -Name {1}',
+    'Stop-Process: Cannot bind parameter \'InputObject\'. Cannot convert the "{0}" value of type "System.String" to type "System.Diagnostics.Process". For a name: Stop-Process -Name {1}',
   ],
   [
     'Set-ExecutionPolicy: indiquez une politique, par exemple Set-ExecutionPolicy RemoteSigned',
