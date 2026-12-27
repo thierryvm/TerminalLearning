@@ -1044,6 +1044,14 @@ Then Thierry pointed out that he had asked for all three systems. The exams had 
 
 He then asked us to make sure nothing breaks any more when pressing “Review” or any other button. The first robot found everything perfect: it was blocking a piece of the site without meaning to, and only read frozen pages. Run again properly, it opened every lesson without an error. The gaps were elsewhere, in the help pages that answered they did not exist.
 
+### The green tick (27 December 2026)
+
+In our manuals, a small tick says “this works here”. It is easy to draw and hard to deserve.
+
+For the next manuals, we installed a real PowerShell next to ours and asked them both the same questions, line after line. On the first pass, ninety-one answers out of a hundred and fifty were the same. The most awkward part was not the refusals. It was the wrong answers given with confidence: asked to skip the last line, it showed them all.
+
+We thought we were writing documentation. Mostly, we repaired what it described.
+
 ---
 
 ## Open epilogue
@@ -1059,4 +1067,4 @@ This journal will keep being written as long as the project keeps being built. T
 ---
 
 *Terminal Learning is an open source project, built by volunteers in Belgium.*
-*Last updated: 26 December 2026.*
+*Last updated: 27 December 2026.*

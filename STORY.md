@@ -1044,6 +1044,14 @@ Puis Thierry a rappelé qu'il avait demandé les trois systèmes. Les épreuves 
 
 Il a ensuite demandé qu'on s'assure que plus rien ne casse en appuyant sur « Revoir » ou sur un autre bouton. Le premier robot a tout trouvé parfait : il bloquait sans le vouloir un morceau du site, et ne lisait que des pages figées. Relancé correctement, il a ouvert toutes les leçons sans erreur. Les manques étaient ailleurs, dans les aides qui répondaient qu'elles n'existaient pas.
 
+### La coche verte (27 décembre 2026)
+
+Dans nos manuels, une petite coche dit « ceci marche ici ». C'est commode à dessiner et pénible à mériter.
+
+Pour la suite des manuels, on a installé un vrai PowerShell à côté du nôtre et on leur a posé les mêmes questions, ligne après ligne. Au premier passage, quatre-vingt-onze réponses sur cent cinquante étaient pareilles. Le plus gênant, ce n'étaient pas les refus. C'étaient les réponses fausses données avec aplomb : on demandait de sauter la dernière ligne, il les montrait toutes.
+
+On croyait écrire de la documentation. On a surtout réparé ce qu'elle décrivait.
+
 ---
 
 ## Épilogue ouvert
@@ -1059,4 +1067,4 @@ Ce journal continuera d'être écrit tant que le projet continue d'être constru
 ---
 
 *Terminal Learning est un projet open source, construit bénévolement en Belgique.*
-*Dernière mise à jour : 26 décembre 2026.*
+*Dernière mise à jour : 27 décembre 2026.*

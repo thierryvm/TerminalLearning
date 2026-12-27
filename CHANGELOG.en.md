@@ -5,6 +5,16 @@
 
 ---
 
+## 📚 27 December 2026 — Twenty-five more manuals
+
+*Terminal · beginners · Linux, macOS and Windows · French and English*
+
+**The challenge:** the full help stopped at the simplest commands. As soon as you had to sort, search or filter, the student was back to ten lines, and went back to the theory.
+
+**The decision:** thirteen commands of Linux and macOS have their whole manual: `sort`, `uniq`, `cut`, `wc`, `head`, `tail`, `tee`, `find`, `chmod`, `sed`, `awk`, `ps` and `kill`. Twelve of PowerShell too, among them `Sort-Object`, `Where-Object`, `Select-Object`, `ForEach-Object` and `Stop-Process`. Writing these pages meant checking everything again: a ticked option has to work. Hundreds of lines were therefore typed in a real Ubuntu and in a real PowerShell 7.7, then compared with what our terminal answers. Where it was wrong, it is the terminal that changed. `-WhatIf`, which says what a command would do without touching anything, now works to create, copy, move and write.
+
+**The impact:** a student can look up how to sort by size or keep the biggest files. Trying with `-WhatIf` no longer passes an exercise: saying is not doing. Still to come are `git`, `tar`, `curl`, `ssh` and the others, with their short help, and macOS, checked in Apple's pages but not on a real Mac.
+
 ## 🎒 27 December 2026 — The student who knew nothing
 
 *Lessons · terminal · beginners · Linux, macOS and Windows · French and English*
