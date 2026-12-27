@@ -5,6 +5,26 @@
 
 ---
 
+## 🔑 26 December 2026 — A warning before a key is erased
+
+*AI tutor · French and English*
+
+**The challenge:** signing out erased an unencrypted API key without a word, and a provider often shows it only once.
+
+**The decision:** the erasure stays, it protects the next person on the same device. But the site now says so first: under the “Encrypt this key” box, then when you sign out from the account menu, with a button to cancel.
+
+**The impact:** you choose knowing what is kept and what is erased.
+
+## 👁️ 26 December 2026 — An eye to read your password back
+
+*Accounts · signing in, signing up and choosing a new password*
+
+**The challenge:** sixteen characters hidden behind dots are easy to get wrong. While trying the sign-up, Thierry looked for the eye, and there was none.
+
+**The decision:** the same eye in all three boxes. It also shows or hides the suggested words, and closes while the form is being sent, so that the browser does not keep the password among ordinary answers.
+
+**The impact:** you check before sending, instead of guessing after a refusal.
+
 ## 🎲 26 December 2026 — The outage changes at each start
 
 *The machine · French and English*

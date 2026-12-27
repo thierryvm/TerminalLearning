@@ -5,6 +5,26 @@
 
 ---
 
+## 🔑 26 décembre 2026 — Prévenir avant d’effacer une clé
+
+*Tuteur IA · français et anglais*
+
+**Le défi :** se déconnecter effaçait une clé API non chiffrée sans un mot, et un fournisseur ne la montre souvent qu’une fois.
+
+**La décision :** l’effacement reste, il protège la personne suivante sur le même appareil. Mais le site le dit avant : sous la case « Chiffrer cette clé », puis quand on se déconnecte depuis le menu du compte, avec un bouton pour annuler.
+
+**L’impact :** on choisit en sachant ce qu’on garde et ce qu’on efface.
+
+## 👁️ 26 décembre 2026 — Un œil pour relire son mot de passe
+
+*Comptes · connexion, inscription et nouveau mot de passe*
+
+**Le défi :** seize caractères cachés derrière des points, c'est facile à rater. En essayant l'inscription, Thierry a cherché l'œil, et il n'y en avait pas.
+
+**La décision :** le même œil dans les trois cases. Il montre ou cache aussi les mots proposés, et se referme pendant l'envoi, pour que le navigateur ne garde pas le mot de passe parmi les réponses ordinaires.
+
+**L'impact :** on vérifie avant d'envoyer, au lieu de deviner après un refus.
+
 ## 🎲 26 décembre 2026 — La panne change à chaque démarrage
 
 *La machine · français et anglais*
