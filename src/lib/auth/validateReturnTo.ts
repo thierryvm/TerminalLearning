@@ -40,16 +40,17 @@ const MAX_LENGTH = 200;
  *   /app/learn/navigation/orientation
  *   /app/teacher/
  *   /app/join?code=0a1b2c3d4e5f   (THI-235 Sprint 2.A étape 3)
+ *   /app/learn/lecture/grep?from=reels   (a tip of the reels, data/reelTips.ts)
  *
  * The regex is intentionally strict — no fragments. Query params are
- * whitelisted per use case : only `?code=<12-hex>` is allowed (the
+ * whitelisted per use case : the fixed `?from=reels`, and `?code=<12-hex>` (the
  * invitation_code format guaranteed by migration 020 CHECK constraint
  * `^[0-9a-f]{12}$`). Any other query param is rejected to keep the
  * open-redirect surface minimal. Future use cases that need extra
  * query params must extend this allowlist explicitly with their own
  * format check (e.g. `?ref=[a-z]{1,16}` for analytics referral codes).
  */
-const SAFE_PATH_RX = /^\/app(\/[a-zA-Z0-9_-]+)*\/?(\?code=[0-9a-f]{12})?$/;
+const SAFE_PATH_RX = /^\/app(\/[a-zA-Z0-9_-]+)*\/?(\?(code=[0-9a-f]{12}|from=reels))?$/;
 
 export function validateReturnTo(input: unknown): string {
   // Type guard — only strings are valid input
