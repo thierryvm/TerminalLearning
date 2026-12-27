@@ -64,6 +64,7 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
     lessons: {
       'comprendre-permissions': { title: 'Understanding permissions' },
       chmod: { title: 'chmod — Change permissions' },
+      'droits-dossiers': { title: 'Permissions on a folder' },
       sudo: { title: 'sudo — Elevated privileges' },
       chown: { title: 'chown — File ownership' },
       'suid-sgid-sticky': { title: 'SUID, SGID and sticky bit — Special permissions' },

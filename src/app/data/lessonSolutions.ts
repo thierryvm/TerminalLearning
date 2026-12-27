@@ -99,6 +99,10 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
   // ── permissions ──
   'permissions/comprendre-permissions': { all: ['ls -l'], windows: ['icacls Documents/notes.txt'] },
   'permissions/chmod': { all: ['chmod +x projets/script.sh'], windows: ['Set-ExecutionPolicy -Scope CurrentUser RemoteSigned'] },
+  'permissions/droits-dossiers': {
+    all: ['ls -ld club', 'chmod 750 club', 'cat club/planning.txt'],
+    windows: ['icacls club', 'icacls club /grant "Users:(OI)(CI)(RX)"', 'icacls club\\planning.txt'],
+  },
   'permissions/chown': { all: ['ls -l Documents', 'sudo chown user Documents/rapport.txt'], windows: ['Get-ChildItem Documents', 'Get-Acl Documents/rapport.md'] },
   'permissions/sudo': { all: ['sudo whoami'], windows: ['whoami'] },
   'permissions/suid-sgid-sticky': {
@@ -106,8 +110,8 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
     windows: ['Get-Service', 'icacls Documents/notes.txt', 'Get-Acl Documents/notes.txt', 'whoami'],
   },
   'permissions/security-permissions': {
-    all: ['ls -la ~/.ssh', 'chmod 600 ~/.ssh/id_ed25519'],
-    windows: ['Get-ChildItem $HOME/.ssh', 'Get-Acl $HOME/.ssh/id_ed25519'],
+    all: ['ls -l ~/.ssh', 'chmod 600 ~/.ssh/id_ed25519'],
+    windows: ['icacls $HOME/.ssh/id_ed25519', 'icacls $HOME/.ssh/id_ed25519 /remove "Users"'],
   },
   'permissions/mission-permissions': {
     all: ['ls -l', 'chmod 600 acces.txt', 'chmod u+x relance.sh', 'sudo chown user comptes.txt', 'chmod go-w factures'],

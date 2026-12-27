@@ -1044,6 +1044,12 @@ Then Thierry pointed out that he had asked for all three systems. The exams had 
 
 He then asked us to make sure nothing breaks any more when pressing “Review” or any other button. The first robot found everything perfect: it was blocking a piece of the site without meaning to, and only read frozen pages. Run again properly, it opened every lesson without an error. The gaps were elsewhere, in the help pages that answered they did not exist.
 
+### The door and the sheet of paper (26 December 2026)
+
+Thierry asked whether our theory was enough to understand permissions, “because I know it is a very complex module”. We read the lessons again, looking for what they did not say. They spoke well of files, and hardly at all of folders. Yet that is where everyone bumps into something: the sheet of paper can be read, but the door of the room is closed.
+
+While writing the exercise, we found out that our terminal let you delete a sheet in a closed room. The door had to be repaired before the lesson could be written.
+
 ### Counting without tracking (27 December 2026)
 
 Thierry wanted to know whether the Instagram videos were any use. The honest answer was: a few visits, and no way to link a sign-up to a video. We could have tracked people. We chose a plain number per week instead, which does not say who, and which counts too few rather than too many.

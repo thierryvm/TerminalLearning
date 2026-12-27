@@ -62,5 +62,6 @@ describe('the short help pages', () => {
     expect(text('help sw_vers', 'macos')).toContain('macOS');
     expect(run('help sw_vers', 'linux').lines[0]?.type).toBe('error');
     expect(text('rmdir --help', 'linux')).toContain('dossier vide');
+    for (const typed of ['help umask', 'umask --help', 'man umask']) expect(text(typed, 'linux')).toContain('umask 027');
   });
 });

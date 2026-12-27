@@ -15,6 +15,19 @@
 
 **L'impact :** le panneau administrateur montre huit semaines d'inscriptions, et la part venue d'Instagram. C'est un minimum, écrit comme tel. Au passage, se connecter depuis la leçon d'une astuce ramène enfin à cette leçon.
 
+## 🔐 27 décembre 2026 — Les droits, expliqués jusqu'au bout
+
+*Module Permissions · français et anglais, trois systèmes*
+
+**Le défi :** « Est-ce que notre théorie suffit pour bien comprendre les droits ? » La réponse était non. Les droits d'un dossier tenaient en une phrase, le calcul de `755` en une ligne, et rien ne disait quelles lettres concernent l'élève.
+
+**La décision :** une notion à la fois. Une nouvelle leçon, « Les droits sur un dossier », avec un dossier fermé à réparer. Les leçons « Comprendre les permissions » et « chmod » sont réécrites : quelles lettres me concernent, puis le calcul pas à pas. Sous Windows, l'héritage a son exercice, et la politique d'exécution n'est plus présentée comme un droit sur un fichier.
+
+**L'impact :** le module explique maintenant pourquoi un fichier lisible peut répondre « Permission denied », la panne que l'on retrouve sur la machine Linux.
+
+- Le terminal suit : un dossier sans `x` refuse tout ce qu'il contient, `umask` existe, et un fichier Windows reçoit les droits donnés à son dossier. Résultats relevés dans un vrai bash et sur un vrai Windows 11.
+- Sous Windows, `icacls` se comporte comme le vrai : un dossier personnel est fermé aux autres comptes, `/grant` ajoute sans jamais enlever, `/deny` inscrit un refus dans la liste. L'exercice de la clé SSH se termine par une réparation, plus par un simple constat.
+
 ## 🎒 27 décembre 2026 — L'élève qui ne savait rien
 
 *Leçons · terminal · débutants · Linux, macOS et Windows · français et anglais*
