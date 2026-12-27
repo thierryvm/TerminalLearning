@@ -77,7 +77,7 @@ What was not yet clear at the start was how much the project would grow — and 
 
 This is where a novel would put a beautiful scene: the time, the light, the first sentence typed to Claude. We are not going to make it up.
 
-To be honest, the very first time I opened Claude and started Terminal Learning, I don't remember exactly what state of mind I was in. I know one thing: I was fed up with never seeing my projects through to the end.
+To be honest, I don't remember exactly what state of mind I was in the very first time I opened Claude and started Terminal Learning. I know one thing: I was fed up with never seeing my projects through to the end.
 
 As for the rest, the project's history remembers it. First entry: 30 March 2026.
 
@@ -137,7 +137,7 @@ Why? Because the teaching quality of generated content is hard to control, and b
 
 ### The first person, apart from me
 
-One day, someone other than me used the site. The project's history does not keep that kind of thing, and my memory hesitates. I think it was one of my children.
+One day, someone other than me used the site. The project's history does not keep that kind of thing, and I am not sure myself. I think it was one of my children.
 
 ---
 
@@ -1000,7 +1000,7 @@ He then asked us to make sure nothing breaks any more when pressing “Review”
 
 ### The door and the sheet of paper (26 December 2026)
 
-Thierry asked whether our theory was enough to understand permissions, “because I know it is a very complex module”. We read the lessons again, looking for what they did not say. They spoke well of files, and hardly at all of folders. Yet that is where everyone bumps into something: the sheet of paper can be read, but the door of the room is closed.
+Thierry asked whether our theory was enough to understand permissions, “because I know it is a very complex module”. We read the lessons again, looking for what they did not say. They did cover files, but hardly folders at all. Yet that is where everyone gets stuck: the sheet of paper can be read, but the door of the room is closed.
 
 While writing the exercise, we found out that our terminal let you delete a sheet in a closed room. The door had to be repaired before the lesson could be written.
 
