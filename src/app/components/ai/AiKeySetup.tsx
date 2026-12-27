@@ -51,6 +51,8 @@ import { AI_TUTOR_COPY, localizePassphraseError } from '../../i18n/aiTutor';
 import { useLocale } from '../../i18n/locale';
 import { localizePath } from '../../i18n/paths';
 import { Rich } from '../../i18n/Rich';
+import { CloseMachineFirst } from '../machine/CloseMachineFirst';
+import { useMachineRun } from '../machine/machineRun';
 import { Button } from '../ui/button';
 
 export interface AiKeySetupProps {
@@ -71,6 +73,9 @@ export function AiKeySetup({ provider, onSaved, className }: AiKeySetupProps) {
 
   const locale = useLocale();
   const t = AI_TUTOR_COPY[locale].keySetup;
+  const { running } = useMachineRun();
+  // Once the machine is closed, the keyboard goes to the field that took its place.
+  const [hadMachine] = useState(running);
   const keyInputId = useId();
   const passphraseId = useId();
   const passphraseConfirmId = useId();
@@ -147,6 +152,8 @@ export function AiKeySetup({ provider, onSaved, className }: AiKeySetupProps) {
     }
   };
 
+  if (running) return <div className={className ?? 'p-4'}><CloseMachineFirst /></div>;
+
   return (
     <form
       onSubmit={onSubmit}
@@ -176,6 +183,7 @@ export function AiKeySetup({ provider, onSaved, className }: AiKeySetupProps) {
         id={keyInputId}
         name="ai-tutor-api-key"
         type="password"
+        autoFocus={hadMachine}
         autoComplete="off"
         spellCheck={false}
         value={value}
