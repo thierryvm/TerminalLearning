@@ -50,7 +50,7 @@ export function showColumns(values: (PsRecord | PsGroup)[], asked?: { names: str
   const [first] = values;
   if (!asked && isPsRecord(first) && first.look) {
     if (!values.every((v) => isPsRecord(v) && v.look)) throw new PsNotSimulated();
-    return [...first.look.head, ...values.flatMap((v) => (isPsRecord(v) && v.look ? [v.look.line] : []))];
+    return [...first.look.head, ...values.flatMap((v) => (isPsRecord(v) && v.look ? [v.look.line] : [])), ...(first.look.head[0] === '' ? [''] : [])];
   }
   const names = asked?.names.length ? asked.names.map((n) => properName(first, n)) : isPsRecord(first) ? first.row.map(([name]) => name) : null;
   if (!names?.length) throw new PsNotSimulated();

@@ -168,7 +168,7 @@ describe('Where-Object on text lines (Windows)', () => {
 
   it('reads the properties of a process, and says plainly which one is not simulated', () => {
     const lines = run('Get-Process | Where-Object { $_.Id -gt 2000 }', 'windows').lines;
-    expect(lines.slice(2).map((l) => l.text.trim().split(/\s+/).slice(6))).toEqual([['2048', 'node'], ['5678', 'pwsh']]);
+    expect(lines.slice(3, -1).map((l) => l.text.trim().split(/\s+/).slice(4))).toEqual([['2048', '1', 'node'], ['5678', '1', 'pwsh']]);
     expect(run('Get-Process | Where-Object { $_.StartTime }', 'windows').lines.map((l) => l.type)).toEqual(['info']);
   });
 });

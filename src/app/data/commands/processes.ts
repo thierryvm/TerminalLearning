@@ -11,6 +11,7 @@
  *   killall nope  → nope: no process found
  * A successful kill prints nothing.
  */
+import type { PsRecord, PsValue } from './psValue';
 import { STAR, starSource } from './starPattern';
 import type { OutputLine, TerminalState } from './types';
 
@@ -405,15 +406,53 @@ export function getProcessRows(state: TerminalState, selector: ProcessSelector =
     }
   }
   if (!procs.length) return errors;
-  const figures = (p: WinProcess) => (p.cpu !== undefined && p.kb !== undefined
-    ? `    412      31 ${String(p.kb).padStart(6)} ${String(Math.round(p.kb * 1.2)).padStart(6)}   640 ${p.cpu.toFixed(3).padStart(8)}`
-    : p.name === 'WindowsTerminal' ? '    256      14   4560   8192   120    0.047' : p.name === 'pwsh' ? '     32       4   1024   2048    40    0.003' : '     64       8   2048   4096    80    0.016');
   return [
     ...errors,
-    { text: 'Handles  NPM(K)  PM(K)  WS(K) VM(M)   CPU(s)   Id ProcessName', type: 'output' },
-    { text: '-------  ------  -----  ----- -----   ------   -- -----------', type: 'output' },
-    ...procs.map((p) => ({ text: `${figures(p)} ${String(p.pid).padStart(4)} ${p.name}`, type: 'output' as const })),
+    ...[...PROCESS_HEAD, ...procs.map(processRow), ''].map((text) => ({ text, type: 'output' as const })),
   ];
+}
+
+/** What Windows counts for a process; `npm`, `pm` and `ws` in kilobytes, `vm` in megabytes, `cpu` in seconds. */
+interface ProcessFigures { handles: number; npm: number; pm: number; ws: number; vm: number; cpu: number }
+
+function figuresOf(p: WinProcess): ProcessFigures {
+  if (p.cpu !== undefined && p.kb !== undefined) return { handles: 412, npm: 31, pm: p.kb, ws: Math.round(p.kb * 1.2), vm: 640, cpu: p.cpu };
+  if (p.name === 'WindowsTerminal') return { handles: 256, npm: 14, pm: 4560, ws: 8192, vm: 120, cpu: 0.047 };
+  if (p.name === 'pwsh') return { handles: 32, npm: 4, pm: 1024, ws: 2048, vm: 40, cpu: 0.003 };
+  return { handles: 64, npm: 8, pm: 2048, ws: 4096, vm: 80, cpu: 0.016 };
+}
+
+/** The table of PowerShell 7 (its format data, read on 7.7): memory in megabytes. 5.1 had `Handles` first and kilobytes. */
+const PROCESS_HEAD = [
+  '',
+  ' NPM(K)    PM(M)      WS(M)     CPU(s)      Id  SI ProcessName',
+  ' ------    -----      -----     ------      --  -- -----------',
+];
+
+/** `1,234.50`, the `{0:N2}` of the table. */
+const twoDecimals = (n: number): string => n.toFixed(2).replace(/\B(?=(\d{3})+\.)/g, ',');
+
+function processRow(p: WinProcess): string {
+  const { npm, pm, ws, cpu } = figuresOf(p);
+  const cells: [string, number][] = [
+    [String(npm), 7], [twoDecimals(pm / 1024), 8], [twoDecimals(ws / 1024), 10], [twoDecimals(cpu), 10], [String(p.pid), 7], [p.service ? '0' : '1', 3],
+  ];
+  return `${cells.map(([text, width]) => text.padStart(width)).join(' ')} ${p.name}`;
+}
+
+/** The objects behind the rows Get-Process shows: `(Get-Process node).WorkingSet`. */
+export function processRecords(state: TerminalState, shown: string[]): PsRecord[] {
+  const rows = new Map(windowsProcesses(state).map((p) => [processRow(p), p]));
+  return shown.flatMap((line): PsRecord[] => {
+    const p = rows.get(line);
+    if (!p) return [];
+    const { handles, npm, pm, ws, vm, cpu } = figuresOf(p);
+    const row: [string, PsValue][] = [
+      ['Name', p.name], ['Id', p.pid], ['CPU', cpu], ['WorkingSet', ws * 1024], ['ProcessName', p.name], ['Handles', handles], ['SI', p.service ? 0 : 1],
+      ['WS', ws * 1024], ['WorkingSet64', ws * 1024], ['PM', pm * 1024], ['NPM', npm * 1024], ['VM', vm * 1024 * 1024],
+    ];
+    return [{ row, look: { head: PROCESS_HEAD, line, text: `System.Diagnostics.Process (${p.name})` } }];
+  });
 }
 
 /**

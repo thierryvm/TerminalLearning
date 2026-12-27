@@ -82,7 +82,7 @@ describe('macOS home folder', () => {
     expect(run(['ls'], 'macos', state).state.root).toBe(state.root);
     // The same session read by the two other systems.
     expect(run(['pwd'], 'linux', state).text).toBe('/home/user');
-    expect(run(['pwd'], 'windows', state).text).toBe('C:\\Users\\user');
+    expect(run(['"$PWD"'], 'windows', state).text).toBe('C:\\Users\\user');
   });
 
   it('a /home made with sudo is not mixed up with /Users', () => {

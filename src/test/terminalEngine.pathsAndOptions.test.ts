@@ -67,7 +67,7 @@ describe('grep long options', () => {
 describe('ps under PowerShell 7', () => {
   it('is Get-Process, not the Unix ps', () => {
     const lines = run(['ps'], 'windows').lines;
-    expect(lines[0]).toMatch(/^Handles\s+NPM\(K\)/);
+    expect(lines[1]).toMatch(/^ NPM\(K\)\s+PM\(M\)/);
     expect(lines.some((l) => l.includes('ProcessName'))).toBe(true);
   });
   it('stays the Unix ps under Linux', () => {

@@ -27,15 +27,17 @@ Unix : sort, uniq, cut, wc, head, tail, tee, find, chmod, sed, awk, ps, kill. Po
 - **`-WhatIf`** est joué par les commandes qui créent, copient, déplacent, renomment ou écrivent, avec la phrase du vrai PowerShell. Il ne valide jamais un exercice (`exerciseSteps.ts`).
 - **`-ErrorAction`** tait l'erreur d'une commande qui échoue, jamais une faute de frappe dans la ligne, et l'échec reste connu de `||` et de `$?`.
 
+- **Affichage de PowerShell 7** (28 décembre) : `pwd`, `Get-Location` et `$PWD` montrent leur tableau ; dans un texte, après un pipe qui veut du texte et avec `.Path`, le chemin est seul. `Get-Process` suit les colonnes de PowerShell 7.7 (mémoire en mégaoctets, colonne `SI`). Écarté : garder le chemin seul « pour faire simple ». L'élève aurait été surpris devant un vrai PowerShell, et un script qui compare `$PWD` à un texte aurait paru juste.
+
 ## Suite
 
 1. Une page sur les pipes et les redirections : aucune aide complète n'explique `2>`.
 2. PowerShell : Import-Csv, Get-Service, Get-ComputerInfo, Test-NetConnection, Get-LocalUser, Add-LocalGroupMember, icacls, Start-Job, Get-Job, Get-Command, Get-Member.
 3. git, tar, curl, ssh et le reste.
-4. Le tableau de `Get-Process` au format de PowerShell 7 : il est encore à celui de Windows PowerShell 5.1.
 
 ## Limites
 
+- `pwd; cd ..; pwd` sur une seule ligne montre deux tableaux ; PowerShell met les deux chemins dans le même.
 - Non simulés, et dits comme tels : `Group-Object -AsHashTable`, `ForEach-Object -Parallel`, `Where-Object -Is` et `-IsNot`.
 - Sur macOS, `ps` montre encore des terminaux à la façon de Linux (`pts/0`, `?`) au lieu de `ttys000` et `??`.
 - La taille d'un fichier compte un octet de moins par fin de ligne finale que sur un vrai disque.

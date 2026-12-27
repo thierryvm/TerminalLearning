@@ -190,7 +190,7 @@ function sort(rest: string, input: PsValue[], host: PsRecordsHost): PsValue[] {
   });
   // Nothing named: a text or a number by itself, a file by its name.
   if (!by.length && input.every((v) => isPsItem(v) || typeof v === 'string' || typeof v === 'number')) by.push((v) => (isPsItem(v) ? v.name : v));
-  if (!by.length) throw new PsNotSimulated();
+  if (!by.length && input.length > 1) throw new PsNotSimulated();
   const down = w.options.has('Descending') ? -1 : 1;
   const rows = input.map((v) => ({ v, keys: by.map((key) => key(v)) }));
   const order = (a: (PsValue | undefined)[], b: (PsValue | undefined)[]) => a.reduce<number>((found, k, i) => found || (k === undefined || b[i] === undefined ? Number(k === undefined) - Number(b[i] === undefined) : down * compare(k, b[i]!, exact, culture)), 0);

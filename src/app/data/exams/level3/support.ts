@@ -18,7 +18,7 @@ const at = (state: TerminalState, s: Scenario) => new Site(state, s.site);
 const cap = (name: string) => name[0].toUpperCase() + name.slice(1);
 const SYSTEM: Record<TerminalEnv, RegExp> = { linux: /ubuntu.*\b24\.04/i, macos: /\b14(?:\.\d+)*\b/, windows: /windows\s+11\b/i };
 /** The result of a command pasted as it is, which the person could not read. */
-const DUMP = /load average|^USER +PID|^Filesystem|^Handles|^PID\tStatus|^ +(?:Loaded|Active):/m;
+const DUMP = /load average|^USER +PID|^Filesystem|^ NPM\(K\)|^PID\tStatus|^ +(?:Loaded|Active):/m;
 
 function sheetFits(lines: string[], s: Scenario, env: TerminalEnv): boolean {
   const memory = Number(/\d+(?:[.,]\d+)?/.exec(entry(lines, 'Memoire'))?.[0].replace(',', '.'));

@@ -1,6 +1,6 @@
 import { grepPattern } from './grepPattern';
 import { affordsPattern } from './patternWork';
-import { affordsText, changeEach, joinedTexts, MAX_PS_LIST, PsError, PsNotSimulated, psList, psNumberOf, psText, psTruth, type PsValue } from './psValue';
+import { affordsText, changeEach, joinedTexts, MAX_PS_LIST, PsError, PsNotSimulated, psList, isPsRecord, psNumberOf, psText, psTruth, type PsValue } from './psValue';
 
 /** The operators of PowerShell on values: `+`, `-eq`, `-like`, `-replace`, `-f`… Texts are compared without case. */
 
@@ -15,6 +15,8 @@ const equal = (a: PsValue, b: PsValue, exact: boolean): boolean => {
   if (a === null || b === null) return a === b;
   if (typeof a === 'boolean') return a === psTruth(b);
   if (typeof a === 'number' && typeof b === 'string' && !/^\s*[-+]?(?:\d[\d,]*(?:\.\d*)?|\.\d+)?\s*$/.test(b)) return false;
+  // `$PWD -eq 'C:\\Users'`: an object is not its text; `$PWD.Path` is one.
+  if (isPsRecord(a) && a.look && typeof b === 'string') return false;
   return order(a, b, exact) === 0;
 };
 
