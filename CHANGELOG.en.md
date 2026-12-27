@@ -15,6 +15,16 @@
 
 **The impact:** a student can look up how to sort by size or keep the biggest files. Trying with `-WhatIf` no longer passes an exercise: saying is not doing. Still to come are `git`, `tar`, `curl`, `ssh` and the others, with their short help, and macOS, checked in Apple's pages but not on a real Mac.
 
+## ⚡ 27 December 2026 — The text no longer disappears
+
+*Speed · phone and computer · French and English*
+
+**The challenge:** as lessons were added, every page downloaded all of them, even the privacy page. On a slow phone, a lesson showed up, disappeared for five seconds, then came back at the top.
+
+**The decision:** the text stays on screen until the application is ready, and readers keep their place. Pages that show no lesson now receive only the table of contents. A check now refuses a version that would make the home page or the dashboard heavy again.
+
+**The impact:** on that same slow phone, no more empty screen. The home page and the dashboard load about half as much code, and the dashboard shows up in 3.8 seconds instead of 6.5. A button pressed too early, such as “Sign in”, answers a moment later, instead of not at all.
+
 ## 🌓 27 December 2026 — The same case, from both sides
 
 *Offensive security, Logs and detection · two missions · 138 lessons · French and English*

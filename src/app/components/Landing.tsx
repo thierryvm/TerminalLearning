@@ -162,7 +162,11 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
         // user cancelled — no action needed
       }
     } else {
-      await navigator.clipboard.writeText(url);
+      try {
+        await navigator.clipboard.writeText(url);
+      } catch {
+        return; // refused by the browser (a click repeated by lib/earlyClick may come too late for it)
+      }
       setShared(true);
       setTimeout(() => setShared(false), 2000);
     }

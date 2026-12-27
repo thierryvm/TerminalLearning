@@ -13,7 +13,7 @@ import { useOutageAccess } from './machine/useOutageAccess';
 import { UserMenu, type UserMenuSecondaryItem } from './auth/UserMenu';
 import { useAuth } from '../context/AuthContext';
 import { SupportTicketModal } from './support/SupportTicketModal';
-import { curriculum } from '../data/curriculum';
+import { curriculumOutline as curriculum } from '../data/curriculumOutline';
 import { useProgress } from '../context/ProgressContext';
 import { useEnvironment, ENV_META, type SelectedEnvironment } from '../context/EnvironmentContext';
 import { MODULE_ICONS } from '../data/moduleIcons';

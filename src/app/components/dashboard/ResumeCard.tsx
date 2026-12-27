@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { ChevronRight, Terminal } from 'lucide-react';
 import { Button } from '../ui/button';
-import { curriculum } from '../../data/curriculum';
+import { curriculumOutline as curriculum } from '../../data/curriculumOutline';
 import { useEnvironment } from '../../context/EnvironmentContext';
 import { ENV_GLOW } from '../landing/envGlow';
 import { APP_COPY } from '../../i18n/app';

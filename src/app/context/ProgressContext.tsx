@@ -1,7 +1,7 @@
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '../types/database';
-import type { Module } from '../data/curriculum';
+import type { ModuleOutline } from '../data/outline';
 import {
   completeState, earnedLessons, EVERY_MODULE, getDelta, isModuleEarned, isRestarted, mergeProgress, restartState, settleLessons, settleRestarts,
   type ProgressState, type Restart,
@@ -257,14 +257,44 @@ const ProgressContext = createContext<ProgressContextValue | null>(null);
  * - Online: merges with Supabase on auth, upserts on each lesson completion
  * - Merge rule: a lesson done once is never lost (done, or archived by a restart)
  */
-// Lazily-loaded curriculum bundle — excluded from the main JS chunk to reduce TBT/INP.
-// Both curriculum and unlocking are loaded together since unlocking statically imports curriculum.
+// Lazily-loaded outline of the curriculum (no lesson content): every page mounts this provider,
+// and none should download the lessons just to count them.
 type CurriculumBundle = {
-  curriculum: Module[];
-  getTotalLessons: () => number;
+  curriculum: ModuleOutline[];
   isModuleUnlocked: (id: string, completed: Set<string>, started?: Set<string>) => boolean;
   getModuleUnlockTree: (completed: Set<string>, started?: Set<string>) => ModuleUnlockStatus[];
 };
+
+let preloadedBundle: CurriculumBundle | null = null;
+
+/** Rejects on a failed import, and on a module namespace that came back incomplete. */
+async function loadCurriculumBundle(): Promise<CurriculumBundle> {
+  const [outlineMod, unlockMod] = await Promise.all([
+    import('../data/curriculumOutline'),
+    import('../lib/unlocking'),
+  ]);
+  // Validate the FULL bundle shape before reading any field — a partial
+  // namespace (stale/aborted chunk) is treated like a stale chunk.
+  if (
+    !outlineMod?.curriculumOutline ||
+    typeof unlockMod?.isModuleUnlocked !== 'function' ||
+    typeof unlockMod.getModuleUnlockTree !== 'function'
+  ) {
+    throw new Error('curriculum bundle resolved with an incomplete module namespace');
+  }
+  return {
+    curriculum: outlineMod.curriculumOutline,
+    isModuleUnlocked: unlockMod.isModuleUnlocked,
+    getModuleUnlockTree: unlockMod.getModuleUnlockTree,
+  };
+}
+
+/**
+ * Ahead of the first render (main.tsx): the locked modules are known at once. Without it, a locked
+ * lesson showed as open, then closed under the reader's eyes. Never rejects: the provider tries again.
+ */
+export const preloadCurriculumBundle = (): Promise<void> =>
+  loadCurriculumBundle().then((bundle) => { preloadedBundle = bundle; }, () => {});
 
 export function ProgressProvider({ children }: { children: ReactNode }) {
   // Initial state: we cannot yet tell here whether a Supabase session is active
@@ -275,9 +305,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   // later rejects it we just re-set to empty (single re-render, no flash).
   const [progress, setProgress] = useState<ProgressState>(loadProgress);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('local');
-  const [currBundle, setCurrBundle] = useState<CurriculumBundle | null>(null);
-  // Keep a stable ref so callbacks can read the latest bundle without stale closures
-  const currBundleRef = useRef<CurriculumBundle | null>(null);
+  const [currBundle, setCurrBundle] = useState<CurriculumBundle | null>(() => preloadedBundle);
   // The restart being sent to the account: a lesson done right after it waits,
   // so the account never archives a lesson of the new run.
   const restartJob = useRef<Promise<void>>(Promise.resolve());
@@ -298,13 +326,9 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('storage', onStorage);
   }, []);
 
-  // Sync ref with state in a layout effect to avoid ESLint warns about refs during render
-  useLayoutEffect(() => {
-    currBundleRef.current = currBundle;
-  }, [currBundle]);
-
   // ── Lazy-load curriculum + unlocking (excluded from main bundle) ──────────
   useEffect(() => {
+    if (currBundle) return;
     let cancelled = false;
 
     // Recover from a failed/partial curriculum bundle load WITHOUT crashing.
@@ -327,34 +351,14 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       }
     };
 
-    Promise.all([
-      import('../data/curriculum'),
-      import('../lib/unlocking'),
-    ]).then(([currMod, unlockMod]) => {
-      if (cancelled) return;
-      // Validate the FULL bundle shape before reading any field — a partial
-      // namespace (stale/aborted chunk) is treated like a stale chunk.
-      if (
-        !currMod?.curriculum ||
-        typeof currMod.getTotalLessons !== 'function' ||
-        typeof unlockMod?.isModuleUnlocked !== 'function' ||
-        typeof unlockMod.getModuleUnlockTree !== 'function'
-      ) {
-        recover(new Error('curriculum bundle resolved with an incomplete module namespace'), false);
-        return;
-      }
-      setCurrBundle({
-        curriculum: currMod.curriculum,
-        getTotalLessons: currMod.getTotalLessons,
-        isModuleUnlocked: unlockMod.isModuleUnlocked,
-        getModuleUnlockTree: unlockMod.getModuleUnlockTree,
-      });
+    loadCurriculumBundle().then((bundle) => {
+      if (!cancelled) setCurrBundle(bundle);
     }).catch((err) => {
       recover(err, isStaleChunkError(err));
     });
 
     return () => { cancelled = true; };
-  }, []);
+  }, [currBundle]);
 
   // ── Sync on auth change ────────────────────────────────────────────────────
   useEffect(() => {
@@ -639,23 +643,23 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
   const isModuleCompleted = useCallback(
     (moduleId: string) => {
-      const mod = currBundleRef.current?.curriculum.find((m) => m.id === moduleId);
+      const mod = currBundle?.curriculum.find((m) => m.id === moduleId);
       if (!mod) return false;
       return mod.lessons.every((l) => progress.completedLessons[`${moduleId}/${l.id}`]);
     },
-    [progress]
+    [progress, currBundle]
   );
 
   const getModuleProgress = useCallback(
     (moduleId: string) => {
-      const mod = currBundleRef.current?.curriculum.find((m) => m.id === moduleId);
+      const mod = currBundle?.curriculum.find((m) => m.id === moduleId);
       if (!mod) return { completed: 0, total: 0 };
       const completed = mod.lessons.filter(
         (l) => progress.completedLessons[`${moduleId}/${l.id}`]
       ).length;
       return { completed, total: mod.lessons.length };
     },
-    [progress]
+    [progress, currBundle]
   );
 
   const startOver = useCallback((scope: string) => {
@@ -703,7 +707,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const resetProgress = useCallback(() => startOver(EVERY_MODULE), [startOver]);
 
   const totalCompleted = Object.values(progress.completedLessons).filter(Boolean).length;
-  const totalLessons = currBundle?.getTotalLessons() ?? 0;
+  const totalLessons = currBundle?.curriculum.reduce((total, mod) => total + mod.lessons.length, 0) ?? 0;
   const overallProgress = totalLessons > 0 ? Math.round((totalCompleted / totalLessons) * 100) : 0;
 
   // Derive the module ID sets from lesson-level progress in a single pass:
