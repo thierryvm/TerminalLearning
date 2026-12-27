@@ -1056,6 +1056,12 @@ En écrivant l'exercice, on a découvert que notre terminal laissait effacer une
 
 On a commencé par lire ceux qui répondent à ces appels, en Belgique, en France et au Royaume-Uni. Leur premier conseil nous a surpris : couper le réseau, mais ne pas éteindre. Et leur dernier est moins drôle : on réinstalle. Le terminal aide à garder la tête froide. Il ne promet pas un PC propre, alors la leçon ne le promet pas non plus.
 
+### La même nuit, deux fois (27 décembre 2026)
+
+« Les 2 parcours dans les 2 sens, ce serait vraiment génial ça. » L'idée tenait en une phrase, et elle a commencé par une critique. Le premier scénario faisait déposer un fichier témoin chez le client, pour prouver la faille. Un vrai testeur ne fait pas ça. Il annonçait aussi un autre visiteur comme une grande surprise, alors qu'une leçon le faisait déjà.
+
+On a gardé l'essentiel : une seule nuit, racontée deux fois. Le soir, l'élève note une empreinte dans un carnet sans bien voir à quoi elle servira. Le matin, c'est elle qui dit quelle sauvegarde est la bonne.
+
 ---
 
 ## Épilogue ouvert

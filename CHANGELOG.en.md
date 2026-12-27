@@ -5,6 +5,20 @@
 
 ---
 
+## 🌓 27 December 2026 — The same case, from both sides
+
+*Offensive security, Logs and detection · two missions · 138 lessons · French and English*
+
+**The challenge:** on one side you learned to attack, on the other to defend. Never the same story seen from both sides.
+
+**The decision:** a small made-up company, Atelier Verdier, and a single night. In the evening, the learner tests its server with a mandate: they find a script that everyone can change, note its fingerprint, warn the manager, and touch nothing. The next day, they are on the other side: the log shows the visits of the tester, and those of someone else. They sort, keep the evidence, choose the right backup thanks to the fingerprint of the day before, close the door and explain. Each mission can also be played on its own.
+
+**The impact:** the Cybersecurity and Ethical hacking paths finally answer each other.
+
+- The terminal is more faithful: copying over an existing file keeps its owner and its rights, and `icacls` with a wildcard shows the real paths.
+
+**The limit:** a real break-in is not settled in five steps. If the changed script had run, the machine would have had to be reinstalled, and the lesson says so.
+
 ## 🚨 27 December 2026 — My PC has been hacked, what do I do?
 
 *Network security · new mission · 136 lessons · French and English*
