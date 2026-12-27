@@ -87,6 +87,7 @@ export const LESSON_COMMANDS: Readonly<Record<string, readonly string[]>> = {
   'securite-reseau/ports-exposes': ['ss', 'lsof'],
   'securite-reseau/empreinte-serveur': ['ssh_keyscan'],
   'securite-reseau/pare-feu': ['ufw'],
+  'securite-reseau/pc-pirate': ['nmcli'],
 };
 
 /** Names that are not simply the id. The catalogue itself stays out of the lesson's code. */
@@ -184,6 +185,7 @@ const ELSEWHERE: Readonly<Record<string, Partial<Record<EnvId | 'unix', string |
   ss: { macos: null, windows: 'Get-NetTCPConnection' },
   lsof: { linux: null, windows: null },
   ufw: { macos: null, windows: 'New-NetFirewallRule' },
+  nmcli: { macos: 'networksetup', windows: 'Disable-NetAdapter' },
 };
 
 export interface CommandRef {

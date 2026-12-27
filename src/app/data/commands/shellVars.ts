@@ -11,6 +11,8 @@ export const WINDOWS_DEFAULT_PATH = 'C:\\Windows\\System32;C:\\Windows;C:\\Progr
 const windowsSessionVars = (): Record<string, string> => ({
   USERNAME: currentAccount(),
   USERPROFILE: `C:\\Users\\${currentAccount()}`,
+  APPDATA: `C:\\Users\\${currentAccount()}\\AppData\\Roaming`,
+  LOCALAPPDATA: `C:\\Users\\${currentAccount()}\\AppData\\Local`,
   COMPUTERNAME: 'TERMINAL-LAB',
   OS: 'Windows_NT',
 });
