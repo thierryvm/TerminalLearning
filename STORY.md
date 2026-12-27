@@ -1022,7 +1022,15 @@ Il avait raison contre nous. On a corrigé la phrase, et retiré de l'accueil le
 
 Se déconnecter effaçait une clé du tuteur non chiffrée sans rien dire. L’effacement est resté, parce qu’un appareil se partage. Le menu du compte prévient maintenant avant, et laisse revenir en arrière.
 
-### Compter sans suivre (26 décembre 2026)
+### L'élève qui lisait la notice (26 décembre 2026)
+
+« Quand on a besoin d'utiliser l'aide, je voudrais qu'elle soit aussi complète que la version officielle. » Thierry ne demandait pas une leçon de plus. Il demandait que la notice soit vraie.
+
+La nôtre tenait en dix lignes. On l'a réécrite, option par option, en relevant les listes sur les vrais programmes. Puis on a fait ce qu'il avait demandé : un élève imaginaire, sans les réponses, qui essaie de s'en sortir en lisant l'aide. Il s'en est presque toujours sorti. Et il a pris une phrase au mot, celle qui promet que `vim -R` ouvre un fichier sans risquer de le changer. Il l'a changé.
+
+Une notice complète oblige. Dès qu'elle dit tout, chaque phrase devient une promesse à tenir.
+
+### Compter sans suivre (27 décembre 2026)
 
 Thierry voulait savoir si les vidéos Instagram servaient à quelque chose. La réponse honnête était : quelques visites, et aucun moyen de relier une inscription à une vidéo. On aurait pu suivre les gens. On a préféré un simple nombre par semaine, qui ne dit pas qui, et qui compte plutôt trop peu que trop.
 
@@ -1041,4 +1049,4 @@ Ce journal continuera d'être écrit tant que le projet continue d'être constru
 ---
 
 *Terminal Learning est un projet open source, construit bénévolement en Belgique.*
-*Dernière mise à jour : 26 décembre 2026.*
+*Dernière mise à jour : 27 décembre 2026.*

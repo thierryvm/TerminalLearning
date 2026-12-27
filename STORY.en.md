@@ -1022,7 +1022,15 @@ It was right and we were wrong. We corrected the sentence, and took the “GDPR 
 
 Signing out erased an unencrypted tutor key without saying anything. The erasure stayed, because devices get shared. The account menu now warns first, and lets you turn back.
 
-### Counting without tracking (26 December 2026)
+### The student who read the instructions (26 December 2026)
+
+“When you need the help, I would like it to be as complete as the official version.” Thierry was not asking for one more lesson. He was asking for the instructions to be true.
+
+Ours were ten lines long. We wrote them again, option by option, taking the lists from the real programs. Then we did what he had asked: an imaginary student, without the answers, who tries to manage by reading the help. They almost always managed. And they took one sentence at its word, the one that promises that `vim -R` opens a file without any risk of changing it. They changed it.
+
+Complete instructions are a commitment. Once they say everything, each sentence becomes a promise to keep.
+
+### Counting without tracking (27 December 2026)
 
 Thierry wanted to know whether the Instagram videos were any use. The honest answer was: a few visits, and no way to link a sign-up to a video. We could have tracked people. We chose a plain number per week instead, which does not say who, and which counts too few rather than too many.
 
@@ -1041,4 +1049,4 @@ This journal will keep being written as long as the project keeps being built. T
 ---
 
 *Terminal Learning is an open source project, built by volunteers in Belgium.*
-*Last updated: 26 December 2026.*
+*Last updated: 27 December 2026.*

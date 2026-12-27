@@ -5,7 +5,7 @@
 
 ---
 
-## 📈 26 décembre 2026 — Savoir si Instagram amène des élèves
+## 📈 27 décembre 2026 — Savoir si Instagram amène des élèves
 
 *Panneau administrateur · confidentialité*
 
@@ -14,6 +14,16 @@
 **La décision :** un compteur par semaine, sans nom, sans compte et sans adresse IP. Il ajoute 1 quand une inscription suit la page des astuces, et la page Confidentialité l'explique. Ceux qui ont coupé la mesure d'audience ne sont pas comptés.
 
 **L'impact :** le panneau administrateur montre huit semaines d'inscriptions, et la part venue d'Instagram. C'est un minimum, écrit comme tel. Au passage, se connecter depuis la leçon d'une astuce ramène enfin à cette leçon.
+
+## 📖 27 décembre 2026 — Le manuel, en entier
+
+*Terminal · débutants · Linux, macOS et Windows · français et anglais*
+
+**Le défi :** dans nos terminaux, `man ls` tenait en dix lignes. Un vrai manuel en compte des dizaines, et un élève bloqué n'y trouvait pas l'option qu'il cherchait. L'aide de nano et de vim, elle, ne s'ouvrait pas du tout.
+
+**La décision :** pour les commandes les plus utilisées dans les leçons, l'aide liste maintenant toutes les options du vrai programme. Un résumé court ouvre la page, pour qui débute. Une coche verte dit ce qui fonctionne dans ce terminal d'entraînement. Le manuel s'ouvre en grand, se fait défiler, se fouille avec `/` et se ferme avec `q`, aussi depuis un téléphone. Dans nano, Ctrl+G ouvre l'aide ; dans vim, `:help` ou F1. Les textes sont les nôtres : les manuels officiels ont leurs licences, nous donnons le lien. La page de `man` dit aussi la réalité d'une machine Linux : le manuel français s'installe avec `manpages-fr`, et beaucoup de pages restent en anglais. `man -L en ls` permet de s'y habituer.
+
+**L'impact :** les listes d'options viennent des vrais programmes et un test les compare. Un agent a fait les exercices de ces commandes en s'aidant des manuels, dans les trois systèmes. Il a trouvé un piège sérieux : `vim -R`, qui promet la lecture seule, enregistrait quand même. Une option que ce terminal ne joue pas est désormais refusée, au lieu d'être ignorée en silence. Reste à faire : les autres commandes, qui gardent leur aide courte.
 
 ## 🔑 26 décembre 2026 — Prévenir avant d’effacer une clé
 

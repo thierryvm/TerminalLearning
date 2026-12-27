@@ -33,7 +33,7 @@ const LINKS = {
 
 const fr = {
   title: 'Politique de confidentialité',
-  updated: 'Dernière mise à jour : 26 décembre 2026',
+  updated: 'Dernière mise à jour : 27 décembre 2026',
   s1: {
     title: '1. Responsable du traitement',
     body: (
@@ -400,7 +400,7 @@ export type PrivacyCopy = typeof fr;
 const en: PrivacyCopy = {
   title: 'Privacy policy',
   // The French page is the reference text: say so where a reader looks for the date.
-  updated: 'Last updated: 26 December 2026. Translated from the French version, which prevails.',
+  updated: 'Last updated: 27 December 2026. Translated from the French version, which prevails.',
   s1: {
     title: '1. Data controller',
     body: (

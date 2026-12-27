@@ -4,7 +4,9 @@ import type { Module } from '../data/curriculum';
 /**
  * Module unlocking logic for Terminal Learning.
  *
- * A module is unlocked when ALL of its prerequisites are completed.
+ * A module is unlocked when ALL of its prerequisites are completed. A lesson
+ * added to a module after its release (`addedLater`) does not count for this:
+ * see `isModuleEarned` in progressSync.ts.
  * Modules with no prerequisites (e.g. "navigation") are always unlocked.
  *
  * **Sticky access (THI-309)**: a module the learner has already entered — i.e.
@@ -12,9 +14,9 @@ import type { Module } from '../data/curriculum';
  * prerequisite module later gains a new lesson and drops below 100%. Without
  * this, inserting a lesson into an early module (e.g. `command-anatomy` added
  * to Navigation) retroactively re-locks every downstream module for existing
- * users who had already progressed — a trust-breaking regression. The strict
- * 100%-of-prerequisites gate is preserved for modules the learner has NOT yet
- * touched, so the pedagogical sequence still holds for newcomers.
+ * users who had already progressed — a trust-breaking regression. For modules
+ * the learner has NOT yet touched, every prerequisite must still satisfy
+ * `isModuleEarned`, so the pedagogical sequence holds for newcomers.
  *
  * This module is stateless — it takes completed/started module IDs as input
  * and returns unlock status. The actual progress state lives in
@@ -24,7 +26,7 @@ import type { Module } from '../data/curriculum';
 /**
  * Check if a single module is unlocked.
  *
- * @param completedModuleIds Modules with ALL lessons completed (satisfy prereqs).
+ * @param completedModuleIds Modules that satisfy prerequisites (`isModuleEarned`).
  * @param startedModuleIds   Modules with ≥1 lesson completed (sticky-unlocked).
  */
 export function isModuleUnlocked(
@@ -103,7 +105,7 @@ export interface ModuleUnlockStatus {
   iconName: string;
   unlocked: boolean;
   completed: boolean;
-  /** Finished at least once, even if the learner restarted the lessons since. */
+  /** Finished at least once, even if lessons were restarted or added since. */
   earned: boolean;
   missingPrerequisites: string[];
   /** Human-readable names of missing prerequisites */
