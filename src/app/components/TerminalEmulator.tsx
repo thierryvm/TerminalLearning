@@ -12,6 +12,9 @@ import { TerminalEditor } from './TerminalEditor';
 import { TerminalKeyBar } from './TerminalKeyBar';
 import { useEditor } from './useEditor';
 import { usePython } from './usePython';
+import { editorHelp, useEditorHelp, useManual } from './useManual';
+import { ManualReader } from './manual/ManualReader';
+import { press } from '../data/editor';
 import { splitKeys } from '../data/editor/keys';
 import { segmentOutput, tableLabel } from './terminalLayout';
 import { TerminalColumns } from './TerminalColumns';
@@ -195,7 +198,8 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
   const inputRef = useRef<HTMLInputElement>(null);
   const outputRef = useRef<HTMLDivElement>(null);
   const isCoarse = useCoarsePointer();
-  const termCopy = APP_COPY[useLocale()].terminal;
+  const locale = useLocale();
+  const termCopy = APP_COPY[locale].terminal;
   const inputLabel = termCopy.input;
   // WCAG 2.1.2: Tab completes commands, so it must not lock a keyboard user in.
   // An empty line, or Escape first, lets the next Tab leave the terminal.
@@ -271,8 +275,6 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
         text: shown(l.text),
         parts: l.parts,
       }));
-      setInput('');
-      setHistoryIndex(-1);
 
       if (result.clear) {
         // A script can clear the screen and then print: keep what came after.
@@ -293,12 +295,21 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
     [activeState, onCommand, localize]
   );
 
+  const { loading: manualLoading, page: manual, withManuals, cancel: cancelManual, read, close: closeManual } = useManual(environment, locale);
+
+  // `man ls`: the page first, full size; the command is over once it is closed.
+  const finish = useCallback((line: string, result: CommandOutput, echo: TerminalLine[], typed: string[]) => {
+    read(result.manuals, () => {
+      for (const one of typed) onTyped?.(one);
+      commit(line, result, echo);
+    });
+  }, [read, commit, onTyped]);
+
   // python3: judged once the program is over. The line may carry the keys of an editor.
   const { busy: pythonBusy, start: startPython, stop: stopPython } = usePython(environment, useCallback((line, result) => {
     const { command } = splitKeys(line);
-    onTyped?.(command);
-    commit(command.trim(), result, []);
-  }, [commit, onTyped]));
+    finish(command.trim(), result, [], [command]);
+  }, [finish]));
 
   // nano, vim, Edit: once closed, the line is recorded and judged like any other.
   const { editor, start: startEditor, onKeys: onEditorKeys, press: pressInEditor } = useEditor(environment, MAX_INPUT_LENGTH, useCallback(({ line, result, record, played, state }) => {
@@ -306,9 +317,13 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
       void startPython(played, state, result);
       return;
     }
-    for (const typed of record) onTyped?.(typed);
-    commit(line.trim(), result, []);
-  }, [commit, onTyped, startPython]));
+    finish(line.trim(), result, [], record);
+  }, [finish, startPython]));
+
+  /** Keys sent to an editor whose help covers it: the page moves by itself, only the ways out reach the editor. */
+  const leaveHelp = (keys: string[]) => {
+    if (editor) onEditorKeys(keys.reduce(press, editor), keys);
+  };
 
   const said = useCallback(
     (turn: Turn, command: string): TerminalLine[] =>
@@ -319,7 +334,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
   const handleSubmit = useCallback(
     (e: React.FormEvent) => {
       e.preventDefault();
-      if (pythonBusy) return;
+      if (pythonBusy || manualLoading) return;
       if (dialog) {
         // An answer, empty included. A hidden one is never written on screen.
         const answer = sanitiseInput(input);
@@ -330,8 +345,9 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
         ];
         if (turn.done) {
           setDialog(null);
-          onTyped?.(turn.typed ?? dialog.line);
-          commit(dialog.line, turn.done, echo);
+          setInput('');
+          setHistoryIndex(-1);
+          finish(dialog.line, turn.done, echo, [turn.typed ?? dialog.line]);
           return;
         }
         setLines((prev) => appendLines(prev, ...echo));
@@ -351,7 +367,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
       // A leading space keeps the line out of the shell history (HISTCONTROL=ignorespace):
       // the engine and the transcript replayed by the server both get it.
       const typed = /^\s/.test(input) ? ` ${trimmed}` : trimmed;
-      const echo: TerminalLine[] = [{ id: nextId(), type: 'prompt', text: trimmed, prompt }];
+      let echo: TerminalLine[] = [{ id: nextId(), type: 'prompt', text: trimmed, prompt }];
       const turn = shellDialog(activeState, typed, environment);
       if (turn?.ask) {
         setLines((prev) => appendLines(prev, ...echo, ...said(turn, typed)));
@@ -360,25 +376,30 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
         setHistoryIndex(-1);
         return;
       }
+      // Emptied now, not once the line is over: what is typed while a manual loads stays.
+      setInput('');
+      setHistoryIndex(-1);
+      withManuals(typed, () => {
       const result = processCommand(activeState, typed, environment);
       if (result.python) {
         setLines((prev) => appendLines(prev, ...echo));
         void startPython(typed, activeState, result);
-        setInput('');
-        setHistoryIndex(-1);
         return;
       }
       if (result.editor) {
         setLines((prev) => appendLines(prev, ...echo));
         startEditor(typed, activeState, result.editor);
-        setInput('');
-        setHistoryIndex(-1);
         return;
       }
-      onTyped?.(typed);
-      commit(trimmed, result, echo);
+      finish(trimmed, result, echo, [typed]);
+      }, () => {
+        // The line goes up on Enter, as in a real terminal, even when its page is slow.
+        const now = echo;
+        echo = [];
+        setLines((prev) => appendLines(prev, ...now));
+      });
     },
-    [input, dialog, activeState, prompt, commit, said, onTyped, environment, startEditor, startPython, pythonBusy]
+    [input, dialog, activeState, prompt, finish, said, environment, startEditor, startPython, pythonBusy, manualLoading, withManuals]
   );
 
   // Recall the previous command (history ↑). Shared by the keyboard handler
@@ -461,6 +482,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
       triggerTabCompletion();
       return;
     } else if (e.key === 'c' && e.ctrlKey) {
+      if (manualLoading) cancelManual();
       e.preventDefault();
       if (pythonBusy) {
         stopPython();
@@ -486,10 +508,10 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
       const caret = e.key === 'a' ? 0 : e.currentTarget.value.length;
       e.currentTarget.setSelectionRange(caret, caret);
     }
-  }, [historyPrev, historyNext, triggerTabCompletion, input, prompt, dialog, pythonBusy, stopPython, environment]);
+  }, [historyPrev, historyNext, triggerTabCompletion, input, prompt, dialog, pythonBusy, stopPython, manualLoading, cancelManual, environment]);
 
   // The editor took the focus with it: the command line gets it back.
-  const editorOpen = editor !== null;
+  const editorOpen = editor !== null || manual !== null;
   const wasOpen = useRef(false);
   useEffect(() => {
     if (wasOpen.current && !editorOpen) {
@@ -501,6 +523,10 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
 
   const promptColor = ENV_PROMPT_COLOR[environment];
   const segments = useMemo(() => segmentOutput(lines), [lines]);
+  const helpKind = editor && editor.help !== null && editor.kind !== 'edit' ? editor.kind : null;
+  const helpCame = useEditorHelp(editor && editor.kind !== 'edit' ? editor.kind : null);
+  // The same page as long as the help stays open: it keeps its place.
+  const help = useMemo(() => (helpKind ? editorHelp(helpKind, locale, helpCame ? termCopy.manual.unavailable : termCopy.manual.loading) : null), [helpKind, locale, termCopy, helpCame]);
 
   return (
     <div
@@ -524,7 +550,19 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
         </span>
       </div>
 
-      {editor && <TerminalEditor session={editor} onKeys={onEditorKeys} localize={localize} coarse={isCoarse} pressRef={pressInEditor} />}
+      {manual && <ManualReader key={manual.title} page={manual} kind="less" coarse={isCoarse} onClose={closeManual} />}
+      {help && editor && (
+        <ManualReader
+          key={editor.help}
+          page={help}
+          kind={editor.kind === 'vim' ? 'vim' : 'nano'}
+          wanted={editor.help ?? ''}
+          coarse={isCoarse}
+          onClose={() => leaveHelp(editor.kind === 'vim' ? [':', 'q', 'CR'] : ['^X'])}
+          onOrder={(order) => leaveHelp([':', ...order, 'CR'])}
+        />
+      )}
+      {editor && !help && <TerminalEditor session={editor} onKeys={onEditorKeys} localize={localize} coarse={isCoarse} pressRef={pressInEditor} />}
 
       {/* Output area. role="log" + polite live region: a screen reader
           announces each new output line without moving the focus. */}
@@ -534,7 +572,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
         aria-live="polite"
         aria-label={termCopy.output}
         // Kept while an editor covers it: what was on screen comes back, as in a real terminal.
-        className={`flex-1 overflow-y-auto p-4 space-y-0.5 font-mono text-sm min-h-0 ${editor ? 'hidden' : ''}`}>
+        className={`flex-1 overflow-y-auto p-4 space-y-0.5 font-mono text-sm min-h-0 ${editorOpen ? 'hidden' : ''}`}>
         {segments.map((segment) =>
           segment.kind === 'columns' ? (
             // Columns stay aligned: no wrapping, the block scrolls sideways when narrow.
@@ -558,8 +596,8 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
 
         {/* Input line */}
         <form onSubmit={handleSubmit} className="flex flex-wrap items-end mt-1">
-          {pythonBusy ? (
-            <span role="status" className="basis-full font-mono text-sm text-[#58a6ff]">{termCopy.python[pythonBusy]}</span>
+          {pythonBusy || manualLoading ? (
+            <span role="status" className="basis-full font-mono text-sm text-[#58a6ff]">{pythonBusy ? termCopy.python[pythonBusy] : termCopy.manual.loading}</span>
           ) : dialog ? (
             <span className="font-mono text-base md:pointer-fine:text-sm whitespace-pre-wrap break-all mr-1">{dialog.ask.text}</span>
           ) : (
@@ -592,7 +630,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
 
       {/* Mobile special-character bar — touch viewports only (THI-307).
           Sits outside the scroll area so it stays pinned above the keyboard. */}
-      {isCoarse && (
+      {isCoarse && !manual && !help && (
         <TerminalKeyBar
           onInsert={editor ? (text) => { for (const key of text) pressInEditor.current?.(key); } : insertAtCursor}
           onEditorKey={editor ? (key) => pressInEditor.current?.(key) : undefined}

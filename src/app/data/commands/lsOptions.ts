@@ -20,7 +20,7 @@ const LS_SPEC: OptionSpec = {
 /** `ls` arguments as GNU ls 9.4 reads them: bundled letters (`-la`), long names, `--` before operands. */
 export function listOptions(args: string[]): { opts: Set<string>; paths: string[] } | TextToolResult {
   // The simulator already colours names as `--color=auto` does.
-  const parsed = getopt('ls', args.filter((a) => !/^--color(=\w+)?$/.test(a)), LS_SPEC);
+  const parsed = getopt('ls', args.filter((a) => !/^--color(=\w+)?$/.test(a)).map((a) => (a === '--indicator-style=slash' ? '-p' : a)), LS_SPEC);
   if ('status' in parsed) return parsed;
   return { opts: new Set(parsed.options.map((o) => o.key)), paths: parsed.operands };
 }

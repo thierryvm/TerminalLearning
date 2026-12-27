@@ -2,6 +2,7 @@
 // terminalEngine.ts re-exports all of these for backward compatibility.
 
 import type { Session } from '../editor/types';
+import type { ManualPage } from '../manual/types';
 
 export type TerminalEnv = 'linux' | 'macos' | 'windows';
 
@@ -205,6 +206,8 @@ export interface CommandOutput {
   openEnded?: boolean;
   /** A full-screen editor is open: the page shows it, then runs the line again with the keys pressed (editor/keys.ts). */
   editor?: Session;
+  /** Manuals opened by the line, one after the other: the page shows them, then prints the rest (commands/manualCommand.ts). */
+  manuals?: ManualPage[];
   /** The line stopped at a Python program: the page runs it, then runs the line again with the result (commands/python.ts). */
   python?: import('@/lib/python/types').PythonRequest;
 }

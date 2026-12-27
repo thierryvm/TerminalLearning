@@ -29,7 +29,7 @@ No account required. No setup. Just open it and start learning.
 
 ## ✨ Key Features
 
-- 🖥️ **Interactive terminal** — type real commands in a simulated shell that answers like bash, zsh or PowerShell (nothing runs on your computer)
+- 🖥️ **Interactive terminal** — type real commands in a simulated shell that answers like bash, zsh or PowerShell (nothing runs on your computer), with complete manuals (`man`, `--help`, `Get-Help`) for the most used commands
 - 🌍 **Multi-environment** — learn on Linux, macOS, or Windows — the interface adapts
 - 🔒 **Progressive curriculum** — 19 modules, 134 lessons, 109 documented commands, 4,000+ unit tests
 - 🧭 **Career paths** — 8 job-oriented paths ([`/parcours`](https://terminallearning.dev/parcours)): developer, sysadmin/DevOps, data, cybersecurity, ethical hacking, IT support, creatives, starting computing studies — each one links the lessons it needs and the skills it validates

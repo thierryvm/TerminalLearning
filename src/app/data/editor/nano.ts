@@ -31,6 +31,7 @@ export function openNano(s: Session): Session {
 const count = (n: number) => `${n} line${n === 1 ? '' : 's'}`;
 
 export function pressNano(before: Session, key: string): Session {
+  if (before.help !== null) return key === '^X' || key === 'F2' ? { ...before, help: null } : before;
   const s: Session = { ...before, age: before.age + 1, message: before.age >= 20 ? '' : before.message };
   if (s.prompt) return YES_NO.has(s.prompt.id) ? answer(s, key, s.prompt) : typePrompt(s, key, s.prompt);
   if (isText(key)) return insert(s, key);
@@ -55,6 +56,7 @@ export function pressNano(before: Session, key: string): Session {
     case '^W': case 'F6': return ask(s, 'search', searchLabel(s, 'Search'));
     case '^C': return position(s);
     case '^L': return s;
+    case '^G': case 'F1': return { ...s, help: '' };
   }
   if (isPico(s)) return arrow(s, key) ?? unknown(s, key);
   switch (key) {
@@ -72,7 +74,7 @@ export function pressNano(before: Session, key: string): Session {
 }
 
 function unknown(s: Session, key: string): Session {
-  if (/^\^[GRTJ]$/.test(key)) return { ...s, message: NOT_PLAYED, age: 0 };
+  if (/^\^[RTJ]$/.test(key)) return { ...s, message: NOT_PLAYED, age: 0 };
   if (key === 'Esc') return s;
   return say(s, isPico(s) ? `Unknown Command: ${key}` : `Unbound key: ${key}`);
 }

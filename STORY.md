@@ -1022,6 +1022,14 @@ Il avait raison contre nous. On a corrigé la phrase, et retiré de l'accueil le
 
 Se déconnecter effaçait une clé du tuteur non chiffrée sans rien dire. L’effacement est resté, parce qu’un appareil se partage. Le menu du compte prévient maintenant avant, et laisse revenir en arrière.
 
+### L'élève qui lisait la notice (26 décembre 2026)
+
+« Quand on a besoin d'utiliser l'aide, je voudrais qu'elle soit aussi complète que la version officielle. » Thierry ne demandait pas une leçon de plus. Il demandait que la notice soit vraie.
+
+La nôtre tenait en dix lignes. On l'a réécrite, option par option, en relevant les listes sur les vrais programmes. Puis on a fait ce qu'il avait demandé : un élève imaginaire, sans les réponses, qui essaie de s'en sortir en lisant l'aide. Il s'en est presque toujours sorti. Et il a pris une phrase au mot, celle qui promet que `vim -R` ouvre un fichier sans risquer de le changer. Il l'a changé.
+
+Une notice complète oblige. Dès qu'elle dit tout, chaque phrase devient une promesse à tenir.
+
 ---
 
 ## Épilogue ouvert
