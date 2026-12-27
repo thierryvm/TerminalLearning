@@ -1,6 +1,6 @@
 import { grepPattern } from './grepPattern';
 import { affordsPattern } from './patternWork';
-import { affordsText, MAX_PS_LIST, PsError, PsNotSimulated, psList, psNumberOf, psText, psTruth, type PsValue } from './psValue';
+import { affordsText, changeEach, joinedTexts, MAX_PS_LIST, PsError, PsNotSimulated, psList, psNumberOf, psText, psTruth, type PsValue } from './psValue';
 
 /** The operators of PowerShell on values: `+`, `-eq`, `-like`, `-replace`, `-f`… Texts are compared without case. */
 
@@ -55,10 +55,12 @@ function matches(text: string, pattern: string, exact: boolean): boolean {
 
 /** `'{0:D3}.txt' -f 7`: a number padded with zeros, or the value as it is. */
 function format(text: string, values: PsValue[]): string {
+  let size = text.length;
   return text.replace(/\{\{|\}\}|\{(\d+)(?:,(-?\d{1,3}))?(?::([^{}]*))?\}/g, (all, at?: string, width?: string, how?: string) => {
     if (at === undefined) return all[0];
     if (Number(at) >= values.length) throw new PsError('Error formatting a string: Index (zero based) must be greater than or equal to zero and less than the size of the argument list..');
     const shown = formatted(values[Number(at)], how);
+    affordsText(size += Math.max(shown.length, Math.abs(Number(width ?? 0))));
     return Number(width) < 0 ? shown.padEnd(-Number(width)) : shown.padStart(Number(width ?? 0));
   });
 }
@@ -100,8 +102,8 @@ export function psCompare(name: string, a: PsValue, b: PsValue): PsValue {
     case 'notcontains': return !psList(a).some((v) => equal(v, b, exact));
     case 'in': return psList(b).some((v) => equal(v, a, exact));
     case 'notin': return !psList(b).some((v) => equal(v, a, exact));
-    case 'join': return psList(a).map(psText).join(psText(b));
-    case 'split': return psList(a).flatMap((v) => { afford(psText(b), psText(v).length); const by = compile(psText(b), exact, '');
+    case 'join': return joinedTexts(psList(a).map(psText), psText(b));
+    case 'split': return changeEach(psList(a), (v) => { afford(psText(b), psText(v).length); const by = compile(psText(b), exact, '');
       // `-split '|'` cuts between every letter: .NET adds an empty text at both ends, JavaScript does not.
       if (by.test('')) throw new PsNotSimulated();
       return psText(v).split(by); });
@@ -117,15 +119,23 @@ export function psCompare(name: string, a: PsValue, b: PsValue): PsValue {
         if (Number(n) > groups) return all.replace(/\$/g, '$$$$');
         return Number(n) === 0 ? '$&' : `$${n.replace(/^0+/, '').padStart(2, '0')}`;
       });
+      const parts = by.split(/(\$(?:[$&]|\d\d))/).filter(Boolean);
       const change = (v: PsValue) => {
         const text = psText(v);
         afford(from ?? '', text.length);
         affordsText(text.length);
-        // `$&` and `$1` put back at most the text itself, once for each `$`.
-        affordsText(text.length * (1 + (by.match(/\$/g)?.length ?? 0)) + (text.match(pattern)?.length ?? 0) * by.length);
-        return text.replace(pattern, by);
+        let out = '';
+        let at = 0;
+        const add = (piece: string) => { affordsText(out.length + piece.length); out += piece; };
+        for (const m of text.matchAll(pattern)) {
+          add(text.slice(at, m.index));
+          at = m.index + m[0].length;
+          for (const part of parts) add(part === '$$' ? '$' : part === '$&' ? m[0] : /^\$\d\d$/.test(part) ? m[Number(part.slice(1))] ?? '' : part);
+        }
+        add(text.slice(at));
+        return out;
       };
-      return Array.isArray(a) ? a.map(change) : change(a);
+      return Array.isArray(a) ? changeEach(a, change) : change(a);
     }
     // On the left, a list is filtered: `1, 2, 3 -gt 1` gives 2 and 3.
     default: return Array.isArray(a) ? a.filter((v) => COMPARE[op](v, b, exact)) : COMPARE[op](a, b, exact);
@@ -175,7 +185,7 @@ export function psCompute(op: string, a: PsValue, b: PsValue): PsValue {
     return joined;
   }
   if (op === '+' && a === null) return b;
-  if (op === '+' && typeof a !== 'number' && typeof a !== 'boolean') return psText(a) + psText(b);
+  if (op === '+' && typeof a !== 'number' && typeof a !== 'boolean') return joinedTexts([psText(a), psText(b)], '');
   if (op === '*' && typeof a === 'string') {
     const times = Math.max(0, Math.round(psNumberOf(b)));
     if (times * a.length > MAX_PS_LIST) throw new PsNotSimulated();

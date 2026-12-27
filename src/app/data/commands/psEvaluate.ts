@@ -1,7 +1,7 @@
 import { psSplit } from './psSyntax';
 import { PS_COMPARISONS, psCompare, psCompute, psMath } from './psOperators';
 import { psClosing } from './psSyntax';
-import { PsError, PsNotSimulated, isPsOpaque, psIndex, psList, psMethod, psNumberOf, psProperty, psText, psTruth, psUnlist, type PsValue } from './psValue';
+import { joinedTexts, PsError, PsNotSimulated, isPsOpaque, psIndex, psList, psMethod, psNumberOf, psProperty, psText, psTruth, psUnlist, type PsValue } from './psValue';
 
 /** What the engine lends to work out an expression. */
 export interface PsHost {
@@ -26,7 +26,7 @@ function quotedText(inner: string, host: PsHost): string {
       if (inner[i + 1] === '(') {
         const end = psClosing(inner, i + 1);
         if (end < 0) throw new PsNotSimulated();
-        out += host.command(inner.slice(i + 2, end)).map(psText).join(' ');
+        out = joinedTexts([out, joinedTexts(host.command(inner.slice(i + 2, end)).map(psText), ' ')], '');
         i = end;
         continue;
       }
@@ -37,7 +37,7 @@ function quotedText(inner: string, host: PsHost): string {
           if (/\w/.test(inner[i + m[0].length + 1] ?? '')) throw new PsNotSimulated();
           throw new PsError("Variable reference is not valid. ':' was not followed by a valid variable name character. Consider using ${} to delimit the name.", 'ParserError');
         }
-        out += m[1] ? host.env(m[1]) ?? '' : psText(host.variable((m[2] ?? m[3]).toLowerCase()) ?? null);
+        out = joinedTexts([out, m[1] ? host.env(m[1]) ?? '' : psText(host.variable((m[2] ?? m[3]).toLowerCase()) ?? null)], '');
         i += m[0].length - 1;
         continue;
       }
