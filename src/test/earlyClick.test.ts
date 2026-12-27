@@ -48,6 +48,25 @@ it('a button pressed on the served page is pressed once on the new one, even thr
   expect(pressed).toEqual(['1:Se connecter']);
 });
 
+it('a button pressed while React builds the new page is pressed too', () => {
+  const repeat = repeatEarlyClick(root);
+  repeat();
+  vi.advanceTimersByTime(50);
+  root.querySelectorAll('button')[1].click();
+  render();
+  vi.advanceTimersByTime(2000);
+  expect(pressed).toEqual(['1:Se connecter']);
+});
+
+it('a button of the new page is pressed once, by the visitor alone', () => {
+  const repeat = repeatEarlyClick(root);
+  render();
+  repeat();
+  root.querySelectorAll('button')[1].click();
+  vi.advanceTimersByTime(2000);
+  expect(pressed).toEqual(['1:Se connecter']);
+});
+
 it('two buttons with the same name are told apart', () => {
   root.querySelectorAll('button')[3].click();
   start();
