@@ -22,6 +22,8 @@ vi.mock('../../lib/supabase', () => ({
 
 const auth = vi.hoisted(() => ({ session: null as unknown, user: null as unknown, initialized: true }));
 vi.mock('../../app/context/AuthContext', () => ({ useAuth: () => auth }));
+const countProviderSignUp = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/signUpSource', async (original) => ({ ...(await original<object>()), countProviderSignUp }));
 vi.mock('@/lib/hooks/useUserRole', () => ({ useUserRole: () => ({ role: 'student', loading: false }) }));
 const submitTicket = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/support/submitTicket', async (original) => ({
@@ -31,6 +33,7 @@ vi.mock('@/lib/support/submitTicket', async (original) => ({
 
 import { AgeGateStep } from '../../app/components/auth/AgeGateStep';
 import { AuthCallback } from '../../app/components/auth/AuthCallback';
+import { SignInReturn } from '../../app/components/auth/SignInReturn';
 import { LoginModal } from '../../app/components/auth/LoginModal';
 import { RequireAuth } from '../../app/components/auth/RequireAuth';
 import { RequireRole } from '../../app/components/auth/RequireRole';
@@ -239,6 +242,18 @@ describe('return from GitHub or Google', () => {
     expect(await landed()).toBe('/en/app');
     // Read once: the next sign-in starts from scratch.
     expect(peekReturnLanguage()).toBe('fr');
+  });
+
+  it('comes back to the lesson of an Instagram tip and counts the new account, not from an email link', async () => {
+    const user = { id: 'user-1' };
+    setReturnTo('/app/learn/lecture/grep?from=reels');
+    callback();
+    expect(await landed()).toBe('/app/learn/lecture/grep?from=reels');
+    expect(countProviderSignUp).toHaveBeenCalledExactlyOnceWith(user, '/app/learn/lecture/grep?from=reels');
+    cleanup();
+    countProviderSignUp.mockClear();
+    render(<MemoryRouter><SignInReturn linkLanguage="fr" /></MemoryRouter>);
+    expect(countProviderSignUp).not.toHaveBeenCalled();
   });
 
   it('comes back to the French dashboard otherwise, as before', async () => {

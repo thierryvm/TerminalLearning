@@ -1062,6 +1062,10 @@ On a commencé par lire ceux qui répondent à ces appels, en Belgique, en Franc
 
 On a gardé l'essentiel : une seule nuit, racontée deux fois. Le soir, l'élève note une empreinte dans un carnet sans bien voir à quoi elle servira. Le matin, c'est elle qui dit quelle sauvegarde est la bonne.
 
+### Compter sans suivre (27 décembre 2026)
+
+Thierry voulait savoir si les vidéos Instagram servaient à quelque chose. La réponse honnête était : quelques visites, et aucun moyen de relier une inscription à une vidéo. On aurait pu suivre les gens. On a préféré un simple nombre par semaine, qui ne dit pas qui, et qui s'affiche comme une estimation.
+
 ---
 
 ## Épilogue ouvert
@@ -1077,4 +1081,4 @@ Ce journal continuera d'être écrit tant que le projet continue d'être constru
 ---
 
 *Terminal Learning est un projet open source, construit bénévolement en Belgique.*
-*Dernière mise à jour : 26 décembre 2026.*
+*Dernière mise à jour : 27 décembre 2026.*

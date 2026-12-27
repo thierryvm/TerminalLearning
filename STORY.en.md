@@ -1062,6 +1062,10 @@ We started by reading the people who answer those calls, in Belgium, in France a
 
 We kept what matters: a single night, told twice. In the evening, the learner writes a fingerprint in a notebook without quite seeing what it will be for. In the morning, it is the one that says which backup is the right one.
 
+### Counting without tracking (27 December 2026)
+
+Thierry wanted to know whether the Instagram videos were any use. The honest answer was: a few visits, and no way to link a sign-up to a video. We could have tracked people. We chose a plain number per week instead, which does not say who, and which is shown as an estimate.
+
 ---
 
 ## Open epilogue
@@ -1077,4 +1081,4 @@ This journal will keep being written as long as the project keeps being built. T
 ---
 
 *Terminal Learning is an open source project, built by volunteers in Belgium.*
-*Last updated: 26 December 2026.*
+*Last updated: 27 December 2026.*

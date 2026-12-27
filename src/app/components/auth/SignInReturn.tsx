@@ -5,6 +5,7 @@ import { consumeReturnTo } from '@/lib/auth/returnToStorage';
 import { defaultRouteForRole } from '@/lib/auth/defaultRouteForRole';
 import { isAgeVerified } from '@/lib/auth/ageGate';
 import { stampAgeConfirmation } from '@/lib/auth/stampAgeConfirmation';
+import { countProviderSignUp } from '@/lib/signUpSource';
 import type { UserRole } from '../../types/database';
 import { AUTH_COPY } from '../../i18n/auth';
 import type { Locale } from '../../i18n/locale';
@@ -88,6 +89,8 @@ export function SignInReturn({ linkLanguage }: { linkLanguage?: Locale }) {
     // Read the one-shot returnTo synchronously, exactly as before, so nothing
     // else can consume it while the async work below is in flight.
     const stored = consumeReturnTo();
+    // An email link is counted when the form is sent.
+    if (!linkLanguage) countProviderSignUp(session.user, stored);
 
     // Async block : we cannot await directly inside useEffect, so wrap
     // in an IIFE. The redirected.current guard above already protects
