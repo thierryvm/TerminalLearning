@@ -1,5 +1,6 @@
 /** Module « Sécurité offensive » in English. Guarded by src/test/i18n/lessons.test.ts. */
 import { SECURITE_OFFENSIVE_2_EN } from './securite-offensive-2';
+import { SECURITE_OFFENSIVE_3_EN } from './securite-offensive-3';
 import type { ModuleBody } from './types';
 
 export const SECURITE_OFFENSIVE_EN: ModuleBody = {
@@ -442,5 +443,6 @@ export const SECURITE_OFFENSIVE_EN: ModuleBody = {
       },
     },
     ...SECURITE_OFFENSIVE_2_EN,
+    ...SECURITE_OFFENSIVE_3_EN,
   },
 };

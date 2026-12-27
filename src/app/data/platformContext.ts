@@ -67,12 +67,11 @@ export function buildPlatformContext(locale: Locale = 'fr'): string {
     .map((m, idx) => {
       const level = m.level ?? 1;
       const count = m.lessons.length;
-      const lessonsLabel = count === 1 ? 'lesson' : 'lessons';
       // Defense-in-depth: escape any structural delimiter that might appear in
       // a future user-controlled module title (cf. file-level comment).
       const safeTitle = escapeDelimiters(moduleTitle(m, locale));
       const lessons = m.lessons.map((l) => escapeDelimiters(lessonTitle(m.id, l, locale))).join(' | ');
-      return `  ${idx + 1}. ${safeTitle} (Level ${level}, ${count} ${lessonsLabel}): ${lessons}`;
+      return `  ${idx + 1}. ${safeTitle} (${level}, ${count}): ${lessons}`;
     })
     .join('\n');
 
@@ -93,7 +92,7 @@ export function buildPlatformContext(locale: Locale = 'fr'): string {
     `Total modules: ${curriculum.length}`,
     `Total lessons: ${getTotalLessons()}`,
     `Available environments: ${SUPPORTED_ENVS.join(', ')}`,
-    'Modules:',
+    'Modules (level, number of lessons): titles',
     moduleLines,
     'Career paths (page /parcours, same modules in a useful order for each job):',
     pathLines,

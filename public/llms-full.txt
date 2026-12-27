@@ -19,7 +19,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ## Curriculum Structure
 
-19 modules, 136 lessons total. Modules unlock progressively as the learner completes prerequisites.
+19 modules, 138 lessons total. Modules unlock progressively as the learner completes prerequisites.
 
 ---
 
@@ -283,7 +283,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 17 — Sécurité offensive (8 lessons)
+### Module 17 — Sécurité offensive (9 lessons)
 
 **Goal**: Attack to defend better, on simulated machines only. Learn the legal frame and the method of a penetration test, reconnaissance, forgotten secrets, privilege escalation and the web, then fix each weakness found, harden the machine and write the report.
 
@@ -297,10 +297,11 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 | Le web en ligne de commande — Ce qu'un site montre sans le vouloir | `curl -I`, `curl`, `robots.txt`, `rm` | /app/learn/securite-offensive/web-ligne-de-commande |
 | Durcir une machine — Fermer ce qui ne sert pas | `sshd -T`, `sudo tee`, `Set-NetFirewallProfile` | /app/learn/securite-offensive/durcir-une-machine |
 | Le rapport — Ce que le client achète vraiment | `grep -v`, `>>`, `sha256sum`, `rm` | /app/learn/securite-offensive/rapport-pentest |
+| Mission — Un soir à l'Atelier Verdier | `ls -l`, `icacls`, `sha256sum`, `Get-FileHash`, `>>` | /app/learn/securite-offensive/mission-atelier-soir |
 
 ---
 
-### Module 18 — Journaux et détection (5 lessons)
+### Module 18 — Journaux et détection (6 lessons)
 
 **Goal**: Take the defender's side, on simulated machines only. Read the logs of a machine, spot an unusual login, count a brute-force attack and find out whether it succeeded, follow an attacker through a web access log, then lead an investigation alone and seal the evidence.
 
@@ -311,6 +312,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 | La force brute — Compter pour comprendre | `grep -c`, `grep -oE`, `sort`, `uniq -c`, `Group-Object` | /app/learn/journaux/force-brute |
 | Le journal d'un site — Suivre un visiteur | `cut -d -f`, `grep`, `ForEach-Object` | /app/learn/journaux/journal-web |
 | Mission — La nuit du magasin de vélos | `echo`, `>>`, `sha256sum`, `Get-FileHash` | /app/learn/journaux/mission-enquete |
+| Mission — Le lendemain à l'Atelier Verdier | `grep -vE`, `cp`, `sha256sum`, `chmod 755`, `icacls /remove:g` | /app/learn/journaux/mission-atelier-matin |
 
 ---
 

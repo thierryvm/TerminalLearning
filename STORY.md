@@ -1014,6 +1014,12 @@ On a commencé par lire ceux qui répondent à ces appels, en Belgique, en Franc
 
 Thierry voulait savoir si les vidéos Instagram servaient à quelque chose. La réponse honnête était : quelques visites, et aucun moyen de relier une inscription à une vidéo. On aurait pu suivre les gens. On a préféré un simple nombre par semaine, qui ne dit pas qui, et qui s'affiche comme une estimation.
 
+### La même nuit, deux fois (27 décembre 2026)
+
+« Les 2 parcours dans les 2 sens, ce serait vraiment génial ça. » L'idée tenait en une phrase, et elle a commencé par une critique. Le premier scénario faisait déposer un fichier témoin chez le client, pour prouver la faille. Un vrai testeur ne fait pas ça. Il annonçait aussi un autre visiteur comme une grande surprise, alors qu'une leçon le faisait déjà.
+
+On a gardé l'essentiel : une seule nuit, racontée deux fois. Le soir, l'élève note une empreinte dans un carnet sans bien voir à quoi elle servira. Le matin, c'est elle qui dit quelle sauvegarde est la bonne.
+
 ### La coche verte (27 décembre 2026)
 
 Dans nos manuels, une petite coche dit « ceci marche ici ». C'est commode à dessiner et pénible à mériter.

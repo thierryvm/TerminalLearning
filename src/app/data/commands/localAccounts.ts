@@ -12,7 +12,7 @@ export interface LocalUser { name: string; about: string; enabled: boolean; id: 
 export interface LocalGroup { name: string; about: string; members: string[]; id: number }
 export interface LocalAccounts { users: LocalUser[]; groups: LocalGroup[] }
 
-const WINDOWS = (me: string): LocalAccounts => ({
+const WINDOWS = (me: string, admin: boolean): LocalAccounts => ({
   users: [
     { name: 'Administrator', about: 'Built-in account for administering the computer/domain', enabled: false, id: 500 },
     { name: 'DefaultAccount', about: 'A user account managed by the system.', enabled: false, id: 503 },
@@ -20,13 +20,13 @@ const WINDOWS = (me: string): LocalAccounts => ({
     { name: me, about: '', enabled: true, id: 1001 },
   ],
   groups: [
-    { name: 'Administrators', about: 'Administrators have complete and unrestricted access to the computer/domain', members: ['Administrator', me], id: 544 },
+    { name: 'Administrators', about: 'Administrators have complete and unrestricted access to the computer/domain', members: admin ? ['Administrator', me] : ['Administrator'], id: 544 },
     { name: 'Guests', about: 'Guests have the same access as members of the Users group by default', members: ['Guest'], id: 546 },
     { name: 'Remote Desktop Users', about: 'Members in this group are granted the right to logon remotely', members: [], id: 555 },
     { name: 'Users', about: 'Users are prevented from making accidental or intentional system-wide changes', members: [me], id: 545 },
   ],
 });
-export const windowsAccounts = (state: TerminalState): LocalAccounts => state.localAccounts ?? WINDOWS(state.user);
+export const windowsAccounts = (state: TerminalState): LocalAccounts => state.localAccounts ?? WINDOWS(state.user, !state.standardAccount);
 export const same = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
 const byName = <T extends { name: string }>(list: T[]): T[] => [...list].sort((a, b) => (a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1));
 

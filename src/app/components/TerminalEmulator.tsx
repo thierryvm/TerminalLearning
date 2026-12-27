@@ -573,7 +573,8 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
         aria-live="polite"
         aria-label={termCopy.output}
         // Kept while an editor covers it: what was on screen comes back, as in a real terminal.
-        className={`flex-1 overflow-y-auto p-4 space-y-0.5 font-mono text-sm min-h-0 ${editorOpen ? 'hidden' : ''}`}>
+        // relative: it holds the hidden hint of the input line, which would otherwise stretch the page as the output grows.
+        className={`relative flex-1 overflow-y-auto p-4 space-y-0.5 font-mono text-sm min-h-0 ${editorOpen ? 'hidden' : ''}`}>
         {segments.map((segment) =>
           segment.kind === 'columns' ? (
             // Columns stay aligned: no wrapping, the block scrolls sideways when narrow.

@@ -72,19 +72,19 @@ const CRONTAB = [
   '*/5 *\t* * *\troot\t/usr/local/bin/backup.sh',
 ].join('\n');
 
-const LAUNCHD_PLIST = [
+/** A launchd task: its name, the script it runs, and when (the lines of the plist). */
+export const launchdPlist = (label: string, script: string, when: string[]): string => [
   '<?xml version="1.0" encoding="UTF-8"?>',
   '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">',
   '<plist version="1.0">',
   '<dict>',
   '  <key>Label</key>',
-  '  <string>example.boulangerie.backup</string>',
+  `  <string>${label}</string>`,
   '  <key>ProgramArguments</key>',
   '  <array>',
-  '    <string>/usr/local/bin/backup.sh</string>',
+  `    <string>${script}</string>`,
   '  </array>',
-  '  <key>StartInterval</key>',
-  '  <integer>300</integer>',
+  ...when,
   '</dict>',
   '</plist>',
 ].join('\n');
@@ -116,7 +116,11 @@ export const writableTask: LessonSetup = {
     let root = systemDir(s.root, script.slice(0, -1), owner, group);
     root = systemDir(root, task.slice(0, -1), owner, group);
     root = withNode(root, script, own(file(backupScript(env), '-rwxrwxrwx')));
-    const taskText = { linux: CRONTAB, macos: LAUNCHD_PLIST, windows: TASK_XML }[env];
+    const taskText = {
+      linux: CRONTAB,
+      macos: launchdPlist('example.boulangerie.backup', '/usr/local/bin/backup.sh', ['  <key>StartInterval</key>', '  <integer>300</integer>']),
+      windows: TASK_XML,
+    }[env];
     root = withNode(root, task, own(file(taskText, '-rw-r--r--')));
     return { ...s, root };
   },
