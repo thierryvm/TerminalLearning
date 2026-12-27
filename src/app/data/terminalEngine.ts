@@ -5217,7 +5217,7 @@ function processLine(state: TerminalState, input: string, env: TerminalEnv): Com
   // A trailing `;` ends the list with nothing after it (`echo c;`, `echo c;# note`); `\;` stays (find -exec).
   const stripped = stripComment(trimmed, env).replace(env === 'windows' ? /(?<!`);\s*$/ : /(?<!\\);\s*$/, '').trimEnd();
   // `(Get-PSReadLineOption).HistorySavePath`: where PSReadLine keeps its history file. `Get-Date -?` opens its help.
-  const code = env === 'windows' ? stripped.replace(/\(\s*get-psreadlineoption\s*\)\.historysavepath\b/gi, psReadLineHistory()).replace(/^([\w-]+)\s+-\?$/, 'Get-Help $1') : stripped;
+  const code = env === 'windows' ? stripped.replace(/\(\s*get-psreadlineoption\s*\)\.historysavepath\b/gi, psReadLineHistory()).replace(/^([\w-]+)\s+-\?$/, 'Get-Help $1').replace(/^([\w-]+)\s[^|;&'"`]*(?<=\s)-\?(?=\s|$)[^|;&'"`]*$/, (line, name: string) => (manualId(name, env) ? `Get-Help ${name}` : line)) : stripped;
   if (!code) return { lines: expandedFrom ? [expandedFrom] : [], newState };
   const wasWindows = windowsPaths;
   windowsPaths = env === 'windows';

@@ -18,11 +18,12 @@ export function useManual(env: TerminalEnv, language: ManualLanguage) {
     return () => { alive.current = false; };
   }, []);
 
-  /** Runs `run` once the pages the line asks for are there; at once when there are none to fetch. */
-  const withManuals = useCallback((line: string, run: () => void) => {
+  /** Runs `run` once the pages the line asks for are there; at once when there are none to fetch. `onWait`: there are. */
+  const withManuals = useCallback((line: string, run: () => void, onWait: () => void) => {
     setManualLanguage(language);
     const missing = manualsWanted(line, env).filter((id) => !manualOf(id));
     if (!missing.length) { run(); return; }
+    onWait();
     setLoading(true);
     const mine = ++waiting.current;
     void loadManuals(missing).then(() => {

@@ -163,6 +163,26 @@ describe('promises kept', () => {
     const passes = (commands: string[]) => replayLesson({ lessonKey: 'navigation/ls', env: 'linux', commands }).ok;
     expect([passes(['ls --help']), passes(['ls'])]).toEqual([false, true]);
   });
+
+  it('does not count a help, nor an option it refused, as the exercise', () => {
+    const passes = (lessonKey: string, env: TerminalEnv, line: string) => replayLesson({ lessonKey, env, commands: [line] }).ok;
+    for (const env of ['linux', 'macos'] as const) expect([passes('processus/ps', env, 'ps --help'), passes('processus/ps', env, 'ps aux')], env).toEqual([false, true]);
+    expect([passes('fichiers/touch', 'windows', 'New-Item memo.txt -WhatIf'), passes('fichiers/touch', 'windows', 'New-Item memo.txt')]).toEqual([false, true]);
+  });
+
+  it('counts every way to open the manual of ls', () => {
+    const passes = (line: string, env: TerminalEnv = 'linux') => replayLesson({ lessonKey: 'navigation/command-anatomy', env, commands: [line] }).ok;
+    for (const line of ['man ls', 'man 1 ls', 'man -L en ls', 'man --locale=en ls', 'ls --help']) expect(passes(line), line).toBe(true);
+    for (const line of ['man cp', 'man 5 ls', 'man -L en', 'man ls cp']) expect(passes(line), line).toBe(false);
+    expect([passes('man 1 ls', 'macos'), passes('man -L en ls', 'macos')]).toEqual([true, false]);
+  });
+
+  it('reads -? as a help wherever it is, and creates nothing', () => {
+    const r = run('New-Item memo.txt -?', 'windows');
+    expect(r.lines.map((l) => l.text).join('\n')).toMatch(/SYNOPSIS/);
+    expect(r.newState.root).toEqual(createInitialState('windows').root);
+    expect(said("Write-Output 'a -? b'", 'windows')).toBe('a -? b');
+  });
 });
 
 describe('inside an editor', () => {

@@ -275,8 +275,6 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
         text: shown(l.text),
         parts: l.parts,
       }));
-      setInput('');
-      setHistoryIndex(-1);
 
       if (result.clear) {
         // A script can clear the screen and then print: keep what came after.
@@ -347,6 +345,8 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
         ];
         if (turn.done) {
           setDialog(null);
+          setInput('');
+          setHistoryIndex(-1);
           finish(dialog.line, turn.done, echo, [turn.typed ?? dialog.line]);
           return;
         }
@@ -367,7 +367,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
       // A leading space keeps the line out of the shell history (HISTCONTROL=ignorespace):
       // the engine and the transcript replayed by the server both get it.
       const typed = /^\s/.test(input) ? ` ${trimmed}` : trimmed;
-      const echo: TerminalLine[] = [{ id: nextId(), type: 'prompt', text: trimmed, prompt }];
+      let echo: TerminalLine[] = [{ id: nextId(), type: 'prompt', text: trimmed, prompt }];
       const turn = shellDialog(activeState, typed, environment);
       if (turn?.ask) {
         setLines((prev) => appendLines(prev, ...echo, ...said(turn, typed)));
@@ -376,23 +376,27 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
         setHistoryIndex(-1);
         return;
       }
+      // Emptied now, not once the line is over: what is typed while a manual loads stays.
+      setInput('');
+      setHistoryIndex(-1);
       withManuals(typed, () => {
       const result = processCommand(activeState, typed, environment);
       if (result.python) {
         setLines((prev) => appendLines(prev, ...echo));
         void startPython(typed, activeState, result);
-        setInput('');
-        setHistoryIndex(-1);
         return;
       }
       if (result.editor) {
         setLines((prev) => appendLines(prev, ...echo));
         startEditor(typed, activeState, result.editor);
-        setInput('');
-        setHistoryIndex(-1);
         return;
       }
       finish(trimmed, result, echo, [typed]);
+      }, () => {
+        // The line goes up on Enter, as in a real terminal, even when its page is slow.
+        const now = echo;
+        echo = [];
+        setLines((prev) => appendLines(prev, ...now));
       });
     },
     [input, dialog, activeState, prompt, finish, said, environment, startEditor, startPython, pythonBusy, manualLoading, withManuals]
