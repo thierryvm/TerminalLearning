@@ -42,7 +42,7 @@ import { editorArguments, editorKind } from './commands/editorCommand';
 import { getHelp, manTarget, openManual, printHelp, type ManualAnswer } from './commands/manualCommand';
 import { apropos, getCommand, whatis, type Descriptions } from './commands/lookup';
 import { unplayedOption } from './commands/unplayedOptions';
-import { psShort } from './commands/psOptions';
+import { psLinux } from './commands/psLinux';
 import { manualId } from './manual/index';
 import type { ManualPage } from './manual/types';
 import { fileBytes, markedBytes } from './commands/fileBytes';
@@ -110,7 +110,7 @@ import { legible, readLook, wearing } from './commands/keptLook';
 import { parseLook, type TerminalLook } from './commands/lookShape';
 import { gitPromptInfo, isStarshipInit, loadOmz, omzLoaded, omzTheme, pluginList, poshColors, poshInstalled, poshTheme, runOmz, runPosh, runStarship, STARSHIP_CONFIG, STARSHIP_PROGRAM, starshipPreset, starshipRuns, startPosh, startStarship, type PromptToolDeps } from './commands/promptTools';
 import { activityOf } from './commands/activity';
-import { cmdKill, cmdKillall, cmdPkill, processesOf, processRunning, loadedTopRows, psBsd, psFull, psRows, stopProcess } from './commands/processes';
+import { cmdKill, cmdKillall, cmdPkill, processesOf, processRunning, loadedTopRows, psFull, psRows, stopProcess } from './commands/processes';
 import type { WindowsCmdDeps } from './commands/windows';
 
 // ─── Initial Filesystem ───────────────────────────────────────────────────────
@@ -2692,6 +2692,26 @@ const MAC_NO_SIGNAL = 'kill: type kill -l for a list of signals';
 /** `kill -l` in the zsh of a Mac: the order is that of its numbers, which are not all those of Linux. */
 const MAC_SIGNALS = 'HUP INT QUIT ILL TRAP ABRT EMT FPE KILL BUS SEGV SYS PIPE ALRM TERM URG STOP TSTP CONT CHLD TTIN TTOU IO XCPU XFSZ VTALRM PROF WINCH INFO USR1 USR2';
 
+/** macOS numbers its signals in its own way: 10 is BUS there, and USR1 on Linux. `kill -17` becomes `kill -STOP`. */
+function macSignals(args: string[]): string[] {
+  // EMT ends a program as QUIT does, and INFO is ignored as WINCH is: the table of Linux has neither.
+  const named = (n: string): string | undefined => ({ EMT: 'QUIT', INFO: 'WINCH' } as Record<string, string>)[MAC_SIGNALS.split(' ')[Number(n) - 1]] ?? MAC_SIGNALS.split(' ')[Number(n) - 1];
+  const [first = '', value = ''] = args;
+  if (/^-[1-9]\d*$/.test(first)) return [`-${named(first.slice(1)) ?? first.slice(1)}`, ...args.slice(1)];
+  if (/^-[sn]$/.test(first) && /^[1-9]\d*$/.test(value)) return [first, named(value) ?? value, ...args.slice(2)];
+  return args;
+}
+
+/** zsh's `kill -l 10`: the name of a number, the number of a name. A number without a name comes back as it is. */
+function macSignalNames(asked: string[]): OutputLine[] {
+  const names = MAC_SIGNALS.split(' ');
+  return asked.map((typed) => {
+    if (/^\d+$/.test(typed)) return { text: names[(Number(typed) > 128 ? Number(typed) - 128 : Number(typed)) - 1] ?? typed, type: 'output' };
+    const at = names.indexOf(typed.toUpperCase().replace(/^SIG/, ''));
+    return at < 0 ? { text: `kill: unknown signal: SIG${typed.replace(/^SIG/, '')}`, type: 'error' } : { text: String(at + 1), type: 'output' };
+  });
+}
+
 /** bash's messages for kill, in zsh 5.9's words. */
 function zshKillLine(l: OutputLine): OutputLine {
   const text = l.text
@@ -3012,7 +3032,9 @@ function readerFor(state: TerminalState, env: TerminalEnv): ReadText {
 
 function runTextTool(state: TerminalState, cmd: 'sort' | 'uniq' | 'cut' | 'wc' | 'base64' | 'sha256sum' | 'shasum' | 'strings' | 'xxd', args: string[], stdin: string | undefined, env: TerminalEnv): CommandOutput {
   const read = readerFor(state, env);
-  const result = ({ sort: runSort, uniq: runUniq, cut: runCut, wc: runWc, base64: runBase64, sha256sum: runSha256sum, shasum: runShasum, strings: runStrings, xxd: runXxd })[cmd](args, stdin, read, stdinOpenEnded);
+  const vars = varsForEnv(state.envVars, env);
+  const byBytes = /^(?:C(?:\..*)?|POSIX)$/i.test(own(vars, 'LC_ALL') || own(vars, 'LC_COLLATE') || own(vars, 'LANG') || '');
+  const result = cmd === 'sort' ? runSort(args, stdin, read, byBytes) : ({ uniq: runUniq, cut: runCut, wc: runWc, base64: runBase64, sha256sum: runSha256sum, shasum: runShasum, strings: runStrings, xxd: runXxd })[cmd](args, stdin, read, stdinOpenEnded);
   // A dump is four times longer than what it shows: it counts too.
   if (cmd === 'xxd') for (const line of result.lines) charge(line.text);
   if (!result.writeTo) return { lines: result.lines, newState: state, status: result.status, openEnded: result.openEnded };
@@ -3401,12 +3423,24 @@ function withStdin(input: string[], run: () => CommandOutput): CommandOutput {
   try { return run(); } finally { ({ stdinQueue, stdinQueueOpen } = outer); }
 }
 
+/** `… | LC_ALL=C sort`: the variables are set for this command only. */
+function withVariables(state: TerminalState, words: string[], run: (state: TerminalState, rest: string) => CommandOutput): CommandOutput {
+  const first = words.findIndex((w) => !/^[A-Za-z_]\w*=/.test(w));
+  if (first < 0) return { lines: [], newState: state, status: 0 };
+  const during = { ...state.envVars, ...Object.fromEntries(words.slice(0, first).map((w) => [w.slice(0, w.indexOf('=')), w.slice(w.indexOf('=') + 1)])) };
+  const result = run({ ...state, envVars: during }, words.slice(first).map(shellQuote).join(' '));
+  return { ...result, newState: { ...result.newState, envVars: state.envVars } };
+}
+
 function runFilter(state: TerminalState, text: string, stdin: string, env: TerminalEnv): CommandOutput {
   // Its words are expanded when each command runs, not before.
   if (env !== 'windows' && startsBlock(text)) return withStdin(stdin === '' ? [] : stdin.split('\n'), () => runSimple(state, text, env));
   const parts = parseArgs(text, expansionVars(state, env));
   state = withSubstituted(state);
+  if (env !== 'windows' && /^[A-Za-z_]\w*=/.test(parts[0] ?? '') && parts.length > 1) return withVariables(state, parts, (during, rest) => runFilter(during, rest, stdin, env));
   const cmd = (parts[0] ?? '').toLowerCase();
+  // Linux tells `WC` from `wc`.
+  if (env === 'linux' && parts[0] && cmd !== parts[0]) return withStdin(stdin === '' ? [] : stdin.split('\n'), () => runSimple(state, text, env));
   const otherSystem = env === 'windows' ? unixOnWindows(parts[0] ?? '', state) : powerShellOnUnix(parts[0] ?? '', state);
   if (otherSystem) return otherSystem;
   const args = parts.slice(1);
@@ -6229,19 +6263,17 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
       if (env === 'windows') return handleWindows('get-process', args, newState, env, winDeps) ?? { lines: [], newState };
       // `--sort` belongs to the ps of Linux (procps); macOS sorts with a pipe.
       if (env === 'macos' && args.some((a) => a.startsWith('--'))) return { lines: [{ text: 'ps: illegal option -- -', type: 'error' }], newState, status: 1 };
-      const asked = env === 'linux' ? psShort(args) : args;
-      const picked = psOfAccount(asked, newState) ?? psColumns(asked, newState);
+      if (env === 'linux') return psLinux(args, newState);
+      const picked = psOfAccount(args, newState) ?? psColumns(args, newState);
       if (picked) return picked;
-      // `--no-headers`: the same rows, without the titles.
-      const titled = (lines: string[]): CommandOutput => ({ lines: outLines(env === 'linux' && args.some((a) => /^--no-head(?:ers|ing)$/.test(a)) ? lines.slice(1) : lines), newState });
+      const titled = (lines: string[]): CommandOutput => ({ lines: outLines(lines), newState });
       // `ps -f` alone keeps to this terminal, `ps -ef` shows them all.
       if (args.length === 1 && /^-(?:[eA]f|f[eA]?)$/.test(args[0])) return titled(psFull(newState, `ps ${args[0]}`).filter((l) => args[0] !== '-f' || !/ \?{1,2} +\d/.test(l)));
-      if (env === 'linux' && args.length === 1 && /^(?:a|x|ax|xa)w*$/.test(args[0])) return titled(psBsd(newState, `ps ${args[0]}`, args[0].includes('a'), args[0].includes('x')));
       // `ps aux`, `ps -aux`; on macOS `-r` sorts by processor.
       const letters = args.filter((a) => /^-?[a-z]+$/.test(a)).join('');
       const long = ['a', 'u', 'x'].every((letter) => letters.includes(letter));
       const typed = ['ps', ...args].join(' ');
-      const rows = psRows(newState, long, typed, env === 'macos' && /[rm]/.test(letters) ? (letters.includes('m') ? '--sort=-%mem' : '--sort=-%cpu') : asked.join(' '));
+      const rows = psRows(newState, long, typed, /[rm]/.test(letters) ? (letters.includes('m') ? '--sort=-%mem' : '--sort=-%cpu') : args.join(' '));
       // `ps` alone keeps to this terminal.
       return titled(args.some((a) => !a.startsWith('--')) ? rows : rows.filter((l) => !/^ *\d+ \?/.test(l)));
     }
@@ -6285,7 +6317,8 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
       // zsh takes `--help` for the name of a signal.
       if (env === 'macos' && args[0] === '--help') return { lines: ['kill: unknown signal: SIG-HELP', MAC_NO_SIGNAL].map((text) => ({ text, type: 'error' as const })), newState, status: 1 };
       if (env === 'macos' && args[0] === '-L') return { lines: ['kill: unknown signal: SIGL', MAC_NO_SIGNAL].map((text) => ({ text, type: 'error' as const })), newState, status: 1 };
-      const killed = cmdKill(args, newState, runningAsRoot);
+      if (env === 'macos' && args[0] === '-l') return { lines: macSignalNames(args.slice(1)), newState };
+      const killed = cmdKill(env === 'macos' ? macSignals(args) : args, newState, runningAsRoot);
       return shellOf(env) === 'macos' ? { ...killed, lines: killed.lines.map(zshKillLine).flatMap((l) => (l.text.startsWith('kill: unknown signal') ? [l, { ...l, text: MAC_NO_SIGNAL }] : [l])) } : killed;
     }
 

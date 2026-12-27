@@ -109,14 +109,14 @@ const LINES: Record<string, (option: string) => string> = {
   sed: (o) => (/^(?:-i|-I|--in-place)/.test(o) ? `sed ${o} s/foo/x/ a.txt` : /^(?:-e|--expression|-f|--file)/.test(o) ? `sed ${o} a.txt` : `sed ${o} 's/foo+/x/p' a.txt`),
   awk: (o) => (/^-(?:f|v)/.test(o) ? `awk ${o} '{ print n }' a.txt` : `awk ${o} '{ print $1 }' a.txt`),
   kill: (o) => `kill ${o}${/^-(?:s|n|signal)/.test(o) ? ' 1234' : ''}`, ps: (o) => `ps ${o}`,
-  find: (o) => (/^-(?:exec|ok)/.test(o) ? `find . ${o.replace(/ .*/, '')} echo vu {} \\;` : /^-(?:[HLPEXsxDO]|f |help|version|-)/.test(o) ? `find ${o} .` : /^-(?:a|and|o|or)$/.test(o) ? `find . -name a.txt ${o} -name z.md` : /^-not$/.test(o) ? 'find . -not -name z.md' : /^-i?regex /.test(o) ? `find . ${o.replace('*', '.*')}` : `find . ${o.replace('-newerXY', '-newermt')}`),
+  find: (o) => (/^-(?:exec|ok)/.test(o) ? `find . ${o.replace(/ .*/, '')} echo vu {} \\;` : /^-(?:[HLPEXsxDO]\b|f |help|version|-)/.test(o) ? `find ${o} .` : /^-(?:a|and|o|or)$/.test(o) ? `find . -name a.txt ${o} -name z.md` : /^-not$/.test(o) ? 'find . -not -name z.md' : /^-i?regex /.test(o) ? `find . ${o.replace('*', '.*')}` : `find . ${o.replace('-newerXY', '-newermt')}`),
 };
 /** Marked, though this small folder shows no difference: tried by hand on another one, or the default. */
 const QUIET: Record<string, string> = {
   ls: '-C -h --human-readable', cat: '-v --show-nonprinting', mkdir: '-p --parents', cp: '-a --archive -f --force -R -r --recursive', mv: '-f --force', rm: '-f --force -r -R --recursive -d --dir',
   grep: '-E --extended-regexp -F --fixed-strings -G --basic-regexp -w --word-regexp -s --no-messages -h --no-filename --exclude-dir -e --regexp -f --file --include --exclude', cd: '-L -P', pwd: '-L -P', echo: '-n -e -E', cut: '-d --delimiter -b --bytes -c --characters -f --fields -n --output-delimiter', chmod: '-f --silent --quiet', find: '-true -a -and -P -print -mindepth',
   sort: '-t --field-separator -b --ignore-leading-blanks -d --dictionary-order -f --ignore-case -s --stable -c --check', tail: '-F -f --follow -n --lines', head: '',
-  sed: '-s --separate -u --unbuffered',
+  sed: '-s --separate -u --unbuffered', ps: '-w w',
 };
 
 /** The options of a page, with the value each one takes, written as on a command line. */

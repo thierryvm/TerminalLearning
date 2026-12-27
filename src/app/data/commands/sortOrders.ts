@@ -51,14 +51,18 @@ const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', '
 /** What is not a month comes before January. */
 export const monthOf = (text: string): number => MONTHS.indexOf(text.trimStart().slice(0, 3).toUpperCase()) + 1;
 
-/** `1e3`, `-2.5`, `inf`: what is not a number comes first. */
+/** `1e3`, `-2.5`, `0x1F`, `inf`: what is not a number comes first, then `nan`. */
 export function compareGeneral(a: string, b: string): number {
   const read = (text: string): number | null => {
-    const m = /^\s*([+-]?(?:\d+\.?\d*(?:e[+-]?\d+)?|\.\d+(?:e[+-]?\d+)?|inf(?:inity)?))/i.exec(text);
+    const hex = /^\s*([+-]?)0x([0-9a-f]+)(?:\.([0-9a-f]*))?(?:p([+-]?\d+))?/i.exec(text);
+    if (hex) return (hex[1] === '-' ? -1 : 1) * (parseInt(hex[2], 16) + (hex[3] ? parseInt(hex[3], 16) / 16 ** hex[3].length : 0)) * 2 ** Number(hex[4] ?? 0);
+    const m = /^\s*([+-]?(?:\d+\.?\d*(?:e[+-]?\d+)?|\.\d+(?:e[+-]?\d+)?|inf(?:inity)?|nan))/i.exec(text);
     if (!m) return null;
+    if (/nan/i.test(m[1])) return NaN;
     return /inf/i.test(m[1]) ? (m[1].startsWith('-') ? -Infinity : Infinity) : Number(m[1]);
   };
   const [x, y] = [read(a), read(b)];
   if (x === null || y === null) return Number(x !== null) - Number(y !== null);
+  if (Number.isNaN(x) || Number.isNaN(y)) return Number(!Number.isNaN(x)) - Number(!Number.isNaN(y));
   return x === y ? 0 : x < y ? -1 : 1;
 }

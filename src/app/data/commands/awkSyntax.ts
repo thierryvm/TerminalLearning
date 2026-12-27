@@ -28,7 +28,8 @@ export type AwkStatement =
   | { k: 'each'; name: string; table: string; body: AwkStatement }
   | { k: 'block'; body: AwkStatement[] }
   | { k: 'delete'; name: string; keys?: AwkExpr[] }
-  | { k: 'next' | 'exit' | 'break' | 'continue' };
+  | { k: 'exit'; value?: AwkExpr }
+  | { k: 'next' | 'break' | 'continue' };
 
 export interface AwkRule { when: 'BEGIN' | 'END' | AwkExpr | [AwkExpr, AwkExpr] | null; run: AwkStatement | null }
 
@@ -217,8 +218,7 @@ class Parser {
     switch (word) {
       case 'next': case 'break': case 'continue': return { k: word };
       case 'exit':
-        if (!this.is(';', '}') && this.now.k !== 'line') throw new AwkProblem('unsupported');
-        return { k: 'exit' };
+        return this.is(';', '}') || this.now.k === 'line' || this.now.k === 'end' ? { k: 'exit' } : { k: 'exit', value: this.expr() };
       case 'delete': {
         const name = this.now;
         if (name.k !== 'name') this.fail();

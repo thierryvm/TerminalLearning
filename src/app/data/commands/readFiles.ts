@@ -137,7 +137,7 @@ export function runHeadTail(cmd: 'head' | 'tail', args: string[], stdin: string 
     const bytes = file.content === '' ? new Uint8Array(0) : utf8.encode(open ? file.content : `${file.content}\n`);
     const text = new TextDecoder().decode(pick<Uint8Array>(bytes));
     openEnded = text !== '' && !text.endsWith('\n');
-    if (text) pushAll(lines, (openEnded ? text : text.slice(0, -1)).split('\n').map(line));
+    if (text) pushAll(lines, (backwards ? (openEnded ? text : text.slice(0, -1)).split('\n').reverse() : (openEnded ? text : text.slice(0, -1)).split('\n')).map(line));
   }
   if (parsed.options.some((o) => o.key === 'f' || o.key === 'F') && status === 0 && stdin === undefined) {
     lines.push({ text: '(Un vrai tail -f reste ouvert et affiche les nouvelles lignes au fur et à mesure ; Ctrl+C pour le quitter. Ici, il rend la main tout de suite.)', type: 'info' });

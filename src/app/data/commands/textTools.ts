@@ -114,6 +114,14 @@ export interface OptionSpec {
 
 type Parsed = { options: Array<{ key: string; value?: string }>; operands: string[] };
 
+/** `--rev` is enough for `--reverse`, as long as only one option starts that way (or all of them do the same thing). */
+function longNames(spec: OptionSpec, typed: string): string[] {
+  const names = [...Object.keys(spec.long), ...spec.unsupportedLong, 'help', 'version'];
+  if (!typed || names.includes(typed)) return [typed];
+  const found = names.filter((n) => n.startsWith(typed));
+  return new Set(found.map((n) => (Object.prototype.hasOwnProperty.call(spec.long, n) ? spec.long[n].key : n))).size === 1 ? found.slice(0, 1) : found;
+}
+
 /** getopt_long as GNU tools use it: grouped flags (`-rn`), values attached or not, options after operands, `--`. */
 export function getopt(cmd: string, args: string[], spec: OptionSpec): Parsed | TextToolResult {
   const status = ['sort', 'diff', 'ls', 'grep'].includes(cmd) ? 2 : 1;
@@ -124,7 +132,10 @@ export function getopt(cmd: string, args: string[], spec: OptionSpec): Parsed | 
     const arg = args[i];
     if (arg === '--') { operands.push(...args.slice(i + 1)); break; }
     if (arg.startsWith('--')) {
-      const [name, inline] = arg.slice(2).split(/=(.*)/s, 2) as [string, string | undefined];
+      const [typed, inline] = arg.slice(2).split(/=(.*)/s, 2) as [string, string | undefined];
+      const matches = longNames(spec, typed);
+      if (matches.length > 1) return fail(`${cmd}: option '${arg}' is ambiguous; possibilities:${matches.map((m) => ` '--${m}'`).join('')}`, tryHelp(cmd));
+      const name = matches[0] ?? typed;
       // Own keys only: `--constructor` must not find Object's.
       const known = Object.prototype.hasOwnProperty.call(spec.long, name) ? spec.long[name] : undefined;
       if (!known) {
@@ -279,28 +290,35 @@ function keyText(line: string, key: SortKey, tab: string | undefined): string {
   return e <= p ? '' : line.slice(p, e);
 }
 
+/** The letters of a key in GNU's order when they cannot go together: `sort -n -V`, `sort -Mn`. */
+function clash(o: Ordering): string | null {
+  if (Number(o.numeric) + Number(o.general) + Number(o.human) + Number(o.month) + Number(o.version || o.dictionary) < 2) return null;
+  return [o.dictionary && 'd', o.fold && 'f', o.general && 'g', o.human && 'h', o.month && 'M', o.numeric && 'n', o.version && 'V'].filter(Boolean).join('');
+}
+
 /** A number as `sort -n` reads it: blanks, an optional minus, digits (the thousands comma skipped) and a decimal point. */
-function leadingNumber(text: string): { value: number; rest: string } {
+function leadingNumber(text: string): { value: number; rest: string; digits: boolean } {
   const m = text.match(/^[ \t]*(-?)(\d(?:\d|,(?=\d))*)?(?:\.(\d*))?/);
   const digits = (m?.[2] ?? '').replace(/,/g, '');
   const decimals = m?.[3] ?? '';
-  if (!digits && !decimals) return { value: 0, rest: text };
+  if (!digits && !decimals) return { value: 0, rest: text, digits: false };
   const value = parseFloat(`${digits || '0'}.${decimals || '0'}`) * (m![1] ? -1 : 1);
-  return { value, rest: text.slice(m![0].length) };
+  return { value, rest: text.slice(m![0].length), digits: true };
 }
 
 const HUMAN_UNITS = 'KMGTPEZYRQ';
 
-function compareKeyText(a: string, b: string, o: Ordering): number {
+function compareKeyText(a: string, b: string, o: Ordering, byBytes: boolean): number {
   if (o.general) return compareGeneral(a, b);
   if (o.month) return monthOf(a) - monthOf(b);
   if (o.numeric || o.human) {
     const x = leadingNumber(a);
     const y = leadingNumber(b);
     if (o.human) {
-      const unit = (n: { value: number; rest: string }) => {
+      const unit = (n: ReturnType<typeof leadingNumber>) => {
         // No suffix ranks below K: 500 < 1K (indexOf('') would give the rank of K).
-        const suffix = (n.rest[0] ?? '').replace('k', 'K');
+        // Without a figure before it, a letter is no unit.
+        const suffix = n.digits ? (n.rest[0] ?? '').replace('k', 'K') : '';
         const order = suffix ? HUMAN_UNITS.indexOf(suffix) + 1 : 0;
         return n.value < 0 ? -order : order;
       };
@@ -311,10 +329,15 @@ function compareKeyText(a: string, b: string, o: Ordering): number {
   }
   let x = a;
   let y = b;
-  if (o.dictionary) { x = x.replace(/[^\p{L}\p{N} \t]/gu, ''); y = y.replace(/[^\p{L}\p{N} \t]/gu, ''); }
-  if (o.fold) { x = x.toUpperCase(); y = y.toUpperCase(); }
+  const change = (text: string) => {
+    const kept = o.dictionary ? text.replace(byBytes ? /[^A-Za-z0-9 \t]/g : /[^\p{L}\p{N} \t]/gu, '') : text;
+    if (!o.fold) return kept;
+    return byBytes ? kept.replace(/[a-z]/g, (c) => c.toUpperCase()) : kept.toUpperCase();
+  };
+  x = change(x);
+  y = change(y);
   if (o.version) return compareVersions(x, y);
-  return compareLocale(x, y);
+  return byBytes ? compareBytes(x, y) : compareLocale(x, y);
 }
 
 const SORT_SPEC: OptionSpec = {
@@ -335,8 +358,8 @@ const SORT_SPEC: OptionSpec = {
   ],
 };
 
-/** `sort` in GNU coreutils 9.4 (en_US.UTF-8). `stdin` is undefined when nothing is piped in. */
-export function runSort(args: string[], stdin: string | undefined, read: ReadText): TextToolResult {
+/** `sort` in GNU coreutils 9.4 (en_US.UTF-8). `stdin` is undefined when nothing is piped in; `byBytes`: the order of `LC_ALL=C`. */
+export function runSort(args: string[], stdin: string | undefined, read: ReadText, byBytes = false): TextToolResult {
   const parsed = getopt('sort', args, SORT_SPEC);
   if ('status' in parsed) return parsed;
   const global = noOrdering();
@@ -370,7 +393,10 @@ export function runSort(args: string[], stdin: string | undefined, read: ReadTex
       tab = value;
     } else if (key === 'u') unique = true;
     else if (key === 's') stable = true;
-    else if (key === 'c' || key === 'C') check = key;
+    else if (key === 'c' || key === 'C') {
+      if (check && check !== key) return { lines: err("sort: options '-cC' are incompatible"), status: 2 };
+      check = key;
+    }
     else if (key === 'o') output = value;
     else applyOrdering(global, key);
   }
@@ -378,6 +404,10 @@ export function runSort(args: string[], stdin: string | undefined, read: ReadTex
   for (const k of keys) if (!hasOrdering(k.ordering)) k.ordering = { ...global };
   if (check && parsed.operands.length > 1) return { lines: err(`sort: extra operand '${parsed.operands[1]}' not allowed with -${check}`), status: 2 };
   if (!keys.length) keys.push({ startField: 1, startChar: 1, endField: 0, endChar: 0, hasEnd: false, ordering: { ...global }, blanksAtEnd: false });
+  for (const k of keys) {
+    const together = clash(k.ordering);
+    if (together) return { lines: err(`sort: options '-${together}' are incompatible`), status: 2 };
+  }
   // Options are checked first: `sort -k x` fails before it would read anything.
   const waiting = waitsForKeyboard('sort', parsed.operands, stdin);
   if (waiting) return waiting;
@@ -389,7 +419,7 @@ export function runSort(args: string[], stdin: string | undefined, read: ReadTex
 
   const compareKeys = (a: string, b: string) => {
     for (const k of keys) {
-      const diff = compareKeyText(keyText(a, k, tab), keyText(b, k, tab), k.ordering);
+      const diff = compareKeyText(keyText(a, k, tab), keyText(b, k, tab), k.ordering, byBytes);
       if (diff) return k.ordering.reverse ? -diff : diff;
     }
     return 0;
@@ -398,7 +428,7 @@ export function runSort(args: string[], stdin: string | undefined, read: ReadTex
   const compare = (a: string, b: string) => {
     const diff = compareKeys(a, b);
     if (diff || stable || unique) return diff;
-    const last = compareLocale(a, b);
+    const last = byBytes ? compareBytes(a, b) : compareLocale(a, b);
     return global.reverse ? -last : last;
   };
 
@@ -475,7 +505,9 @@ export function runUniq(args: string[], stdin: string | undefined, read: ReadTex
   const result: string[] = [];
   for (const g of groups) {
     if (repeated && g.lines.length < 2) continue;
-    if (has('u') && g.lines.length > 1) continue;
+    // `-D -u`: all the repeated lines but the last of each group.
+    if (every && has('u')) g.lines.pop();
+    else if (has('u') && g.lines.length > 1) continue;
     if (every || has('group')) {
       if (blanks === 'prepend' || blanks === 'both' || (blanks === 'separate' && result.length)) result.push('');
       pushAll(result, g.lines);

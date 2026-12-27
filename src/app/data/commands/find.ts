@@ -13,8 +13,8 @@ import { permTest } from './modeBits';
  * lists each folder by name, ignoring case, as Windows' NTFS does (Git Bash's
  * `find`); lessons pipe into `sort` when the order matters.
  *
- * macOS ships BSD find, which needs a starting folder (`find . -name x`); with
- * no Mac to check it on, the macOS terminal shows the GNU behaviour.
+ * macOS ships BSD find, which needs a starting folder (`find . -name x`). With
+ * no Mac to check it on, the rest of the macOS terminal shows the GNU behaviour.
  */
 
 export interface FindDeps {
@@ -231,7 +231,7 @@ function parseExpression(tokens: string[], deps: FindDeps): Parsed | FindResult 
       }
       case '-perm': {
         const spec = needs(t);
-        const test = permTest(spec);
+        const test = permTest(deps.env === 'macos' ? spec.replace(/^\+(?=[0-7])/, '/') : spec);
         if (!test) return fail(`find: invalid mode '${spec}'`);
         return { kind: 'test', test: (e) => test(e.node.permissions) };
       }
@@ -264,8 +264,8 @@ function parseExpression(tokens: string[], deps: FindDeps): Parsed | FindResult 
         }
         if (deps.env === 'macos' && t?.startsWith('-')) return fail(`find: ${t}: unknown primary or operator`);
         if (t?.startsWith('-')) return fail(`find: unknown predicate \`${t}'`);
-        // `-name *.txt` without quotes: the shell put the names there.
-        const unquoted = /^-i?(?:name|path|regex|wholename)$/.test(tokens[i - 3] ?? '') ? [`find: possible unquoted pattern after predicate \`${tokens[i - 3]}'?`] : [];
+        // `-name *.txt` without quotes: the shell put the names there. find says so when that file exists.
+        const unquoted = deps.node(t) && /^-i?(?:name|path|regex|wholename)$/.test(tokens[i - 3] ?? '') ? [`find: possible unquoted pattern after predicate \`${tokens[i - 3]}'?`] : [];
         return fail(`find: paths must precede expression: \`${t}'`, ...unquoted);
       }
     }
@@ -309,6 +309,11 @@ export function runFind(args: string[], deps: FindDeps): FindResult {
   while (args[0] === '-P') args = args.slice(1);
   const firstExpr = args.findIndex((a) => a.startsWith('-') || a === '(' || a === '!');
   const starts = firstExpr < 0 ? args : args.slice(0, firstExpr);
+  if (deps.env === 'macos' && !starts.length) {
+    // `find -name x`: BSD find reads `-name` as options, letter by letter.
+    const letter = /^-/.test(args[0] ?? '') ? /[^EHLPXdfsx-]/.exec(args[0])?.[0] : undefined;
+    return { lines: [...(letter ? [err(`find: illegal option -- ${letter}`)] : []), err('usage: find [-H | -L | -P] [-EXdsx] [-f path] path ... [expression]'), err('       find [-H | -L | -P] [-EXdsx] -f path [path ...] [expression]')], status: 1 };
+  }
   const parsed = parseExpression(firstExpr < 0 ? [] : args.slice(firstExpr), deps);
   if ('status' in parsed) return parsed;
   const expr: Expr = parsed.hasAction ? parsed.expr : { kind: 'and', left: parsed.expr, right: { kind: 'print' } };

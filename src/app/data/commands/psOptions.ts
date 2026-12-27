@@ -7,7 +7,7 @@ import type { OutputLine } from './types';
 
 const note = (option: string): OutputLine[] => [{ text: `L'option ${option} de ps n'est pas simulée dans ce terminal d'entraînement.`, type: 'info' }];
 const refuse = (texts: string[]): OutputLine[] => texts.map((text) => ({ text, type: 'error' }));
-const LINUX_USAGE = ['', 'Usage:', ' ps [options]', '', " Try 'ps --help <simple|list|output|threads|misc|all>'", "  or 'ps --help <s|l|o|t|m|a>'", ' for additional help text.', '', 'For more details see ps(1).'];
+export const LINUX_USAGE = ['', 'Usage:', ' ps [options]', '', " Try 'ps --help <simple|list|output|threads|misc|all>'", "  or 'ps --help <s|l|o|t|m|a>'", ' for additional help text.', '', 'For more details see ps(1).'];
 const MAC_USAGE = ['usage: ps [-AaCcEefhjlMmrSTvwXx] [-O fmt | -o fmt] [-G gid[,gid...]]', '          [-g grp[,grp...]] [-u [uid,uid...]]', '          [-p pid[,pid...]] [-t tty[,tty...]] [-U user[,user...]]', '       ps [-L]'];
 
 interface Letters { played: string; real: string; /** Their value comes next. */ valued: string }
@@ -22,14 +22,6 @@ const LINUX_WORDS = {
   real: ['deselect', 'Group', 'group', 'ppid', 'quick-pid', 'sid', 'tty', 'forest', 'context', 'headers', 'heading', 'cols', 'columns', 'width', 'rows', 'lines', 'signames', 'cumulative', 'info'],
 };
 
-/** The short form of what procps writes in several ways: `--pid 5`, `p 5` and `-p 5`. */
-const SAME: Record<string, string> = { '--pid': '-p', p: '-p', '--user': '-u', U: '-u', '--User': '-U', '--format': '-o', o: '-o', k: '--sort' };
-export const psShort = (args: readonly string[]): string[] => args.flatMap((arg) => {
-  const [word, value] = arg.split(/=(.*)/s, 2);
-  if (!Object.prototype.hasOwnProperty.call(SAME, word)) return [arg];
-  return value === undefined ? [SAME[word]] : [SAME[word], value];
-});
-
 /** Null: every option is one this terminal plays. */
 export function psOption(args: readonly string[], env: 'linux' | 'macos'): OutputLine[] | null {
   const mac = env === 'macos';
@@ -40,6 +32,7 @@ export function psOption(args: readonly string[], env: 'linux' | 'macos'): Outpu
       if (mac) return refuse(['ps: illegal option -- -', ...MAC_USAGE]);
       if (LINUX_WORDS.real.includes(word)) return note(`--${word}`);
       if (!LINUX_WORDS.played.includes(word)) return refuse(['error: unknown gnu long option', ...LINUX_USAGE]);
+      // A word missing or unknown after them: psLinux says so.
       if (['sort', 'pid', 'user', 'User', 'format'].includes(word) && !arg.includes('=')) i++;
       continue;
     }

@@ -2,13 +2,16 @@ import { psCmdlet } from './psAliases';
 import { resolvePsParam, type PsCmdlet, type PsParam } from './psParams';
 import { psSplit } from './psSyntax';
 
+/** `-EQ` is also `-IEQ`; `-CEQ` tells capitals apart. */
+const COMPARISONS = ['EQ', 'NE', 'GT', 'LT', 'GE', 'LE', 'Like', 'NotLike', 'Match', 'NotMatch', 'Contains', 'NotContains', 'In', 'NotIn'].map((name) => `${name}/I${name} C${name}`).join(' ');
+
 /**
  * Shortened names of parameters: `select -f 2` is `Select-Object -First 2`.
  * Everything that runs after this reads full names. A `:` marks a parameter
  * with a value, `/` its other names; after `|`, those of the file system.
  */
 const CMDLETS: Record<string, string> = {
-  'Where-Object': 'InputObject: FilterScript: Property: Value: EQ/IEQ CEQ NE/INE CNE GT/IGT CGT LT/ILT CLT GE/IGE CGE LE/ILE CLE Like/ILike CLike NotLike/INotLike CNotLike Match/IMatch CMatch NotMatch/INotMatch CNotMatch Contains/IContains CContains NotContains/INotContains CNotContains In/IIn CIn NotIn/INotIn CNotIn Is IsNot Not',
+  'Where-Object': `InputObject: FilterScript: Property: Value: ${COMPARISONS} Is IsNot Not`,
   'ForEach-Object': 'InputObject: Begin: Process: End: RemainingScripts: MemberName: ArgumentList/Args: Parallel: ThrottleLimit: TimeoutSeconds: AsJob UseNewRunspace WhatIf/wi Confirm/cf',
   'Select-Object': 'InputObject: Property: ExcludeProperty: ExpandProperty: Unique CaseInsensitive Last: First: Skip: SkipLast: Wait Index: SkipIndex:',
   'Sort-Object': 'Stable Descending Unique Top: Bottom: InputObject: Property: Culture: CaseSensitive',

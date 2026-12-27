@@ -26,6 +26,9 @@ export interface SimProcess {
   load?: { cpu: number; mem: number };
   /** The shell the learner types in: it ignores SIGTERM and cannot be removed. */
   shell?: boolean;
+  /** Suspended by `kill -STOP`, until `-CONT`; a signal that ends it waits until then (`ending`). */
+  stopped?: boolean;
+  ending?: boolean;
   /** Listed because its service runs: derived from the unit each time, never kept. */
   fromUnit?: boolean;
 }
@@ -72,6 +75,7 @@ const SIGNAL_NUMBERS: Record<string, number> = {
   stkflt: 16, xcpu: 24, xfsz: 25, vtalrm: 26, prof: 27, io: 29, pwr: 30, sys: 31,
 };
 const HARMLESS = new Set([0, 17, 18, 19, 20, 21, 22, 23, 28]);
+const SUSPENDS = new Set([19, 20, 21, 22]);
 
 /** The number of a signal as typed (`9`, `KILL`, `SIGKILL`, `sigkill`), or undefined. */
 function signalNumber(typed: string): number | undefined {
@@ -117,26 +121,36 @@ function parseSignal(args: string[]): ParsedSignal {
 
 /** `kill [-signal] pid…` */
 /** `kill -l` of bash: the 31 signals of Linux, then those a program can use as it likes, five to a line. */
-function signalList(): string[] {
+function signalNames(): [number, string][] {
   const names = Object.entries(SIGNAL_NUMBERS).map(([name, n]): [number, string] => [n, name.toUpperCase()]);
   for (let n = 34; n <= 64; n++) names.push([n, n === 34 ? 'RTMIN' : n === 64 ? 'RTMAX' : n < 50 ? `RTMIN+${n - 34}` : `RTMAX-${64 - n}`]);
-  const cells = names.sort(([a], [b]) => a - b).map(([n, name]) => `${String(n).padStart(2)}) SIG${name}`);
+  return names.sort(([a], [b]) => a - b);
+}
+
+function signalList(): string[] {
+  const cells = signalNames().map(([n, name]) => `${String(n).padStart(2)}) SIG${name}`);
   return Array.from({ length: Math.ceil(cells.length / 5) }, (_, i) => cells.slice(i * 5, i * 5 + 5).join('\t'));
+}
+
+function signalAnswer(asked: string): OutputLine {
+  const wrong: OutputLine = { text: `bash: kill: ${asked}: invalid signal specification`, type: 'error' };
+  const answer = (text: string): OutputLine => ({ text, type: 'output' });
+  if (/^\d+$/.test(asked)) {
+    // 137 is what a shell answers for a program killed by the signal 9.
+    const n = Number(asked) > 128 && Number(asked) <= 192 ? Number(asked) - 128 : Number(asked);
+    const name = n === 0 ? 'EXIT' : signalNames().find(([of]) => of === n)?.[1];
+    return name ? answer(name) : wrong;
+  }
+  const name = asked.toUpperCase().replace(/^SIG/, '');
+  const n = name === 'EXIT' ? 0 : signalNames().find(([, one]) => one === name)?.[0];
+  return n === undefined ? wrong : answer(String(n));
 }
 
 export function cmdKill(args: string[], state: TerminalState, asRoot: boolean): Signalled {
   const same = (text: string, type: OutputLine['type'] = 'error'): Signalled => ({ lines: [{ text, type }], newState: state });
   if (args[0] === '-l' || args[0] === '-L') {
-    // `kill -l 9` → KILL, `kill -l TERM` → 15, as bash answers.
-    const asked = args[1];
-    if (asked !== undefined) {
-      const typed = signalNumber(asked) ?? 0;
-      // 137 is what a shell answers for a program killed by the signal 9.
-      const n = /^\d+$/.test(asked) && Number(asked) > 128 && Number(asked) <= 192 ? Number(asked) - 128 : typed;
-      if (n === 0) return same(`bash: kill: ${asked}: invalid signal specification`);
-      const name = Object.entries(SIGNAL_NUMBERS).find(([, value]) => value === n)?.[0].toUpperCase();
-      return same(/^\d+$/.test(asked) ? name ?? String(n) : String(n), 'output');
-    }
+    // `kill -l 9` → KILL, `kill -l TERM` → 15, as bash answers; several at once, a line for each.
+    if (args.length > 1) return { lines: args.slice(1).map(signalAnswer), newState: state };
     return {
       lines: signalList().map((text): OutputLine => ({ text, type: 'output' })),
       newState: state,
@@ -147,6 +161,7 @@ export function cmdKill(args: string[], state: TerminalState, asRoot: boolean): 
   if (invalid !== undefined) return same(`bash: kill: ${invalid}: invalid signal specification`);
   if (!targets.length) return same('kill: usage: kill [-s sigspec | -n signum | -sigspec] pid | jobspec ... or kill -l [sigspec]');
   const lines: OutputLine[] = [];
+  const changed = new Map<number, SimProcess>();
   const gone: number[] = [];
   for (const target of targets) {
     if (/^%\d*$/.test(target)) {
@@ -163,6 +178,11 @@ export function cmdKill(args: string[], state: TerminalState, asRoot: boolean): 
       lines.push({ text: `bash: kill: (${target}) - No such process`, type: 'error' });
     } else if (proc.owner === 'root' && !asRoot) {
       lines.push({ text: `bash: kill: (${target}) - Operation not permitted`, type: 'error' });
+    } else if (SUSPENDS.has(signal) && !proc.shell && proc.pid !== 1) {
+      changed.set(proc.pid, { ...proc, stopped: true });
+    } else if (signal === 18 && proc.stopped) {
+      if (proc.ending) gone.push(proc.pid);
+      else changed.set(proc.pid, { ...proc, stopped: false });
     } else if (HARMLESS.has(signal)) {
       // Signal delivered, the process lives on: nothing to print, nothing to remove.
     } else if (proc.pid === 1) {
@@ -170,11 +190,14 @@ export function cmdKill(args: string[], state: TerminalState, asRoot: boolean): 
     } else if (proc.shell) {
       // An interactive bash ignores SIGTERM; other signals would close the terminal the learner is typing in.
       if (signal !== 15) lines.push({ text: '(simulation : ce signal fermerait le terminal dans lequel vous tapez, il est ignoré ici)', type: 'info' });
+    } else if (proc.stopped && signal !== 9) {
+      changed.set(proc.pid, { ...proc, ending: true });
     } else {
       gone.push(proc.pid);
     }
   }
-  return { lines, newState: without(state, gone) };
+  const next = changed.size ? { ...state, processes: processesOf(state).map((p) => changed.get(p.pid) ?? p) } : state;
+  return { lines, newState: without(next, gone) };
 }
 
 /** `killall [-signal] name…` */
@@ -188,6 +211,7 @@ export function cmdKillall(args: string[], state: TerminalState, asRoot: boolean
   if (invalid !== undefined) return same(`${invalid}: unknown signal; killall -l lists signals.`);
   if (missingValue !== undefined || !targets.length) return same('Usage: killall [OPTION]... [--] NAME...');
   const lines: OutputLine[] = [];
+  const waiting: string[] = [];
   const gone: number[] = [];
   for (const name of targets) {
     const matches = processesOf(state).filter((p) => p.name === name);
@@ -198,6 +222,7 @@ export function cmdKillall(args: string[], state: TerminalState, asRoot: boolean
         continue;
       }
       reached = true;
+      if (SUSPENDS.has(signal) || signal === 18 || (proc.stopped && signal !== 9)) { waiting.push(String(proc.pid)); continue; }
       if (HARMLESS.has(signal)) continue;
       if (proc.shell || proc.pid === 1) lines.push({ text: '(simulation : ce signal fermerait le terminal dans lequel vous tapez, il est ignoré ici)', type: 'info' });
       else gone.push(proc.pid);
@@ -205,7 +230,8 @@ export function cmdKillall(args: string[], state: TerminalState, asRoot: boolean
     // As psmisc does: a name it could signal nothing under is "not found", after the refusals.
     if (!reached) lines.push({ text: `${name}: no process found`, type: 'error' });
   }
-  return { lines, newState: without(state, gone) };
+  const next = waiting.length ? cmdKill([`-${signal}`, ...waiting], state, true).newState : state;
+  return { lines, newState: without(next, gone) };
 }
 
 /** The account a program runs under, as `ps` names it. */
@@ -277,13 +303,6 @@ export function psFull(state: TerminalState, command: string): string[] {
   ];
 }
 
-/** `ps ax` on Linux: the columns of BSD, taken from those of `ps aux`. */
-export function psBsd(state: TerminalState, command: string, all: boolean, detached: boolean): string[] {
-  const line = (pid: string, tty: string, stat: string, time: string, cmd: string) => `${pid.padStart(5)} ${tty.padEnd(8)} ${stat.padEnd(4)} ${time.padStart(6)} ${cmd}`;
-  const rows = psRows(state, true, command).slice(1).map((l) => /^(\S+)\s+(\d+)(?:\s+\S+){4}\s+(\S+)\s+(\S+)\s+\S+\s+(\S+) (.*)$/.exec(l)).filter((m) => m !== null);
-  return ['  PID TTY      STAT   TIME COMMAND', ...rows.filter((m) => (all || m[1] === state.user) && (detached || m[3] !== '?')).map((m) => line(m[2], m[3], m[4], m[5], m[6]))];
-}
-
 /** Rows of `top` for the processes whose consumption is set, the busiest first. */
 export const loadedTopRows = (state: TerminalState): string[] =>
   processesOf(state)
@@ -303,12 +322,15 @@ function sortRows(rows: string[], command: string): string[] {
   return [...rows].sort((a, b) => (sign === '-' ? value(b) - value(a) : value(a) - value(b)));
 }
 
+/** `T` for a process that `kill -STOP` suspended. */
+const suspended = (p: SimProcess, aux: string): string => (p.stopped ? aux.replace(/ [RS](?=\S* +\d+:\d+ )/, ' T') : aux);
+
 /** Rows of `ps` (the listing command itself is the last row, as in a real shell). */
 export function psRows(state: TerminalState, long: boolean, command: string, sort = command): string[] {
   const procs = processesOf(state);
   const wide = (user: string, pid: number, rest: string) => `${user.padEnd(8)} ${String(pid).padStart(5)} ${rest}`;
   const rows = sortRows([
-    ...procs.map((p) => wide(p.account ?? (p.owner === 'root' ? 'root' : state.user), p.pid, p.load ? loadedAux(state, p, p.load) : PS_DETAILS[p.pid]?.aux ?? (p.account ? ` 0.0  1.2  68420 24576 ?        Ssl  08:12   0:04 ${p.name}` : ` 0.0  0.1  15000  2048 pts/0    S    10:03   0:00 ${p.name}`))),
+    ...procs.map((p) => wide(p.account ?? (p.owner === 'root' ? 'root' : state.user), p.pid, suspended(p, p.load ? loadedAux(state, p, p.load) : PS_DETAILS[p.pid]?.aux ?? (p.account ? ` 0.0  1.2  68420 24576 ?        Ssl  08:12   0:04 ${p.name}` : ` 0.0  0.1  15000  2048 pts/0    S    10:03   0:00 ${p.name}`)))),
     wide(state.user, 5678, ` 0.0  0.1   8000  1024 pts/0    R+   10:05   0:00 ${command}`),
   ], sort);
   if (long) return ['USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND', ...rows];

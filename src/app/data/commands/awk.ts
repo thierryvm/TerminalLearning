@@ -86,6 +86,7 @@ export function runAwk(args: string[], stdin: string | undefined, read: ReadText
       }
       run.end();
     }
+    status = run.status;
     return done();
   } catch (e) {
     if (!(e instanceof AwkProblem)) throw e;
