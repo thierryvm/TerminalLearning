@@ -13,6 +13,8 @@ const { clearAi, clearRole, listeners } = vi.hoisted(() => ({
   listeners: [] as Array<(event: string, session: unknown) => void>,
 }));
 vi.mock('../lib/ai/keyManager', () => ({ clearAiSessionData: clearAi }));
+const forgetReels = vi.hoisted(() => vi.fn());
+vi.mock('../lib/signUpSource', () => ({ forgetReels }));
 vi.mock('../lib/hooks/useUserRole', () => ({ clearUserRoleCache: clearRole }));
 vi.mock('../lib/supabase', () => ({
   supabase: {
@@ -67,6 +69,12 @@ describe('AuthContext — SIGNED_OUT from the auth listener', () => {
     keepLook('linux', { vars: { PS1: 'moi > ' } });
     listener('SIGNED_OUT', null);
     await waitFor(() => expect(localStorage.getItem(LOOK_KEY)).toBeNull());
+  });
+
+  it('forgets that the previous learner came from the Instagram tips', async () => {
+    const listener = await mountAndGetListener();
+    listener('SIGNED_OUT', null);
+    await waitFor(() => expect(forgetReels).toHaveBeenCalled());
   });
 
   it('leaves the AI data alone on other events', async () => {

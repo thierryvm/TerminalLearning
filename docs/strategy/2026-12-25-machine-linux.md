@@ -57,13 +57,46 @@ Trois pannes pour l'Admin système : un réglage de nginx cassé, des droits tro
 
 Demandés par Thierry, menés par des IA qui inventent leurs charges : d'abord en étant `root` dans la machine, puis en supposant l'iframe entièrement compromise.
 
-- **Hors d'atteinte** : compte, cookies, stockage, progression, base de données, tuteur IA (absent de la page). Les requêtes web vers l'extérieur sont bloquées.
+- **Hors d'atteinte** : compte, cookies, stockage, progression, base de données, tuteur IA (son panneau peut être ouvert à côté, mais le cadre n'a accès à rien de la page). Les requêtes web vers l'extérieur sont bloquées.
 - **Corrigé** : `printf '\033[2147483647S'` figeait l'onglet, car xterm obéit au nombre sans le borner : l'écran refuse les nombres plus grands que lui. Une boucle qui affiche sans fin le figeait encore : la machine attend maintenant que l'écran ait dessiné (`printer.ts`). Un cadre qui répète ses messages ne peut plus arrêter une machine saine.
 - **Fermé ensuite, à la demande de Thierry** : si l'émulateur lui-même avait cédé, son code aurait pu joindre un serveur et montrer l'adresse IP de l'élève, par WebRTC ou par `<link rel=prerender>`, que la CSP ne couvre pas. L'émulateur tourne maintenant dans un worker, sans page ni WebRTC, l'écran perd WebRTC avant de démarrer, et l'en-tête `Connection-Allowlist` ferme le reste dans Chrome et Edge 152 et suivants. Attaques rejouées dans Chromium 159 : plus aucune sortie.
 - **Vu sur l'iPhone simulé** : dans un cadre sans origine, Safari 26 ne reconnaît pas `'self'` et bloquait les fichiers de la machine (corrigé dans la version suivante de WebKit). La CSP de `/vm/` nomme donc aussi `https://terminallearning.dev/vm/`. Changer de domaine demande de changer cette adresse.
 - **Vu sur l'aperçu Vercel** : une adresse comme `/%76m/…` rend la page de la machine sans son isolation, avec l'origine du site. Elle refuse donc de démarrer hors de son bac à sable (`lockDown.ts`, `e2e/machine.spec.ts`). La machine elle-même ne démarre pas sur un aperçu protégé : son cadre n'a pas de cookies, et Vercel lui demande de se connecter.
-- **Reste, sans effet connu** : il faudrait d'abord que l'écran (xterm, qui n'affiche que du texte) exécute du code étranger, ce qu'aucune attaque n'a obtenu. Ce code pourrait alors prendre le clavier de la page avec `window.focus()`, et, dans un navigateur sans `Connection-Allowlist` (Safari, Firefox, Chrome avant 152), ouvrir une connexion avec un `<link>`, comme `preconnect` dans Safari.
+- **Reste, sans effet connu** : il faudrait d'abord que l'écran (xterm, qui n'affiche que du texte) exécute du code étranger, ce qu'aucune attaque n'a obtenu. Ce code pourrait alors prendre le clavier de la page avec `window.focus()`, dans les secondes qui suivent l'usage du terminal. Comme la machine reste ouverte d'une page à l'autre, cela vaut aussi pour les autres pages de l'application, tant qu'elle tourne. Et, dans un navigateur sans `Connection-Allowlist` (Safari, Firefox, Chrome avant 152), ouvrir une connexion avec un `<link>`, comme `preconnect` dans Safari.
 - **Sans conséquence** : un élève peut faire afficher « Réparé ! » à sa propre page ; rien n'est enregistré.
-- **Téléchargements** : 40 par adresse et par 10 minutes ([`docs/vercel-firewall.md`](../vercel-firewall.md)). Cela ralentit un abus, sans l'empêcher depuis beaucoup d'adresses à la fois : 28 Mo par premier lancement, 100 Go par mois offerts. En dernier recours, `published` à `false` ferme la page.
+- **Téléchargements** : 40 par adresse et par 10 minutes ([`docs/vercel-firewall.md`](../vercel-firewall.md)). Cela ralentit un abus, sans l'empêcher depuis beaucoup d'adresses à la fois : 29 Mo par premier lancement, 100 Go par mois offerts. En dernier recours, `published` à `false` ferme la page.
 
-Reste à faire : un essai sur un vrai iPhone.
+## Après l'ouverture (26 décembre 2026)
+
+Thierry l'a essayée sur son iPhone : elle démarre et répond. Ses remarques ont changé trois choses.
+
+- **La trouver** : elle est dans le menu, le tableau de bord et les parcours Admin système et Cybersécurité.
+- **La garder** : elle vit dans la mise en page de l'application (`MachineHost.tsx`, affiché par `Layout.tsx`), pas dans sa page. On lit une leçon, on revient, elle est là. Sortir de l'application ou changer de langue l'efface, et le site prévient avant (`KeepMachine.tsx`). Hors de vue, elle est en pause : son processeur ne travaille plus, son horloge est remise à l'heure au retour.
+- **Écrire avec un accent** : xterm ignorait les lettres envoyées sans touche, comme un accent choisi par un appui long. L'écran les envoie lui-même (`touch.ts`).
+
+Le même jour, il l'a essayée sur son ordinateur, avec une connexion lente et l'environnement macOS. Ses remarques ont changé cinq choses.
+
+- **« Le téléchargement a échoué » à 23 %** : le petit cadre de l'écran et les 28 Mo partaient ensemble, et la page abandonnait si le cadre arrivait après 30 secondes. Reproduit en production avec un cadre retardé. Le cadre vient maintenant seul, en premier, puis la machine. Un téléchargement figé ou coupé reprend au dernier octet reçu (`download.ts`), et la page dit quand la connexion est lente.
+- **« Où est la leçon ? »** : les leçons utiles sont nommées avant le démarrage, puis à côté du terminal. Elles s'ouvrent en version Linux, sans changer le système choisi par l'élève (`lendEnvironment`). Chaque panne dit par où commencer, sans donner la réparation.
+- **`watchdog: BUG: soft lockup` au milieu de sa ligne** : au réveil d'une machine mise en pause, Linux croit que son processeur s'est bloqué. Reproduit avec une pause de 50 secondes. La page coupe cette surveillance et garde les messages du noyau hors du terminal (`QUIET`, `outages.ts`).
+- **Coller** : Ctrl+V ne colle pas dans un terminal Linux, et c'est gardé. La page donne Ctrl+Maj+V.
+- **Version d'essai du site** : la machine ne démarre pas sur un aperçu Vercel. La page le dit et donne le lien du vrai site.
+
+L'image `2026-12-26` ajoute les pages de `man`, que l'image Debian « slim » retire. Elles s'ouvrent en français quand Debian les a traduites (`ls`, `chmod`, `nano`…), en anglais sinon (`systemctl`, `nginx`, `curl`) et toujours en anglais sur le site anglais. Mesuré : 1,3 Mo de plus au démarrage, 2 à 5 secondes et moins de 100 Ko par page ouverte. `machine/check-outages.mjs` vérifie qu'aucune ne manque.
+
+Thierry a aussi trouvé qu'on arrivait « face à un terminal qui attend que je fasse quelque chose, mais je ne sais pas quoi ». D'où trois décisions :
+
+- **Une étape du parcours** : dans le parcours Admin système, « Répare une vraie machine » suit le module qui finit d'enseigner ce que demande la panne (`outagesAfter`, `src/lib/machine/outageLessons.ts`).
+- **Une panne s'ouvre quand ses leçons sont faites**, avec les règles des modules : une leçon faite une fois compte pour toujours, et l'accès libre ouvre tout. Avant, la page montre les leçons qui manquent.
+- **Tout est enseigné avant** : `curl localhost` dans la leçon sur les services, `nginx -t` dans celle sur nano, le droit `x` d'un dossier dans « Comprendre les permissions », puis en détail dans « Les droits sur un dossier ».
+- **Une panne ouverte ne se referme pas** (règle de Thierry du 22 décembre). Cette dernière leçon est arrivée après la panne « Accès refusé pour tout le monde » : qui avait déjà fait les trois autres la garde ouverte, avec la leçon en conseil. Un nouvel élève la rencontre en chemin, juste après « chmod » : elle est conseillée, jamais exigée.
+
+Puis, parce que « ça doit se mériter » (Thierry), **trois variantes par panne** (`setups`, `outages.ts`), de même difficulté et tirées au hasard à chaque démarrage :
+
+| Panne | Ce qui change |
+|---|---|
+| Le site ne démarre plus | la ligne sans point-virgule : `root`, `listen` ou `index` |
+| Accès refusé | le dossier fermé (`700`), la page fermée (`600`), ou le dossier sans le droit `x` (`744`) |
+| La sauvegarde a échoué | le dossier caché et le nom du gros fichier |
+
+Les indices valent pour les trois, la solution affichée suit la variante, et le contrôle reste le même. `check-outages.mjs` rejoue 40 réparations, dont la réponse d'une autre variante. Limites connues : pour « Accès refusé », deux variantes sur trois se réparent avec la même commande, et le code de la page contient les pannes, pour qui sait le lire. Le serveur ne peut pas vérifier une réparation faite dans le navigateur : la machine ne donne donc toujours pas d'attestation.

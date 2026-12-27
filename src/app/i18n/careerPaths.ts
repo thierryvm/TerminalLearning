@@ -43,6 +43,8 @@ const fr = {
   nextIntro: 'Des ressources gratuites et externes, pour les outils que ce simulateur ne reproduit pas.',
   machine: 'Réparer un vrai Linux en panne',
   machineNote: 'Un vrai Debian démarre dans le navigateur, avec trois pannes à trouver. À faire après les leçons, sur un ordinateur.',
+  machineStep: 'Répare une vraie machine',
+  machineWhy: 'Tu as maintenant toute la théorie. Un vrai Linux démarre dans ton navigateur, avec une panne à trouver. Il s’ouvre quand les leçons utiles sont faites.',
   newTab: '(nouvel onglet)',
   seo: {
     indexTitle: 'Parcours par métier — Terminal Learning | Apprendre le terminal pour ton métier',
@@ -91,6 +93,8 @@ const en: PathsCopy = {
   nextIntro: 'Free external resources, for the tools this simulator does not reproduce.',
   machine: 'Repair a real Linux that broke',
   machineNote: 'A real Debian starts in your browser, with three outages to find. To do after the lessons, on a computer.',
+  machineStep: 'Repair a real machine',
+  machineWhy: 'You now have all the theory. A real Linux starts in your browser, with an outage to find. It opens once the lessons it needs are done.',
   newTab: '(new tab)',
   seo: {
     indexTitle: 'Career paths — Terminal Learning | Learn the terminal for your job',
@@ -233,7 +237,7 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
       'Understand connections and SSH keys.',
       'See a machine through the eyes of an attacker, then close what they would have found.',
       'The heart of the job: read the logs, spot the intrusion, piece the facts together and seal the evidence.',
-      'Know what your machine shows to the network, check who you are talking to and close the rest.',
+      'Know what your machine shows to the network, check who you are talking to and close the rest. Then take back control of a hacked PC.',
     ],
     upcoming: ['Workstation hygiene and security'],
     mission: {
@@ -264,7 +268,7 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
       'Find a password forgotten in the history of a repository.',
       'A complete test, from mandate to report: reconnaissance, forgotten passwords, privilege escalation, web site, hardening. Every flaw found is fixed too.',
       'See the attack from the other side: the traces you leave, and how a defender finds you.',
-      'Read a machine from the network, unmask a fake sender or a fake server, then close the doors.',
+      'Read a machine from the network, unmask a fake sender or a fake server, then close the doors. And live a break-in from the victim\'s side.',
     ],
     upcoming: [],
     mission: {

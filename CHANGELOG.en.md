@@ -5,6 +5,135 @@
 
 ---
 
+## 📈 27 December 2026 — Knowing whether Instagram brings students
+
+*Administrator panel · privacy*
+
+**The challenge:** short videos present the site on Instagram, and nothing said whether anyone created an account after seeing them.
+
+**The decision:** one counter a week, with no name, no account and no IP address. It adds 1 when a sign-up follows the tips page, and the Privacy page explains it. Those who turned off audience measurement are not counted.
+
+**The impact:** the administrator panel shows eight weeks of sign-ups, and the share that came from Instagram. It is an estimate, and says so. Along the way, signing in from the lesson of a tip finally brings you back to that lesson.
+
+## 🚨 27 December 2026 — My PC has been hacked, what do I do?
+
+*Network security · new mission · 136 lessons · French and English*
+
+**The challenge:** the app taught how to attack, read the traces, close the doors. But not what to do on the day the mouse moves on its own. Yet that is when people lose their photos, their accounts and their calm.
+
+**The decision:** a mission plays the scene on Linux, macOS and Windows, in the order the authorities advise: cut the network without switching off, note the intruder and the time, stop it, set the evidence aside, save your data and your note on a USB key. The theory gives the rest, which happens outside the terminal: warn the bank and the police from another device, change your passwords, reinstall. It ends the Cybersecurity and Ethical hacking paths: the victim in one, the attacker in the other.
+
+**The impact:** the terminal can now cut the network and turn it back on (`nmcli`, `networksetup`, `Disable-NetAdapter`), and nothing leaves once it is cut. It also reads a USB key, `E:` included. The Reference page goes up to 110 commands. Everywhere, when an advice already says how to repair a step, the terminal no longer suggests starting all over.
+
+**The limit:** the lesson says it clearly, the terminal does not prove that a PC is clean again. Only a reinstall makes it as new.
+
+## 🔐 27 December 2026 — Permissions, explained all the way
+
+*Permissions module · French and English, three systems*
+
+**The challenge:** “Is our theory enough to really understand permissions?” The answer was no. The rights of a folder took one sentence, the calculation of `755` one line, and nothing said which letters concern the learner.
+
+**The decision:** one idea at a time. A new lesson, “Permissions on a folder”, with a closed folder to repair. The lessons “Understanding permissions” and “chmod” are rewritten: which letters concern me, then the calculation step by step. On Windows, inheritance has its exercise, and the execution policy is no longer presented as a right on a file.
+
+**The impact:** the module now explains why a readable file can answer “Permission denied”, the outage you meet again on the Linux machine.
+
+- The terminal follows: a folder without `x` refuses everything it contains, `umask` exists, and a Windows file receives the rights given to its folder. Results read in a real bash and on a real Windows 11.
+- On Windows, `icacls` behaves like the real one: a personal folder is closed to the other accounts, `/grant` adds without ever taking away, `/deny` writes a refusal in the list. The exercise on the SSH key now ends with a repair, no longer with a mere observation.
+
+## 🎒 27 December 2026 — The student who knew nothing
+
+*Lessons · terminal · beginners · Linux, macOS and Windows · French and English*
+
+**The challenge:** our own tests always pass, because they already know the answers. A student reads the lesson, tries, gets it wrong. The first lesson did not say where to type, the terminal announced commands it did not know, and `rm -i` deleted without asking its question.
+
+**The decision:** an AI played the beginner on the first three modules, on Linux and Windows: it had to quote the sentence of the course that justified each command. Its runs, replayed with the gestures of a student, showed twelve flaws. They are fixed: `rm -i` and `Remove-Item -Confirm` ask, `whatis`, `apropos` and `Get-Command` answer, exploring during a mission no longer counts as a mistake. Two exercises sounded false: you now check a colleague's folder before sending it on, and you look for an option in the manual because the disk is filling up. The lesson on ports also explains `netstat`, seen in videos, and what it does not prove.
+
+**The impact:** a beginner knows where to type, and what the course advises works. The other modules still have to go through the same sieve, and so does macOS, which is simulated: we have no real Mac.
+
+**Then the cybersecurity and ethical hacking paths:** the same student followed them, exams included. It was never stuck, but found exercises that praised a wrong result and messages that did not tell the truth. Fixed: the sentence without quotes that passed on Windows, the execution policy accepted without administrator rights, `git rm --cached` required by an exam without being taught, the searched site that was not in the authorisation, and the SSH hardening that did not say it still has to be applied.
+
+**The exams on all three systems:** sat again on Windows and on macOS (simulated). Server exams run on Linux, and “Review” led to the lesson of the learner’s own system, with other commands: the lesson now opens in its Linux version, without changing their setting. Restarting SSH made the web server vanish from `ps`. The help knows `base64`, shows `>` and `|`, and says more about `chmod`, `cut`, `dig` and `ssh-keyscan`.
+
+**Every button that opens a lesson:** the 134 lessons were opened in a real browser on the three systems, then “Review”, “Next” and the cards of the dashboard were clicked: no broken page. There were still gaps behind those buttons: “Review” lists that did not teach the command to find, and more than fifty commands of the lessons that answered “no help”. The lists are completed, and those commands have a short help, which does not hand out the answer of an exercise.
+
+## 📖 27 December 2026 — The manual, in full
+
+*Terminal · beginners · Linux, macOS and Windows · French and English*
+
+**The challenge:** in our terminals, `man ls` was ten lines long. A real manual has dozens, and a student who was stuck could not find the option they were looking for. The help of nano and vim did not open at all.
+
+**The decision:** for the commands the lessons use most, the help now lists every option of the real program. A short summary opens the page, for beginners. A green tick says what works in this training terminal. The manual opens full size, scrolls, can be searched with `/` and closes with `q`, on a phone too. In nano, Ctrl+G opens the help; in vim, `:help` or F1. The texts are our own: the official manuals have their licences, and we give the link. The page of `man` also tells how a real Linux machine works: French manuals are installed with `manpages-fr`, and many pages stay in English. `man -L en ls` lets you get used to it.
+
+**The impact:** the lists of options come from the real programs and a test compares them. An agent did the exercises of these commands with the help of the manuals, on the three systems. It found a serious trap: `vim -R`, which promises read-only, saved the file anyway. An option that this terminal does not play is now refused, instead of being silently ignored. Still to do: the other commands, which keep their short help.
+
+## 🔑 26 December 2026 — A warning before a key is erased
+
+*AI tutor · French and English*
+
+**The challenge:** signing out erased an unencrypted API key without a word, and a provider often shows it only once.
+
+**The decision:** the erasure stays, it protects the next person on the same device. But the site now says so first: under the “Encrypt this key” box, then when you sign out from the account menu, with a button to cancel.
+
+**The impact:** you choose knowing what is kept and what is erased.
+
+## 👁️ 26 December 2026 — An eye to read your password back
+
+*Accounts · signing in, signing up and choosing a new password*
+
+**The challenge:** sixteen characters hidden behind dots are easy to get wrong. While trying the sign-up, Thierry looked for the eye, and there was none.
+
+**The decision:** the same eye in all three boxes. It also shows or hides the suggested words, and closes while the form is being sent, so that the browser does not keep the password among ordinary answers.
+
+**The impact:** you check before sending, instead of guessing after a refusal.
+
+## 🎲 26 December 2026 — The outage changes at each start
+
+*The machine · French and English*
+
+**The challenge:** “it has to be earned”, says Thierry. With a single version of each outage, a classmate's answer was enough.
+
+**The decision:** each outage has three variants of the same difficulty, drawn at random. The mistake changes lines, the wrong permission changes places, the big file changes folders. Starting over always gives another one, and the solution shown is the right one.
+
+**The impact:** a classmate's answer no longer works every time: you have to look. The method stays the same.
+
+---
+
+## 🧭 26 December 2026 — The Linux machine has to be earned
+
+*System administration path, the machine and two lessons · French and English*
+
+**The challenge:** Thierry landed in front of a real terminal that was waiting, without knowing what to do. Nothing said that the lessons came first.
+
+**The decision:** the System administration path now says when to go and repair a real machine, with a link to the right outage. An outage opens once its lessons are done, or at once with free access. Before that, the page shows the lessons that are missing.
+
+**The impact:** you reach the outage having already seen what it asks for. Two missing gestures are now taught: `curl localhost` to know whether a site answers, and `nginx -t` to test a setting before a restart.
+
+---
+
+## 📖 26 December 2026 — The manuals reach the Linux machine
+
+*The machine · French and English*
+
+**The challenge:** a learner types `man systemctl` in the real machine, and it answers that it has no manual. The image it starts from had removed them to save space.
+
+**The decision:** the new image puts them back, in English on the English site. On the French one, they open in French when Debian has translated them, such as `man ls` or `man chmod`.
+
+**The impact:** you can look for the option you need without leaving the terminal, as on a real server. The start only weighs 1.3 MB more: a page is downloaded only when you open it.
+
+## 🧭 26 December 2026 — The Linux machine in the menu, and still open when you come back
+
+*The machine · menu and dashboard · French and English*
+
+**The challenge:** the real Linux machine was online, but its only link was hidden at the bottom of the System admin path. The first person to try it on a phone could not find it. And leaving to read a lesson meant starting all over again.
+
+**The decision:** “Linux machine” joins the menu, on computers and phones. The dashboard and the Cybersecurity path lead there too. A machine that was started stays open while you read a lesson: you find it as you left it. It pauses out of sight, and the site warns you before erasing it.
+
+**The impact:** you can read, come back and carry on with the repair. An accent chosen with a long press on a phone now reaches the machine. When a whole class downloads the machine at once and reaches the limit, the page says to wait ten minutes, instead of blaming the connection. And if the machine breaks down, we see it in the admin area, without knowing whose it was.
+
+**Fixed the same day:** on a slow connection, the page announced a failed download while it was still moving. It now waits, carries on from where it stopped and says so. Each outage names the lessons to read first, opened in their Linux version, and says where to start. An alarm message from the kernel no longer shows up in the middle of the line.
+
+---
+
 ## ⚖️ 26 December 2026 — The rules of the site, in plain words
 
 *Legal pages · students, parents and schools · French and English*
@@ -77,7 +206,7 @@
 
 **The decision:** the page now counts these failures itself, for everyone, with or without an account. It notes the day, the page, the browser, the system and the type of error. Never who, nor what was typed. The admin panel shows them in plain words: what broke, whether it is serious, where, how many times.
 
-**The impact:** a button copies the technical details, ready to be used for the fix. The same log is ready for the Linux machine, to be connected next. The privacy page says what is counted. While trying it, we found a first defect: when the download of Python failed, the learner waited 90 seconds before knowing. They are now told at once.
+**The impact:** a button copies the technical details, ready to be used for the fix. The same log follows the Linux machine too. The privacy page says what is counted. While trying it, we found a first defect: when the download of Python failed, the learner waited 90 seconds before knowing. They are now told at once.
 
 ## ↩️ 25 December 2026 — “Back” returns to the page before
 

@@ -11,6 +11,8 @@ interface EnvironmentContextValue {
   selectedEnv: SelectedEnvironment;
   /** Change the active environment. Persists immediately. */
   setEnvironment: (env: SelectedEnvironment) => void;
+  /** Show another environment for a while, or `null` to go back to the chosen one. Never saved. */
+  lendEnvironment: (env: SelectedEnvironment | null) => void;
 }
 
 // ─── Storage ──────────────────────────────────────────────────────────────────
@@ -31,6 +33,27 @@ function loadEnvironment(): SelectedEnvironment {
     // localStorage unavailable (SSR / private browsing edge case)
   }
   return 'linux';
+}
+
+/**
+ * `?env=` sets the system of one tab, without saving it: an exam taken on a
+ * Linux server opens its lessons to review in their Linux version.
+ */
+function envFromUrl(): SelectedEnvironment | null {
+  try {
+    const raw = new URLSearchParams(window.location.search).get('env');
+    return isValidEnv(raw) ? raw : null;
+  } catch {
+    return null; // No window at build time.
+  }
+}
+
+/** A choice made in the tab wins over its `?env=`, after a reload too. */
+function forgetEnvInUrl(): void {
+  const url = new URL(window.location.href);
+  if (!url.searchParams.has('env')) return;
+  url.searchParams.delete('env');
+  window.history.replaceState(window.history.state, '', url);
 }
 
 /** Persist env to localStorage. No-op on failure (private browsing etc.). */
@@ -55,19 +78,25 @@ const EnvironmentContext = createContext<EnvironmentContextValue | null>(null);
  * no commands, no sensitive information.
  */
 export function EnvironmentProvider({ children }: { children: ReactNode }) {
-  const [selectedEnv, setSelectedEnvState] = useState<SelectedEnvironment>(loadEnvironment);
+  const [selectedEnv, setSelectedEnvState] = useState<SelectedEnvironment>(() => envFromUrl() ?? loadEnvironment());
+  const [lent, setLent] = useState<SelectedEnvironment | null>(null);
 
   const setEnvironment = useCallback((env: SelectedEnvironment) => {
     if (!isValidEnv(env)) return; // Guard against invalid values
     // Wrap the cascade re-render (Landing 610 lines + TerminalPreview + Sidebar
     // consumers) in a transition so the click handler returns immediately.
     // Measured: drops INP from ~515ms to ~10ms on CPU 4x throttling. (THI-90)
-    startTransition(() => setSelectedEnvState(env));
+    startTransition(() => {
+      setSelectedEnvState(env);
+      setLent(null);
+    });
     saveEnvironment(env); // localStorage write stays synchronous — cheap & must persist before next interaction
+    forgetEnvInUrl();
   }, []);
+  const lendEnvironment = useCallback((env: SelectedEnvironment | null) => startTransition(() => setLent(env)), []);
 
   return (
-    <EnvironmentContext.Provider value={{ selectedEnv, setEnvironment }}>
+    <EnvironmentContext.Provider value={{ selectedEnv: lent ?? selectedEnv, setEnvironment, lendEnvironment }}>
       {children}
     </EnvironmentContext.Provider>
   );

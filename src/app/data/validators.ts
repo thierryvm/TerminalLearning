@@ -31,15 +31,23 @@ export const validateLs: ValidateFn = (cmd, env) => {
     const c = cmd.trim().toLowerCase();
     if (env === 'windows') return /^(get-childitem|gci|dir|ls)(\s+-[a-z]+)*(\s+[.~]\/?)?$/.test(c);
     // The current directory: `ls projets` lists another one.
-    return /^ls(\s+-[\w-]+)*(\s+[.~]\/?)?$/.test(c);
+    return /^ls(\s+-[\w-]+)*(\s+[.~]\/?)?$/.test(c) && !/--help/.test(c); // `ls --help` lists nothing.
   };
 
 export const validateLsLa: ValidateFn = (cmd, env) => {
     const c = cmd.trim().toLowerCase();
     if (env === 'windows') return /^(get-childitem|gci|dir|ls)\s(.*\s)?-force(\s|$)/.test(c);
     // `-l` and `-a` in any order, together or apart, with other display options (`-lha`).
-    const options = /^ls((?:\s+-[a-z]+)+)(\s+[.~]\/?)?$/.exec(c)?.[1] ?? '';
-    return options.includes('l') && options.includes('a');
+    const [program, ...words] = c.split(/\s+/);
+    if (program !== 'ls' || /[|;&<>]/.test(c)) return false;
+    const options = words.filter((w) => w.startsWith('-'));
+    if (words.length - options.length > 1) return false;
+    // BSD ls (macOS) reads no option after a folder, and has no `--all`.
+    const folderAt = words.findIndex((w) => !w.startsWith('-'));
+    if (env === 'macos' && folderAt >= 0 && folderAt < words.length - 1) return false;
+    if (!options.every((w) => /^-[a-z]+$/.test(w) || (w === '--all' && env === 'linux'))) return false;
+    const short = options.filter((w) => !w.startsWith('--')).join('');
+    return short.includes('l') && (short.includes('a') || options.includes('--all'));
   };
 
 export const validateCommandAnatomy: ValidateFn = (cmd, env) => {
@@ -51,7 +59,7 @@ export const validateCommandAnatomy: ValidateFn = (cmd, env) => {
     if (env === 'windows') {
       return /^(get-help|man|help)\s+(get-childitem|gci|dir|ls)(\s+-(full|detailed|examples))?$/.test(c) || /^(get-childitem|gci|dir|ls)\s+(--help|-\?|\/\?)$/.test(c);
     }
-    return c === 'man ls' || c === 'ls --help';
+    return /^man\s+(-l\s*\S+\s+|--locale[= ]\S+\s+)?(1\s+)?ls$/.test(c) || c === 'ls --help';
   };
 
 export const validateCd: ValidateFn = (cmd, env) => {
@@ -138,8 +146,8 @@ export const validateComprendrePermissions: ValidateFn = (cmd, env) => {
     const c = plainPaths(cmd.trim().toLowerCase());
     // Reading an ACL, not changing it: `icacls notes.txt /grant Everyone:F` must not earn a "bravo".
     if (env === 'windows') return /^(get-acl|icacls)\s+(-path\s+)?documents\/notes\.txt(\s*\|.*)?$/.test(c);
-    // Everything in the current directory: `ls -l documents` lists another one.
-    return /^ls(\s+-[a-ce-z]+)*\s+-[a-ce-z]*l[a-ce-z]*(\s+-[a-ce-z]+)*(\s+\.\/?)?$/.test(c);
+    // Everything in the current directory: `ls -l documents` lists another one, and `ls -L` shows no rights.
+    return /^ls(\s+-[a-ce-z]+)*\s+-[a-ce-z]*l[a-ce-z]*(\s+-[a-ce-z]+)*(\s+\.\/?)?$/i.test(c) && /\s-[a-zA-Z]*l/.test(cmd);
   };
 
 export const validateChmod: ValidateFn = (cmd, env) => {
@@ -187,8 +195,8 @@ export const validateSecurityPermissions: ValidateFn = (cmd, env) => {
 export const validatePs: ValidateFn = (cmd, env) => {
     const c = cmd.trim().toLowerCase();
     if (env === 'windows') return /^(get-process|gps|tasklist|ps)(\s*\|.*|\s+\*|\s+\/.*)?$/.test(c);
-    // The whole list: `-p 1` shows a single process.
-    return /^ps(\s+(?!-p|--pid).*)?$/.test(c);
+    // The whole list: `-p 1` shows a single process, `--help` none.
+    return /^ps(\s+(?!-p|--pid).*)?$/.test(c) && !/\s--help\b/.test(c);
   };
 
 /** The parameters of each cmdlet come in any order: `Sort-Object -Descending WS`, `Select-Object Name -First 5`. */
@@ -221,7 +229,7 @@ export const validateBackground: ValidateFn = (cmd, env) => {
 export const validateRedirectionSortie: ValidateFn = (cmd, env) => {
     const c = cmd.trim();
     // Not Write-Host: it writes to the host, so `>` leaves bonjour.txt empty.
-    if (env === 'windows') return /^(write-output|echo)\s+["']?Bonjour le monde!?["']?\s*>\s*bonjour\.txt$/i.test(c);
+    if (env === 'windows') return /^(write-output|echo)\s+(["'])Bonjour le monde!?\2\s*>\s*bonjour\.txt$/i.test(c);
     return /^echo\s+["']?Bonjour le monde!?["']?\s+>\s+bonjour\.txt$/.test(c);
   };
 

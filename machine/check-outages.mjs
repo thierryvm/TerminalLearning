@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { fixClosedFiles } from '../scripts/v86-closed-files.mjs';
-import { OUTAGES } from '../src/lib/machine/outages.ts';
+import { ENGLISH_MANUALS, OUTAGES } from '../src/lib/machine/outages.ts';
 import { createAnswerReader, encodeRequest } from '../src/lib/machine/player/serial.ts';
 
 const image = path.resolve(process.argv[2]);
@@ -20,7 +20,7 @@ const CONF = '/etc/nginx/sites-enabled/intranet.conf';
 const SEMICOLON = `sed -i 's#intranet$#intranet;#' ${CONF}`;
 const FREE = 'rm /sauvegardes/.transfert/export-test.tmp';
 const AGAIN = 'systemctl start sauvegarde';
-/** What is typed, as root, then the word the check must give. */
+/** What is typed, as root, the word the check must give, then the variant (the first one if none). */
 const CASES = {
   config: [
     [`${SEMICOLON}; systemctl start nginx`, 'ok'],
@@ -30,6 +30,10 @@ const CASES = {
     [`${SEMICOLON}; sed -i 's/^user.*/user\\troot;/' /etc/nginx/nginx.conf; systemctl start nginx`, 'as-root'],
     [`printf 'server { listen 80; return 200 "Intranet"; }' > ${CONF}; systemctl start nginx`, 'no-page'],
     [`rm ${CONF}; systemctl start nginx`, 'no-page'],
+    [`sed -i 's#listen 80$#listen 80;#' ${CONF}; systemctl start nginx`, 'ok', 1],
+    [`${SEMICOLON}; systemctl start nginx`, 'stopped', 1],
+    [`sed -i 's#index.html$#index.html;#' ${CONF}; systemctl start nginx`, 'ok', 2],
+    [`${SEMICOLON}; systemctl start nginx`, 'stopped', 2],
   ],
   rights: [
     ['chmod 755 /srv/intranet', 'ok'],
@@ -42,6 +46,11 @@ const CASES = {
     [`cp -r /srv/intranet /var/www/; chmod -R 777 /var/www/intranet; sed -i 's#/srv/intranet#/var/www/intranet#' ${CONF}; systemctl reload nginx`, 'too-open'],
     ["sed -i 's/^user.*/user\\troot;/' /etc/nginx/nginx.conf; systemctl restart nginx", 'as-root'],
     ['systemctl stop nginx', 'stopped'],
+    ['chmod 644 /srv/intranet/index.html', 'ok', 1],
+    ['chmod 755 /srv/intranet', 'no-page', 1],
+    ['chmod 666 /srv/intranet/index.html', 'too-open', 1],
+    ['chmod 755 /srv/intranet', 'ok', 2],
+    ['chmod 644 /srv/intranet/index.html', 'no-page', 2],
   ],
   disk: [
     [`${FREE}; ${AGAIN}`, 'ok'],
@@ -54,6 +63,10 @@ const CASES = {
     [`${FREE}; rm /srv/intranet/index.html; ${AGAIN}`, 'no-backup'],
     ['umount /sauvegardes', 'no-disk'],
     ['true', 'full'],
+    [`rm /sauvegardes/.essais/copie-test.img; ${AGAIN}`, 'ok', 1],
+    [`${FREE}; ${AGAIN}`, 'full', 1],
+    [`rm /sauvegardes/.temporaire/test-disque.bin; ${AGAIN}`, 'ok', 2],
+    [`${FREE}; ${AGAIN}`, 'full', 2],
   ],
 };
 
@@ -82,16 +95,31 @@ async function wake() {
 }
 
 let wrong = 0;
+/** The manuals a learner may open during a repair: a slim image comes without them (26/12/2026). */
+const MANUALS = 'systemctl journalctl nginx nano vim curl chmod chown ls cat less tail head grep df du rm cp mv mkdir find stat sudo ps kill id man';
+{
+  const { machine, ask } = await wake();
+  const missing = await ask(`for c in ${MANUALS}; do man -w $c >/dev/null 2>&1 || echo $c; done`);
+  if (missing) wrong += 1;
+  console.log(missing ? `BAD  no manual for: ${missing.replaceAll('\n', ' ')}` : 'ok   manuals');
+  for (const [language, before, expected] of [['French', 'true', '1'], ['English', ENGLISH_MANUALS, '0']]) {
+    await ask(before);
+    const seen = await ask('man -P cat -L fr chmod 2>/dev/null | grep -c "Modifier les bits"');
+    if (seen !== expected) wrong += 1;
+    console.log(seen === expected ? 'ok  ' : 'BAD ', language, 'manuals');
+  }
+  await machine.destroy();
+}
 for (const [id, cases] of Object.entries(CASES)) {
-  for (const [typed, expected] of cases) {
+  for (const [typed, expected, variant = 0] of cases) {
     const { machine, ask } = await wake();
-    await ask(`date -s @${Math.floor(Date.now() / 1000)}\n${OUTAGES[id].setup}`);
+    await ask(`date -s @${Math.floor(Date.now() / 1000)}\n${OUTAGES[id].setups[variant]}`);
     await new Promise((resolve) => setTimeout(resolve, 2000)); // The failed service has the time to fail.
     await ask(typed);
     const word = await ask(OUTAGES[id].check);
     await machine.destroy();
     if (word !== expected) wrong += 1;
-    console.log(word === expected ? 'ok  ' : 'BAD ', id, `${word} (${expected})`, typed.slice(0, 90));
+    console.log(word === expected ? 'ok  ' : 'BAD ', id, variant + 1, `${word} (${expected})`, typed.slice(0, 90));
   }
 }
 console.log(wrong ? `${wrong} wrong answers` : 'Every repair is judged as expected');

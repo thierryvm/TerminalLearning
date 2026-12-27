@@ -5,8 +5,8 @@ import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { AgeGateStep } from './AgeGateStep';
 import { FIELD_CLASS, SUBMIT_CLASS, TEXT_LINK_CLASS } from './fieldStyles';
+import { PasswordField } from './PasswordField';
 import { PasswordResetRequest } from './PasswordResetRequest';
-import { SuggestedPassword } from './SuggestedPassword';
 import { getAgeBlockedUntil, isAgeVerified } from '../../../lib/auth/ageGate';
 import { AUTH_COPY } from '../../i18n/auth';
 import { useLocale } from '../../i18n/locale';
@@ -16,6 +16,7 @@ import { localizePath } from '../../i18n/paths';
 import { consumeReturnTo } from '../../../lib/auth/returnToStorage';
 import { authMessage, emailSchema, passwordProblem } from '../../../lib/auth/authMessages';
 import { rememberEmailReturn } from '../../../lib/auth/emailReturn';
+import { countEmailSignUp } from '../../../lib/signUpSource';
 
 interface LoginModalProps {
   open: boolean;
@@ -150,7 +151,7 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
     setError(null);
 
     if (mode === 'signup') rememberEmailReturn(locale);
-    const { error: authError } =
+    const { data, error: authError } =
       mode === 'login'
         ? await supabase.auth.signInWithPassword({ email, password })
         : await supabase.auth.signUp({
@@ -172,6 +173,7 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
       passwordRef.current?.focus();
     } else if (mode === 'signup') {
       setSuccess(true);
+      countEmailSignUp(data?.user);
     } else {
       // Same return as the OAuth path (AuthCallback): a page that asked for
       // sign-in (/app/join?code=…, a Moodle launch on /app/lti) gets the user
@@ -369,12 +371,14 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
             </div>
 
             {/* Email / password form */}
-            <form onSubmit={handleEmailAuth} noValidate className="space-y-3">
+            {/* `post`: sent by a script instead of our handler, the password stays out of the address. */}
+            <form method="post" onSubmit={handleEmailAuth} noValidate className="space-y-3">
               <Input
                 ref={emailRef}
                 type="email"
                 name="email"
-                autoComplete="email"
+                // The name password managers file the password under.
+                autoComplete="username"
                 inputMode="email"
                 autoCapitalize="none"
                 autoCorrect="off"
@@ -387,25 +391,21 @@ export function LoginModal({ open, onClose, initialMode = 'login' }: LoginModalP
                 className={FIELD_CLASS}
                 required
               />
-              <Input
+              <PasswordField
+                // Another form, another box: its eye starts closed.
+                key={mode}
                 ref={passwordRef}
-                type="password"
-                name="password"
+                id="login-password"
                 autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                 placeholder={t.passwordPlaceholder}
                 aria-label={t.passwordPlaceholder}
-                aria-describedby={[mode === 'signup' && 'login-password-rule', error && 'login-error'].filter(Boolean).join(' ') || undefined}
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className={FIELD_CLASS}
-                required
+                onType={setPassword}
+                rule={mode === 'signup' ? newPassword.rule : undefined}
+                errorId={error ? 'login-error' : undefined}
+                onSuggest={mode === 'signup' ? fillPassword : undefined}
+                disabled={loading}
               />
-              {mode === 'signup' && (
-                <>
-                  <p id="login-password-rule" className="text-xs text-[var(--github-text-secondary)]">{newPassword.rule}</p>
-                  <SuggestedPassword value={password} onSuggest={fillPassword} disabled={loading} />
-                </>
-              )}
 
               {mode === 'login' && (
                 <p className="text-right -mt-1">

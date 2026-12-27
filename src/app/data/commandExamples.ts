@@ -35,6 +35,14 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
     { command: 'sudo ufw enable', explanation: 'Allume le pare-feu : tout ce qui n’est pas autorisé est refusé à l’entrée.', environments: LINUX },
     { command: 'New-NetFirewallRule -DisplayName "Bloquer 8080" -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Block', explanation: 'Crée une règle Windows qui bloque les connexions entrantes sur le port 8080.', environments: WIN },
   ],
+  nmcli: [
+    { command: 'nmcli device', explanation: 'Chaque carte réseau, avec son état : connected, disconnected ou unmanaged.', environments: LINUX },
+    { command: 'nmcli networking off', explanation: 'Coupe tout, Wi-Fi et câble. Avec on, tout revient.', environments: LINUX },
+    { command: 'networksetup -listallhardwareports', explanation: 'Le nom de chaque carte est à la ligne Device. Le Wi-Fi est souvent en0.', environments: MACOS },
+    { command: 'networksetup -setairportpower en0 off', explanation: 'Éteint le Wi-Fi. Avec on, il revient. Un câble se débranche à la main.', environments: MACOS },
+    { command: 'Get-NetAdapter', explanation: 'Chaque carte réseau, avec son nom et son état : Up quand elle est allumée.', environments: WIN },
+    { command: 'Disable-NetAdapter -Name "Ethernet"', explanation: 'Éteint cette carte, après confirmation. Enable-NetAdapter la rallume. Il faut une fenêtre administrateur.', environments: WIN },
+  ],
   lsof: [
     { command: 'lsof -i :3000', explanation: 'Le programme qui occupe le port 3000, avec son numéro (PID). Utile quand un serveur refuse de démarrer.', environments: UNIX },
     { command: 'lsof -iTCP -sTCP:LISTEN -P -n', explanation: 'Tous les ports TCP en attente. -P et -n gardent les chiffres au lieu des noms.', environments: UNIX },

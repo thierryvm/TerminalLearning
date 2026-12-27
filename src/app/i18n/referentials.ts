@@ -84,6 +84,7 @@ export const REFERENTIALS_EN: Record<string, CompetencyText> = {
   },
   'isoler-un-processus-suspect': {
     statement: "Spot an unexpected process, note its number (and its account on Linux and macOS), then stop it.",
+    practice: 'On a machine under attack, the network comes first: once it is cut, the intruder can no longer react while you look for them.',
   },
   'filtrer-un-journal': {
     statement: 'Isolate the suspicious lines of a long log, count them and keep them in a file.',
@@ -248,7 +249,7 @@ export const REFERENTIALS_BEYOND_EN: Record<string, string[]> = {
   ],
   cybersecurite: [
     'Networking: TCP/IP, ports, protocols and reading a capture with Wireshark',
-    'Detection tools (SIEM) and incident response',
+    'Detection tools (SIEM) and incident response in a company',
     'Windows computers and domains: event logs, Active Directory',
   ],
   'support-informatique': [

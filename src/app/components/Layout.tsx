@@ -1,8 +1,9 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router';
 import { BackLink } from './BackLink';
 import { BrandLogo } from './BrandLogo';
 import { Sidebar, MenuButton } from './Sidebar';
+import { lazyWithRetry } from '../lib/lazyWithRetry';
 import { useLocale } from '../i18n/locale';
 import { frenchPath } from '../i18n/paths';
 import { APP_COPY } from '../i18n/app';
@@ -11,7 +12,10 @@ import { useEnvironment } from '../context/EnvironmentContext';
 import { ENV_GLOW } from './landing/envGlow';
 import { useMenuNews } from '../../lib/hooks/useMenuNews';
 import { useRoomAboveKeyboard } from '../hooks/useRoomAboveKeyboard';
+import { PageLoader } from './PageLoader';
 import type { LayoutChrome } from './layoutChrome';
+
+const MachineHost = lazyWithRetry(() => import('./machine/MachineHost').then(({ MachineHost }) => ({ default: MachineHost })));
 
 export function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -21,9 +25,20 @@ export function Layout() {
   // The dashboard is where every page comes back to: it has no « Retour » of its own.
   const isDashboard = /^\/app\/?$/.test(frenchPath(pathname));
   const news = useMenuNews();
+  // The Linux machine stays from its first visit on: see MachineHost.
+  const onMachine = /^\/app\/machine\/?$/.test(frenchPath(pathname));
+  const [machineSeen, setMachineSeen] = useState(onMachine);
+  if (onMachine && !machineSeen) setMachineSeen(true);
+  const [machineRunning, setMachineRunning] = useState(false);
   useRoomAboveKeyboard();
   useLessonWorkOwner();
-  const { selectedEnv } = useEnvironment();
+  const { selectedEnv, lendEnvironment } = useEnvironment();
+  // The machine opens its lessons in their Linux version: the learner's own system comes back after them.
+  const inLesson = /^\/app\/learn\//.test(frenchPath(pathname));
+  useEffect(() => {
+    if (!inLesson) return lendEnvironment(null);
+    return () => lendEnvironment(null); // Also when the lesson leads out of the app.
+  }, [inLesson, lendEnvironment]);
   // A page with its own top bar (the lesson) takes the menu button into it on a phone.
   const [ownTopBar, setOwnTopBar] = useState(false);
   const chrome = useMemo<LayoutChrome>(() => ({ openMenu: () => setSidebarOpen(true), news, setOwnTopBar }), [news]);
@@ -41,7 +56,7 @@ export function Layout() {
       >
         {t.skipToContent}
       </a>
-      <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} news={news} />
+      <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} news={news} machineRunning={machineRunning} />
 
       {/* THI-152 brick 7/9: the top padding (--inset-top, theme.css: the
           safe-area inset, plus a clearance below iOS 26's edge blur in the
@@ -69,6 +84,11 @@ export function Layout() {
             band shows below the app (seen on the exam page, 20/12/2026). */}
         <main ref={main} id="contenu" tabIndex={-1} className="relative flex-1 overflow-y-auto min-h-0 focus:outline-none">
           <Outlet context={chrome} />
+          {machineSeen && (
+            <Suspense fallback={onMachine ? <PageLoader /> : null}>
+              <MachineHost visible={onMachine} onRun={setMachineRunning} />
+            </Suspense>
+          )}
         </main>
       </div>
     </div>

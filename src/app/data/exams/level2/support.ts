@@ -229,7 +229,7 @@ export const supportLevel2 = defineExam<Scenario>({
       },
     },
     reglage: {
-      review: ['lecture/diff'],
+      review: ['lecture/diff', 'lecture/grep'],
       hint: {
         fr: 'Compare les deux fichiers : la comparaison montre l’ancienne ligne et la nouvelle. Garde seulement celle du fichier d’aujourd’hui.',
         en: 'Compare the two files: the comparison shows the old line and the new one. Keep only the one of today’s file.',
@@ -257,7 +257,7 @@ export const supportLevel2 = defineExam<Scenario>({
       },
     },
     place: {
-      review: ['fichiers/espace-disque'],
+      review: ['fichiers/espace-disque', 'lecture/head-tail'],
       hint: {
         fr: 'Mesure chaque dossier entier, pas chaque fichier : le plus gros dossier contient plusieurs fichiers. Compare ensuite les totaux.',
         en: 'Measure each whole folder, not each file: the biggest folder holds several files. Then compare the totals.',

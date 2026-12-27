@@ -34,6 +34,7 @@ import {
   type Tree,
 } from './gitTree';
 import { activateRepo, keepBoth } from './gitRepos';
+import { gitTrouble } from './unreachable';
 
 // Local copy of a tiny helper — avoids circular import with terminalEngine.
 function displayPath(cwd: string[]): string {
@@ -44,6 +45,7 @@ function displayPath(cwd: string[]): string {
 /** Git for Windows writes `C:/Users/user/…` (drive letter, forward slashes). */
 function gitPath(cwd: string[], env: TerminalEnv): string {
   if (env !== 'windows') return displayPath(cwd);
+  if (/^[A-Z]:$/i.test(cwd[0] ?? '')) return cwd.join('/');
   return ['C:', ...(cwd[0] === 'home' ? ['Users', ...cwd.slice(1)] : cwd)].join('/');
 }
 
@@ -2440,6 +2442,9 @@ export function handleGit(
       const src = srcTyped === 'HEAD' ? g.branch : srcTyped;
       const dst = dstTyped === 'HEAD' ? g.branch : dstTyped;
       const tip = Object.prototype.hasOwnProperty.call(g.refs ?? {}, src) ? g.refs?.[src] : undefined;
+      // git asks the server first: without a network it stops there.
+      const cut = gitTrouble(newState, url, env);
+      if (cut) return fail(128, ...cut);
       if (!tip) return fail(1, `error: src refspec ${srcTyped} does not match any`, `error: failed to push some refs to '${url}'`);
       const key = `${remote}/${dst}`;
       // What the remote holds, which a colleague may have moved since our last fetch.
@@ -2518,6 +2523,8 @@ export function handleGit(
       let ref: string;
       let fetched: string[];
       const up = g.upstream?.[g.branch];
+      const cut = gitTrouble(newState, g.remotes[remote ?? up?.split('/')[0] ?? ''] ?? '', env);
+      if (cut) return fail(1, ...cut);
       if (!remote) {
         // With no remote at all, git still suggests origin for a rebase, `<remote>` for a merge.
         if (!up) return fail(1, ...PULL_NO_TRACKING(g.branch, defaultRemote(g) ?? (rebase ? 'origin' : null), rebase));
@@ -2570,6 +2577,8 @@ export function handleGit(
       const o = parseOptions(args.slice(1));
       const [remote, branch] = o.positional;
       if (remote && !g.remotes[remote]) return fail(128, ...NOT_A_REMOTE(remote));
+      const cut = gitTrouble(newState, g.remotes[remote ?? g.upstream?.[g.branch]?.split('/')[0] ?? defaultRemote(g) ?? ''] ?? '', env);
+      if (cut) return fail(128, ...cut);
       // -q fetches all the same, and prints nothing.
       const quiet = o.short.has('q') || o.long.has('quiet');
       const output = (texts: string[]) => (quiet ? [] : texts.map((text): OutputLine => ({ text, type: 'output' })));
@@ -2607,6 +2616,8 @@ export function handleGit(
       if (existing && (existing.type === 'file' || Object.keys(existing.children).length > 0)) {
         return { lines: [{ text: `fatal: destination path '${dirName}' already exists and is not an empty directory.`, type: 'error' }], newState, status: 128 };
       }
+      const cut = gitTrouble(newState, url, env);
+      if (cut) return fail(128, `Cloning into '${dirName}'...`, ...cut);
       // The simulated remote holds one commit with a README, placed in its own directory as git does.
       const readme = `# ${dirName}\n`;
       const tree: Tree = { 'README.md': readme };

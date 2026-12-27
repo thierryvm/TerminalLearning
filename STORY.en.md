@@ -930,7 +930,7 @@ So we set up the real sign-in server in a corner, to read our own emails. The li
 
 ### The silent failures (25 December 2026)
 
-“When there is an error, it comes up, simply.” Thierry was talking about Python, still brand new, and about the Linux machine that is coming. We looked: the terminal caught its own failures so politely that nobody else knew anything about them.
+“When there is an error, it comes up, simply.” Thierry was talking about Python, still brand new, and about the Linux machine that was on its way. We looked: the terminal caught its own failures so politely that nobody else knew anything about them.
 
 So we count them, without noting who or what. And as Thierry does not read error traces, the page speaks to him in French. The jargon stays behind a “Copy for Claude” button.
 
@@ -956,11 +956,63 @@ We fixed them all in the same go. The password rule led to a real discussion: wi
 
 You still have to find those words. Thierry suggested that the site do it: a button draws five at random. Five and not four, because the list is public, and the password has to hold even against someone who knows it.
 
+It was barely online when he tried it and sent back a screenshot, with an arrow on the box: "Isn't there an eye missing, to see the password?" There was. At sign-up, we were asking people to type sixteen characters without letting them read those back.
+
+### A machine you have to earn (26 December 2026)
+
+The Linux machine was open, and Thierry tried it on his PC. A download stuck at 23%, a missing manual page, an alarm in the middle of his line. Then, once it had all started, a terminal that was waiting. “I do not know what for.”
+
+The first reflex would have been to add help on the page. The real answer was elsewhere: he had arrived too early. You do not send someone to repair a server before teaching them to read a log. So the path now says when to go, and the outage stays closed until its lessons are done.
+
+That left cheating. “It has to be earned.” So each outage has three versions, drawn at random. The machine had to go through forty repairs, good and bad, before we were sure that it judges fairly. A clever learner will always find the outages in the code of the page. If they can read it, they may have already won.
+
 ### The sentence that was too good (26 December 2026)
 
 “No personal data is collected.” We liked that sentence. Thierry asked for solid texts, and suggested checking them with Publiable, a tool of Thierry's own making. The tool answered that a site always receives the IP address of its visitors.
 
 It was right and we were wrong. We corrected the sentence, and took the “GDPR Compliant” badge off the home page: we can say what we do, not give ourselves the grade.
+
+### The key that gets erased (26 December 2026)
+
+Signing out erased an unencrypted tutor key without saying anything. The erasure stayed, because devices get shared. The account menu now warns first, and lets you turn back.
+
+### The student who read the instructions (26 December 2026)
+
+“When you need the help, I would like it to be as complete as the official version.” Thierry was not asking for one more lesson. He was asking for the instructions to be true.
+
+Ours were ten lines long. We wrote them again, option by option, taking the lists from the real programs. Then we did what he had asked: an imaginary student, without the answers, who tries to manage by reading the help. They almost always managed. And they took one sentence at its word, the one that promises that `vim -R` opens a file without any risk of changing it. They changed it.
+
+Complete instructions are a commitment. Once they say everything, each sentence becomes a promise to keep.
+
+### The student who knew nothing (26 December 2026)
+
+“When you run the tests, you already know every subject by heart.” Thierry was right, and it was awkward: hundreds of green checks, and not a single one made by someone discovering it all.
+
+So we asked a student to know nothing. An AI cannot do that, it does not forget. We gave it a rule: for each command, show the sentence of the course that justifies it. It passed everything, which proved nothing. It was its paths, walked again with hesitations and mistakes, that spoke. The course said “`rm -i` asks before deleting”. The terminal deleted.
+
+Then Thierry added that every exercise had to look like real life. Nobody lists a folder for the pleasure of typing two letters. You do it before sending it to someone.
+
+The student then went on to the job paths: cybersecurity, ethical hacking. It passed everywhere. And in the hacking exam, it was given an authorisation for one client, then sent to search the site of another. The first rule of the trade, broken by the exercise that teaches it.
+
+Then Thierry pointed out that he had asked for all three systems. The exams had only been sat on Linux, and the report said so in one line. On Windows, one exam was enough to show what that hid: the student was asked for Linux commands, and the “Review” link opened the Windows lesson.
+
+He then asked us to make sure nothing breaks any more when pressing “Review” or any other button. The first robot found everything perfect: it was blocking a piece of the site without meaning to, and only read frozen pages. Run again properly, it opened every lesson without an error. The gaps were elsewhere, in the help pages that answered they did not exist.
+
+### The door and the sheet of paper (26 December 2026)
+
+Thierry asked whether our theory was enough to understand permissions, “because I know it is a very complex module”. We read the lessons again, looking for what they did not say. They spoke well of files, and hardly at all of folders. Yet that is where everyone bumps into something: the sheet of paper can be read, but the door of the room is closed.
+
+While writing the exercise, we found out that our terminal let you delete a sheet in a closed room. The door had to be repaired before the lesson could be written.
+
+### The day it happens (27 December 2026)
+
+“Do we have a lesson on what to do if you are hacked?” No. We had taught attacking, investigating, locking down. Nobody had thought of the person watching their mouse move on its own.
+
+We started by reading the people who answer those calls, in Belgium, in France and in the United Kingdom. Their first piece of advice surprised us: cut the network, but do not switch off. And their last one is less fun: you reinstall. The terminal helps to keep a cool head. It does not promise a clean PC, so the lesson does not promise it either.
+
+### Counting without tracking (27 December 2026)
+
+Thierry wanted to know whether the Instagram videos were any use. The honest answer was: a few visits, and no way to link a sign-up to a video. We could have tracked people. We chose a plain number per week instead, which does not say who, and which is shown as an estimate.
 
 ---
 
@@ -977,4 +1029,4 @@ This journal will keep being written as long as the project keeps being built. T
 ---
 
 *Terminal Learning is an open source project, built by volunteers in Belgium.*
-*Last updated: 26 December 2026.*
+*Last updated: 27 December 2026.*

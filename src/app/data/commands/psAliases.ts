@@ -51,7 +51,7 @@ function named(args: string[], ...names: string[]): Record<string, string | unde
 const row = (type: string, name: string): string => `${type.padEnd(15)} ${name.padEnd(50)} ${''.padEnd(10)} `.trimEnd();
 
 /** `g*c*`: each piece in its turn. No regular expression here: many `*` would make it crawl. */
-function isLike(text: string, pattern: string): boolean {
+export function isLike(text: string, pattern: string): boolean {
   const [first, ...rest] = pattern.toLowerCase().split('*');
   const last = rest.pop();
   const value = text.toLowerCase();

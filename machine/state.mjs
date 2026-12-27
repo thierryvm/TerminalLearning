@@ -27,7 +27,7 @@ const machine = new V86({
   uart1: true,
   autostart: true,
   bzimage_initrd_from_filesystem: true,
-  cmdline: 'rw init=/bin/systemd root=host9p console=ttyS0 spectre_v2=off pti=off init_on_free=on tsc=reliable mitigations=off random.trust_cpu=on systemd.hostname=atelier loglevel=4',
+  cmdline: 'rw init=/bin/systemd root=host9p console=ttyS0 spectre_v2=off pti=off init_on_free=on tsc=reliable mitigations=off random.trust_cpu=on systemd.hostname=atelier loglevel=1 nowatchdog',
   filesystem: { basefs: path.join(image, 'fs.json'), baseurl: `${path.join(image, 'flat')}/` },
 });
 
@@ -58,6 +58,7 @@ await ask(`nginx -t; systemctl status nginx --no-pager; systemctl --failed --no-
 curl -s localhost; journalctl -u nginx --no-pager | tail; df -h; du -sh /srv; find /srv; ls -la /srv; stat /srv
 cat /etc/nginx/sites-enabled/*; nano --version; less --version; chmod --version; chown --version; stty -a; perl -e 1
 date -d yesterday; ps aux; ss -tl; mountpoint /; sed -n 1p /etc/hosts; grep -c x /etc/hosts; systemctl start sauvegarde
+man -P cat -L fr chmod
 rm -f /sauvegardes/*`);
 await ask(DISK_BAKE);
 await ask(`systemctl reset-failed; journalctl --rotate; journalctl --vacuum-time=1s

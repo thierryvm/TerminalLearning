@@ -60,6 +60,8 @@ const analytics = vi.hoisted(() => ({
 }));
 const failures = vi.hoisted(() => ({ rows: [] as FailureRow[], loading: false, failed: false }));
 vi.mock('@/lib/hooks/useFailures', () => ({ useFailures: () => failures }));
+const signUps = vi.hoisted(() => ({ weeks: null as SignUpWeek[] | null, failed: false }));
+vi.mock('@/lib/hooks/useSignUps', () => ({ useSignUps: () => signUps }));
 
 vi.mock('@/lib/hooks/useAdminAnalytics', () => ({ useAdminAnalytics: () => analytics }));
 
@@ -79,6 +81,7 @@ vi.mock('@/lib/hooks/useInstitutions', () => ({
 }));
 
 import type { FailureRow } from '@/lib/failures/journal';
+import type { SignUpWeek } from '@/lib/hooks/useSignUps';
 import { AdminPanel } from '../../app/components/AdminPanel';
 import { AdminTicketsPage } from '../../app/components/admin/AdminTicketsPage';
 import { StaffQuickActions } from '../../app/components/dashboard/StaffQuickActions';
@@ -372,8 +375,16 @@ describe('« Panneau administrateur »: same page, other words', () => {
       day: '2026-12-25', system: 'python', kind: 'load_failed', place: 'donnees/python', browser: 'Firefox 147', os: 'Windows',
       detail: 'TypeError', times: 3,
     }];
+    signUps.weeks = [
+      { week: '2026-12-28', accounts: 5, from_reels: 2 },
+      { week: '2026-12-21', accounts: 4, from_reels: null },
+    ];
     const { text, words, frWords } = await sameInBoth('admin');
     expect(frWords).toContain('Panneau administrateur');
+    for (const said of ['Du 28 décembre', 'en cours']) expect(frWords).toContain(said);
+    expect(frWords).toContain('non compté');
+    const rows = [...document.querySelectorAll('[aria-labelledby="sign-ups-heading"] tbody tr')];
+    expect(rows.map((row) => row.textContent)).toEqual(['From 28 December (in progress)52', 'From 21 December4not counted']);
     expect(frWords).toContain('Python ne s\'est pas chargé');
     expect(text).toContain('Python did not load');
     expect(text).toContain('3 times, last on 25 December 2026');

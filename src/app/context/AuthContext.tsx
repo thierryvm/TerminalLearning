@@ -6,6 +6,7 @@ import { forgetLooks } from '../lib/terminalLook';
 import { setCareerPath } from '../lib/careerPathChoice';
 import { isAnotherAccount, forgetAccount } from '@/lib/auth/deviceAccount';
 import { leaveDevice } from '@/lib/auth/leaveDevice';
+import { forgetReels } from '@/lib/signUpSource';
 
 // Dynamic import — defers the 194 kB Supabase SDK chunk from the FCP critical
 // path. The module starts loading immediately in parallel with initial render,
@@ -40,6 +41,7 @@ async function teardownClientState({ accountSwitch = false } = {}): Promise<void
     ['forgetLooks', forgetLooks],
     ['clearAiSessionData', clearAiSessionData],
     ['clearUserRoleCache', clearUserRoleCache],
+    ['forgetReels', forgetReels],
     // The followed career path is copied to the account while signed in:
     // clear the device copy so the next learner neither sees nor inherits it.
     // Not when an account replaces another: the sync would read the empty choice

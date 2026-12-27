@@ -6,6 +6,7 @@
  * Widgets LIVE (THI-234, migration 032 RPC SECURITY DEFINER + gate super_admin) :
  *   - Santé Supabase    → `admin_platform_stats()` (users, actifs 7j, leçons 30j/total, top 5)
  *   - Journal des pannes → `admin_failures()` (Python, machine Linux ; migration 063)
+ *   - Inscriptions      → `admin_sign_ups()` (par semaine, venues des reels ; migration 065)
  *   - Activité élèves   → `admin_activity_heatmap()` (progress/jour sur 52 semaines, THI-77)
  *
  * Widgets placeholder (différés v2 post-démo) :
@@ -24,6 +25,7 @@ import { RequireRole } from './auth/RequireRole';
 import { FailuresSection } from './admin/FailuresSection';
 import { InstitutionsSection } from './admin/InstitutionsSection';
 import { LtiPlatformsSection } from './admin/LtiPlatformsSection';
+import { SignUpsSection } from './admin/SignUpsSection';
 import { TicketsShortcut } from './admin/TicketsShortcut';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
@@ -63,6 +65,7 @@ function AdminPanelContent() {
 
       <TicketsShortcut />
       <FailuresSection />
+      <SignUpsSection />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
         <WidgetSupabaseHealth stats={stats} loading={loading} error={error} />
