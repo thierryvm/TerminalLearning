@@ -207,6 +207,21 @@ describe('Safari on the iPhone simulator', () => {
     await phone.photo('terminal-python');
   });
 
+  check('the real Linux machine starts and answers', 'machine', async () => {
+    await phone.open('/app/machine');
+    await phone.read(() => document.querySelector<HTMLButtonElement>('button[aria-label^="Démarrer la machine"]')?.click());
+    const button = () => phone.read(() => {
+      const found = [...document.querySelectorAll('button')].find((b) => b.textContent === 'Vérifier la réparation');
+      return found && !found.disabled ? 'ready' : document.querySelector('[role="alert"]')?.textContent ?? '';
+    });
+    // 28 MB from this same Mac, then a Debian that wakes up.
+    await phone.until('the machine starts or says why not', async () => (await button()) !== '', 180_000);
+    assert.equal(await button(), 'ready');
+    await phone.read(() => [...document.querySelectorAll('button')].find((b) => b.textContent === 'Vérifier la réparation')?.click());
+    await phone.until('the machine answers', () => phone.read(() => document.body.textContent?.includes('Le service nginx ne tourne toujours pas.') ?? false), 60_000);
+    await phone.photo('machine-linux');
+  });
+
   check('the completion key finishes a folder name', 'completion', async () => {
     await openTerminal();
     await phone.type('cd Doc');

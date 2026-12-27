@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom';
 import { useNavigate, Link } from 'react-router';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { ArrowLeft } from 'lucide-react';
+import { BackLink } from './BackLink';
 import { BrandLogo } from './BrandLogo';
 import { ScrollToTop } from './ScrollToTop';
 import type { Components } from 'react-markdown';
@@ -245,19 +245,15 @@ export function MarkdownPage({ content, title, subtitle, seo, recentSections }: 
     <div lang={locale} className="min-h-dvh bg-[var(--github-bg)] text-[var(--github-text-primary)]">
       {/* Nav */}
       <nav className="border-b border-[var(--github-border-primary)]/50 px-6 pb-4 pt-[max(1rem,var(--inset-top))] flex items-center justify-between max-w-4xl mx-auto">
-        <div className="flex items-center gap-2.5">
+        <Link
+          to={home}
+          className="flex items-center gap-2.5 min-h-11 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+        >
           <BrandLogo />
           <span className="font-mono text-sm text-[var(--github-text-primary)]">Terminal Learning</span>
-        </div>
+        </Link>
         <div className="flex items-center gap-3">
-          <Button
-            variant="nav-link"
-            size="link-inline"
-            onClick={() => navigate(home)}
-          >
-            <ArrowLeft size={14} className="size-[14px]" aria-hidden="true" />
-            {t.back}
-          </Button>
+          <BackLink look="nav" />
           <LanguageSwitch />
         </div>
       </nav>

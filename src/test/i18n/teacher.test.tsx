@@ -378,7 +378,7 @@ describe('the page of one class: same page, other words', () => {
     expect(open.text).toContain('You only see names and passed lessons, never email addresses.');
     expect(open.text).toContain('“Verified” means that the server replayed their commands');
     expect(screen.getByRole('button', { name: 'Export as CSV' }).hasAttribute('disabled')).toBe(true);
-    expect(screen.getByRole('link', { name: 'My classes' }).getAttribute('href')).toBe('/en/app/teacher');
+    expect(screen.getByRole('link', { name: 'Back' }).getAttribute('href')).toBe('/en/app/teacher');
     await waitFor(() => expect(document.title).toBe('Rhéto B — Class tracking — Terminal Learning'));
     cleanup();
     progress.classInfo = info({ archived_at: '2026-12-10T08:00:00Z' });

@@ -32,15 +32,16 @@ function collectSrc(dir: string): string[] {
 function getCsp(): string {
   return cspOf('/(.*)');
 }
-/** The policy of one rule: the pages, or the Python of the terminal. */
-function cspOf(source: string): string {
+/** A header of one rule, its policy by default: the pages, the Python of the terminal, the virtual machine. */
+function cspOf(source: string, key = 'Content-Security-Policy'): string {
   const hdrs = readVercel().headers as Array<{ source: string; headers: Array<{ key: string; value: string }> }>;
-  return hdrs.find((b) => b.source === source)?.headers.find((h) => h.key === 'Content-Security-Policy')?.value ?? '';
+  return hdrs.find((b) => b.source === source)?.headers.find((h) => h.key === key)?.value ?? '';
 }
+/** What a page is served with: the virtual machine has its own rule. */
 function getHeader(key: string): string {
-  const hdrs = readVercel().headers as Array<{ headers: Array<{ key: string; value: string }> }>;
+  const hdrs = readVercel().headers as Array<{ source: string; headers: Array<{ key: string; value: string }> }>;
   let result = '';
-  for (const b of hdrs) for (const h of b.headers) if (h.key === key) result = h.value;
+  for (const b of hdrs) if (b.source !== '/vm/(.*)') for (const h of b.headers) if (h.key === key) result = h.value;
   return result;
 }
 
@@ -274,6 +275,15 @@ describe('Security -- Content Security Policy', () => {
     const sources = (readVercel().headers as Array<{ source: string }>).map((h) => h.source);
     expect(sources.indexOf('/python/(.*)')).toBeGreaterThan(sources.indexOf('/(.*)'));
   });
+  it('the virtual machine runs in a sandbox: no origin, this site alone, framed by this site alone', () => {
+    const csp = cspOf('/vm/(.*)');
+    expect(csp).toBe("sandbox allow-scripts; default-src 'none'; script-src 'self' https://terminallearning.dev/vm/ 'wasm-unsafe-eval'; connect-src 'self' https://terminallearning.dev/vm/; worker-src blob:; style-src 'self' https://terminallearning.dev/vm/ 'unsafe-inline'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'");
+    expect(csp).not.toContain('allow-same-origin');
+    // What a CSP does not cover (WebRTC, <link rel=prerender>) is closed by the browser itself, Chrome and Edge 152 or later.
+    expect(cspOf('/vm/(.*)', 'Connection-Allowlist')).toBe('(response-origin)');
+    const sources = (readVercel().headers as Array<{ source: string }>).map((h) => h.source);
+    expect(sources.indexOf('/vm/(.*)')).toBeGreaterThan(sources.indexOf('/(.*)'));
+  });
   it("CSP frame-ancestors 'none'", () => { expect(getCsp()).toContain("frame-ancestors 'none'"); });
   it("CSP base-uri 'self'", () => { expect(getCsp()).toContain("base-uri 'self'"); });
   it("CSP form-action 'self'", () => { expect(getCsp()).toContain("form-action 'self'"); });
@@ -312,8 +322,8 @@ describe('Security -- Content Security Policy', () => {
     const css = m![1];
     const expectedHash = 'sha256-' + createHash('sha256').update(css, 'utf-8').digest('base64');
     const csps = readVercel().headers as Array<{ source: string; headers: Array<{ key: string; value: string }> }>;
-    // /python/ serves scripts, never a page.
-    const allCspValues = csps.filter((b) => b.source !== '/python/(.*)').flatMap((b) => b.headers.filter((h) => h.key === 'Content-Security-Policy').map((h) => h.value));
+    // /python/ and /vm/ have their own policy, and neither serves index.html.
+    const allCspValues = csps.filter((b) => !['/python/(.*)', '/vm/(.*)'].includes(b.source)).flatMap((b) => b.headers.filter((h) => h.key === 'Content-Security-Policy').map((h) => h.value));
     expect(allCspValues.length).toBeGreaterThan(0);
     for (const csp of allCspValues) {
       expect(csp, `CSP block missing required hash for critical CSS — recompute via: python3 -c "import hashlib, base64, re; css = re.search(r'<style>(.*?)</style>', open('index.html').read(), re.DOTALL).group(1); print('${expectedHash}')"`).toContain(expectedHash);

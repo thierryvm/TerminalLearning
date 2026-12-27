@@ -29,12 +29,12 @@ vi.mock('@/lib/hooks/useUserRole', () => ({
   useUserRole: () => ({ role: state.role, loading: false }),
 }));
 
-function renderSidebar() {
+function renderSidebar(onClose: () => void = () => {}) {
   return render(
     <MemoryRouter initialEntries={['/app']}>
       <EnvironmentProvider>
         <ProgressProvider>
-          <Sidebar isOpen onClose={() => {}} />
+          <Sidebar isOpen onClose={onClose} />
         </ProgressProvider>
       </EnvironmentProvider>
     </MemoryRouter>,
@@ -94,5 +94,22 @@ describe('Account menu: access to the institution page', () => {
     renderSidebar();
     const menu = await openAccountMenu();
     expect(within(menu).queryByRole('menuitem', { name: 'Mon institution' })).not.toBeInTheDocument();
+  });
+});
+
+describe('On a phone, choosing a page closes the drawer', () => {
+  it.each(['Mes signalements', 'Mon profil', 'Paramètres IA'])('« %s » does not stay hidden behind the menu', async (name) => {
+    state.signedIn = true;
+    const onClose = vi.fn();
+    renderSidebar(onClose);
+    await userEvent.click(within(await openAccountMenu()).getByRole('menuitem', { name }));
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('nor do the AI settings of a guest', async () => {
+    const onClose = vi.fn();
+    renderSidebar(onClose);
+    await userEvent.click(screen.getByRole('link', { name: 'Paramètres IA' }));
+    expect(onClose).toHaveBeenCalledOnce();
   });
 });

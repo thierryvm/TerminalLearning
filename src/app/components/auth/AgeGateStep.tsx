@@ -17,6 +17,7 @@ import { useNavigate } from 'react-router';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { evaluateBirthDate, markAgeBlocked, markAgeVerified } from '@/lib/auth/ageGate';
+import { FIELD_CLASS } from './fieldStyles';
 import { AUTH_COPY } from '../../i18n/auth';
 import { useLocale } from '../../i18n/locale';
 import { localizePath } from '../../i18n/paths';
@@ -34,18 +35,31 @@ interface AgeGateStepProps {
   blockedUntil?: string | null;
 }
 
-/** Local-time `YYYY-MM-DD`, for the input's `max` bound. */
-function todayIso(): string {
-  const now = new Date();
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+/**
+ * Three boxes to type in, not the native date field: its calendar opens on the
+ * current month, decades away from a birth date.
+ */
+const PARTS = [
+  { name: 'day', digits: 2, width: 'w-16' },
+  { name: 'month', digits: 2, width: 'w-16' },
+  { name: 'year', digits: 4, width: 'w-24' },
+] as const;
+
+type Birth = Record<(typeof PARTS)[number]['name'], string>;
+
+/** Where to put the cursor back: the first box that cannot be right, else the day. */
+function boxToFix({ day, month, year }: Birth): string {
+  const within = (value: string, max: number) => Number(value) >= 1 && Number(value) <= max;
+  if (!within(day, 31)) return 'age-gate-day';
+  if (!within(month, 12)) return 'age-gate-month';
+  return year.length === 4 && Number(year) <= new Date().getFullYear() ? 'age-gate-day' : 'age-gate-year';
 }
 
 export function AgeGateStep({ onVerified, onDismiss, blockedUntil = null }: AgeGateStepProps) {
   const navigate = useNavigate();
   const locale = useLocale();
   const t = AUTH_COPY[locale].ageGate;
-  const [birthDate, setBirthDate] = useState('');
+  const [birth, setBirth] = useState<Birth>({ day: '', month: '', year: '' });
   const [error, setError] = useState<string | null>(null);
   const [blocked, setBlocked] = useState<boolean>(blockedUntil !== null);
 
@@ -66,7 +80,10 @@ export function AgeGateStep({ onVerified, onDismiss, blockedUntil = null }: AgeG
     e.preventDefault();
     setError(null);
 
-    const verdict = evaluateBirthDate(birthDate, new Date());
+    const verdict = evaluateBirthDate(
+      `${birth.year}-${birth.month.padStart(2, '0')}-${birth.day.padStart(2, '0')}`,
+      new Date(),
+    );
 
     if (verdict.allowed) {
       markAgeVerified();
@@ -79,6 +96,7 @@ export function AgeGateStep({ onVerified, onDismiss, blockedUntil = null }: AgeG
     // persist nothing.
     if (!verdict.eligibleAt) {
       setError(t.invalidDate);
+      document.getElementById(boxToFix(birth))?.focus();
       return;
     }
 
@@ -130,36 +148,43 @@ export function AgeGateStep({ onVerified, onDismiss, blockedUntil = null }: AgeG
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="space-y-2">
-        <label
-          htmlFor="age-gate-birthdate"
-          className="block text-sm text-[var(--github-text-primary)]"
-        >
-          {t.birthDate}
-        </label>
-        <Input
-          id="age-gate-birthdate"
-          type="date"
-          name="birthdate"
-          // A shared family device must not offer the date back to the next
-          // visitor (security-auditor L6).
-          autoComplete="off"
-          max={todayIso()}
-          value={birthDate}
-          onChange={(e) => setBirthDate(e.target.value)}
-          aria-describedby={error ? 'age-gate-help age-gate-error' : 'age-gate-help'}
-          aria-invalid={error ? true : undefined}
-          // The global <meta name="color-scheme"> is not enough for native
-          // controls: without this the date picker renders light-themed on
-          // the dark background (same fix as SupportTicketsSection, ui-auditor H2).
-          className="[color-scheme:dark] w-full min-h-11 px-3 py-2.5 rounded-lg border border-[var(--github-border-primary)] bg-[var(--github-bg)] text-[var(--github-text-primary)] text-base md:text-sm font-mono focus:outline-none focus:border-emerald-500/40 focus-visible:border-emerald-500/50 focus-visible:ring-2 focus-visible:ring-emerald-500/40 transition-colors"
-          required
-        />
+    <form onSubmit={handleSubmit} noValidate className="space-y-4">
+      <fieldset className="space-y-2" aria-describedby="age-gate-help">
+        <legend className="mb-2 text-sm text-[var(--github-text-primary)]">{t.birthDate}</legend>
+        <div className="flex gap-2 sm:gap-3">
+          {PARTS.map(({ name, digits, width }) => (
+            <div key={name} className="space-y-1">
+              <label htmlFor={`age-gate-${name}`} className="block text-xs text-[var(--github-text-secondary)]">
+                {t[name]}
+              </label>
+              <Input
+                id={`age-gate-${name}`}
+                type="text"
+                inputMode="numeric"
+                maxLength={digits}
+                // A shared family device must not offer the date back to the next
+                // visitor (security-auditor L6).
+                autoComplete="off"
+                placeholder={t.example[name]}
+                value={birth[name]}
+                onChange={(e) => {
+                  const typed = e.target.value.replace(/\D/g, '');
+                  setBirth((current) => ({ ...current, [name]: typed }));
+                  // Cleared, so that the same refusal is announced again.
+                  setError(null);
+                }}
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? 'age-gate-error' : undefined}
+                className={`${FIELD_CLASS} ${width}`}
+                required
+              />
+            </div>
+          ))}
+        </div>
         <p id="age-gate-help" className="text-xs text-[var(--github-text-secondary)]">
           {t.help}
         </p>
-      </div>
+      </fieldset>
 
       {error && (
         <p id="age-gate-error" role="alert" className="text-[var(--github-red)] text-xs font-mono">

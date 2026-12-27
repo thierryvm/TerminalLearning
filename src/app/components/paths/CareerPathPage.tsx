@@ -1,8 +1,9 @@
-import type { CSSProperties } from 'react';
+import { Fragment, type CSSProperties } from 'react';
 import { Link, useParams } from 'react-router';
 import {
-  ArrowLeft, ArrowRight, BookOpen, Check, Compass, ExternalLink, Hourglass, Scale, Target,
+  ArrowRight, BookOpen, Check, Compass, ExternalLink, Hourglass, Scale, Server, Target,
 } from 'lucide-react';
+import { BackLink } from '../BackLink';
 import { BrandLogo } from '../BrandLogo';
 import { curriculum } from '../../data/curriculum';
 import { findCareerPath, type CareerPath } from '../../data/careerPaths';
@@ -23,8 +24,13 @@ import { Button } from '../ui/button';
 import { useOptionalEnvironment } from '../../context/EnvironmentContext';
 import { ENV_GLOW } from '../landing/envGlow';
 import { NotFound } from '../NotFound';
+import { OUTAGE_NAMES, outagesAfter } from '@/lib/machine/outageLessons';
+import { MACHINE_READY } from '@/lib/machine/ready';
 import { CompetencyFramework } from './CompetencyFramework';
 import { WhatWhenWhy } from './WhatWhenWhy';
+
+/** The jobs that repair servers or read their logs. */
+const MACHINE_PATHS = ['admin-systeme-devops', 'cybersecurite'];
 
 const linkFocus =
   'rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]';
@@ -39,10 +45,10 @@ function stepModules(path: CareerPath) {
 }
 
 /**
- * Header shared by the index and each path, with a crawlable link back. The page
+ * Header shared by the index and each path, with the way back. The page
  * takes the colour of the chosen system, like the landing (absent at build time).
  */
-export function PathsShell({ back, backLabel, navAria, children }: { back: string; backLabel: string; navAria?: string; children: React.ReactNode }) {
+export function PathsShell({ navAria, children }: { navAria?: string; children: React.ReactNode }) {
   const locale = useLocale();
   const t = PATHS_COPY[locale];
   const env = useOptionalEnvironment();
@@ -58,13 +64,7 @@ export function PathsShell({ back, backLabel, navAria, children }: { back: strin
           <span className="font-mono text-sm text-[var(--github-text-primary)]">Terminal Learning</span>
         </Link>
         <div className="flex items-center gap-3">
-          <Link
-            to={localizePath(back, locale)}
-            className={`inline-flex items-center gap-2 min-h-11 text-sm text-[var(--github-text-secondary)] hover:text-[var(--github-text-primary)] ${linkFocus}`}
-          >
-            <ArrowLeft size={14} aria-hidden="true" />
-            {backLabel}
-          </Link>
+          <BackLink look="nav" />
           <LanguageSwitch />
         </div>
       </nav>
@@ -92,7 +92,7 @@ export function CareerPathIndexContent() {
   // Prerendered HTML has no followed path (server snapshot); the badge appears after hydration.
   const followed = useCareerPath();
   return (
-    <PathsShell back="/" backLabel={t.home}>
+    <PathsShell>
       <PathsHero eyebrow={t.jobsCount(careerPathsIn(locale).length)} title={t.indexTitle}>
         <p className="text-[var(--github-text-secondary)] leading-relaxed max-w-2xl">{t.indexIntro}</p>
       </PathsHero>
@@ -211,7 +211,7 @@ export function CareerPathContent({ path: source }: { path: CareerPath }) {
   const lessons = path.steps.reduce((n, s) => n + s.lessons.length, 0);
   const firstLesson = path.steps[0] && `/app/learn/${path.steps[0].moduleId}/${path.steps[0].lessons[0]}`;
   return (
-    <PathsShell back="/parcours" backLabel={t.allPaths}>
+    <PathsShell>
       <PathsHero eyebrow={t.eyebrow} title={path.title}>
         <p className="text-lg text-[var(--github-text-secondary)] mb-4 max-w-2xl">{path.audience}</p>
         <p className="text-[var(--github-text-primary)] leading-relaxed mb-6 max-w-2xl">{path.intro}</p>
@@ -283,8 +283,10 @@ export function CareerPathContent({ path: source }: { path: CareerPath }) {
         <ol>
           {mods.map(({ step, mod }, i) => {
             const ModIcon = MODULE_ICONS[mod.iconName] ?? BookOpen;
+            const outages = MACHINE_READY ? outagesAfter(path.steps, step.moduleId) : [];
             return (
-              <li key={step.moduleId} className="tl-route-step" style={{ '--tl-accent': mod.color } as Lit}>
+              <Fragment key={step.moduleId}>
+              <li className="tl-route-step" style={{ '--tl-accent': mod.color } as Lit}>
                 <span className="tl-route-node" aria-hidden="true">{i + 1}</span>
                 <div className="tl-card tl-route-card rounded-2xl p-5 min-w-0">
                   <h3 className="tl-display flex items-center gap-2 text-lg font-semibold">
@@ -311,6 +313,29 @@ export function CareerPathContent({ path: source }: { path: CareerPath }) {
                   </ul>
                 </div>
               </li>
+              {outages.length > 0 && (
+                <li className="tl-route-step">
+                  <span className="tl-route-node" aria-hidden="true"><Server size={14} /></span>
+                  <div className="tl-card tl-route-card rounded-2xl p-5 min-w-0">
+                    <h3 className="tl-display text-lg font-semibold">{t.machineStep}</h3>
+                    <p className="text-[var(--github-text-secondary)] text-sm leading-relaxed mt-1 mb-4">{t.machineWhy}</p>
+                    <ul className="flex flex-wrap gap-2">
+                      {outages.map((id) => (
+                        <li key={id} className="max-w-full">
+                          <Link
+                            to={localizePath(`/app/machine#panne-${id}`, locale)}
+                            className={`tl-lesson-chip inline-flex max-w-full items-center gap-2 min-h-11 rounded-xl px-3 text-sm ${linkFocus}`}
+                          >
+                            <ArrowRight size={13} className="shrink-0" aria-hidden="true" />
+                            <span className="min-w-0">{OUTAGE_NAMES[id][locale]}</span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </li>
+              )}
+              </Fragment>
             );
           })}
         </ol>
@@ -355,6 +380,15 @@ export function CareerPathContent({ path: source }: { path: CareerPath }) {
         <p className="text-[var(--github-text-secondary)] text-sm mb-5 max-w-2xl">
           {t.nextIntro}
         </p>
+        {MACHINE_READY && MACHINE_PATHS.includes(path.slug) && (
+          <Link
+            to={localizePath('/app/machine', locale)}
+            className="tl-card tl-card-link mb-3 flex flex-col rounded-2xl p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]"
+          >
+            <span className="font-medium text-emerald-400">{t.machine}</span>
+            <span className="text-[var(--github-text-secondary)] text-sm mt-1">{t.machineNote}</span>
+          </Link>
+        )}
         <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {path.next.map((res) => (
             <li key={res.url}>
@@ -374,6 +408,9 @@ export function CareerPathContent({ path: source }: { path: CareerPath }) {
             </li>
           ))}
         </ul>
+        <Button asChild variant="ghost-gh" className="mt-6 min-h-11">
+          <Link to={localizePath('/parcours', locale)}>{t.allPaths}</Link>
+        </Button>
       </section>
     </PathsShell>
   );

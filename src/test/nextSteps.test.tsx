@@ -10,6 +10,7 @@ import { describe, it, expect } from 'vitest';
 import { NextStepsContent } from '../app/components/NextSteps';
 import { LocaleProvider, type Locale } from '../app/i18n/locale';
 import { NEXT_STEPS_COPY, nextStepsSeo } from '../app/i18n/nextSteps';
+import { OWN_MACHINE_COPY } from '../app/i18n/nextStepsMachine';
 import { hasEnglish } from '../app/i18n/paths';
 
 function renderIn(locale: Locale) {
@@ -41,13 +42,16 @@ describe('What next page', () => {
     const { fr, en } = NEXT_STEPS_COPY;
     expect(en.firstMinutes.bash.map((c) => c.cmd)).toEqual(fr.firstMinutes.bash.map((c) => c.cmd));
     expect(en.firstMinutes.powershell.map((c) => c.cmd)).toEqual(fr.firstMinutes.powershell.map((c) => c.cmd));
+    const machine = OWN_MACHINE_COPY;
+    expect(machine.en.host.items.map((c) => c.cmd)).toEqual(machine.fr.host.items.map((c) => c.cmd));
+    expect(machine.en.guest.items.map((c) => c.cmd)).toEqual(machine.fr.guest.items.map((c) => c.cmd));
     expect(en.further.links).toHaveLength(fr.further.links.length);
   });
 
   it('opens every external link in a new tab without leaking the opener', () => {
     renderIn('fr');
     const external = screen.getAllByRole('link').filter((a) => a.getAttribute('href')?.startsWith('https://'));
-    expect(external.length).toBe(NEXT_STEPS_COPY.fr.further.links.length);
+    expect(external.length).toBe(NEXT_STEPS_COPY.fr.further.links.length + 1); // + the Multipass page
     for (const a of external) expect(a.getAttribute('rel')).toBe('noopener noreferrer');
   });
 

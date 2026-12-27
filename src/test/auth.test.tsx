@@ -1,6 +1,6 @@
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 // ── Mocks ────────────────────────────────────────────────────────────────────
 
@@ -107,6 +107,67 @@ describe('UserMenu card variant (sidebar menu)', () => {
   });
 });
 
+// ── Sign-out with an unencrypted AI key on the device ────────────────────────
+
+describe('UserMenu sign-out with an unencrypted AI key', () => {
+  beforeEach(() => {
+    mockSignOut.mockResolvedValue(undefined);
+    mockSignOut.mockClear();
+    localStorage.setItem('ai_key_openrouter', 'sk-or-v1-FAKE_TEST_KEY_DO_NOT_USE');
+  });
+  afterEach(() => localStorage.clear());
+
+  const askSignOut = () => {
+    renderCard();
+    fireEvent.click(screen.getByRole('button', { name: /compte de test/i }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /^se déconnecter$/i }));
+  };
+
+  it('warns first, with the focus on the way back', () => {
+    askSignOut();
+    expect(screen.getByText(/efface de cet appareil les clés/i)).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: /annuler/i })).toHaveFocus();
+    expect(mockSignOut).not.toHaveBeenCalled();
+  });
+
+  it('keeps the session when the learner cancels', () => {
+    askSignOut();
+    fireEvent.click(screen.getByRole('menuitem', { name: /annuler/i }));
+    expect(screen.queryByText(/efface de cet appareil les clés/i)).not.toBeInTheDocument();
+    expect(mockSignOut).not.toHaveBeenCalled();
+    expect(localStorage.getItem('ai_key_openrouter')).not.toBeNull();
+    expect(screen.getByRole('menuitem', { name: /^se déconnecter$/i })).toHaveFocus();
+  });
+
+  it('ignores the second click of a double-click', () => {
+    askSignOut();
+    fireEvent.click(screen.getByRole('menuitem', { name: /effacer et se déconnecter/i }), { detail: 2 });
+    expect(mockSignOut).not.toHaveBeenCalled();
+  });
+
+  it('starts from the plain button again after Escape', () => {
+    askSignOut();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    fireEvent.click(screen.getByRole('button', { name: /compte de test/i }));
+    expect(screen.getByRole('menuitem', { name: /^se déconnecter$/i })).toBeInTheDocument();
+    expect(screen.queryByText(/efface de cet appareil les clés/i)).not.toBeInTheDocument();
+  });
+
+  it('gives no re-paste advice for a key of a withdrawn provider', () => {
+    localStorage.clear();
+    localStorage.setItem('ai_key_openai', 'sk-FAKE_TEST_KEY_DO_NOT_USE');
+    askSignOut();
+    expect(screen.getByText(/efface de cet appareil les clés/i)).toBeInTheDocument();
+    expect(screen.queryByText(/colle-la de nouveau/i)).not.toBeInTheDocument();
+  });
+
+  it('signs out once the erasure is confirmed', async () => {
+    askSignOut();
+    fireEvent.click(screen.getByRole('menuitem', { name: /effacer et se déconnecter/i }));
+    await waitFor(() => expect(mockSignOut).toHaveBeenCalledOnce());
+  });
+});
+
 // ── Compact variant (landing header) ─────────────────────────────────────────
 
 describe('UserMenu compact variant (landing header)', () => {
@@ -188,12 +249,12 @@ describe('LoginModal — validation', () => {
     await waitFor(() => expect(screen.getByText(/e-mail invalide/i)).toBeInTheDocument());
   });
 
-  it('rejects a password shorter than 8 characters', async () => {
+  it('asks for the password when it is missing', async () => {
     renderLoginModal();
     fireEvent.change(screen.getByPlaceholderText(/email/i), { target: { value: 'user@test.com' } });
-    fireEvent.change(screen.getByPlaceholderText(/mot de passe/i), { target: { value: 'short' } });
+    fireEvent.change(screen.getByPlaceholderText(/mot de passe/i), { target: { value: '' } });
     fireEvent.submit(screen.getByRole('button', { name: /se connecter/i }));
-    await waitFor(() => expect(screen.getByText(/minimum 8/i)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/écris ton mot de passe/i)).toBeInTheDocument());
   });
 
   it('does not submit when supabase is null (no-op guard)', async () => {
@@ -205,10 +266,24 @@ describe('LoginModal — validation', () => {
     await waitFor(() => expect(screen.queryByText(/erreur/i)).not.toBeInTheDocument());
   });
 
-  it('closes on backdrop click', () => {
+  it('closes with its button', () => {
     const onClose = vi.fn();
     render(<MemoryRouter><LoginModal open={true} onClose={onClose} /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: /fermer/i }));
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('closes on a press outside, not on a selection that ends outside', () => {
+    const onClose = vi.fn();
+    render(<MemoryRouter><LoginModal open={true} onClose={onClose} /></MemoryRouter>);
+    const outside = screen.getByRole('dialog').parentElement!;
+
+    fireEvent.pointerDown(screen.getByPlaceholderText(/mot de passe/i));
+    fireEvent.click(outside);
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.pointerDown(outside);
+    fireEvent.click(outside);
     expect(onClose).toHaveBeenCalledOnce();
   });
 });

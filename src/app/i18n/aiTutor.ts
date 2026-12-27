@@ -56,6 +56,7 @@ export interface AiTutorCopy {
     keyLabel: (provider: string) => string;
     encrypt: string;
     encryptHint: string;
+    logoutNote: string;
     passphraseLabel: (min: number) => string;
     confirmLabel: string;
     lostWarning: string;
@@ -143,6 +144,8 @@ export const AI_TUTOR_COPY: Record<Locale, AiTutorCopy> = {
       keyLabel: (provider) => `Clé API ${provider}`,
       encrypt: 'Chiffrer cette clé avec une passphrase',
       encryptHint: '(recommandé pour les clés payantes)',
+      logoutNote:
+        'Chiffrée, ta clé reste sur cet appareil après une déconnexion. Non chiffrée, la déconnexion l’efface. Garde-en une copie dans un gestionnaire de mots de passe : souvent, le fournisseur ne la montre qu’une fois. Sans compte, elle reste jusqu’à ce que tu l’oublies.',
       passphraseLabel: (min) => `Passphrase (≥ ${min} caractères)`,
       confirmLabel: 'Confirme la passphrase',
       lostWarning:
@@ -254,6 +257,8 @@ export const AI_TUTOR_COPY: Record<Locale, AiTutorCopy> = {
       keyLabel: (provider) => `${provider} API key`,
       encrypt: 'Encrypt this key with a passphrase',
       encryptHint: '(recommended for paid keys)',
+      logoutNote:
+        'Encrypted, your key stays on this device after you sign out. Unencrypted, signing out erases it. Keep a copy in a password manager: providers often show it only once. Without an account, it stays until you forget it.',
       passphraseLabel: (min) => `Passphrase (≥ ${min} characters)`,
       confirmLabel: 'Confirm the passphrase',
       lostWarning:
@@ -337,6 +342,7 @@ export const AI_TUTOR_ERRORS_EN: Readonly<Record<UseAiTutorErrorCode, string>> =
   wrong_passphrase: 'This passphrase does not open your key. Try again.',
   rate_limited_local: 'Too many questions in a short time. Wait a few minutes.',
   invalid_input: 'Your question was blocked by the safety filter. Rephrase it.',
+  key_in_question: 'Your question contains an API key: it was not sent. Remove the key, then send your question again.',
   invalid_key: 'The provider refused your key. Check it, or save a new one.',
   rate_limited: 'The provider is getting too many requests. Try again in a moment.',
   quota_exceeded:

@@ -165,6 +165,7 @@ export type UseAiTutorErrorCode =
   | 'wrong_passphrase'
   | 'rate_limited_local'
   | 'invalid_input'
+  | 'key_in_question'
   | 'invalid_key'
   | 'rate_limited'
   | 'quota_exceeded'
@@ -410,6 +411,8 @@ function safeMessageFor(code: UseAiTutorErrorCode): string {
       return 'Trop de questions en peu de temps. Attends quelques minutes.';
     case 'invalid_input':
       return 'Ta question a été bloquée par le filtre de sécurité. Reformule-la autrement.';
+    case 'key_in_question':
+      return 'Ta question contient une clé d’API : elle n’a pas été envoyée. Retire la clé, puis renvoie ta question.';
     case 'invalid_key':
       return 'Le fournisseur a refusé ta clé. Vérifie-la, ou enregistre-en une nouvelle.';
     case 'rate_limited':
@@ -591,7 +594,8 @@ export function useAiTutor(opts: UseAiTutorOpts): UseAiTutorState {
 
       const checked = sanitizeUserInput(text);
       if (!checked.ok) {
-        setError({ code: 'invalid_input', safeMessage: safeMessageFor('invalid_input') });
+        const code = checked.reason === 'api_key' ? 'key_in_question' : 'invalid_input';
+        setError({ code, safeMessage: safeMessageFor(code) });
         return false;
       }
 

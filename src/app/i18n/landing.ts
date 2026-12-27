@@ -416,6 +416,7 @@ export const LANDING_CONTENT_EN = {
         'A first lesson in real Python, run in your browser',
         'A broken computer to repair: network, services, disk, on Windows too',
         'A system to manage: software, accounts, groups, the nano and vim editors',
+        'A real Linux in your browser, with three outages to repair',
         'Sort, count, cut and compare text, with real questions',
         'In every module, a mission without a given command or a full project',
         'Your terminal your way: shortcuts, prompt, and a theme in your own colours',
@@ -478,17 +479,13 @@ export const LANDING_CONTENT_EN = {
         'Recognised skill badges',
       ],
     },
-    {
-      group: 'Being studied',
-      items: ['A real Linux machine in your browser, to practise on a real system (no date yet)'],
-    },
   ],
   forTeachers: [
     { title: 'Today, with nothing to ask for', description: 'Your students open the site and practise right away: no account, no install. Free access opens every lesson in one click.' },
     { title: 'A teacher space, on request', description: "Ask for it from your profile. Once approved, you create a class, share an invitation code, set a career path as an assignment and follow each student's progress." },
     { title: 'A school space', description: 'A school, university or training centre invites, approves and removes its own teachers, and only sees its own classes. It opens on request.' },
   ],
-  trustBadges: ['A+ Security Rating', '100% Open Source', 'Free Forever', 'GDPR Compliant', '4,000+ tests · CI green'],
+  trustBadges: ['A+ Security Rating', '100% Open Source', 'Free Forever', 'Data protected (GDPR)', '4,000+ tests · CI green'],
   stats: ['Modules', 'Lessons', 'Commands', 'Environments'],
   modules: {
     navigation: { title: 'Navigation', description: 'Find your way around the file system' },

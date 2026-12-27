@@ -43,6 +43,10 @@ const SITEMAP_URLS = [
   { path: '/en/story',      changefreq: 'weekly',  priority: '0.6' },
   { path: '/privacy',       changefreq: 'yearly',  priority: '0.3' },
   { path: '/en/privacy',    changefreq: 'yearly',  priority: '0.3' },
+  { path: '/mentions-legales', changefreq: 'yearly', priority: '0.3' },
+  { path: '/en/mentions-legales', changefreq: 'yearly', priority: '0.3' },
+  { path: '/conditions', changefreq: 'yearly', priority: '0.3' },
+  { path: '/en/conditions', changefreq: 'yearly', priority: '0.3' },
 
   // Module: Navigation
   { path: '/app/learn/navigation/orientation', changefreq: 'monthly', priority: '0.8' },

@@ -35,3 +35,17 @@ test('a learner runs a Python program, then stops an endless one', async ({ page
   await line.press('Enter');
   await expect(log).toContainText("NameError: name 'XMLHttpRequest' is not defined");
 });
+
+test('Python that does not arrive is said at once, not after 90 seconds', async ({ page, context }) => {
+  await context.route('**/pyodide.asm.wasm', (route) => route.abort());
+  await page.addInitScript(() => {
+    localStorage.setItem('tl-free-access', '1');
+    localStorage.setItem('tl-environment', 'linux');
+  });
+  await page.goto('/app/learn/donnees/python');
+  if ((page.viewportSize()?.width ?? 1280) < 1024) await page.getByRole('button', { name: 'Afficher le terminal interactif' }).click();
+  const line = page.getByRole('textbox', { name: /Commande terminal/i });
+  await line.fill('python3 pieces.py');
+  await line.press('Enter');
+  await expect(page.getByRole('log')).toContainText('Python n\'a pas pu se charger', { timeout: 20_000 });
+});

@@ -44,6 +44,15 @@ export const services: Lesson = {
       },
     },
     {
+      type: 'text',
+      content:
+        '**Tourner n\'est pas répondre.** Un service peut être actif et ne servir à rien : un site peut tourner et refuser tout le monde. Sur un serveur, on pose donc la question comme un visiteur : `curl localhost` demande la page d\'accueil du site de la machine elle-même, dont le nom est toujours `localhost`. La page s\'affiche en texte : le site répond. `Failed to connect` : personne n\'écoute, le service est arrêté. `403 Forbidden` : il répond, mais n\'a pas le droit de lire la page.',
+      contentByEnv: {
+        windows:
+          '**Tourner n\'est pas répondre.** Un service peut être actif et ne servir à rien : l\'impression tourne, mais la file est bloquée. Après l\'état du service, faites toujours l\'essai que ferait l\'utilisateur : imprimer une page, ouvrir le site, envoyer le message.',
+      },
+    },
+    {
       type: 'warning',
       content:
         'Un service qui retombe n\'est pas réparé. Lisez toujours **pourquoi** il s\'est arrêté : `systemctl status` montre ses dernières lignes, `sudo journalctl -u cron` toutes les autres. Et n\'arrêtez jamais un service que vous ne connaissez pas : d\'autres en dépendent peut-être.',

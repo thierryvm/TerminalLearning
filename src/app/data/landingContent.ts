@@ -71,6 +71,7 @@ export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
       'Une première leçon de vrai Python, exécuté dans ton navigateur',
       'Un poste en panne à réparer : réseau, services, disque, sous Windows aussi',
       'Un système à administrer : logiciels, comptes, groupes, éditeurs nano et vim',
+      'Un vrai Linux dans ton navigateur, avec trois pannes à réparer',
       'Trier, compter, découper et comparer du texte, avec de vraies questions',
       'Dans chaque module, une mission sans commande donnée ou un projet complet',
       'Ton terminal à ton goût : raccourcis, invite, et un thème à tes couleurs',
@@ -140,12 +141,6 @@ export const ROADMAP_PLANNED: readonly RoadmapGroup[] = [
       'Badges de compétences reconnus',
     ],
   },
-  {
-    group: 'À l\'étude',
-    items: [
-      'Une vraie machine Linux dans ton navigateur, pour t\'exercer sur un vrai système (sans date)',
-    ],
-  },
 ];
 
 // ── For teachers ─────────────────────────────────────────────────────────────
@@ -185,7 +180,7 @@ export const TRUST_BADGES = [
   { icon: ShieldCheck, label: 'Sécurité notée A+', href: SECURITY_HEADERS_PROOF_URL },
   { icon: Github, label: '100 % open source', href: 'https://github.com/thierryvm/TerminalLearning' },
   { icon: Infinity, label: 'Gratuit pour toujours', href: undefined },
-  { icon: Lock, label: 'Conforme RGPD', href: undefined },
+  { icon: Lock, label: 'Données protégées (RGPD)', href: undefined },
   { icon: CheckCircle2, label: '4\u00a0000+ tests · CI verte', href: 'https://github.com/thierryvm/TerminalLearning/actions' },
 ] as const;
 

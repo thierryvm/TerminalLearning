@@ -19,6 +19,9 @@ const fr = {
     navigation: 'Navigation',
     dashboard: 'Tableau de bord',
     reference: 'Référence',
+    machine: 'Machine Linux',
+    machineOpen: 'ouverte',
+    machineLocked: '(des leçons à faire avant)',
     classes: 'Mes classes',
     modules: 'Modules',
     lessons: 'leçons',
@@ -47,6 +50,12 @@ const fr = {
     profile: 'Mon profil',
     signingOut: 'Déconnexion…',
     signOut: 'Se déconnecter',
+    eraseWarning:
+      'Tu es encore connecté. La déconnexion efface de cet appareil les clés du tuteur IA non chiffrées.',
+    eraseKeepHint:
+      'Pour en garder une : annule, puis colle-la de nouveau dans les paramètres IA en cochant « Chiffrer cette clé ». Il te faut la clé sous la main.',
+    eraseConfirm: 'Effacer et se déconnecter',
+    eraseCancel: 'Annuler',
     account: (name: string, sync: string) => `Compte de ${name} — ${sync}`,
     accountMenu: (name: string, sync: string) => `Compte de ${name} — ${sync}. Menu`,
     menu: (name: string) => `Menu utilisateur ${name}`,
@@ -174,6 +183,7 @@ const fr = {
     pathStep: (step: number, total: number) => `étape ${step}/${total}`,
     keyLesson: ', leçon à connaître',
     nextKeyLesson: 'Prochaine leçon à connaître :',
+    repair: 'Tu as maintenant toute la théorie : répare une vraie machine.',
     pathNotValidated: (done: number, total: number) =>
       `Réussir cette leçon compte pour le module, pas pour ton parcours. Parcours : ${done}/${total} niveaux, validés uniquement par leurs épreuves.`,
     previewOnly: ' (en aperçu, module pas encore débloqué)',
@@ -289,6 +299,9 @@ const en: AppCopy = {
     navigation: 'Navigation',
     dashboard: 'Dashboard',
     reference: 'Reference',
+    machine: 'Linux machine',
+    machineOpen: 'open',
+    machineLocked: '(some lessons to do first)',
     classes: 'My classes',
     modules: 'Modules',
     lessons: 'lessons',
@@ -317,6 +330,12 @@ const en: AppCopy = {
     profile: 'My profile',
     signingOut: 'Signing out…',
     signOut: 'Sign out',
+    eraseWarning:
+      'You are still signed in. Signing out erases unencrypted AI tutor keys from this device.',
+    eraseKeepHint:
+      'To keep one: cancel, then paste it again in the AI settings with “Encrypt this key” ticked. You need the key at hand.',
+    eraseConfirm: 'Erase and sign out',
+    eraseCancel: 'Cancel',
     account: (name, sync) => `${name}'s account — ${sync}`,
     accountMenu: (name, sync) => `${name}'s account — ${sync}. Menu`,
     menu: (name) => `User menu for ${name}`,
@@ -443,6 +462,7 @@ const en: AppCopy = {
     pathStep: (step, total) => `step ${step}/${total}`,
     keyLesson: ', lesson to know',
     nextKeyLesson: 'Next lesson to know:',
+    repair: 'You now have all the theory: repair a real machine.',
     pathNotValidated: (done, total) =>
       `Passing this lesson counts for the module, not for your path. Path: ${done}/${total} levels, validated only by their exams.`,
     previewOnly: ' (as a preview, module not unlocked yet)',

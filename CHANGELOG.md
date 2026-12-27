@@ -5,7 +5,7 @@
 
 ---
 
-## 📖 26 décembre 2026 — Le manuel, en entier
+## 📖 27 décembre 2026 — Le manuel, en entier
 
 *Terminal · débutants · Linux, macOS et Windows · français et anglais*
 
@@ -14,6 +14,180 @@
 **La décision :** pour les commandes les plus utilisées dans les leçons, l'aide liste maintenant toutes les options du vrai programme. Un résumé court ouvre la page, pour qui débute. Une coche verte dit ce qui fonctionne dans ce terminal d'entraînement. Le manuel s'ouvre en grand, se fait défiler, se fouille avec `/` et se ferme avec `q`, aussi depuis un téléphone. Dans nano, Ctrl+G ouvre l'aide ; dans vim, `:help` ou F1. Les textes sont les nôtres : les manuels officiels ont leurs licences, nous donnons le lien. La page de `man` dit aussi la réalité d'une machine Linux : le manuel français s'installe avec `manpages-fr`, et beaucoup de pages restent en anglais. `man -L en ls` permet de s'y habituer.
 
 **L'impact :** les listes d'options viennent des vrais programmes et un test les compare. Un agent a fait les exercices de ces commandes en s'aidant des manuels, dans les trois systèmes. Il a trouvé un piège sérieux : `vim -R`, qui promet la lecture seule, enregistrait quand même. Une option que ce terminal ne joue pas est désormais refusée, au lieu d'être ignorée en silence. Reste à faire : les autres commandes, qui gardent leur aide courte.
+
+## 🔑 26 décembre 2026 — Prévenir avant d’effacer une clé
+
+*Tuteur IA · français et anglais*
+
+**Le défi :** se déconnecter effaçait une clé API non chiffrée sans un mot, et un fournisseur ne la montre souvent qu’une fois.
+
+**La décision :** l’effacement reste, il protège la personne suivante sur le même appareil. Mais le site le dit avant : sous la case « Chiffrer cette clé », puis quand on se déconnecte depuis le menu du compte, avec un bouton pour annuler.
+
+**L’impact :** on choisit en sachant ce qu’on garde et ce qu’on efface.
+
+## 👁️ 26 décembre 2026 — Un œil pour relire son mot de passe
+
+*Comptes · connexion, inscription et nouveau mot de passe*
+
+**Le défi :** seize caractères cachés derrière des points, c'est facile à rater. En essayant l'inscription, Thierry a cherché l'œil, et il n'y en avait pas.
+
+**La décision :** le même œil dans les trois cases. Il montre ou cache aussi les mots proposés, et se referme pendant l'envoi, pour que le navigateur ne garde pas le mot de passe parmi les réponses ordinaires.
+
+**L'impact :** on vérifie avant d'envoyer, au lieu de deviner après un refus.
+
+## 🎲 26 décembre 2026 — La panne change à chaque démarrage
+
+*La machine · français et anglais*
+
+**Le défi :** « ça doit se mériter », dit Thierry. Avec une seule version de chaque panne, la réponse d'un camarade suffisait.
+
+**La décision :** chaque panne a trois variantes de même difficulté, tirées au hasard. L'oubli change de ligne, le mauvais droit change de place, le gros fichier change de dossier. Recommencer en donne toujours une autre, et la solution affichée est la bonne.
+
+**L'impact :** la réponse d'un camarade ne marche plus à tous les coups : il faut chercher. La méthode, elle, reste la même.
+
+---
+
+## 🧭 26 décembre 2026 — La machine Linux se mérite
+
+*Parcours Admin système, la machine et deux leçons · français et anglais*
+
+**Le défi :** Thierry est arrivé devant un vrai terminal qui attendait, sans savoir quoi faire. Rien ne disait qu'il fallait d'abord suivre les leçons.
+
+**La décision :** le parcours Admin système dit maintenant quand aller réparer une vraie machine, avec un lien vers la bonne panne. Une panne s'ouvre quand ses leçons sont faites, ou tout de suite avec l'accès libre. Avant, la page montre les leçons qui manquent.
+
+**L'impact :** on arrive sur la panne en ayant déjà vu ce qu'elle demande. Deux gestes qui manquaient sont enseignés : `curl localhost` pour savoir si un site répond, et `nginx -t` pour tester un réglage avant de redémarrer.
+
+---
+
+## 📖 26 décembre 2026 — Les manuels arrivent dans la machine Linux
+
+*La machine · français et anglais*
+
+**Le défi :** un élève tape `man systemctl` dans la vraie machine, et elle répond qu'elle n'a pas de manuel. L'image de départ les avait retirés pour gagner de la place.
+
+**La décision :** la nouvelle image les remet. Ils s'ouvrent en français quand Debian les a traduits, comme `man ls` ou `man chmod`, et en anglais sinon.
+
+**L'impact :** on peut chercher l'option qui manque sans quitter le terminal, comme sur un vrai serveur. Le démarrage ne pèse que 1,3 Mo de plus : une page n'est téléchargée que si on l'ouvre.
+
+## 🧭 26 décembre 2026 — La machine Linux dans le menu, et toujours ouverte au retour
+
+*La machine · menu et tableau de bord · français et anglais*
+
+**Le défi :** la vraie machine Linux était en ligne, mais son seul lien se cachait en bas du parcours Admin système. Le premier à l'essayer sur son téléphone ne l'a pas trouvée. Et s'il partait lire une leçon, il devait tout redémarrer.
+
+**La décision :** « Machine Linux » entre dans le menu, sur ordinateur et sur téléphone. Le tableau de bord et le parcours Cybersécurité y mènent aussi. Une machine démarrée reste ouverte pendant qu'on lit une leçon : on la retrouve comme on l'a laissée. Elle se met en pause hors de vue, et le site prévient avant de l'effacer.
+
+**L'impact :** on peut lire, revenir et continuer sa réparation. Un accent choisi par un appui long sur le téléphone arrive maintenant dans la machine. Quand toute une classe télécharge la machine en même temps et atteint la limite, la page dit d'attendre dix minutes, au lieu d'accuser la connexion. Et si la machine tombe en panne, on le voit dans l'espace admin, sans savoir chez qui.
+
+**Corrigé le même jour :** avec une connexion lente, la page annonçait un téléchargement échoué alors qu'il avançait. Elle attend maintenant, reprend où il s'est coupé et le dit. Chaque panne nomme les leçons à lire avant, ouvertes en version Linux, et dit par où commencer. Un message d'alarme du noyau ne s'affiche plus au milieu de la ligne.
+
+---
+
+## ⚖️ 26 décembre 2026 — Les règles du site, en mots simples
+
+*Pages légales · élèves, parents et écoles · français et anglais*
+
+**Le défi :** la politique de confidentialité ne disait ni qui est responsable, ni pourquoi chaque donnée est gardée. Le site n'avait ni mentions légales ni conditions d'utilisation.
+
+**La décision :** deux nouvelles pages, `/mentions-legales` et `/conditions`, écrites pour être comprises dès 13 ans. La politique de confidentialité nomme son responsable et donne, pour chaque usage, la raison et la durée. Elle a été contrôlée avec Publiable, un autre outil de l'auteur du projet.
+
+**L'impact :** une phrase fausse a disparu. Sans compte, nous disions ne rien collecter, alors que l'hébergeur reçoit l'adresse IP, comme pour tout site. L'accueil n'affiche plus « Conforme RGPD », une promesse que seul un juriste pourrait confirmer. Une école sait qu'il faut un accord écrit avant de commencer.
+
+## 🎲 26 décembre 2026 — « Propose-moi un mot de passe »
+
+*Comptes · à l'inscription et au changement de mot de passe*
+
+**Le défi :** seize caractères, c'est solide, mais il faut encore avoir une idée. Beaucoup finissent par reprendre un mot de passe qui sert déjà ailleurs.
+
+**La décision :** un bouton tire cinq mots au hasard, les met dans la case et les montre en clair, à copier ou à noter. Le tirage se fait dans le navigateur : rien n'est envoyé ni gardé.
+
+**L'impact :** un mot de passe unique en un clic, plus facile à recopier qu'une suite de signes.
+
+## 🔑 26 décembre 2026 — S'inscrire sans se fâcher
+
+*Comptes · ordinateur et téléphone · français et anglais*
+
+**Le défi :** on a créé un compte en direct, avec un vrai e-mail. La date de naissance s'ouvrait sur un calendrier de 2026, à remonter mois par mois. Le site demandait 8 caractères, puis refusait le mot de passe sans dire qu'il en fallait 16. Et sélectionner ce mot de passe à la souris fermait la fenêtre.
+
+**La décision :** la date s'écrit dans trois cases, jour, mois, année. La règle du mot de passe est affichée avant d'écrire : 16 caractères, avec ou sans symboles, et une astuce, quatre mots au hasard. Les suites évidentes sont refusées, même longues. La fenêtre ne se ferme plus par accident, et un signe montre qu'elle arrive quand l'ordinateur est lent.
+
+**L'impact :** l'e-mail qui confirme un nouveau mot de passe arrive en français puis en anglais. Il dit quoi faire si ce n'est pas toi.
+
+## 🪜 26 décembre 2026 — Des marches moins hautes, et un /etc qui existe
+
+*Leçons et terminal · suite de l'audit complet*
+
+**Le défi :** trois exercices passaient d'un coup de la théorie à la commande la plus difficile. Et `ls /etc` répondait que le dossier n'existait pas.
+
+**La décision :** les conditions, les calculs et les droits spéciaux commencent par une première étape plus simple. Le terminal Linux montre quelques vrais fichiers système et garde `/root` fermé. Le Mac n'a que son fichier `hosts`.
+
+**L'impact :** on peut regarder autour de soi avant de chercher la bonne commande, comme sur une vraie machine.
+
+- L’écran de l’âge ne dit plus « demandée une seule fois » : la date peut être redemandée dans un nouvel onglet.
+- Panneau administrateur : les deux cartes pas encore branchées le disent en clair.
+- Paramètres IA : tant qu’aucune clé n’est enregistrée, une phrase dit qu’elle se pose sur chaque appareil.
+
+## ✉️ 26 décembre 2026 — Des e-mails à notre nom
+
+*Comptes · français et anglais*
+
+**Le défi :** les e-mails du compte arrivaient en anglais, signés « Supabase Auth », par un service d'essai limité à deux envois par heure. Une classe qui s'inscrit en même temps serait restée à la porte. Et un lien qui avait déjà servi répondait seulement « ne marche pas ici ».
+
+**La décision :** les e-mails partent maintenant au nom de Terminal Learning, en français puis en anglais, par un vrai service d'envoi. Le lien s'ouvre maintenant sur n'importe quel appareil, et ne sert qu'une fois le mot de passe écrit : l'antivirus de l'école ne peut plus l'user avant l'élève. Quand il refuse, la page dit pourquoi.
+
+**L'impact :** l'élève qui crée son compte depuis l'invitation de son professeur retrouve cette invitation après avoir confirmé son adresse, dans le même navigateur. Il peut aussi confirmer sur son téléphone. Et si quelqu'un d'autre avait créé un compte avec ton adresse, c'est le mot de passe que tu écris en confirmant qui compte : le sien ne marche pas.
+
+## 🛡️ 26 décembre 2026 — Le filtre du tuteur laisse passer les vraies questions
+
+*Tuteur IA · sécurité · français et anglais*
+
+**Le défi :** des IA ont attaqué le tuteur comme elles avaient attaqué la machine. Les réponses affichées sont restées sûres. Mais le filtre placé devant lui se trompait dans les deux sens : il refusait « Comment on annule la commande en cours ? », et laissait passer des ordres cachés derrière une autre tournure, une autre langue ou un codage.
+
+**La décision :** le filtre cherche maintenant une phrase entière, en français, en anglais, en néerlandais et en allemand, même masquée par des lettres jumelles ou des caractères invisibles. Une question qui contient une clé d'accès n'est plus envoyée : la page dit de retirer la clé. Le code affiché dans les réponses n'est plus abîmé.
+
+**La limite :** aucun filtre n'arrête tout. Ce sont d'abord les consignes du tuteur qui le font refuser, et il ne peut rien faire dans le compte d'un élève.
+
+## 🩹 26 décembre 2026 — Les pannes remontent toutes seules
+
+*Python · espace admin · vie privée · français et anglais*
+
+**Le défi :** Python tourne dans le navigateur de chacun. Quand il ne se chargeait pas, l'élève voyait un message, et nous, rien. Personne n'écrit pour signaler une panne : on relance, ou on s'en va.
+
+**La décision :** la page compte maintenant ces pannes elle-même, pour tout le monde, avec ou sans compte. Elle note le jour, la page, le navigateur, le système et le type d'erreur. Jamais qui, ni ce qui a été tapé. L'espace admin les affiche en mots simples : ce qui a cassé, si c'est grave, où, combien de fois.
+
+**L'impact :** un bouton copie le détail technique, prêt à servir pour la correction. Le même journal suit aussi la machine Linux. La page de confidentialité dit ce qui est compté. En l'essayant, on a trouvé un premier défaut : quand le téléchargement de Python échouait, l'élève attendait 90 secondes avant de le savoir. Il est prévenu tout de suite.
+
+## ↩️ 25 décembre 2026 — « Retour » ramène à la page d'avant
+
+*Navigation · ordinateur et téléphone · français et anglais*
+
+**Le défi :** « Mes signalements » n'avait aucun bouton pour revenir en arrière. Ailleurs, « Retour » menait au tableau de bord ou à l'accueil, même quand on venait d'une autre page.
+
+**La décision :** un seul « Retour », le même partout. Il ramène à la page qu'on vient de quitter, d'un seul pas, à l'endroit où on l'avait laissée. Sur téléphone, il reste en haut de l'écran, à côté du menu. Si la page a été ouverte directement, depuis un e-mail par exemple, il mène à la page juste au-dessus. Et le menu du téléphone se referme quand on y choisit une page.
+
+**L'impact :** plus de page sans issue. Un test lit la liste des pages et refuse celle qui n'a pas son « Retour ».
+
+## 🔧 25 décembre 2026 — Trois pannes à réparer sur un vrai Linux
+
+*La machine · administration système · français et anglais*
+
+**Le défi :** réparer un serveur ne s'apprend pas sur un terminal simulé. L'essai du matin avait montré qu'un vrai Debian pouvait démarrer dans une page web. Restait à en faire un exercice honnête.
+
+**La décision :** une page, `/app/machine`, et trois pannes : un site qui ne démarre plus, un accès refusé à tout le monde, une sauvegarde qui échoue. La machine est enfermée dans la page, sans accès au site ni à Internet. Le contrôle regarde l'état du serveur, jamais les commandes tapées, et refuse les fausses bonnes idées comme `chmod 777`. L'exercice ne donne aucune attestation.
+
+**Avant d'ouvrir :** des IA ont joué les attaquants, depuis la machine puis depuis son cadre. Le compte, la progression et le tuteur sont restés hors d'atteinte. Une suite de caractères pouvait figer l'onglet : c'est corrigé. L'émulateur a ensuite été isolé dans un coin sans page, d'où il ne joint que ce site : même piraté, il ne révélerait pas l'adresse IP de l'élève. Les téléchargements de l'image sont limités par adresse.
+
+**L'impact :** un élève du parcours Admin système répare un vrai serveur depuis son navigateur, sans compte ni installation.
+
+## 🧰 25 décembre 2026 — Ton propre Linux, à casser sans risque
+
+*Et après · administration système · français et anglais*
+
+**Le défi :** le simulateur apprend les commandes, mais un métier s'apprend aussi sur une vraie machine, avec de vraies pannes.
+
+**La décision :** la page « Et après » explique comment créer une machine virtuelle gratuite, avec les mêmes commandes sous Windows, macOS et Linux, puis provoquer une première panne et la réparer. SadServers, qui propose de vrais serveurs à dépanner, rejoint les ressources conseillées.
+
+**L'impact :** un élève peut tout casser sans toucher à son ordinateur. Et un essai a fait démarrer un vrai Debian dans une page web : c'est devenu l'exercice ci-dessus.
 
 ## 🔑 25 décembre 2026 — Mot de passe oublié
 

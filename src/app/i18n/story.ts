@@ -57,7 +57,6 @@ export const CHANGELOG_COPY: Record<Locale, StoryCopy> = {
 };
 
 interface MarkdownPageCopy {
-  back: string;
   home: string;
   scrollTop: string;
   readingTime: (minutes: number) => string;
@@ -66,14 +65,12 @@ interface MarkdownPageCopy {
 
 export const MARKDOWN_PAGE_COPY: Record<Locale, MarkdownPageCopy> = {
   fr: {
-    back: 'Retour',
     home: '← Accueil',
     scrollTop: 'Retour en haut',
     readingTime: (minutes) => `≈ ${minutes} min de lecture`,
     archives: (count) => `Archives : ${count} ${count > 1 ? 'entrées plus anciennes' : 'entrée plus ancienne'}`,
   },
   en: {
-    back: 'Back',
     home: '← Home',
     scrollTop: 'Back to top',
     readingTime: (minutes) => `≈ ${minutes} min read`,

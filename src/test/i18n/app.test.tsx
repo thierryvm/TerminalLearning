@@ -179,6 +179,8 @@ describe('dashboard and menu', () => {
     const links = Array.from(container.querySelectorAll('a')).map((a) => a.getAttribute('href') ?? '');
     expect(links).toContain('/en/app');
     expect(links).toContain('/en/app/reference');
+    // From the menu and from the bottom of the dashboard: a learner looked for the machine and did not find it.
+    expect(links.filter((l) => l === '/en/app/machine')).toHaveLength(2);
     // The French twin is never linked from the English menu.
     expect(links).not.toContain('/app/reference');
     // The first module of the menu, then its first lesson.
