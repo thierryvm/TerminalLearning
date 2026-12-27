@@ -41,6 +41,7 @@ vi.mock('@/lib/hooks/useUserRole', () => ({
 
 // The journal of failures has its own tests (failures.test.tsx).
 vi.mock('../app/components/admin/FailuresSection', () => ({ FailuresSection: () => null }));
+vi.mock('../app/components/admin/SignUpsSection', () => ({ SignUpsSection: () => null }));
 
 vi.mock('@/lib/hooks/useAdminAnalytics', () => ({
   useAdminAnalytics: () => ({ ...analyticsState, refresh: vi.fn() }),

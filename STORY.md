@@ -1056,6 +1056,10 @@ En écrivant l'exercice, on a découvert que notre terminal laissait effacer une
 
 On a commencé par lire ceux qui répondent à ces appels, en Belgique, en France et au Royaume-Uni. Leur premier conseil nous a surpris : couper le réseau, mais ne pas éteindre. Et leur dernier est moins drôle : on réinstalle. Le terminal aide à garder la tête froide. Il ne promet pas un PC propre, alors la leçon ne le promet pas non plus.
 
+### Compter sans suivre (27 décembre 2026)
+
+Thierry voulait savoir si les vidéos Instagram servaient à quelque chose. La réponse honnête était : quelques visites, et aucun moyen de relier une inscription à une vidéo. On aurait pu suivre les gens. On a préféré un simple nombre par semaine, qui ne dit pas qui, et qui s'affiche comme une estimation.
+
 ---
 
 ## Épilogue ouvert
@@ -1071,4 +1075,4 @@ Ce journal continuera d'être écrit tant que le projet continue d'être constru
 ---
 
 *Terminal Learning est un projet open source, construit bénévolement en Belgique.*
-*Dernière mise à jour : 26 décembre 2026.*
+*Dernière mise à jour : 27 décembre 2026.*

@@ -27,6 +27,8 @@ vi.mock('../app/context/ProgressContext', () => ({
 }));
 vi.mock('../app/context/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('../app/context/EnvironmentContext', () => ({ useEnvironment: () => ({ selectedEnv: 'linux' }) }));
+const rememberReels = vi.hoisted(() => vi.fn());
+vi.mock('../lib/signUpSource', () => ({ rememberReels }));
 vi.mock('../app/hooks/useLessonSEO', () => ({ useLessonSEO: () => undefined }));
 vi.mock('@/lib/hooks/useUserRole', () => ({ useUserRole: () => ({ role: 'student' }) }));
 vi.mock('../app/components/ai/AiTutorPanel', () => ({ AiTutorPanel: () => null, isAiTutorEnabled: () => false }));
@@ -80,8 +82,11 @@ describe('locked lesson preview', () => {
     expect(screen.getAllByLabelText('Commande terminal').length).toBeGreaterThan(0);
     expect(localStorage.getItem(FREE_ACCESS_KEY)).toBeNull();
     tip.unmount();
+    // Counted if the visitor then signs up from another page.
+    expect(rememberReels).toHaveBeenCalledOnce();
     open('/app/learn/lecture/cat?from=reels');
     expect(screen.getByText('Tu lis cette leçon en aperçu.')).toBeInTheDocument();
+    expect(rememberReels).toHaveBeenCalledOnce();
   });
 
   it('resumes the guided path at the first lesson not done in an open module', () => {
