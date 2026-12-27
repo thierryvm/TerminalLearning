@@ -4,12 +4,15 @@ import './lib/lti/stashOnLoad.ts';
 import './lib/auth/emailLink.ts';
 import { createRoot } from 'react-dom/client';
 import App from './app/App.tsx';
-import { isHomePath, preloadLanding } from './app/routes.ts';
+import { preloadPage } from './app/routes.ts';
+import { stillServed, takeOver } from './app/lib/servedPage.ts';
 import './styles/index.css';
 import { initSentry } from './lib/sentry.ts';
-import { isStaleChunkError, reloadOnceForStaleChunk } from './app/lib/lazyWithRetry.ts';
+import { isStaleChunkError, loadingOptional, reloadOnceForStaleChunk } from './app/lib/lazyWithRetry.ts';
+import { markAppStarted } from './app/lib/assetRepair.ts';
 import { purgeExpiredAgeBlock } from './lib/auth/ageGate.ts';
 
+markAppStarted();
 initSentry();
 
 // THI-340 — erase an expired age-gate block on the first visit on or after the
@@ -33,13 +36,15 @@ purgeExpiredAgeBlock();
 // that no stale-chunk guard recognised, shown as React Router's raw error page
 // (prod, 14/12/2026). Letting the real error through lets lazyWithRetry keep
 // the Suspense fallback while the reload happens.
+// An optional part (lazyOptional) does without: no reload for it. Nor while the
+// served text is on screen: takeOver keeps it, with a button to reload.
 window.addEventListener('vite:preloadError', () => {
-  reloadOnceForStaleChunk();
+  if (!loadingOptional() && !stillServed()) reloadOnceForStaleChunk();
 });
 
 // (3) Last-resort: rejections not already handled by the layers above.
 window.addEventListener('unhandledrejection', (event) => {
-  if (isStaleChunkError(event.reason)) {
+  if (isStaleChunkError(event.reason) && !stillServed()) {
     reloadOnceForStaleChunk();
   }
 });
@@ -54,14 +59,4 @@ if (!window.location.hostname.endsWith('.vercel.app')) {
 
 const root = document.getElementById('root')!;
 
-// The home page is served with its content (scripts/prerender.mjs). React
-// replaces it on its first render, so the page's code is loaded first: the
-// visitor keeps reading instead of seeing the text give way to a loader.
-const start = () => createRoot(root).render(<App />);
-if (root.hasChildNodes() && isHomePath(window.location.pathname)) {
-  // The entrance animations of that first render are skipped, then work as usual on scroll.
-  root.classList.add('tl-served');
-  preloadLanding().then(start, start).then(() => setTimeout(() => root.classList.remove('tl-served'), 1500));
-} else {
-  start();
-}
+void takeOver(root, preloadPage(window.location.pathname), () => createRoot(root).render(<App />));

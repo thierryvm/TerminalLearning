@@ -10,6 +10,7 @@ import { INTRUDER, nightLogins, SERVER_LOG, serverJournal } from '../journauxSet
 import { forceBrute, journalWeb } from './journauxAnalyse';
 import { shownEvents, shownFrom, shownLines, showsExactly } from './journauxChecks';
 import { missionEnquete } from './journauxMission';
+import { missionAtelierMatin } from './missionAtelierMatin';
 import { output } from './offensiveChecks';
 
 const LAST_FIVE = SERVER_LOG.split('\n').slice(-5);
@@ -236,5 +237,5 @@ export const journaux: Module = {
   level: 5,
   prerequisites: ['permissions', 'redirection', 'reseau'],
   unlocks: [],
-  lessons: [lireUnJournal, connexions, forceBrute, journalWeb, missionEnquete],
+  lessons: [lireUnJournal, connexions, forceBrute, journalWeb, missionEnquete, missionAtelierMatin],
 };

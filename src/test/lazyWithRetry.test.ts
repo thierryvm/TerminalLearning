@@ -14,6 +14,7 @@ describe('isStaleChunkError', () => {
     'error loading dynamically imported module: https://x/assets/Landing-D1Z0-N8U.js',
     'Expected a JavaScript module script but the server responded with a MIME type of "text/html". ... is not a valid JavaScript MIME type',
     'text/html',
+    'Unable to preload CSS for /assets/Showreel-CkTWU3Fx.css',
   ])('detects stale-chunk message: %s', (msg) => {
     expect(isStaleChunkError(new Error(msg))).toBe(true);
     expect(isStaleChunkError(msg)).toBe(true); // raw string reason too

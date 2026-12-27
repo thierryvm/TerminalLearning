@@ -57,7 +57,7 @@ export interface WindowsCmdDeps {
   /** How many items a folder holds, or undefined when the path is not a folder. */
   childCount: (state: TerminalState, path: string) => number | undefined;
   /** Content of a file, or why it cannot be read. */
-  readFile: (state: TerminalState, path: string) => { content: string } | { error: 'missing' | 'directory' };
+  readFile: (state: TerminalState, path: string) => { content: string } | { error: 'missing' | 'directory' | 'denied' };
   /** Writes (or appends to) a file; `errors` explains a refusal. */
   writeFile: (state: TerminalState, path: string, content: string, append: boolean, cmdlet?: string) => { root: DirectoryNode; errors: OutputLine[] };
   /**
@@ -107,7 +107,10 @@ function getContent(state: TerminalState, args: string[], deps: WindowsCmdDeps):
   if (!file) return fail('Get-Content: Cannot process command because of one or more missing mandatory parameters: Path.');
   // Each file of the list in turn: a missing one prints its error, the others are still read.
   // A wildcard reads the files it finds and passes over the folders; it finds nothing without an error.
-  return readPaths(state, file, deps).flatMap(({ path, found }) => (found && 'error' in deps.readFile(state, path) ? [] : contentOf(state, path, head, tail, deps)));
+  return readPaths(state, file, deps).flatMap(({ path, found }) => {
+    const read = deps.readFile(state, path);
+    return found && 'error' in read && read.error !== 'denied' ? [] : contentOf(state, path, head, tail, deps);
+  });
 }
 
 /** The files `a.txt,copies/*.txt` names; `found` by a wildcard, they do exist. */
@@ -145,6 +148,7 @@ function contentOf(state: TerminalState, file: string, head: number | undefined,
   const fail = (text: string): OutputLine[] => [{ text, type: 'error' }];
   const read = deps.readFile(state, file);
   if ('error' in read) {
+    if (read.error === 'denied') return fail(`Get-Content: Access to the path '${deps.winPath(state, file)}' is denied.`);
     return fail(read.error === 'missing'
       ? `Get-Content: Cannot find path '${deps.winPath(state, file)}' because it does not exist.`
       : `Get-Content: Unable to get content because it is a directory: '${deps.winPath(state, file)}'. Please use 'Get-ChildItem' instead.`);
@@ -266,6 +270,7 @@ function psErrors(cmdlet: string, lines: OutputLine[], state: TerminalState, env
     }
     if ((m = l.text.match(/^touch: cannot touch '(.+)': No such file or directory$/))) return err(`New-Item: Could not find a part of the path '${win(m[1])}'.`);
     if ((m = l.text.match(/^cp: '(.+)' and '.+' are the same file$/))) return err(`Copy-Item: Cannot overwrite the item ${win(m[1])} with itself.`);
+    if ((m = l.text.match(/^\w+: (?:.*?['‘](.+?)['’](?: to '.+')?|(.+?)): (?:Permission denied|Operation not permitted)$/))) return err(`${cmdlet}: Access to the path '${win(m[1] ?? m[2])}' is denied.`);
     if (l.text === 'mv: Source and destination path must be different.') return err('Move-Item: Source and destination path must be different.');
     if (/^mv: cannot move '.+' to '.+': No such file or directory$/.test(l.text)) return err('Move-Item: Could not find a part of the path.');
     if ((m = l.text.match(/^cd: (.+): No such file or directory$/))) return err(`Set-Location: Cannot find path '${win(m[1])}' because it does not exist.`);
@@ -389,7 +394,7 @@ export function handleWindows(
           '',
           row('TaskPath', 'TaskName', 'State'),
           row('--------', '--------', '-----'),
-          row('\\', 'Sauvegarde du soir', 'Ready'),
+          ...(newState.crontabRemoved ? [] : [row('\\', 'Sauvegarde du soir', 'Ready')]),
           row('\\Microsoft\\Windows\\Defrag\\', 'ScheduledDefrag', 'Ready'),
           row('\\Microsoft\\Windows\\WindowsUpdate\\', 'Scheduled Start', 'Ready'),
           '',
@@ -680,7 +685,9 @@ export function handleWindows(
       const firstOnly = words.some((a) => /^-li(st?)?$/i.test(a));
       const searched = (deps.patterns(pattern) ?? [pattern]).map((p) => (simple ? p.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&') : p)).join('|');
       const lines = readPaths(newState, filePath, deps).flatMap(({ path, found }): OutputLine[] => {
-        if ('error' in deps.readFile(newState, path)) return found ? [] : [{ text: `Select-String: Cannot find path '${deps.winPath(newState, path)}' because it does not exist.`, type: 'error' }];
+        const read = deps.readFile(newState, path);
+        if ('error' in read && read.error === 'denied') return [{ text: `Select-String: The file ${deps.winPath(newState, path)} cannot be read: Access to the path '${deps.winPath(newState, path)}' is denied.`, type: 'error' as const }];
+        if ('error' in read) return found ? [] : [{ text: `Select-String: Cannot find path '${deps.winPath(newState, path)}' because it does not exist.`, type: 'error' }];
         const shown = path.replace(/\//g, '\\');
         const matched = deps.cmdGrep(newState, [caseSensitive ? '-n' : '-in', ...(invert ? ['-v'] : []), searched, path]);
         // The search is grep's; the errors are Select-String's.
@@ -750,18 +757,27 @@ export function handleWindows(
       if (env !== 'windows') return null;
       if (args.length === 0) return { lines: [{ text: `Usage: ${cmd} fichier`, type: 'error' }], newState };
       if (cmd === 'icacls') {
-        // `icacls copies\*`: each file in its turn, one total at the end.
-        const targets = /[*?]/.test(args[0]) ? deps.expandPath(newState, args[0]) : [args[0]];
-        if (targets.length > 1 && args.length === 1) {
-          const each = targets.map((t) => runIcacls(newState, [t], { resolve: (p) => deps.resolve(newState, p), node: (p) => nodeAt(newState.root, deps.resolve(newState, p)) }).lines.slice(0, -1));
-          return { lines: [...each.flat(), { text: `Successfully processed ${targets.length} files; Failed processing 0 files`, type: 'output' }], newState, status: 0 };
-        }
-        if (targets.length === 1) args = [targets[0], ...args.slice(1)];
-        const { lines, root, status } = runIcacls(newState, args, {
-          resolve: (p) => deps.resolve(newState, p),
-          node: (p) => nodeAt(newState.root, deps.resolve(newState, p)),
+        const run = (s: TerminalState, target: string) => runIcacls(s, [target, ...args.slice(1)], {
+          resolve: (p) => deps.resolve(s, p),
+          node: (p) => nodeAt(s.root, deps.resolve(s, p)),
         });
-        return { lines, newState: root ? { ...newState, root } : newState, status };
+        // `icacls copies\*`: each file in its turn, named the way the folder was typed, one total at the end.
+        const folder = args[0].slice(0, Math.max(args[0].lastIndexOf('\\'), args[0].lastIndexOf('/')) + 1);
+        const found = /[*?]/.test(args[0]) ? deps.expandPath(newState, args[0]).filter((t) => !/[*?]/.test(t)) : [];
+        const targets = found.length ? found.map((t) => folder + (t.split(/[\\/]/).pop() ?? t)) : [args[0]];
+        let after = newState;
+        let status = 0;
+        const lines: OutputLine[] = [];
+        for (const target of targets) {
+          const result = run(after, target);
+          status = result.status;
+          // The same refusal or the same advice for every file: said once.
+          if (targets.length > 1 && !result.lines.some((l) => /^Successfully processed 1 /.test(l.text))) return { lines: result.lines, newState: after, status };
+          lines.push(...(targets.length > 1 ? result.lines.slice(0, -1) : result.lines));
+          if (result.root) after = { ...after, root: result.root };
+        }
+        if (targets.length > 1) lines.push({ text: `Successfully processed ${targets.length} files; Failed processing 0 files`, type: 'output' });
+        return { lines, newState: after, status };
       }
       const target = psPath(args) ?? args[0];
       const node = nodeAt(newState.root, deps.resolve(newState, target));
@@ -890,6 +906,7 @@ export function handleWindows(
       if (named < 0 && args[0] && !args[0].startsWith('/')) return { lines: [{ text: `ERROR: Invalid argument/option - '${args[0]}'.\nType "TAKEOWN /?" for usage.`, type: 'error' }], newState, status: 1 };
       if (!fileArg) return { lines: [{ text: 'ERROR: Invalid syntax. Mandatory option /F missing.\nType "TAKEOWN /?" for usage.', type: 'error' }], newState, status: 1 };
       if (!nodeAt(newState.root, deps.resolve(newState, fileArg))) return { lines: [{ text: 'ERROR: The system cannot find the file specified.', type: 'error' }], newState, status: 1 };
+      if (newState.standardAccount && nodeAt(newState.root, deps.resolve(newState, fileArg))?.owner !== newState.user) return { lines: [{ text: 'ERROR: Access is denied.', type: 'error' }], newState, status: 1 };
       return { lines: [{ text: `SUCCESS: The file (or folder): "${fileArg}" now owned by "${newState.user}".`, type: 'success' }], newState };
     }
 

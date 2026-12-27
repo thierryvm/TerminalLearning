@@ -1,7 +1,9 @@
 import { afterEach, expect, it, vi } from 'vitest';
 
 const init = vi.hoisted(() => vi.fn());
-vi.mock('@sentry/react', () => ({ init, browserTracingIntegration: vi.fn() }));
+vi.mock('@sentry/react', () => ({
+  init, browserTracingIntegration: vi.fn(), captureException: vi.fn(), captureMessage: vi.fn(), ErrorBoundary: () => null,
+}));
 
 afterEach(() => {
   vi.unstubAllEnvs();

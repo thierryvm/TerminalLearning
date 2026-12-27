@@ -53,10 +53,11 @@ describe('MarkdownPage headings and section links', () => {
     expect(scrollTo).not.toHaveBeenCalled();
   });
 
-  it('starts at the top when the address names no section, even a malformed one', () => {
+  it('leaves the position alone when the address names no section, even a malformed one', () => {
     expect(() => renderAt('#%E0%A4%A')).not.toThrow();
     expect(scrollIntoView).not.toHaveBeenCalled();
-    expect(scrollTo).toHaveBeenCalledWith(0, 0);
+    // RootLayout opens a page at its top (e2e/desktop/first-page-position), or keeps the reader's place.
+    expect(scrollTo).not.toHaveBeenCalled();
   });
 });
 

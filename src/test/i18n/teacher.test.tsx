@@ -56,6 +56,7 @@ vi.mock('@/lib/hooks/useClassAssignments', () => ({
 import { TeacherDashboard } from '../../app/components/TeacherDashboard';
 import { TeacherClassPage } from '../../app/components/teacher/TeacherClassPage';
 import { curriculum } from '../../app/data/curriculum';
+import { curriculumOutline } from '../../app/data/curriculumOutline';
 import { lessonTitle, moduleTitle } from '../../app/i18n/curriculum';
 import { LocaleProvider, type Locale } from '../../app/i18n/locale';
 import { hasEnglish, localizePath, otherLanguage } from '../../app/i18n/paths';
@@ -512,7 +513,7 @@ describe('the CSV export speaks the language of the page', () => {
     expect(french).toContain(`"${first.title} : ${first.lessons[2].title}"`);
     expect(csvFileName('Rhéto B', new Date('2026-12-20T10:00:00Z'))).toBe('progression-rheto-b-2026-12-20.csv');
     expect(csvFileName('!!!', new Date('2026-12-20T10:00:00Z'))).toBe('progression-classe-2026-12-20.csv');
-    expect(curriculumFor('fr')).toBe(curriculum);
+    expect(curriculumFor('fr')).toBe(curriculumOutline);
   });
 
   it('writes the English export with English columns and titles, same figures', () => {

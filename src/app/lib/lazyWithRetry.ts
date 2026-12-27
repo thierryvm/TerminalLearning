@@ -1,4 +1,5 @@
-import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
+import { createElement, lazy, useState, type ComponentType, type LazyExoticComponent } from 'react';
+import { reloadWithFreshAssets } from './assetRepair';
 
 /**
  * Stale chunk auto-recovery — shared between the router (routes.ts), lazily
@@ -26,7 +27,8 @@ export const STALE_CHUNK_RELOAD_KEY = 'chunk-reload';
  * once per session: after a second deploy in the same session (several prod
  * deploys in one morning), the stale chunk was no longer recovered and React
  * Router's raw error screen showed. A time window keeps the anti-loop property
- * (a real CDN outage reloads at most once a minute) without that blind spot.
+ * (a real CDN outage reloads at most once a minute here; public/asset-repair.js
+ * has its own limit) without that blind spot.
  */
 export const STALE_CHUNK_RELOAD_COOLDOWN_MS = 60_000;
 
@@ -45,6 +47,7 @@ export function isStaleChunkError(err: unknown): boolean {
     msg.includes('error loading dynamically imported module') ||
     msg.includes('Importing a module script failed') ||
     msg.includes('is not a valid JavaScript MIME type') ||
+    msg.includes('Unable to preload CSS') ||
     msg.includes('text/html')
   );
 }
@@ -69,7 +72,7 @@ export function reloadOnceForStaleChunk(): boolean {
     return false;
   }
   reloadPending = true;
-  window.location.reload();
+  reloadWithFreshAssets();
   return true;
 }
 
@@ -104,5 +107,52 @@ export function lazyWithRetry<T extends ComponentType<any>>(
       }
       throw err;
     }
+  });
+}
+
+let optionalLoads = 0;
+/** True while an optional part is on its way: its failure is no reason to reload the page (main.tsx). */
+export const loadingOptional = (): boolean => optionalLoads > 0;
+
+/**
+ * A part the page can do without. If its code does not arrive, nothing shows in
+ * its place: no reload under the learner's hands, no error screen over a lesson.
+ */
+export function lazyOptional<P extends object>(
+  factory: () => Promise<{ default: ComponentType<P> }>,
+): LazyExoticComponent<ComponentType<P>> {
+  return lazy(async (): Promise<{ default: ComponentType<P> }> => {
+    optionalLoads += 1;
+    try {
+      return await factory();
+    } catch {
+      return { default: () => null };
+    } finally {
+      optionalLoads -= 1;
+    }
+  });
+}
+
+export type LazyPage = ComponentType & {
+  /** Loads the page's code ahead of its first render, and says whether it arrived. Never rejects. */
+  preload: () => Promise<boolean>;
+};
+
+/**
+ * A page of the router, loaded on demand. A React.lazy component shows its
+ * fallback on its first render even when its code is already there: a page
+ * opened from its served HTML would give way to a loader. Once preloaded
+ * (main.tsx), this one renders at once. The choice is made when it mounts, so a
+ * preload that ends later never swaps the component of a page on screen.
+ */
+export function lazyPage(factory: () => Promise<{ default: ComponentType }>): LazyPage {
+  let loaded: ComponentType | undefined;
+  const Lazy = lazyWithRetry(factory);
+  function Page() {
+    const [Component] = useState<ComponentType>(() => loaded ?? Lazy);
+    return createElement(Component);
+  }
+  return Object.assign(Page, {
+    preload: () => factory().then((module) => { loaded = module.default; return true; }, () => false),
   });
 }

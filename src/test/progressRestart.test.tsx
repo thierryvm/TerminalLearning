@@ -73,7 +73,7 @@ vi.mock('../lib/supabase', () => {
 import { GUEST_OWNER, ProgressProvider, useProgress } from '../app/context/ProgressContext';
 import { ModuleRestart } from '../app/components/dashboard/ModuleRestart';
 import { RestartCard } from '../app/components/dashboard/RestartCard';
-import { curriculum } from '../app/data/curriculum';
+import { curriculumOutline as curriculum } from '../app/data/curriculumOutline';
 
 const wrapper = ({ children }: { children: ReactNode }) => <ProgressProvider>{children}</ProgressProvider>;
 const mount = async () => {

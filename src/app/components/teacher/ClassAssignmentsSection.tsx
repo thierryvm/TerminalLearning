@@ -24,7 +24,7 @@ import { localizeCareerPath } from '@/app/i18n/careerPaths';
 import { lessonTitle, moduleTitle } from '@/app/i18n/curriculum';
 import { useLocale, type Locale } from '@/app/i18n/locale';
 import { localizePath } from '@/app/i18n/paths';
-import { curriculum } from '@/app/data/curriculum';
+import { curriculumOutline as curriculum } from '@/app/data/curriculumOutline';
 import { useClassAssignments } from '@/lib/hooks/useClassAssignments';
 import { useUserRole } from '@/lib/hooks/useUserRole';
 import {

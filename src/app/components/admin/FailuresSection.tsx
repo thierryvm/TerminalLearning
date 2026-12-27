@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { Copy, Download, Wrench } from 'lucide-react';
 
-import { curriculum } from '@/app/data/curriculum';
+import { curriculumOutline as curriculum } from '@/app/data/curriculumOutline';
 import { lessonTitle } from '@/app/i18n/curriculum';
 import { FAILURES_COPY, type FailuresCopy } from '@/app/i18n/failures';
 import { useLocale, type Locale } from '@/app/i18n/locale';

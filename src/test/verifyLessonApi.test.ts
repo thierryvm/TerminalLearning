@@ -6,9 +6,12 @@
  */
 import { execFileSync } from 'node:child_process';
 import { createHmac } from 'node:crypto';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
 import type { VercelRequest, VercelResponse } from '../../api/_vercel-types';
-import handler, { EXAM_IDS, LINUX_ONLY_EXAMS, parseExamInput, parseInput, runReplay, signExamPass, signPass } from '~/api/verify-lesson';
+import handler, { EXAM_IDS, LINUX_ONLY_EXAMS, parseExamInput, parseInput, REPLAY_MEMORY_MB, runReplay, signExamPass, signPass } from '~/api/verify-lesson';
 import { drawFoundations, examSeed } from '@/app/data/exams/fondations';
 import { seedOf } from '@/app/data/exams/exam';
 import { EXAM_INDEX } from '@/app/data/exams/examIndex';
@@ -78,6 +81,20 @@ describe('runReplay (worker)', () => {
     );
     expect(outcome).toBe('timeout');
     expect(Date.now() - started).toBeLessThan(3_000);
+  }, 10_000);
+  it('keeps no place for a worker that could not start', async () => {
+    for (let i = 0; i < 3; i++) expect(await runReplay(ok, 3_000, 'not-a-path')).toBe('busy');
+    expect(await runReplay(ok)).toBe('passed');
+  });
+  it('ends a replay whose memory outgrows its share, well before its deadline', async () => {
+    const before = process.memoryUsage.rss();
+    // A worker that only fills its memory: the terminal is not what is tested here.
+    const file = path.join(mkdtempSync(path.join(tmpdir(), 'replay-')), 'fill.mjs');
+    writeFileSync(file, 'const kept = []; for (;;) kept.push(Buffer.alloc(1024 * 1024, 1));');
+    expect(await runReplay(ok, 3_000, file)).toBe('failed');
+    expect(process.memoryUsage.rss() - before).toBeLessThan(2 * REPLAY_MEMORY_MB * 1024 * 1024);
+    // The place is free again for the next learner.
+    await vi.waitFor(async () => expect(await runReplay(ok)).toBe('passed'), 5_000);
   }, 10_000);
 });
 

@@ -1,5 +1,5 @@
-import { curriculum } from '../data/curriculum';
-import type { Module } from '../data/curriculum';
+import { curriculumOutline as curriculum } from '../data/curriculumOutline';
+import type { ModuleOutline } from '../data/outline';
 
 /**
  * Module unlocking logic for Terminal Learning.
@@ -73,7 +73,7 @@ export function getLockedModules(
 export function getNextRecommendedModule(
   completedModuleIds: Set<string>,
   startedModuleIds: Set<string> = new Set(),
-): Module | null {
+): ModuleOutline | null {
   const unlocked = curriculum.filter(
     (mod) =>
       isModuleUnlocked(mod.id, completedModuleIds, startedModuleIds) &&

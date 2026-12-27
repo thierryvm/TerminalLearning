@@ -123,11 +123,13 @@ securite-offensive,Sécurité offensive,elevation-privileges,L'élévation de pr
 securite-offensive,Sécurité offensive,web-ligne-de-commande,Le web en ligne de commande — Ce qu'un site montre sans le vouloir,"Lisez les en-têtes d'un site, trouvez la sauvegarde qu'il publie par erreur, retirez-la, puis vérifi",yes,steps
 securite-offensive,Sécurité offensive,durcir-une-machine,Durcir une machine — Fermer ce qui ne sert pas,"Lisez le réglage en vigueur, corrigez-le, vérifiez-le : l'accès SSH sous Linux et macOS, le pare-feu",yes,steps
 securite-offensive,Sécurité offensive,rapport-pentest,Le rapport — Ce que le client achète vraiment,"Classez vos constats, écrivez un rapport qui ne fuit pas, notez la contre-visite et prouvez que le d",yes,steps
+securite-offensive,Sécurité offensive,mission-atelier-soir,Mission — Un soir à l'Atelier Verdier,"Sans commande donnée : un test autorisé d'une heure, une porte à trouver, une preuve à garder, et ri",yes,steps
 journaux,Journaux et détection,lire-un-journal,Lire un journal — La mémoire de la machine,"Où sont les journaux, comment se lit une ligne, et comment trouver la bonne parmi des milliers",yes,steps
 journaux,Journaux et détection,connexions,Qui est entré ? — Lire les connexions,"Qui est connecté maintenant, qui l'a été, depuis où, et comment mettre cette preuve à l'abri",yes,steps
 journaux,Journaux et détection,force-brute,La force brute — Compter pour comprendre,"Des centaines d'essais de mots de passe : combien, depuis où, et surtout, l'un d'eux a-t-il réussi ?",yes,steps
 journaux,Journaux et détection,journal-web,Le journal d'un site — Suivre un visiteur,"Chaque page demandée laisse une ligne : retrouvez ce que l'attaquant a cherché, et ce qu'il a vraime",yes,steps
 journaux,Journaux et détection,mission-enquete,Mission — La nuit du magasin de vélos,"Sans commande donnée : trouvez qui est entré, avec quel compte et à quelle heure, puis scellez les p",yes,steps
+journaux,Journaux et détection,mission-atelier-matin,Mission — Le lendemain à l'Atelier Verdier,"Sans commande donnée : dans les traces de la nuit, séparer le testeur de l'autre visiteur, garder la",yes,steps
 securite-reseau,Sécurité réseau,adresses-reseau,Adresses et réseau local — Qui me voit ?,"Lire les adresses d'une machine, reconnaître une adresse privée, et trouver par où elle passe pour a",yes,steps
 securite-reseau,Sécurité réseau,ports-exposes,Ports ouverts — Quelles portes voit-on ?,"Distinguer un service réservé à la machine d'un service offert à tout le monde, et trouver le progra",yes,steps
 securite-reseau,Sécurité réseau,dns-domaines-trompeurs,DNS et domaines trompeurs — Qui m'écrit ?,"Interroger un domaine, savoir qui a le droit d'envoyer des courriels en son nom, et repérer un domai",yes,steps

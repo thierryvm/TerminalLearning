@@ -23,6 +23,8 @@ import { useId, useState, type FormEvent } from 'react';
 import { validatePassphrase } from '@/lib/ai/passphrase';
 import { AI_TUTOR_COPY, localizePassphraseError } from '@/app/i18n/aiTutor';
 import { useLocale } from '@/app/i18n/locale';
+import { CloseMachineFirst } from '../machine/CloseMachineFirst';
+import { useMachineRun } from '../machine/machineRun';
 import { Button } from '../ui/button';
 
 interface Props {
@@ -36,6 +38,7 @@ export function AiPassphrasePrompt({ onSubmit }: Props) {
   const inputId = useId();
   const locale = useLocale();
   const t = AI_TUTOR_COPY[locale].passphrase;
+  const { running } = useMachineRun();
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -62,53 +65,55 @@ export function AiPassphrasePrompt({ onSubmit }: Props) {
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-2">
-        <label htmlFor={inputId} className="text-xs font-medium text-[var(--github-text-primary)]">
-          {t.label}
-        </label>
-        <input
-          id={inputId}
-          type="password"
-          // THI-263 W1 fix (prompt-guardrail-auditor 2026-05-24):
-          // `one-time-code` instead of `current-password` so password managers
-          // (1Password, Bitwarden, LastPass) do not auto-fill from previously
-          // saved entries on shared devices (school computer lab scenario from
-          // ADR-005 audience). Signals to the browser that the value is
-          // ephemeral and project-specific.
-          autoComplete="one-time-code"
-          spellCheck={false}
-          value={passphrase}
-          onChange={(e) => {
-            setPassphrase(e.target.value);
-            if (error) setError(null);
-          }}
-          aria-invalid={error !== null}
-          aria-describedby={error ? `${inputId}-error` : undefined}
-          className="rounded border border-[var(--github-border-primary)] bg-[var(--github-bg-primary)] px-3 py-2 text-base md:text-sm text-[var(--github-text-primary)] outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
-          autoFocus
-        />
-        {error && (
-          <p
-            id={`${inputId}-error`}
-            role="alert"
-            className="text-xs text-[var(--github-red)]"
+      {running ? <CloseMachineFirst /> : (
+        <form onSubmit={handleSubmit} className="flex flex-col gap-2">
+          <label htmlFor={inputId} className="text-xs font-medium text-[var(--github-text-primary)]">
+            {t.label}
+          </label>
+          <input
+            id={inputId}
+            type="password"
+            // THI-263 W1 fix (prompt-guardrail-auditor 2026-05-24):
+            // `one-time-code` instead of `current-password` so password managers
+            // (1Password, Bitwarden, LastPass) do not auto-fill from previously
+            // saved entries on shared devices (school computer lab scenario from
+            // ADR-005 audience). Signals to the browser that the value is
+            // ephemeral and project-specific.
+            autoComplete="one-time-code"
+            spellCheck={false}
+            value={passphrase}
+            onChange={(e) => {
+              setPassphrase(e.target.value);
+              if (error) setError(null);
+            }}
+            aria-invalid={error !== null}
+            aria-describedby={error ? `${inputId}-error` : undefined}
+            className="rounded border border-[var(--github-border-primary)] bg-[var(--github-bg-primary)] px-3 py-2 text-base md:text-sm text-[var(--github-text-primary)] outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+            autoFocus
+          />
+          {error && (
+            <p
+              id={`${inputId}-error`}
+              role="alert"
+              className="text-xs text-[var(--github-red)]"
+            >
+              {error}
+            </p>
+          )}
+          <Button
+            type="submit"
+            // THI-271 — disabled state mirrors `handleSubmit` validation
+            // (raw length, no trim). A passphrase of `"    "` is valid here
+            // only if `AiKeySetup` accepted it on save: AiKeySetup uses raw
+            // `passphrase.length` against MIN_PASSPHRASE, so both sides agree.
+            disabled={passphrase.length === 0}
+            variant="emerald-nav"
+            className="mt-1 min-h-11 self-start md:min-h-9"
           >
-            {error}
-          </p>
-        )}
-        <Button
-          type="submit"
-          // THI-271 — disabled state mirrors `handleSubmit` validation
-          // (raw length, no trim). A passphrase of `"    "` is valid here
-          // only if `AiKeySetup` accepted it on save: AiKeySetup uses raw
-          // `passphrase.length` against MIN_PASSPHRASE, so both sides agree.
-          disabled={passphrase.length === 0}
-          variant="emerald-nav"
-          className="mt-1 min-h-11 self-start md:min-h-9"
-        >
-          {t.unlock}
-        </Button>
-      </form>
+            {t.unlock}
+          </Button>
+        </form>
+      )}
 
       <p className="text-xs text-[var(--github-text-tertiary)]">
         {t.wrong}

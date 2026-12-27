@@ -5,6 +5,43 @@
 
 ---
 
+## ⚡ 27 December 2026 — The text no longer disappears
+
+*Speed · phone and computer · French and English*
+
+**The challenge:** as lessons were added, every page downloaded all of them, even the privacy page. On a slow phone, a lesson showed up, disappeared for five seconds, then came back at the top.
+
+**The decision:** the text stays on screen until the application is ready, and readers keep their place. Pages that show no lesson now receive only the table of contents. A check now refuses a version that would make the home page or the dashboard heavy again.
+
+**The impact:** on that same slow phone, no more empty screen. The home page and the dashboard load about half as much code, and the dashboard shows up in 3.8 seconds instead of 6.5. A button pressed too early, such as “Sign in”, answers a moment later, instead of not at all.
+
+- A visitor arriving right while a new version went online could keep, for up to seven days, a page they could read but without the application, even after reloading. The page now asks again for the missing file and reloads by itself.
+
+## 🌓 27 December 2026 — The same case, from both sides
+
+*Offensive security, Logs and detection · two missions · 138 lessons · French and English*
+
+**The challenge:** on one side you learned to attack, on the other to defend. Never the same story seen from both sides.
+
+**The decision:** a small made-up company, Atelier Verdier, and a single night. In the evening, the learner tests its server with a mandate: they find a script that everyone can change, note its fingerprint, warn the manager, and touch nothing. The next day, they are on the other side: the log shows the visits of the tester, and those of someone else. They sort, keep the evidence, choose the right backup thanks to the fingerprint of the day before, close the door and explain. Each mission can also be played on its own.
+
+**The impact:** the Cybersecurity and Ethical hacking paths finally answer each other.
+
+- The terminal is more faithful: copying over an existing file keeps its owner and its rights, and `icacls` with a wildcard shows the real paths. The tester has an ordinary account: `sudo` says no, and so does Windows.
+- When the terminal filled up, the page grew a large empty area below the lesson, on every lesson. It now keeps its size.
+
+**The limit:** a real break-in is not settled in five steps. If the changed script had run, the machine would have had to be reinstalled, and the lesson says so.
+
+## 🔐 27 December 2026 — The tutor's key is typed without the machine
+
+*The machine and the AI tutor · French and English*
+
+**The challenge:** the Linux machine stays open while you read a lesson. If its screen ever gave in to an attack, it could take the keyboard for a few seconds. Nobody has managed it, but an access key deserves better than “nobody has managed it”.
+
+**The decision:** while the machine runs, the tutor's key and its passphrase cannot be typed. The site says why and offers to close the machine. The page of the machine also warns you before the start.
+
+**The impact:** your key is never typed while the machine is open. Nothing closes without you. The password of the account was already typed on a page where the machine is closed.
+
 ## 📈 27 December 2026 — Knowing whether Instagram brings students
 
 *Administrator panel · privacy*
