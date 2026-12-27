@@ -97,7 +97,7 @@ export function MachineHost({ visible, onRun }: { visible: boolean; onRun: (runn
                                 : <span className="mt-1 size-3 shrink-0 rounded-full border border-[var(--github-text-secondary)]" aria-hidden="true" />}
                               <span>
                                 <LessonLink lesson={lesson} locale={locale} />
-                                {addedLater && missing(id) === 0 && !isLessonEarned(moduleId, lessonId) && ` ${t.advised}`}
+                                {addedLater && !isLessonEarned(moduleId, lessonId) && ` ${t.advised}`}
                               </span>
                             </li>
                           );

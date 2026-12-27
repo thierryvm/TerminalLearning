@@ -6,7 +6,6 @@ import { STALL_MS } from '@/app/components/machine/download';
 import { MachineHost } from '@/app/components/machine/MachineHost';
 import { MACHINE_URL } from '@/app/components/machine/useMachine';
 import { LocaleProvider, type Locale } from '@/app/i18n/locale';
-import { curriculum } from '@/app/data/curriculum';
 import { MACHINE_COPY } from '@/app/i18n/machine';
 import { setFreeAccess } from '@/app/lib/freeAccess';
 import { OUTAGE_LESSONS } from '@/lib/machine/outageLessons';
@@ -87,15 +86,13 @@ describe('MachinePage', () => {
     expect(rights.getByText('(conseillée)')).toBeTruthy();
   });
 
-  it('counts that lesson for whoever had not opened the outage, and « Journaux » asks for it', () => {
+  it('advises that lesson before the outage opens too, and counts only the required ones', () => {
     progress.isLessonEarned = (_, lesson) => lesson === 'comprendre-permissions' || lesson === 'chmod';
     open();
     const rights = within(screen.getByRole('heading', { name: 'Accès refusé pour tout le monde' }).closest('li')!);
     expect(rights.queryByRole('button')).toBeNull();
-    expect(rights.getByText('Encore 2 leçons avant d’ouvrir cette panne.')).toBeTruthy();
-    expect(rights.queryByText('(conseillée)')).toBeNull();
-    expect(curriculum.find((m) => m.id === 'journaux')!.prerequisites).toContain('permissions');
-    expect(curriculum.find((m) => m.id === 'permissions')!.lessons.map((l) => l.id)).toContain('droits-dossiers');
+    expect(rights.getByText('Encore une leçon avant d’ouvrir cette panne.')).toBeTruthy();
+    expect(rights.getByText('(conseillée)')).toBeTruthy();
   });
 
   it.each(['fr', 'en'] as const)('shows the very lessons that open each outage, in %s', (locale) => {

@@ -30,14 +30,11 @@ type IsEarned = (moduleId: string, lessonId: string) => boolean;
 
 /**
  * The lessons still to do before an outage opens. Once done, a lesson counts for good, and an
- * outage opened once never closes: nothing records the opening, but having done all its first
- * lessons proves it. A newcomer still meets the added lesson before: « Journaux », the last
- * step, asks for the whole « Permissions » module.
+ * outage opened once never closes: a lesson added later is advised, never required. A newcomer
+ * meets it on the way, right after « chmod ».
  */
-export const missingLessons = (id: OutageId, isEarned: IsEarned) => {
-  const missing = OUTAGE_LESSONS[id].filter((l) => !isEarned(l.moduleId, l.lessonId));
-  return missing.every((l) => l.addedLater) ? [] : missing;
-};
+export const missingLessons = (id: OutageId, isEarned: IsEarned) =>
+  OUTAGE_LESSONS[id].filter((l) => !l.addedLater && !isEarned(l.moduleId, l.lessonId));
 
 /** The outages this lesson prepares, all their other lessons being done too. */
 export const outagesOpenedBy = (moduleId: string, lessonId: string, isEarned: IsEarned) =>

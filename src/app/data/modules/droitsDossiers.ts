@@ -62,6 +62,7 @@ function wrongShare({ command, lines, state }: ExerciseCheckContext): string | u
 
 export const droitsDossiers: Lesson = {
   id: 'droits-dossiers',
+  addedLater: true,
   title: 'Les droits sur un dossier',
   description: 'Voir, changer, entrer : les mêmes lettres, un autre sens',
   blocks: [
