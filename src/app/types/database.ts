@@ -725,6 +725,13 @@ export interface Database {
           day: string; system: string; kind: string; place: string; browser: string; os: string; detail: string; times: number;
         }[];
       };
+      /** Adds one sign-up that came from a source. Open to anon, keeps no identity (migration 065). */
+      count_sign_up: { Args: { p_source: string }; Returns: undefined };
+      /** Accounts of the last 8 weeks, and how many came from /reels. SECURITY DEFINER + super_admin gate (migration 065). */
+      admin_sign_ups: {
+        Args: Record<PropertyKey, never>;
+        Returns: { week: string; accounts: number; from_reels: number | null }[];
+      };
     };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };

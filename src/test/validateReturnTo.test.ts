@@ -33,6 +33,8 @@ describe('validateReturnTo - accepted paths', () => {
     // THI-235 Sprint 2.A étape 3 — invitation_code query param allowlist
     ['/app/join?code=0a1b2c3d4e5f'],
     ['/app/join/?code=abcdef012345'],
+    // The lesson of an Instagram tip (data/reelTips.ts)
+    ['/app/learn/lecture/grep?from=reels'],
   ])('accepts safe path %s', (input) => {
     expect(validateReturnTo(input)).toBe(input);
   });
@@ -46,6 +48,10 @@ describe('validateReturnTo - rejected inputs (returns safe fallback)', () => {
     ['javascript protocol', 'javascript:alert(1)'],
     ['data URI', 'data:text/html,<script>alert(1)</script>'],
     ['file protocol', 'file:///etc/passwd'],
+    ['another origin of visit', '/app?from=evil'],
+    ['a tip with one more parameter', '/app?from=reels&next=//evil.com'],
+    ['a tip with a fragment', '/app?from=reels#x'],
+    ['two parameters', '/app?code=0a1b2c3d4e5f&from=reels'],
     ['root path', '/'],
     ['not /app prefix', '/admin'],
     ['arbitrary path', '/etc/passwd'],

@@ -15,6 +15,16 @@
 
 **L'impact :** un élève peut chercher lui-même comment trier par taille ou garder les plus gros fichiers. Essayer avec `-WhatIf` ne valide plus un exercice : dire n'est pas faire. Restent `git`, `tar`, `curl`, `ssh` et les autres, avec leur aide courte, et macOS, vérifié dans les pages d'Apple mais pas sur un vrai Mac.
 
+## 📈 27 décembre 2026 — Savoir si Instagram amène des élèves
+
+*Panneau administrateur · confidentialité*
+
+**Le défi :** des vidéos courtes présentent le site sur Instagram, et rien ne disait si quelqu'un créait un compte après les avoir vues.
+
+**La décision :** un compteur par semaine, sans nom, sans compte et sans adresse IP. Il ajoute 1 quand une inscription suit la page des astuces, et la page Confidentialité l'explique. Ceux qui ont coupé la mesure d'audience ne sont pas comptés.
+
+**L'impact :** le panneau administrateur montre huit semaines d'inscriptions, et la part venue d'Instagram. C'est une estimation, écrite comme telle. Au passage, se connecter depuis la leçon d'une astuce ramène enfin à cette leçon.
+
 ## 🚨 27 décembre 2026 — Mon PC est piraté, je fais quoi ?
 
 *Sécurité réseau · nouvelle mission · 136 leçons · français et anglais*

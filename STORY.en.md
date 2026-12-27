@@ -1056,6 +1056,10 @@ While writing the exercise, we found out that our terminal let you delete a shee
 
 We started by reading the people who answer those calls, in Belgium, in France and in the United Kingdom. Their first piece of advice surprised us: cut the network, but do not switch off. And their last one is less fun: you reinstall. The terminal helps to keep a cool head. It does not promise a clean PC, so the lesson does not promise it either.
 
+### Counting without tracking (27 December 2026)
+
+Thierry wanted to know whether the Instagram videos were any use. The honest answer was: a few visits, and no way to link a sign-up to a video. We could have tracked people. We chose a plain number per week instead, which does not say who, and which is shown as an estimate.
+
 ### The green tick (27 December 2026)
 
 In our manuals, a small tick says “this works here”. It is easy to draw and hard to deserve.

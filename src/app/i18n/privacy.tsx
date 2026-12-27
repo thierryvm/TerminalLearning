@@ -33,7 +33,7 @@ const LINKS = {
 
 const fr = {
   title: 'Politique de confidentialité',
-  updated: 'Dernière mise à jour : 26 décembre 2026',
+  updated: 'Dernière mise à jour : 27 décembre 2026',
   s1: {
     title: '1. Responsable du traitement',
     body: (
@@ -82,6 +82,7 @@ const fr = {
       <>Les <B>attestations</B> que tu crées depuis ta page Profil : le nom que tu choisis d'y afficher, la date, la liste des leçons vérifiées par le serveur (avec l'environnement, sans l'heure) et les niveaux de parcours métier validés (avec l'environnement et le jour), figés à ce moment-là. Toute personne qui a le lien d'une attestation peut la consulter ; elle n'est pas référencée par les moteurs de recherche. Tu peux la supprimer à tout moment, et la suppression de ton compte les efface toutes.</>,
       <>Les <B>épreuves de parcours</B> que tu réussis : les commandes tapées pendant l'épreuve sont envoyées à notre serveur qui les rejoue, sans les enregistrer. Seuls l'épreuve réussie, la date de ta première réussite, l'environnement, le numéro de la tentative et le nombre de réussites sont gardés. Toi seul les vois, sauf si tu crées une attestation : l'épreuve, l'environnement et le jour y deviennent visibles pour qui a le lien. La suppression de ton compte les efface.</>,
       <>Si ton école te fait ouvrir Terminal Learning depuis son <B>Moodle</B> : l'identifiant que Moodle donne à ton compte d'élève, relié à ton compte Terminal Learning une fois que tu l'as confirmé, et l'adresse de la colonne du carnet de notes de l'activité. Après chaque leçon vérifiée par le serveur, ta note (leçons vérifiées sur le total des leçons) part avec cet identifiant vers le Moodle de ton école, et nulle part ailleurs. Nous ne gardons ni ton nom ni ton adresse e-mail Moodle. Si l'enseignant a relié son cours Moodle à une de ses classes, tu rejoins cette classe automatiquement, une seule fois (voir « Classes » ci-dessous). Nous gardons aussi les dates de la liaison et du dernier lancement, les identifiants du cours et de l'activité Moodle et, si un autre compte reprend ce lien Moodle, la trace de ce changement. Tu peux défaire ce lien depuis ta page Profil : le lien et les colonnes du carnet de notes sont effacés, et plus rien n'est envoyé. La suppression de ton compte fait de même.</>,
+      <>Si tu crées ton compte après avoir vu nos astuces Instagram : <B>+1 dans un compteur de la semaine</B>, sans ton nom ni ton compte (voir §3).</>,
       <>Si tu envoies un <B>signalement</B> depuis « Aide & feedback » : son type, ta description et, si tu en joins une, une capture d'écran (stockage privé chez Supabase). Seul l'administrateur du site les lit. Pour le prévenir, ta description lui est aussi envoyée par e-mail via <A href={LINKS.resend}>Resend</A> (Plus Five Five, Inc., États-Unis, adhérent au cadre de protection des données UE–États-Unis), qui garde cet e-mail 30 jours. Évite d'y mettre des informations personnelles dont il n'a pas besoin. Sa réponse est gardée avec ton signalement et s'affiche dans « Mes signalements », sans e-mail ; il voit si tu as ouvert cette page depuis.</>,
     ] as ReactNode[],
     classesTitle: 'Classes',
@@ -102,7 +103,7 @@ const fr = {
       <><B>L'e-mail qui nous prévient d'un signalement</B> : même base. L'administrateur l'efface de sa boîte quand le signalement est réglé, ou quand tu demandes la suppression de ton compte.</>,
       <><B>La date de l'écran d'âge</B> : pour ne pas ouvrir de compte à un enfant de moins de 13 ans et pouvoir le prouver (intérêt légitime). Gardée avec ton compte.</>,
       <><B>Les journaux techniques de l'hébergeur</B>, dont l'adresse IP : pour garder le site disponible et repousser les attaques (intérêt légitime). Leur durée est fixée par Vercel ; nous n'en faisons pas de copie.</>,
-      <><B>La mesure d'audience et de vitesse</B> : pour savoir quelles pages servent et lesquelles sont lentes (intérêt légitime). Tu peux en sortir d'un clic au §3.</>,
+      <><B>La mesure d'audience et de vitesse</B> : pour savoir quelles pages servent et lesquelles sont lentes (intérêt légitime). Tu peux en sortir d'un clic au §3. Le nombre d'inscriptions venues d'Instagram suit la même règle ; il est effacé après environ un an.</>,
       <><B>Les rapports d'erreur</B> : pour trouver et réparer les pannes (intérêt légitime). Gardés 30 jours. Les compteurs de pannes, sans nom ni adresse IP, sont effacés après environ 90 jours.</>,
       <><B>Le journal des rôles</B> : pour savoir qui a donné ou retiré un accès aux données d'élèves (intérêt légitime). Gardé tant que le site existe, sans nom ni adresse.</>,
       <><B>Le tuteur IA</B> : sur ton consentement, valable 12 mois (voir §4).</>,
@@ -136,7 +137,7 @@ const fr = {
         ces données pour ses propres besoins, comme la sécurité de sa plateforme, et en est alors responsable.
       </>
     ) as ReactNode,
-    supabaseTitle: 'Supabase (comptes, synchronisation et comptage des pannes)',
+    supabaseTitle: 'Supabase (comptes, synchronisation et compteurs)',
     supabase: (
       <>
         Si tu crées un compte, l'authentification (email / OAuth GitHub / Google)
@@ -151,8 +152,8 @@ const fr = {
         sont encadrés par les clauses contractuelles types de l'UE (2021/914),
         conformément à son{' '}
         <A href={LINKS.supabaseDpa}>accord de traitement des données</A>.
-        Sans compte, ton navigateur n'y envoie que deux choses : le comptage des pannes
-        décrit plus bas et, si tu ouvres une attestation, son numéro pour la vérifier.
+        Sans compte, ton navigateur n'y envoie que deux choses : les compteurs
+        décrits plus bas et, si tu ouvres une attestation, son numéro pour la vérifier.
         Les e-mails de ton compte (confirmer ton adresse, choisir un nouveau mot de passe)
         partent via <A href={LINKS.resend}>Resend</A> (Plus Five Five, Inc., États-Unis, adhérent au cadre de
         protection des données UE–États-Unis), qui reçoit pour cela ton adresse e-mail et le message, et les garde 30 jours.
@@ -185,11 +186,17 @@ const fr = {
         panne dans ton navigateur, notre base, chez Supabase, compte aussi la panne : le jour, la
         page, le navigateur, le système et le type d'erreur. Nous n'enregistrons avec ces
         compteurs ni ton compte, ni ton adresse IP, ni ce que tu as tapé. Ils sont effacés
-        après environ 90 jours.
+        après environ 90 jours. Si tu crées un compte après être passé par la{' '}
+        <A href="/reels">page des astuces Instagram</A>, notre base ajoute aussi 1 au nombre
+        d'inscriptions de la semaine venues de cette page ou de la leçon d'une astuce : ni ton
+        compte, ni ton adresse IP ne sont notés avec ce nombre, effacé après environ un an. Si une
+        seule personne s'inscrit dans la semaine, l'administrateur peut toutefois la deviner. Pour
+        compter, le site retient ce passage tant qu'il reste ouvert dans l'onglet, sans rien écrire de
+        plus dans ton navigateur.
       </>
     ) as ReactNode,
     optOut: {
-      lead: "Tu peux sortir de la mesure d'audience et de vitesse sur cet appareil. Le suivi des erreurs, lui, reste actif.",
+      lead: "Tu peux sortir de la mesure d'audience et de vitesse, et du compteur d'inscriptions, sur cet appareil. Le suivi des erreurs, lui, reste actif.",
       turnOff: 'Ne plus compter mes visites',
       turnOn: 'Compter à nouveau mes visites',
       off: 'Tes visites ne sont plus comptées sur ce navigateur.',
@@ -394,7 +401,7 @@ export type PrivacyCopy = typeof fr;
 const en: PrivacyCopy = {
   title: 'Privacy policy',
   // The French page is the reference text: say so where a reader looks for the date.
-  updated: 'Last updated: 26 December 2026. Translated from the French version, which prevails.',
+  updated: 'Last updated: 27 December 2026. Translated from the French version, which prevails.',
   s1: {
     title: '1. Data controller',
     body: (
@@ -443,6 +450,7 @@ const en: PrivacyCopy = {
       <>The <B>certificates</B> you create from your Profile page: the name you choose to show on them, the date, the list of lessons the server verified (with the environment, without the time) and the career path levels validated (with the environment and the day), frozen at that moment. Anyone who has the link to a certificate can view it; it is not listed by search engines. You can delete it at any time, and deleting your account erases them all.</>,
       <>The <B>path exams</B> you pass: the commands typed during the exam are sent to our server, which replays them without storing them. Only the exam passed, the date of your first pass, the environment, the attempt number and the number of passes are kept. Only you can see them, unless you create a certificate: the exam, the environment and the day then become visible to anyone who has its link. Deleting your account erases them.</>,
       <>If your school has you open Terminal Learning from its <B>Moodle</B>: the identifier Moodle gives your learner account, linked to your Terminal Learning account once you have confirmed it, and the address of the activity's gradebook column. After each lesson verified by the server, your grade (verified lessons out of all lessons) is sent with that identifier to your school's Moodle, and nowhere else. We keep neither your Moodle name nor your Moodle email address. If the teacher has linked their Moodle course to one of their classes, you join that class automatically, once (see “Classes” below). We also keep the dates of the link and of the last launch, the identifiers of the Moodle course and activity and, if another account takes over this Moodle link, a record of that change. You can undo this link from your Profile page: the link and the gradebook columns are erased, and nothing is sent any more. Deleting your account does the same.</>,
+      <>If you create your account after seeing our Instagram tips: <B>+1 in a counter for the week</B>, with neither your name nor your account (see §3).</>,
       <>If you send a <B>report</B> from “Help & feedback”: its type, your description and, if you attach one, a screenshot (private storage at Supabase). Only the site administrator reads them. To alert them, your description is also sent to them by email through <A href={LINKS.resend}>Resend</A> (Plus Five Five, Inc., United States, a participant in the EU–U.S. Data Privacy Framework), which keeps that email for 30 days. Avoid putting in personal information they do not need. Their reply is kept with your report and shown in “My reports”, without an email; they can see whether you have opened that page since.</>,
     ],
     classesTitle: 'Classes',
@@ -463,7 +471,7 @@ const en: PrivacyCopy = {
       <><B>The email that tells us about a report</B>: same basis. The administrator erases it from their mailbox when the report is settled, or when you ask for your account to be deleted.</>,
       <><B>The date of the age screen</B>: to avoid opening an account for a child under 13, and be able to prove it (legitimate interest). Kept with your account.</>,
       <><B>The technical logs of the host</B>, including the IP address: to keep the site available and fend off attacks (legitimate interest). Vercel sets how long they last; we make no copy of them.</>,
-      <><B>The audience and speed measurement</B>: to know which pages are useful and which are slow (legitimate interest). You can leave it with one click in §3.</>,
+      <><B>The audience and speed measurement</B>: to know which pages are useful and which are slow (legitimate interest). You can leave it with one click in §3. The number of sign-ups that came from Instagram follows the same rule; it is erased after about a year.</>,
       <><B>The error reports</B>: to find and repair failures (legitimate interest). Kept for 30 days. The failure counters, with no name or IP address, are erased after about 90 days.</>,
       <><B>The log of roles</B>: to know who gave or removed an access to students' data (legitimate interest). Kept for as long as the site exists, with no name or address.</>,
       <><B>The AI tutor</B>: on your consent, valid for 12 months (see §4).</>,
@@ -497,7 +505,7 @@ const en: PrivacyCopy = {
         this data for its own needs, such as the security of its platform, and is then the controller.
       </>
     ),
-    supabaseTitle: 'Supabase (accounts, sync and failure counters)',
+    supabaseTitle: 'Supabase (accounts, sync and counters)',
     supabase: (
       <>
         If you create an account, authentication (email / GitHub / Google OAuth)
@@ -512,7 +520,7 @@ const en: PrivacyCopy = {
         are governed by the EU standard contractual clauses (2021/914),
         in accordance with its{' '}
         <A href={LINKS.supabaseDpa}>data processing addendum</A>.
-        Without an account, your browser only sends it two things: the failure counters
+        Without an account, your browser only sends it two things: the counters
         described below and, if you open a certificate, its number to check it.
         Your account emails (confirming your address, choosing a new password)
         are sent through <A href={LINKS.resend}>Resend</A> (Plus Five Five, Inc., United States, a participant in the
@@ -546,11 +554,17 @@ const en: PrivacyCopy = {
         your browser, our database, at Supabase, also counts the failure: the day, the
         page, the browser, the system and the type of error. We record neither your account,
         nor your IP address, nor what you typed with these counters. They are erased
-        after about 90 days.
+        after about 90 days. If you create an account after visiting the{' '}
+        <A href="/en/reels">Instagram tips page</A>, our database also adds 1 to the number of
+        sign-ups of the week that came from that page or from the lesson of a tip: neither your
+        account nor your IP address is noted with that number, erased after about a year. In a
+        week when only one person signs up, though, the administrator can guess who. To
+        count, the site remembers this while it stays open in the tab, and writes nothing more in
+        your browser.
       </>
     ),
     optOut: {
-      lead: 'You can leave the audience and speed measurement on this device. Error tracking stays on.',
+      lead: 'You can leave the audience and speed measurement, and the sign-up counter, on this device. Error tracking stays on.',
       turnOff: 'Stop counting my visits',
       turnOn: 'Count my visits again',
       off: 'Your visits are no longer counted in this browser.',

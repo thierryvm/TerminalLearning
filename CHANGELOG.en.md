@@ -15,6 +15,16 @@
 
 **The impact:** a student can look up how to sort by size or keep the biggest files. Trying with `-WhatIf` no longer passes an exercise: saying is not doing. Still to come are `git`, `tar`, `curl`, `ssh` and the others, with their short help, and macOS, checked in Apple's pages but not on a real Mac.
 
+## 📈 27 December 2026 — Knowing whether Instagram brings students
+
+*Administrator panel · privacy*
+
+**The challenge:** short videos present the site on Instagram, and nothing said whether anyone created an account after seeing them.
+
+**The decision:** one counter a week, with no name, no account and no IP address. It adds 1 when a sign-up follows the tips page, and the Privacy page explains it. Those who turned off audience measurement are not counted.
+
+**The impact:** the administrator panel shows eight weeks of sign-ups, and the share that came from Instagram. It is an estimate, and says so. Along the way, signing in from the lesson of a tip finally brings you back to that lesson.
+
 ## 🚨 27 December 2026 — My PC has been hacked, what do I do?
 
 *Network security · new mission · 136 lessons · French and English*
