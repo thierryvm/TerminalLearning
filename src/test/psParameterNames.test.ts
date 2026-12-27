@@ -96,6 +96,8 @@ describe('Get-Content, and errors one asks not to see', () => {
     ['Get-Content nada.txt -ErrorAction SilentlyContinue', []], ['Remove-Item nada -ea 0', []], ['Get-Process zork -ErrorAction Ignore', []],
     ['1,2,3 | select -Skip 1', ['2', '3']], ['1,2,3 | select -Skip 1 -First 1', ['2']],
     ["Set-Content g.txt 'a','b' -NoNewline -PassThru", ['a', 'b']], ['"pid $PID"', ['pid 5678']],
+    ['Get-Item nada -ErrorAction SilentlyContinue || Write-Output "absent"', ['absent']], ['Get-Item nada -ea 0; $?', ['False']], ["Get-ChildItem nada -ErrorAction 'SilentlyContinue' | Select-Object Name", []],
+    ["'y' | Out-File o.txt -NoClobber -Append; Get-Content o.txt -Tail 1", ['y']], ['"pid ${PID}"', ['pid 5678']],
     ['Get-Process noth* | Stop-Process', []], ['Stop-Process -Name noth*', []],
   ] as [string, string[]][])('%s', (line, said) => expect(play(file, line)).toEqual(said));
 
@@ -105,6 +107,8 @@ describe('Get-Content, and errors one asks not to see', () => {
     ['Get-Content o.txt -Tail -1', /The -1 argument is less than the minimum allowed range of 0/], ['Get-Process -Id abc', /Cannot convert value "abc" to type "System.Int32"/],
     ['Get-Process -PID 999999', /process identifier 999999/], ["'x' | Set-Content *.zzz", /An object at the specified path \*\.zzz does not exist/], ["'y' | Out-File o.txt -NoClobber", /o\.txt' already exists/],
     ['Get-Content nada.txt -ErrorAction Stop', /Cannot find path/],
+    ['Get-ChildItem . -Recurce -ErrorAction SilentlyContinue', /parameter name 'Recurce'/], ['Get-Zork -ea 0', /commande introuvable/], ['Get-Content o.txt -Tail abc -ea 0', /Cannot bind parameter 'Tail'/],
+    ['Get-ChildItem . -ea zork', /Cannot bind parameter 'ErrorAction'/], ['$pid = 12', /^Cannot overwrite variable PID because it is read-only or constant\.$/],
   ] as [string, RegExp][])('%s: the error of PowerShell', (line, why) => {
     const said = play(file, line);
     expect(said).toHaveLength(1);
@@ -119,5 +123,6 @@ describe('Get-Content, and errors one asks not to see', () => {
     expect(play('Get-Process -Name pwsh | Measure-Object CPU -Sum').slice(1, 4)).toEqual(['Count             : 1', 'Average           : ', 'Sum               : 0.003']);
     expect(play('Get-Process -Name pwsh | Group-Object ProcessName -NoElement')).toEqual(['', 'Count Name', '----- ----', '    1 pwsh', '']);
     expect(play('mkdir w', 'cd w', file, 'ls | tee x.txt | measure')[1]).toBe('Count             : 1');
+    expect(play('mkdir w', 'mkdir w/s', "Set-Content w/a.txt 'a'", "Set-Content w/s/b.txt 'b'", 'ls w -Recurse | tee x.txt | measure')[1]).toBe('Count             : 3');
   });
 });

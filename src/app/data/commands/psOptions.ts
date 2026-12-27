@@ -13,7 +13,7 @@ const MAC_USAGE = ['usage: ps [-AaCcEefhjlMmrSTvwXx] [-O fmt | -o fmt] [-G gid[,
 interface Letters { played: string; real: string; /** Their value comes next. */ valued: string }
 /** With a dash (Unix System V), then without one (BSD): the same letter may mean something else. */
 const LINUX: { dash: Letters; bare: Letters } = {
-  dash: { played: 'AefuUpCow', real: 'adNGgqstDFHjlMOPycLmTV', valued: 'uUpCoGgqstDO' },
+  dash: { played: 'AefuUpCowV', real: 'adNGgqstDFHjlMOPycLmT', valued: 'uUpCoGgqstDO' },
   bare: { played: 'auxopUwk', real: 'rTqtfjlZOsvXHmceLnSV', valued: 'opqtUOk' },
 };
 const MAC: Letters = { played: 'AaexufrpomwU', real: 'CcdEGghjlLMOSTtvX', valued: 'GgOoptUu' };

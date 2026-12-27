@@ -126,12 +126,14 @@ describe('ps, kill and find, once more', () => {
   it.each([
     ['ps -p $$', ['  PID TTY          TIME CMD', ' 1234 pts/0    00:00:00 bash']], ['ps --version', ['ps from procps-ng 4.0.4']], ['ps -u 99999', ['  PID TTY          TIME CMD']],
     ['ps -o user:10,pid -p 1', ['USER         PID', 'root           1']], ['ps -o args -p 1', ['COMMAND', '/sbin/init']], ['ps -u 0 -o pid=', ['    1']],
+    ['kill -nTERM 999999', ['bash: kill: nTERM: invalid signal specification']], ['ps -V', ['ps from procps-ng 4.0.4']], ['ps -o comm:2,pid -p 1234', ['COMMAND PID', 'ba  1234']],
     ['kill -sigterm 999999', ['bash: kill: igterm: invalid signal specification']], ['kill -s9 999999', ['bash: kill: s9: invalid signal specification']],
     ["printf '1,5\\n1.5\\n12\\n' | LC_ALL=C sort -n", ['1,5', '1.5', '12']],
   ] as [string, string[]][])('%s', (line, said) => expect(linux(line)).toEqual(said));
 
   it('ps names an unknown long option, and says when a column is not played', () => {
     expect(linux('ps --zork')[0]).toBe('error: unknown gnu long option');
+    expect(linux('ps -o pid:0')[0]).toBe('error: column widths must be unsigned decimal numbers');
     expect(linux("ps -o '%p %c'")[0]).toMatch(/n'est pas simulée/);
   });
 

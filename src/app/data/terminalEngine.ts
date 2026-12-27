@@ -678,7 +678,8 @@ function powershellExpansion(input: string, i: number, expand: Expansion, inQuot
     const property = !inQuote && name === 'PWD' ? /^\.path\b/i.exec(rest.slice(m[0].length))?.[0].length ?? 0 : 0;
     return { value: own(expand.vars, envKey(expand.vars, name)) ?? '', length: m[0].length + property };
   }
-  if (/^\$pid\b(?!:)/i.test(rest)) return { value: PWSH_PID, length: 4 };
+  const pid = /^\$(?:pid\b|\{pid\})(?!:)/i.exec(rest);
+  if (pid) return { value: PWSH_PID, length: pid[0].length };
   if (/^\$\?/.test(rest)) return { value: expand.vars['?'] === '0' ? 'True' : 'False', length: 2 };
   const exitCode = /^\$(?:lastexitcode\b|\{lastexitcode\})(?!:)/i.exec(rest);
   if (exitCode) return { value: own(expand.vars, '$lastexitcode') ?? '', length: exitCode[0].length };
@@ -2432,17 +2433,20 @@ function psEngine(env: TerminalEnv): PsEngine {
     call: callPs,
     run: (s, text) => runLine(s, text, env, true),
     filter: (s, text, input) => runFilter(s, text, charge(input.join('\n')), env),
-    items: (s, text) => {
-      const [cmd, ...args] = parseArgs(text, expansionVars(s, env));
+    items: (s, typed) => {
+      const asked = errorAction(typed);
+      if (asked?.wrong) return [asked.wrong];
+      const [cmd, ...args] = parseArgs(asked?.line ?? typed, expansionVars(s, env));
+      const refused = (lines: OutputLine[]) => (asked?.silent ? withoutErrors(lines) : lines);
       if (/^(?:get-item|gi)$/i.test(cmd)) {
         const at = resolvePath(s, args.filter((a) => !a.startsWith('-'))[0] ?? '');
         const node = getNode(s.root, at);
-        if (!node) return [{ text: `Get-Item: Cannot find path '${displayPathForEnv(at, 'windows')}' because it does not exist.`, type: 'error' }];
+        if (!node) return refused([{ text: `Get-Item: Cannot find path '${displayPathForEnv(at, 'windows')}' because it does not exist.`, type: 'error' }]);
         const key = at[at.length - 1] ?? '';
         return [psItemOf(at.slice(0, -1), { key, name: windowsName(at.slice(0, -1), key, true), node, hidden: false })];
       }
       const found = childItems(s, args);
-      return Array.isArray(found) ? found : found.groups.flatMap((g) => g.items.map((item) => psItemOf(g.path, item)));
+      return Array.isArray(found) ? refused(found) : found.groups.flatMap((g) => g.items.map((item) => psItemOf(g.path, item)));
     },
     read: (s, typed) => {
       const path = resolvePath(s, typed);
@@ -2711,6 +2715,7 @@ function macSignals(args: string[]): string[] {
   const [first = '', value = ''] = args;
   if (/^-(?:SIG)?(?:EMT|INFO)$/.test(first)) return [`-${known(first.replace(/^-(?:SIG)?/, ''))}`, ...args.slice(1)];
   if (/^-[1-9]\d*$/.test(first)) return [`-${named(first.slice(1)) ?? first.slice(1)}`, ...args.slice(1)];
+  if (first === '-s' && /^(?:SIG)?(?:EMT|INFO)$/.test(value)) return [first, known(value.replace(/^SIG/, '')), ...args.slice(2)];
   if (/^-[sn]$/.test(first) && /^[1-9]\d*$/.test(value)) return [first, named(value) ?? value, ...args.slice(2)];
   return args;
 }
@@ -3605,10 +3610,10 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
     case 'measure-object':
     case 'measure': {
       // Rows of a table, not its titles; a blank line of a file is a string like another.
-      // `ls | tee liste.txt | measure`: the folder named above the rows is no row either.
-      const folder = input.findIndex((l) => /^ {4}Directory: /.test(l));
-      const table = framedTable(folder < 0 ? input : input.slice(folder + 1));
-      const objects = groupedRows(input) ?? (table.header.length ? table.rows.filter((l) => l.trim() !== '') : null);
+      const table = framedTable(input);
+      // `ls -Recurse | tee liste.txt | measure`: the folders named above the rows are no rows.
+      const files = input.some((l) => /^ {4}Directory: /.test(l)) ? input.filter((l) => /^[dl-][a-z-]{4,5}\s+\d/.test(l)) : null;
+      const objects = files ?? groupedRows(input) ?? (table.header.length ? table.rows.filter((l) => l.trim() !== '') : null);
       const items = input.filter((l) => l.trim() !== '');
       const count = objects ? objects.length : input.length;
       const lower = flags.map((f) => f.toLowerCase());
@@ -3684,7 +3689,7 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
       }
       const files = content && !literal && /[*?[]/.test(file) ? expandWindowsPath(state, file) : [file];
       if (!files.length) return { ...same([{ text: `${cmdlet}: An object at the specified path ${file} does not exist, or has been filtered by the -Include or -Exclude parameter.`, type: 'error' }]), status: 1 };
-      if (cmdlet === 'Out-File' && has('-noclobber') && getNode(state.root, resolvePath(state, file))) return { ...same([{ text: `Out-File: The file '${displayPathForEnv(resolvePath(state, file), env)}' already exists.`, type: 'error' }]), status: 1 };
+      if (cmdlet === 'Out-File' && !append && has('-noclobber') && getNode(state.root, resolvePath(state, file))) return { ...same([{ text: `Out-File: The file '${displayPathForEnv(resolvePath(state, file), env)}' already exists.`, type: 'error' }]), status: 1 };
       const { root, errors } = writeFromPipe(state, files, has('-nonewline') && cmdlet !== 'Export-Csv' ? input.join('') : stdin, append, env, cmdlet);
       // Each value is written to every file before the next one: it comes out as many times.
       const passed = content && has('-passthru') ? input.flatMap((line) => files.map(() => line)) : [];
@@ -5624,6 +5629,8 @@ function unixAssignment(state: TerminalState, line: string, env: TerminalEnv): C
 
 /** PowerShell's `$x = 5`, `$x = "texte"`, and `$x` alone, which prints it. */
 function psVariable(state: TerminalState, line: string, env: TerminalEnv): CommandOutput | null {
+  const reserved = /^\$(pid|home)\s*=(?!=)/i.exec(line);
+  if (reserved) return { lines: [{ text: `Cannot overwrite variable ${reserved[1].toUpperCase()} because it is read-only or constant.`, type: 'error' }], newState: state, status: 1 };
   if (/^\$pid$/i.test(line)) return { lines: outLines([PWSH_PID]), newState: state };
   if (line === '$?') return { lines: outLines([state.lastStatus ? 'False' : 'True']), newState: state };
   const read = /^\$([A-Za-z_]\w*)$/.exec(line);
@@ -5650,23 +5657,35 @@ const starshipInstalled = (state: TerminalState): boolean => getNode(state.root,
 const PS_BARE_COMMANDS = /^(whoami|hostname|pwd|date|ls|dir|gl|gci|gc|cat|type|ps|gps|h|history|ghy|gcm|cd|sl|tree|more|sort|ipconfig|notepad|help|man)$/i;
 
 /** `Remove-Item vieux.txt -ErrorAction SilentlyContinue` (or `-ea 0`): the same command, its errors shown or not. */
-function errorAction(line: string): { line: string; silent: boolean } | null {
+function errorAction(line: string): { line: string; silent: boolean; wrong?: OutputLine } | null {
   if (!/\s-(?:ea|errora\w*)[\s:]/i.test(line)) return null;
   const words = psSplit(line, ' ');
   if (!psCmdlet(words[0] ?? '').includes('-')) return null;
   const at = words.findIndex((w) => /^-(?:ea|errora(?:c(?:t(?:i(?:on?)?)?)?)?)(?::\S+)?$/i.test(w));
   if (at < 0) return null;
   const inside = words[at].includes(':');
-  const value = (inside ? words[at].split(':')[1] : words[at + 1] ?? '').toLowerCase();
+  const typed = (inside ? words[at].split(':')[1] : words[at + 1] ?? '').replace(/^(['"])(.*)\1$/, '$2');
+  const value = typed.toLowerCase();
+  if (!value || ['3', '5', '6', 'inquire', 'suspend', 'break'].includes(value)) return null;
   const silent = ['silentlycontinue', 'ignore', '0', '4'].includes(value);
-  if (!silent && !['continue', 'stop', '1', '2'].includes(value)) return null;
-  return { line: words.filter((_, i) => i !== at && (inside || i !== at + 1)).join(' '), silent };
+  const without = words.filter((_, i) => i !== at && (inside || i !== at + 1)).join(' ');
+  if (!silent && !['continue', 'stop', '1', '2'].includes(value)) {
+    const text = `${psCmdlet(words[0]).replace(/(^|-)[a-z]/g, (l) => l.toUpperCase())}: Cannot bind parameter 'ErrorAction'. Cannot convert value "${typed}" to type "System.Management.Automation.ActionPreference".`;
+    return { line: without, silent: false, wrong: { text, type: 'error' } };
+  }
+  return { line: without, silent };
 }
+
+/** A command that does not exist or a parameter badly written: PowerShell says so whatever `-ErrorAction` asks. */
+const ALWAYS_SAID = /commande introuvable|parameter cannot be found|is ambiguous|Cannot (?:bind|convert|validate)|Missing an argument|parameters cannot be specified/i;
+const withoutErrors = (lines: OutputLine[]): OutputLine[] => lines.filter((l) => l.type !== 'error' || ALWAYS_SAID.test(l.text));
 
 function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): CommandOutput {
   const asked = env === 'windows' ? errorAction(typedLine) : null;
+  if (asked?.wrong) return { lines: [asked.wrong], newState: state, status: 1 };
   const ran = runSimpleLine(state, asked?.line ?? typedLine, env);
-  const result = asked?.silent ? { ...ran, lines: ran.lines.filter((l) => l.type !== 'error') } : ran;
+  // Nothing is shown, but the command failed all the same: `||` and `$?` know it.
+  const result = asked?.silent ? { ...ran, lines: withoutErrors(ran.lines), status: statusOf(ran) } : ran;
   const note = elsewhereNote(result.lines, env);
   return note === null ? result : { ...result, lines: [...result.lines, { text: note, type: 'info' }] };
 }
@@ -6362,7 +6381,7 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
       if (env === 'macos' && args[0] === '-L') return { lines: ['kill: unknown signal: SIGL', MAC_NO_SIGNAL].map((text) => ({ text, type: 'error' as const })), newState, status: 1 };
       if (env === 'macos' && args[0] === '-l') return { lines: macSignalNames(args.slice(1)), newState };
       // bash reads `-sigterm` as `-s igterm`.
-      const glued = /^-(?:(s)([A-Za-z].*)|(n)(.+))$/.exec(args[0] ?? '')?.filter(Boolean);
+      const glued = /^-(?:(s)([A-Za-z].*)|(n)(\d+))$/.exec(args[0] ?? '')?.filter(Boolean);
       const killed = cmdKill(env === 'macos' ? macSignals(args) : glued ? [`-${glued[1]}`, glued[2], ...args.slice(1)] : args, newState, runningAsRoot);
       return shellOf(env) === 'macos' ? { ...killed, lines: killed.lines.map(zshKillLine).flatMap((l) => (l.text.startsWith('kill: unknown signal') ? [l, { ...l, text: MAC_NO_SIGNAL }] : [l])) } : killed;
     }

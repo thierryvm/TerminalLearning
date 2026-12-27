@@ -13,10 +13,10 @@ interface Asked { pids: string[]; users: string[]; names: string[]; every: boole
 /** Heading, width and side of each column of `-o`. */
 const HEADS: Record<string, { head: string; width: number; left?: boolean }> = {
   pid: { head: 'PID', width: 5 }, ppid: { head: 'PPID', width: 5 }, user: { head: 'USER', width: 8, left: true }, pcpu: { head: '%CPU', width: 4 }, pmem: { head: '%MEM', width: 4 },
-  vsz: { head: 'VSZ', width: 6 }, rss: { head: 'RSS', width: 5 }, tty: { head: 'TTY', width: 8, left: true }, tt: { head: 'TT', width: 8, left: true }, stat: { head: 'STAT', width: 4, left: true },
+  vsz: { head: 'VSZ', width: 6 }, rss: { head: 'RSS', width: 5 }, tname: { head: 'TTY', width: 8, left: true }, tty: { head: 'TT', width: 8, left: true }, tt: { head: 'TT', width: 8, left: true }, stat: { head: 'STAT', width: 4, left: true },
   time: { head: 'TIME', width: 8 }, comm: { head: 'COMMAND', width: 15, left: true }, cmd: { head: 'CMD', width: 27, left: true }, args: { head: 'COMMAND', width: 27, left: true }, command: { head: 'COMMAND', width: 27, left: true },
 };
-const SAME: Record<string, string> = { '%cpu': 'pcpu', '%mem': 'pmem', vsize: 'vsz', rssize: 'rss', tname: 'tty', cputime: 'time', ucmd: 'comm', ucomm: 'comm', uname: 'user', euser: 'user' };
+const SAME: Record<string, string> = { '%cpu': 'pcpu', '%mem': 'pmem', vsize: 'vsz', rssize: 'rss', cputime: 'time', ucmd: 'comm', ucomm: 'comm', uname: 'user', euser: 'user' };
 /** Names `ps L` lists and this terminal has no figures for. */
 const OTHERS = new Set('_left _left2 _right _right2 _unlimited _unlimited2 ag_id ag_nice atime blocked bsdstart bsdtime c caught cgname cgroup cgroupns class cls context cp cpuid cputimes cuc cuu drs dsiz egid egroup eip esp etime etimes euid exe f fgid fgroup flag flags fname fsgid fsgroup fsuid fsuser fuid fuser gid group ignored intpri ipcns label lastcpu lim longtname lsession lstart luid lwp lxc m_drs m_size m_trs machine maj_flt majflt min_flt minflt mntns netns ni nice nlwp numa oom oomadj opri ouid pagein pending pgid pgrp pidns policy pri pri_api pri_bar pri_baz pri_foo priority psr pss rbytes rchars rgid rgroup rops rsz rtprio ruid ruser s sched seat sess session sgi_p sgi_rss sgid sgroup sid sig sig_block sig_catch sig_ignore sig_pend sigcatch sigignore sigmask size slice spid stackp start start_stack start_time state stime suid supgid supgrp suser svgid svgroup svuid svuser sz tgid thcount tid timens times tpgid trs trss tsig tsiz tty4 tty8 uid uid_hack unit userns uss util utsns uunit wbytes wcbytes wchan wchars wname wops zone'.split(' '));
 
@@ -38,6 +38,7 @@ function readColumns(typed: string, asked: Asked): string | null {
     const [asIs, heading] = word.split(/=(.*)/s, 2);
     const [, name, width] = /^(.*?)(?::(\d{1,3}))?$/s.exec(asIs)!;
     const key = known(name);
+    if (width && !Number(width)) throw usage('column widths must be unsigned decimal numbers');
     if (!key && !OTHERS.has(name.toLowerCase())) throw usage(`unknown user-defined format specifier "${name}"`);
     if (!key) return NOTE;
     asked.columns.push({ key, head: heading ?? HEADS[key].head, ...(width && { width: Number(width) }) });
@@ -135,7 +136,7 @@ function table(state: TerminalState, command: string): Row[] {
     const pid = Number(m[2]);
     const p = one.get(pid);
     return [{
-      user: m[1], pid, pcpu: Number(m[3]), pmem: Number(m[4]), vsz: Number(m[5]), rss: Number(m[6]), tty: m[7], tt: m[7], stat: m[8], minutes: m[10],
+      user: m[1], pid, pcpu: Number(m[3]), pmem: Number(m[4]), vsz: Number(m[5]), rss: Number(m[6]), tty: m[7], tt: m[7], tname: m[7], stat: m[8], minutes: m[10],
       ppid: Number(full.get(pid)?.trim().split(/\s+/)[2] ?? 0), time: p ? processFigures(p, state).time : '00:00:00',
       comm: p?.name ?? 'ps', cmd: m[11], args: m[11], command: m[11],
       aux: line, full: full.get(pid) ?? '', short: short.get(pid) ?? '',
@@ -175,14 +176,20 @@ export function psLinux(args: string[], state: TerminalState): CommandOutput {
   const done = (head: string, lines: string[]): CommandOutput => ({ lines: output([...(titles && head.trim() ? [head] : []), ...lines]), newState: state, status: rows.length ? 0 : 1 });
 
   if (columns.length) {
-    const line = (values: string[]): string => values.map((value, i) => {
-      const { left } = HEADS[columns[i].key];
-      const width = columns[i].width ?? HEADS[columns[i].key].width;
-      const last = i === values.length - 1;
-      return left ? (last ? value : value.slice(0, width).padEnd(width)) : value.padStart(width);
-    }).join(' ');
+    const line = (values: string[], heads = false): string => {
+      let over = 0;
+      return values.map((value, i) => {
+        const { left } = HEADS[columns[i].key];
+        const asked = columns[i].width ?? HEADS[columns[i].key].width;
+        // A heading longer than its column stays whole, and the next one gives it the room.
+        const width = heads ? Math.max(value.length, asked - over) : asked;
+        over += width - asked;
+        const last = i === values.length - 1;
+        return left ? (last ? value : value.slice(0, width).padEnd(width)) : value.padStart(width);
+      }).join(' ');
+    };
     const shown = (value: string | number, key: string): string => (/^p(?:cpu|mem)$/.test(key) ? Number(value).toFixed(1) : String(value));
-    return done(columns.some((c) => c.head) ? line(columns.map((c) => c.head)) : '', rows.map((r) => line(columns.map((c) => shown(r[c.key], c.key)))));
+    return done(columns.some((c) => c.head) ? line(columns.map((c) => c.head), true) : '', rows.map((r) => line(columns.map((c) => shown(r[c.key], c.key)))));
   }
   if (shape === 'full') return done(psFull(state, '')[0], rows.map((r) => String(r.full)));
   if (shape === 'user') return done(psRows(state, true, '')[0], rows.map((r) => String(r.aux)));
