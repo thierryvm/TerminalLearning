@@ -15,7 +15,7 @@
 
 **L'impact :** les parcours Cybersécurité et Hacking éthique se répondent enfin.
 
-- Le terminal est plus fidèle : copier sur un fichier qui existe garde son propriétaire et ses droits, et `icacls` avec un joker affiche les vrais chemins.
+- Le terminal est plus fidèle : copier sur un fichier qui existe garde son propriétaire et ses droits, et `icacls` avec un joker affiche les vrais chemins. Le testeur a un compte ordinaire : `sudo` lui répond non, et Windows aussi.
 
 **La limite :** une vraie intrusion ne se règle pas en cinq étapes. Si le script modifié avait tourné, il aurait fallu réinstaller la machine, et la leçon le dit.
 

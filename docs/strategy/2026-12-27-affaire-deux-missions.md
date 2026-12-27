@@ -38,3 +38,16 @@ Le scénario a été soumis à une relecture critique avant d'écrire une ligne 
 
 - `cp` et `Copy-Item` sur un fichier existant lui donnaient un nouveau propriétaire et de nouveaux droits. Vérifié avec GNU cp : ils restent.
 - `icacls dossier\*` affichait des chemins à la façon de Linux, et ne savait pas changer plusieurs fichiers.
+- `cp -r` par-dessus un dossier existant changeait aussi les droits de ce qui s'y trouvait.
+
+## Après la relecture et l'essai par un débutant
+
+Un relecteur neuf et un élève qui ne connaît rien (Linux et Windows) ont rejoué les deux missions. Les deux ont été réussies sans la réponse. Corrigé ensuite :
+
+- **Un « simple compte » qui pouvait tout faire** : `sudo` acceptait tout, et la faille n'avait plus de sens. Le testeur a maintenant un compte ordinaire sur les trois systèmes (`standardAccount`). Le défenseur, lui, est administrateur.
+- **Deux scripts ouverts à tous, et rien pour choisir** : la consigne nomme `planning.txt`. Sous Linux et macOS, le système donne la même réponse là où la leçon précédente apprend à la chercher.
+- **Des réponses justes refusées** (« lecture seule », « réserver à root », une erreur corrigée deux fois) **et des fausses acceptées** (« ne changez rien », une mesure oubliée).
+- **« Jeter la sauvegarde de 06:00 »** : c'est une preuve. On la garde à part.
+- **Bloquer le compte à la fin** : en vrai, on le fait d'abord. La leçon le dit.
+
+Laissé tel quel : `ls -l` affiche la même date pour tous les fichiers, le terminal ne garde pas l'heure des modifications.
