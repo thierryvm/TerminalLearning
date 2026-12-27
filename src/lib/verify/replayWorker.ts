@@ -14,6 +14,7 @@
 import { parentPort } from 'node:worker_threads';
 import { replayLesson } from './replayExercise';
 import { replayExam } from './replayExam';
+import { boundTextTools } from './textBounds';
 import type { EnvId } from '@/app/data/curriculum';
 
 interface WorkerInput {
@@ -26,6 +27,8 @@ interface WorkerInput {
   commands: unknown;
   account?: unknown;
 }
+
+boundTextTools();
 
 parentPort?.once('message', (input: WorkerInput) => {
   try {
