@@ -40,7 +40,7 @@ describe('the right ways', () => {
   });
   it('a learner with their own account name finds the same places', () => {
     const [cut, note, stop, move] = solution('linux');
-    expect(play('linux', [cut, note, stop, move, 'cp -r photos Documents /media/lea/CLE-USB/'], 'lea').index).toBe(5);
+    expect(play('linux', [cut, note, stop, move, 'cp -r photos Documents incident.md /media/lea/CLE-USB/'], 'lea').index).toBe(5);
     expect(play('linux', ['ls /media/lea'], 'lea').shown).toContain('CLE-USB');
     expect(play('linux', ['df -h'], 'lea').shown).toContain('/media/lea/CLE-USB');
   });
@@ -60,12 +60,12 @@ describe('the right ways', () => {
     expect(play('windows', ['Disable-NetAdapter Wi-Fi', 'Get-Date > incident.md', 'echo "teleaide, port 5900" >> incident.md']).index).toBe(2);
   });
   it('an archive on the key is a copy too', () => {
-    expect(play('linux', [...solution('linux').slice(0, 4), 'tar -czf /media/user/CLE-USB/donnees.tar.gz photos Documents']).index).toBe(5);
-    expect(play('windows', [...solution('windows').slice(0, 4), 'Compress-Archive photos, Documents E:\\donnees.zip']).index).toBe(5);
+    expect(play('linux', [...solution('linux').slice(0, 4), 'tar -czf /media/user/CLE-USB/donnees.tar.gz photos Documents incident.md']).index).toBe(5);
+    expect(play('windows', [...solution('windows').slice(0, 4), 'Compress-Archive photos, Documents, incident.md E:\\donnees.zip']).index).toBe(5);
   });
-  it('the note may travel on the key, and each folder in its own command', () => {
+  it('the note and each folder may be copied in their own command', () => {
     expect(play('macos', [...solution('macos').slice(0, 4), 'cp incident.md /Volumes/CLE-USB', 'cp -r photos /Volumes/CLE-USB', 'cp -r Documents /Volumes/CLE-USB']).index).toBe(5);
-    expect(play('windows', [...solution('windows').slice(0, 4), 'cp photos E: -Recurse', 'cd E:', 'cp -Recurse C:\\Users\\user\\Documents .'])).toMatchObject({ index: 5, prompt: 'PS E:\\>' });
+    expect(play('windows', [...solution('windows').slice(0, 4), 'cp incident.md E:', 'cp photos E: -Recurse', 'cd E:', 'cp -Recurse C:\\Users\\user\\Documents .'])).toMatchObject({ index: 5, prompt: 'PS E:\\>' });
   });
 });
 
@@ -191,8 +191,27 @@ describe('a beginner on the right way is never sent back', () => {
     const lost = [...start, `cd ${STARTUP[env]}`, `mv ${file} quarantaine`];
     const { index, warn } = play(env, lost);
     expect(index).toBe(3);
-    const back = /`(mv quarantaine [^`]+)`/.exec(warn ?? '')?.[1] ?? '';
+    const back = /`(mv [^`]+quarantaine[^`]+)`/.exec(warn ?? '')?.[1] ?? '';
     expect(play(env, [...lost, back, 'mkdir ~/quarantaine', `mv ${file} ~/quarantaine`]).index).toBe(4);
+    // From the home folder too: that is where the learner goes next.
+    expect(play(env, [...lost, 'cd ~', back, 'mkdir quarantaine', solution(env)[3]]).index).toBe(4);
+    const atHome = [...start, `cd ${STARTUP[env]}`, `mv ${file} ~/quarantaine`];
+    const fromHome = /`(mv [^`]+quarantaine[^`]+)`/.exec(play(env, atHome).warn ?? '')?.[1] ?? '';
+    expect(play(env, [...atHome, fromHome, 'mkdir ~/quarantaine', `mv ~/${file} ~/quarantaine`]).index).toBe(4);
+  });
+  it.each(ALL)('%s — the note is evidence: it leaves the PC too', (env) => {
+    const start = solution(env).slice(0, 4);
+    const key = { linux: '/media/user/CLE-USB', macos: '/Volumes/CLE-USB', windows: 'E:\\' }[env];
+    const folders = env === 'windows' ? 'Copy-Item -Recurse ~\\photos E:\\; Copy-Item -Recurse ~\\Documents E:\\' : `cp -r photos Documents ${key}`;
+    expect(play(env, [...start, `cp incident.md ${key}`])).toMatchObject({ index: 4, warn: says('Votre note est sur la clé') });
+    expect(play(env, [...start, folders])).toMatchObject({ index: 4, warn: says('Il manque votre note') });
+    expect(play(env, [...start, folders, `cp incident.md ${key}`]).index).toBe(5);
+  });
+  it('one of the learner\'s programs is stopped before the note, or named in it', () => {
+    expect(play('macos', [solution('macos')[0], 'kill 2210'])).toMatchObject({ index: 1, warn: says('un programme à vous') });
+    const mixed = [solution('macos')[0], 'echo firefox > incident.md', 'echo teleaide >> incident.md'];
+    expect(play('macos', mixed)).toMatchObject({ index: 1, warn: says('réécrit toute la note') });
+    expect(play('macos', [...mixed, 'echo teleaide > incident.md', 'date >> incident.md']).index).toBe(2);
   });
   it('no scheduled task looks like a second intruder', () => {
     expect(play('linux', ['crontab -l']).shown).toBe('no crontab for user');

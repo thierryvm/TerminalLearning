@@ -58,7 +58,15 @@ export const quarantineInStartup = (ctx: Ctx): boolean => holdsIntruder(ctx, hom
 /** `mv … quarantaine` before the folder exists renames the file. */
 export const quarantineIsFile = ({ state, env }: Ctx): boolean =>
   homeFileContent(state, 'quarantaine') !== undefined || homeFileContent(state, ...STARTUP[env].split('/'), 'quarantaine') !== undefined;
-export const nameBack = ({ env }: Ctx): string => `mv quarantaine ${intruderFile(env)}`;
+/** Full paths, so that it works from any folder. */
+export const nameBack = ({ state, env }: Ctx): string => {
+  const slash = env === 'windows' ? '\\' : '/';
+  const folder = ['~', ...(homeFileContent(state, 'quarantaine') !== undefined ? [] : STARTUP[env].split('/'))].join(slash);
+  const quote = folder.includes(' ') ? '"' : '';
+  const path = (name: string): string => `${quote}${folder}${slash}${name}${quote}`;
+  return `mv ${path('quarantaine')} ${path(intruderFile(env))}`;
+};
+export const startupFolder = ({ env }: Ctx): string => (env === 'windows' ? STARTUP[env].split('/').join('\\') : `~/${STARTUP[env]}`);
 /** The learner's own program still starts with the session. */
 export const startupKept = (ctx: Ctx): boolean => under(ctx, home(STARTUP[ctx.env])).some((f) => /photosync/.test(f.name));
 
@@ -68,6 +76,8 @@ const missing = (ctx: Ctx, wanted: Record<string, string>): number => {
   return Object.values(wanted).filter((content) => !copied.includes(content)).length;
 };
 export const saved = (ctx: Ctx): boolean => missing(ctx, PHOTOS) + missing(ctx, PAPERS) === 0;
+/** The note is evidence too: erasing the PC would take it away. */
+export const noteOnKey = (ctx: Ctx): boolean => onKey(ctx).some((f) => namesIntruder(f.content) && hasTime(f.content));
 /** The installer, the startup file or the quarantine came along. The note about it may. */
 const infected = (ctx: Ctx) => onKey(ctx).filter((f) => new RegExp(INTRUDER.name, 'i').test(f.name) || f.content === INTRUDER_TEXT(ctx.env) || f.content.includes(`installateur de ${INTRUDER.name}`));
 export const infectedKey = (ctx: Ctx): boolean => infected(ctx).length > 0;

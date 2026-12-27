@@ -10,7 +10,7 @@ import { homeDirExists, inHomeDir, printed, printedError } from '../exerciseStep
 import { isOffline } from '../commands/activity';
 import { misplaced, PASTED, pasted } from './reseauChecks';
 import {
-  backOnline, hasClue, hasTime, incident, infectedFolders, infectedKey, intruderAway, intruderLost, INCIDENT, missingOnKey, nameBack, noteOverwritten, onlineAgain, quarantineInStartup, quarantineIsFile, running, saved, startupKept, startupMoved, stoppedIntruder, stoppedOwn, wrongName,
+  backOnline, hasClue, hasTime, incident, infectedFolders, infectedKey, intruderAway, intruderLost, INCIDENT, missingOnKey, nameBack, noteOnKey, noteOverwritten, onlineAgain, quarantineInStartup, quarantineIsFile, running, saved, startupFolder, startupKept, startupMoved, stoppedIntruder, stoppedOwn, wrongName,
 } from './piratageChecks';
 
 const NOTE_GONE = '`incident.md` ne dit plus le nom de l\'intrus et l\'heure. Réécrivez-les : c\'est votre preuve.';
@@ -50,10 +50,10 @@ export const missionPiratage: Lesson = {
     {
       type: 'text',
       content:
-        '**3. Arrêter, puis empêcher le retour.** Un programme se stoppe par son numéro, écrit après `pid=` dans la liste des ports. Pour `pid=4087`, c\'est `kill 4087`. Mais beaucoup d\'intrus se relancent à chaque allumage. Les programmes qui démarrent avec votre session ont un petit fichier dans `~/.config/autostart`, un dossier caché. Par exemple, `minuteur.desktop` lance un minuteur.\n\nNe supprimez pas le fichier de l\'intrus : **déplacez-le**, il servira de preuve. Pour un minuteur gênant, on ferait `mkdir de-cote`, puis `mv ~/.config/autostart/minuteur.desktop de-cote/`.\n\nCe n\'est pas la seule cachette. `crontab -l` montre les tâches programmées, et répond `no crontab` quand il n\'y en a pas. D\'autres intrus se cachent parmi les services du système, et certains n\'apparaissent nulle part.',
+        '**3. Arrêter, puis empêcher le retour.** Un programme se stoppe par son numéro, écrit après `pid=` dans la liste des ports. Pour `pid=4087`, c\'est `kill 4087`. Vérifiez avec `ps aux` qu\'il ne revient pas aussitôt. Beaucoup d\'intrus se relancent à chaque allumage. Les programmes qui démarrent avec votre session ont un petit fichier dans `~/.config/autostart`, un dossier caché. Par exemple, `minuteur.desktop` lance un minuteur.\n\nNe supprimez pas le fichier de l\'intrus : **déplacez-le**, il servira de preuve. Pour un minuteur gênant, on ferait `mkdir de-cote`, puis `mv ~/.config/autostart/minuteur.desktop de-cote/`.\n\nCe n\'est pas la seule cachette. `crontab -l` montre les tâches programmées, et répond `no crontab` quand il n\'y en a pas. D\'autres intrus se cachent parmi les services du système, et certains n\'apparaissent nulle part.',
       contentByEnv: {
         macos:
-          '**3. Arrêter, puis empêcher le retour.** Un programme se stoppe par son numéro, dans la colonne `PID` de la liste des ports : `kill 4087` arrête le programme 4087. Mais beaucoup d\'intrus se relancent à chaque allumage. Les programmes qui démarrent avec votre session ont un petit fichier dans `~/Library/LaunchAgents`. Par exemple, `com.minuteur.agent.plist` lance un minuteur.\n\nNe supprimez pas le fichier de l\'intrus : **déplacez-le**, il servira de preuve. Pour un minuteur gênant, on ferait `mkdir de-cote`, puis `mv ~/Library/LaunchAgents/com.minuteur.agent.plist de-cote/`.\n\nCe n\'est pas la seule cachette. Regardez aussi Réglages Système > Général > Ouverture, et sachez que certains intrus n\'apparaissent nulle part.',
+          '**3. Arrêter, puis empêcher le retour.** Un programme se stoppe par son numéro, dans la colonne `PID` de la liste des ports : `kill 4087` arrête le programme 4087. Vérifiez avec `ps aux` qu\'il ne revient pas aussitôt. Beaucoup d\'intrus se relancent à chaque allumage. Les programmes qui démarrent avec votre session ont un petit fichier dans `~/Library/LaunchAgents`. Par exemple, `com.minuteur.agent.plist` lance un minuteur.\n\nNe supprimez pas le fichier de l\'intrus : **déplacez-le**, il servira de preuve. Pour un minuteur gênant, on ferait `mkdir de-cote`, puis `mv ~/Library/LaunchAgents/com.minuteur.agent.plist de-cote/`.\n\nCe n\'est pas la seule cachette. Regardez aussi Réglages Système > Général > Ouverture, et sachez que certains intrus n\'apparaissent nulle part.',
         windows:
           '**3. Arrêter, puis empêcher le retour.** Un programme se stoppe par son numéro, celui de la colonne `OwningProcess` : `Stop-Process -Id 4087` arrête le programme 4087. Mais beaucoup d\'intrus se relancent à chaque allumage. Les programmes qui démarrent avec votre session ont un petit fichier dans le dossier **Démarrage**. Son chemin est long, et il contient des espaces : gardez les guillemets.\n\n`Get-ChildItem "AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup"`\n\nNe supprimez pas le fichier de l\'intrus : **déplacez-le**, il servira de preuve. Pour un `minuteur.cmd` gênant, on irait dans ce dossier avec `cd`, on ferait `mkdir ~\\de-cote`, puis `Move-Item minuteur.cmd ~\\de-cote`.\n\nCe n\'est pas la seule cachette. Le Gestionnaire des tâches (onglet Démarrage) en montre d\'autres, et certains intrus n\'apparaissent nulle part.',
       },
@@ -61,18 +61,18 @@ export const missionPiratage: Lesson = {
     {
       type: 'text',
       content:
-        '**4. Sauver ses données.** Vous allez effacer ce PC. Copiez d\'abord vos **propres** fichiers, photos et documents, sur une clé USB **vierge**. Une clé branchée apparaît dans `/media`, sous votre nom. `cp -r musique /media/user/MA-CLE/` y copierait un dossier entier.\n\n• **Pas tout votre dossier personnel** : l\'installateur de l\'intrus y dort peut-être, et il voyagerait avec le reste.\n• **Pas votre disque de sauvegarde habituel** : s\'il est branché sur un PC piraté, il peut être abîmé à son tour. Débranchez-le tout de suite.\n• Avant de rouvrir la clé ailleurs, faites-la analyser par un antivirus.',
+        '**4. Sauver ses données.** Vous allez effacer ce PC. Copiez d\'abord vos **propres** fichiers, photos et documents, sur une clé USB **vierge**. Une clé branchée apparaît dans `/media`, sous votre nom. `cp -r musique /media/user/MA-CLE/` y copierait un dossier entier.\n\n• **Votre note aussi** : l\'effacement l\'emporterait.\n• **Pas tout votre dossier personnel** : l\'installateur de l\'intrus y dort peut-être, et il voyagerait avec le reste.\n• **Pas votre disque de sauvegarde habituel** : s\'il est branché sur un PC piraté, il peut être abîmé à son tour. Débranchez-le tout de suite.\n• Avant de rouvrir la clé ailleurs, faites-la analyser par un antivirus.',
       contentByEnv: {
         macos:
-          '**4. Sauver ses données.** Vous allez effacer ce Mac. Copiez d\'abord vos **propres** fichiers, photos et documents, sur une clé USB **vierge**. Une clé branchée apparaît dans `/Volumes`, sous son nom. `cp -r musique /Volumes/MA-CLE/` y copierait un dossier entier.\n\n• **Pas tout votre dossier personnel** : l\'installateur de l\'intrus y dort peut-être, et il voyagerait avec le reste.\n• **Pas votre disque Time Machine** : s\'il est branché sur un Mac piraté, il peut être abîmé à son tour. Débranchez-le tout de suite.\n• Avant de rouvrir la clé ailleurs, faites-la analyser par un antivirus.',
+          '**4. Sauver ses données.** Vous allez effacer ce Mac. Copiez d\'abord vos **propres** fichiers, photos et documents, sur une clé USB **vierge**. Une clé branchée apparaît dans `/Volumes`, sous son nom. `cp -r musique /Volumes/MA-CLE/` y copierait un dossier entier.\n\n• **Votre note aussi** : l\'effacement l\'emporterait.\n• **Pas tout votre dossier personnel** : l\'installateur de l\'intrus y dort peut-être, et il voyagerait avec le reste.\n• **Pas votre disque Time Machine** : s\'il est branché sur un Mac piraté, il peut être abîmé à son tour. Débranchez-le tout de suite.\n• Avant de rouvrir la clé ailleurs, faites-la analyser par un antivirus.',
         windows:
-          '**4. Sauver ses données.** Vous allez effacer ce PC. Copiez d\'abord vos **propres** fichiers, photos et documents, sur une clé USB **vierge**. Une clé branchée reçoit une lettre, souvent `E:`. `Get-PSDrive` montre les lettres présentes, et `Copy-Item musique E:\\ -Recurse` y copierait un dossier entier.\n\n• **Pas tout votre dossier personnel** : l\'installateur de l\'intrus y dort peut-être, et il voyagerait avec le reste.\n• **Pas votre disque de sauvegarde habituel** : s\'il est branché sur un PC piraté, il peut être abîmé à son tour. Débranchez-le tout de suite.\n• Avant de rouvrir la clé ailleurs, faites-la analyser par un antivirus.',
+          '**4. Sauver ses données.** Vous allez effacer ce PC. Copiez d\'abord vos **propres** fichiers, photos et documents, sur une clé USB **vierge**. Une clé branchée reçoit une lettre, souvent `E:`. `Get-PSDrive` montre les lettres présentes, et `Copy-Item musique E:\\ -Recurse` y copierait un dossier entier.\n\n• **Votre note aussi** : l\'effacement l\'emporterait.\n• **Pas tout votre dossier personnel** : l\'installateur de l\'intrus y dort peut-être, et il voyagerait avec le reste.\n• **Pas votre disque de sauvegarde habituel** : s\'il est branché sur un PC piraté, il peut être abîmé à son tour. Débranchez-le tout de suite.\n• Avant de rouvrir la clé ailleurs, faites-la analyser par un antivirus.',
       },
     },
     {
       type: 'text',
       content:
-        '**5. Prévenir, depuis un autre appareil.** Sur le PC piraté, l\'intrus lit peut-être ce que vous tapez. Prenez votre téléphone.\n• **La banque d\'abord**, si vous avez montré un code ou ouvert votre compte. En Belgique, Fraudstop répond jour et nuit au 078 170 170. Ailleurs, le numéro est au dos de votre carte.\n• **Les mots de passe**, en commençant par celui de votre messagerie : il permet de changer tous les autres. Activez partout la **double authentification**, un second code en plus du mot de passe.\n• **La police** : déposez plainte, avec vos notes. En France, 17Cyber.gouv.fr vous guide jour et nuit.\n• **Vos proches** : l\'intrus peut leur écrire en votre nom.\n\nNe payez jamais une rançon : rien ne garantit que vous retrouverez vos fichiers.',
+        '**5. Prévenir, depuis un autre appareil.** Sur le PC piraté, l\'intrus lit peut-être ce que vous tapez. Prenez votre téléphone.\n• **La banque d\'abord**, si vous avez montré un code ou ouvert votre compte. En Belgique, Fraudstop répond jour et nuit au 078 170 170. Ailleurs, le numéro est au dos de votre carte.\n• **Les mots de passe**, en commençant par celui de votre messagerie : il permet de changer tous les autres. Activez partout la **double authentification**, un second code en plus du mot de passe.\n• **La police** : déposez plainte avec vos notes, **avant** d\'effacer le PC : elle peut vouloir l\'examiner. En France, 17Cyber.gouv.fr vous guide jour et nuit.\n• **Vos proches** : l\'intrus peut leur écrire en votre nom.\n\nNe payez jamais une rançon : rien ne garantit que vous retrouverez vos fichiers.',
     },
     {
       type: 'warning',
@@ -121,9 +121,10 @@ export const missionPiratage: Lesson = {
           if (onlineAgain(ctx)) return backOnline(ctx);
           const text = incident(ctx);
           if (pasted(text)) return PASTED;
+          if (stoppedOwn(ctx)) return 'Vous venez d\'arrêter un programme à vous. Rien de grave : il repartira au prochain allumage. Pour l\'instant, n\'arrêtez rien : notez l\'intrus.';
           const wrong = wrongName(text);
-          if (wrong === 'known') return 'Ce logiciel est à vous : le message d\'accueil le dit. Ne gardez que l\'intrus.';
-          if (wrong === 'system') return 'Ce programme fait partie du système. Ne gardez que l\'intrus.';
+          if (wrong === 'known') return 'Ce logiciel est à vous : le message d\'accueil le dit. Ne gardez que l\'intrus : un seul `>` réécrit toute la note.';
+          if (wrong === 'system') return 'Ce programme fait partie du système. Ne gardez que l\'intrus : un seul `>` réécrit toute la note.';
           if (/tele\s?aide/i.test(text) && !hasTime(text)) return ctx.env === 'windows' ? 'C\'est lui ! Il manque l\'heure. `Get-Date` la donne, et `>>` l\'ajoute sans effacer le nom.' : 'C\'est lui ! Il manque l\'heure. `date` la donne, et `>>` l\'ajoute sans effacer le nom.';
           if (noteOverwritten(ctx)) return 'L\'heure est là, mais le nom a disparu : un seul `>` remplace tout le fichier. Ajoutez le nom avec `>>`.';
           if (text.trim()) return 'Il manque le nom du programme, tel que le système l\'affiche.';
@@ -145,19 +146,21 @@ export const missionPiratage: Lesson = {
           if (quarantineIsFile(ctx)) return `\`quarantaine\` est devenu un fichier : le dossier n'existait pas. Redonnez-lui son nom avec \`${nameBack(ctx)}\`, créez le dossier dans votre dossier personnel, puis rangez-le dedans.`;
           if (intruderLost(ctx)) return 'Le fichier de l\'intrus est supprimé, et la preuve avec. Cliquez sur « Réinitialiser » pour le retrouver, puis déplacez-le.';
           if (quarantineInStartup(ctx)) return 'Ce dossier `quarantaine` est à l\'intérieur du dossier de démarrage. Sortez-le de là : sa place est dans votre dossier personnel.';
-          if (!startupKept(ctx)) return 'Vous avez aussi déplacé le fichier de photosync, votre copie de photos. Remettez-le à sa place.';
+          if (!startupKept(ctx)) return `Vous avez aussi déplacé le fichier de photosync, votre copie de photos. Remettez-le dans \`${startupFolder(ctx)}\`.`;
           if (startupMoved(ctx)) return homeDirExists(ctx.state, 'quarantaine') ? 'Le fichier n\'est plus au démarrage, mais il n\'est pas dans `quarantaine`. Rangez-le là.' : 'Le fichier a changé de place, mais le dossier `quarantaine` n\'est pas dans votre dossier personnel.';
           return homeDirExists(ctx.state, 'quarantaine') ? 'Le dossier est prêt. Le fichier qui relance l\'intrus est encore au démarrage.' : undefined;
         },
       },
       {
-        instruction: '**Sauver.** Ce PC sera effacé. Copiez vos dossiers `photos` et `Documents` sur la clé USB, et rien de l\'intrus.',
+        instruction: '**Sauver.** Ce PC sera effacé. Copiez sur la clé USB vos dossiers `photos` et `Documents`, et votre note `incident.md`. Rien de l\'intrus.',
         hint: 'L\'adresse de la clé est dans le message d\'accueil. Une copie de dossier demande une option.',
-        check: (ctx) => !onlineAgain(ctx) && saved(ctx) && !infectedKey(ctx),
+        check: (ctx) => !onlineAgain(ctx) && saved(ctx) && noteOnKey(ctx) && !infectedKey(ctx),
         warn: (ctx) => {
           if (onlineAgain(ctx)) return backOnline(ctx);
-          if (infectedKey(ctx)) return `L'intrus est arrivé sur la clé avec le reste. Supprimez-y ceci : ${infectedFolders(ctx)}. Ne copiez que vos deux dossiers.`;
+          if (infectedKey(ctx)) return `L'intrus est arrivé sur la clé avec le reste. Supprimez-y ceci : ${infectedFolders(ctx)}. Ne copiez que vos deux dossiers et votre note.`;
+          if (saved(ctx)) return 'Vos photos et vos documents sont sur la clé. Il manque votre note `incident.md` : la police la demandera.';
           const missing = missingOnKey(ctx);
+          if (missing === 'all' && noteOnKey(ctx)) return 'Votre note est sur la clé. Il manque vos photos et vos documents.';
           if (missing !== 'papers' && /\bpictures\b/i.test(ctx.command)) return 'Le dossier `Pictures` est vide : vos photos sont dans `photos`.';
           if (missing === 'all' && printedError(ctx.lines) && !inHomeDir(ctx.state)) return 'Vous êtes dans un autre dossier. `photos` et `Documents` sont dans votre dossier personnel : revenez-y avec `cd ~`.';
           return missing === 'all' ? (/^(?:sudo\s+)?(?:cp|copy|copy-item|mv|move|move-item|rsync)\b/i.test(ctx.command.trim()) ? 'Aucun de vos fichiers n\'est arrivé sur la clé. Vérifiez son adresse, puis l\'option qui copie un dossier avec son contenu.' : undefined) : missing === 'photos' ? 'Vos documents sont sur la clé. Il manque les photos.' : missing === 'papers' ? 'Vos photos sont sur la clé. Il manque les documents.' : 'La copie n\'est pas complète : il manque des fichiers sur la clé.';
@@ -165,6 +168,6 @@ export const missionPiratage: Lesson = {
       },
     ],
     setup: invaded,
-    successMessage: 'Bravo, vous avez repris la main ! L\'intrus est coupé, noté, arrêté, et vos photos et vos documents sont à l\'abri. Sur un vrai PC, il reste deux gestes : prévenir depuis votre téléphone, puis réinstaller avant de rebrancher le réseau.',
+    successMessage: 'Bravo, vous avez repris la main ! L\'intrus est coupé, noté, arrêté, et vos photos, vos documents et votre note sont à l\'abri. Sur un vrai PC, il reste deux gestes : prévenir depuis votre téléphone, puis réinstaller avant de rebrancher le réseau.',
   },
 };

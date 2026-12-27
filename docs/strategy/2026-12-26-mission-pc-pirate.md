@@ -11,11 +11,15 @@
 - **Clé USB** : `/media/user/…`, `/Volumes/…` ou `E:`.
 - **Limites** : pas de `Get-CimInstance Win32_StartupCommand` ni de registre, pas d'analyse antivirus simulée. `ip link set` ne coupe qu'une carte.
 
-## Essai par deux élèves débutants (26 décembre 2026)
+## Essai par des élèves débutants (26 et 27 décembre 2026)
 
 Mission réussie sans aide sous Linux et sous Windows. Leurs erreurs volontaires ont montré des messages trompeurs, corrigés : « Réinitialiser » proposé après une bonne action, `date >` qui efface le nom sans explication, un programme arrêté sans le dire, une réponse qui ne marchait que depuis le dossier personnel, les vérifications hors ligne comptées comme des échecs. La théorie dit aussi que ne rien voir dans la liste des ports ne prouve rien.
 
 Gardé exprès : une heure tapée à la main est acceptée, car une montre donne aussi l'heure. Le fichier de démarrage pointe vers un programme absent du PC simulé.
+
+Sous macOS (terminal simulé, aucun vrai Mac), mission réussie aussi. Le vrai trou touchait les trois systèmes : la note restait sur un PC promis à l'effacement. L'étape « Sauver » demande maintenant de la copier sur la clé, et la théorie conseille de porter plainte avant d'effacer. Corrigés aussi : le message faux quand on copie la note en premier, le silence quand on arrête son propre logiciel avant la note, la réparation de `quarantaine` donnée sans chemin complet.
+
+Gardé exprès : tout le dossier personnel copié puis nettoyé de l'intrus est accepté, car les données sont sauvées et la clé est propre. Non traité ici : sous macOS, `mv` et `cp` affichent des erreurs dans le style de Linux, dans toutes les leçons.
 
 ## La suite
 
