@@ -757,6 +757,8 @@ export function psGetUnique(args: string[], lines: string[]): TextToolResult {
   if (!('switches' in parsed)) return psFail(parsed);
   const note = psNotSimulated(GET_UNIQUE, parsed, ['InputObject']);
   if (note) return { lines: note, status: 0 };
+  // Lines are all of one type: the first stands for them all.
+  if (parsed.switches.has('OnType')) return { lines: out(lines.slice(0, 1)), status: 0 };
   const same = parsed.switches.has('CaseInsensitive') ? (a: string, b: string) => psIgnoreCase.compare(a, b) === 0 : (a: string, b: string) => a === b;
   return { lines: out(lines.filter((line, i) => i === 0 || !same(lines[i - 1], line))), status: 0 };
 }

@@ -2634,6 +2634,7 @@ const outLines = (texts: string[]): OutputLine[] => texts.map((text) => ({ text,
 
 function openFailure(typed: string, reason: string, env: TerminalEnv, program?: string): OutputLine {
   if (env !== 'windows' && program) return { text: `${program}: ${typed}: ${reason}`, type: 'error' };
+  if (env === 'windows' && reason === 'Is a directory' && /^(?:Set|Add)-Content$/.test(program ?? '')) return { text: `${program}: Unable to write content because it is a directory: '${typed}'.`, type: 'error' };
   return env === 'windows'
     ? { text: `${program ?? 'Out-File'}: Could not find a part of the path '${typed}'.`, type: 'error' }
     : shellError(shellOf(env), typed, reason);

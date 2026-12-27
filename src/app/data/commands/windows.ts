@@ -173,8 +173,19 @@ function setContent(state: TerminalState, cmdlet: string, args: string[], append
     return { lines: [{ text: `${cmdlet}: Cannot process command because of one or more missing mandatory parameters: Path.`, type: 'error' }], newState: state };
   }
   // Files here hold their text without a final newline; appending adds the line break.
-  const { root, errors } = deps.writeFile(state, file, value, append, cmdlet);
-  return { lines: errors, newState: errors.length ? state : { ...state, root } };
+  const literal = args.some((a) => /^-l/i.test(a));
+  const files = literal ? [file] : deps.expandPath(state, file);
+  if (!files.length) return { lines: [{ text: `${cmdlet}: An object at the specified path ${file} does not exist, or has been filtered by the -Include or -Exclude parameter.`, type: 'error' }], newState: state };
+  const lines: OutputLine[] = [];
+  let next = state;
+  for (const one of files) {
+    const { root, errors } = deps.writeFile(next, one, value, append, cmdlet);
+    lines.push(...errors);
+    if (errors.length) continue;
+    next = { ...next, root };
+    if (args.some((a) => /^-pa(?:s(?:s(?:t(?:h(?:ru?)?)?)?)?)?$/i.test(a))) lines.push(...typed.split('\n').map((text): OutputLine => ({ text, type: 'output' })));
+  }
+  return { lines, newState: next };
 }
 
 /** Get-History: the same Id / Duration / CommandLine table as PowerShell 7. */
@@ -474,12 +485,12 @@ export function handleWindows(
       if (env !== 'windows') return null;
       const parsed = parsePsArgs(RENAME_ITEM, args);
       if (!('switches' in parsed)) return { lines: [parsed], newState };
-      const skipped = psNotSimulated(RENAME_ITEM, parsed, ['PassThru', 'Credential', 'Confirm']);
+      const skipped = psNotSimulated(RENAME_ITEM, parsed, ['Credential', 'Confirm']);
       if (skipped) return { lines: skipped, newState };
       const source = parsed.values.LiteralPath ?? parsed.values.Path;
       const newName = parsed.values.NewName;
       const fail = (text: string): CommandOutput => ({ lines: [{ text: `Rename-Item: ${text}`, type: 'error' }], newState, status: 1 });
-      if (!source || !newName) return fail('Cannot process command because of one or more missing mandatory parameters: Path, NewName. Exemple : Rename-Item ancien.txt nouveau.txt');
+      if (!source || !newName) return fail(`Cannot process command because of one or more missing mandatory parameters: ${[!source && 'Path', !newName && 'NewName'].filter(Boolean).join(' ')}.`);
       if (/[\\/]/.test(newName)) return fail('Cannot rename the specified target, because it represents a path or device name.');
       const missing = (p: string) => { const read = deps.readFile(newState, p); return 'error' in read && read.error === 'missing'; };
       if (missing(source)) return fail(`Cannot find path '${deps.winPath(newState, source)}' because it does not exist.`);
@@ -498,7 +509,8 @@ export function handleWindows(
       const { lines, newRoot, newCwd } = deps.cmdMv(newState, ['--', source, target]);
       if (newRoot) newState = { ...newState, root: newRoot };
       if (newCwd) newState = { ...newState, cwd: newCwd };
-      return { lines: psErrors('Rename-Item', lines, newState, env, deps), newState };
+      const errors = psErrors('Rename-Item', lines, newState, env, deps);
+      return { lines: parsed.switches.has('PassThru') && !errors.length ? deps.childItems(newState, ['-Path', target]) : errors, newState };
     }
 
     // ── `cd..` and `cd\`: functions PowerShell defines ─────────────────────────

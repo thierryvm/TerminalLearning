@@ -60,7 +60,7 @@ const quoted = (text: string): string => `'${text.replace(/'/g, "''")}'`;
 
 const measureTable = (m: PsMeasure): OutputLine[] => [
   '',
-  ...([['Count', m.count], ['Average', m.average], ['Sum', m.sum], ['Maximum', m.maximum], ['Minimum', m.minimum], ['StandardDeviation', null], ['Property', m.property]] as [string, PsValue][])
+  ...([['Count', m.count], ['Average', m.average], ['Sum', m.sum], ['Maximum', m.maximum], ['Minimum', m.minimum], ['StandardDeviation', m.deviation ?? null], ['Property', m.property]] as [string, PsValue][])
     .map(([name, value]) => `${name.padEnd(17)} : ${psText(value)}`),
   '',
 ].map((text) => ({ text, type: 'output' }));
@@ -120,6 +120,7 @@ export class PsRun {
       const here = this.state.cwd;
       return at.length > here.length && here.every((part, i) => at[i] === part) ? at.slice(here.length).join('\\') : path;
     },
+    keep: (name, values) => { this.state = this.engine.set(this.state, name.toLowerCase(), psUnlist(values)); },
     turn: () => this.stopped(),
     leaving: () => this.engine.jump() !== null,
   };

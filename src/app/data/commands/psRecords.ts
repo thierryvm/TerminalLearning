@@ -22,7 +22,7 @@ export const NO_COLUMNS = 'Ce sont des lignes de texte, sans colonnes. `Import-C
 interface Words { loose: string[]; options: Map<string, string | null> }
 
 /** `-First 2 client, ville`: the words after a cmdlet. `valued` and `flags` are its parameters, in full. */
-function read(cmdlet: string, text: string, valued: string[], flags: string[], later: string[] = []): Words {
+export function readWords(cmdlet: string, text: string, valued: string[], flags: string[], later: string[] = []): Words {
   // `client, ville` is one word for PowerShell.
   const words: string[] = [];
   for (const word of psSplit(text, ' ').map((w) => w.trim()).filter(Boolean)) {
@@ -48,7 +48,7 @@ function read(cmdlet: string, text: string, valued: string[], flags: string[], l
 }
 
 /** `'Liège'`, `$x` or a bare word. */
-const wordValue = (word: string, host: PsRecordsHost): string => (/^[$'"(@]/.test(word) ? psText(host.evaluate(word)) : word);
+export const wordValue = (word: string, host: PsRecordsHost): string => (/^[$'"(@]/.test(word) ? psText(host.evaluate(word)) : word);
 const names = (word: string | null | undefined, host: PsRecordsHost): string[] => (word ? psSplit(word, ',').map((n) => n.trim()).filter(Boolean).map((n) => {
   // `@{ Name = …; Expression = … }`: a column worked out.
   if (/^[@{]/.test(n)) throw new PsNotSimulated();
@@ -64,7 +64,7 @@ function delimiter(w: Words, host: PsRecordsHost, cmdlet: string, loose?: string
 }
 
 function importCsv(rest: string, host: PsRecordsHost): PsValue[] {
-  const w = read('Import-Csv', rest, ['Path', 'LiteralPath', 'Delimiter', 'Encoding', 'Header'], ['UseCulture'], []);
+  const w = readWords('Import-Csv', rest, ['Path', 'LiteralPath', 'Delimiter', 'Encoding', 'Header'], ['UseCulture'], []);
   if (w.options.has('UseCulture')) throw new PsNotSimulated();
   const path = w.options.get('Path') ?? w.options.get('LiteralPath') ?? w.loose.shift();
   if (!path) throw new PsError('Cannot process command because of one or more missing mandatory parameters: Path.', 'Import-Csv');
@@ -87,7 +87,7 @@ const OBSOLETE = "WARNING: Parameter 'NoTypeInformation' is obsolete. This param
 const LATER_CSV = ['IncludeTypeInformation', 'UseCulture', 'QuoteFields', 'NoClobber', 'NoHeader', 'InputObject'];
 
 function exportCsv(rest: string, input: PsValue[], host: PsRecordsHost): PsValue[] {
-  const w = read('Export-Csv', rest, ['Path', 'LiteralPath', 'Delimiter', 'Encoding', 'UseQuotes'], ['NoTypeInformation', 'NTI', 'Append', 'Force'], LATER_CSV);
+  const w = readWords('Export-Csv', rest, ['Path', 'LiteralPath', 'Delimiter', 'Encoding', 'UseQuotes'], ['NoTypeInformation', 'NTI', 'Append', 'Force'], LATER_CSV);
   const path = w.options.get('Path') ?? w.options.get('LiteralPath') ?? w.loose.shift();
   if (!path) throw new PsError('You must specify either the -Path or -LiteralPath parameters, but not both.', 'Export-Csv');
   if (w.options.has('NoTypeInformation') || w.options.has('NTI')) host.warn(OBSOLETE, 'output');
@@ -123,11 +123,13 @@ function itemCell(item: PsItem, name: string): PsValue {
 }
 
 function select(rest: string, input: PsValue[], host: PsRecordsHost): PsValue[] {
-  const w = read('Select-Object', rest, ['Property', 'First', 'Last', 'Skip', 'Index', 'ExpandProperty', 'ExcludeProperty'], ['Unique', 'Wait'], ['SkipLast', 'SkipIndex', 'InputObject', 'CaseInsensitive']);
+  const w = readWords('Select-Object', rest, ['Property', 'First', 'Last', 'Skip', 'SkipLast', 'Index', 'SkipIndex', 'ExpandProperty', 'ExcludeProperty'], ['Unique', 'Wait', 'CaseInsensitive'], ['InputObject']);
   const size = (name: string) => (w.options.has(name) ? Math.max(0, Math.trunc(psNumberOf(wordValue(w.options.get(name)!, host)))) : undefined);
-  const [first, last, skip = 0, index] = [size('First'), size('Last'), size('Skip'), size('Index')];
-  if (first !== undefined && last !== undefined) throw new PsNotSimulated();
-  let kept = index !== undefined ? input.slice(index, index + 1) : last !== undefined ? input.slice(0, input.length - skip).slice(last ? -last : input.length) : input.slice(skip, first === undefined ? undefined : skip + first);
+  const [first, last, skip = 0] = [size('First'), size('Last'), size('Skip')];
+  /** `-Index 0, 2`: these places, in the order of the list. */
+  const places = (name: string) => (w.options.has(name) ? new Set(names(w.options.get(name), host).map((n) => psNumberOf(n))) : null);
+  const [index, without] = [places('Index'), places('SkipIndex')];
+  let kept = index || without ? input.filter((_, i) => (index ? index.has(i) : !without!.has(i))) : w.options.has('SkipLast') ? input.slice(skip, Math.max(skip, input.length - size('SkipLast')!)) : first !== undefined && last !== undefined ? input.slice(skip).filter((_, i, all) => i < first || i >= all.length - last) : last !== undefined ? input.slice(0, input.length - skip).slice(last ? -last : input.length) : input.slice(skip, first === undefined ? undefined : skip + first);
   const asked = names(w.options.get('Property') ?? w.loose.shift(), host);
   if (w.loose.length) throw new PsError(`A positional parameter cannot be found that accepts argument '${w.loose[0]}'.`, 'Select-Object');
   const not = names(w.options.get('ExcludeProperty'), host).map((n) => n.toLowerCase());
@@ -140,8 +142,10 @@ function select(rest: string, input: PsValue[], host: PsRecordsHost): PsValue[] 
       return psList(psProperty(v, name));
     });
   } else if (asked.length) {
-    if (kept.length && kept.every((v) => typeof v === 'string')) throw new PsNotSimulated(NO_COLUMNS);
-    if (!kept.every((v) => hasColumns(v) || isPsItem(v))) throw new PsNotSimulated();
+    // A text has one property: its length.
+    const measured = asked.length === 1 && /^length$/i.test(asked[0]);
+    if (!measured && kept.length && kept.every((v) => typeof v === 'string')) throw new PsNotSimulated(NO_COLUMNS);
+    if (!kept.every((v) => hasColumns(v) || isPsItem(v) || (measured && typeof v === 'string'))) throw new PsNotSimulated();
     kept = kept.map((v): PsRecord => {
       if (isPsItem(v) && asked.includes('*')) throw new PsNotSimulated();
       const all = isPsRecord(v) ? v.row.map(([n]) => n) : ['Name', 'Count'];
@@ -151,34 +155,45 @@ function select(rest: string, input: PsValue[], host: PsRecordsHost): PsValue[] 
   } else if (not.length) throw new PsNotSimulated();
   if (!w.options.has('Unique')) return kept;
   const seen = new Set<string>();
-  return kept.filter((v) => { const key = psText(v); return !seen.has(key) && Boolean(seen.add(key)); });
+  const same = w.options.has('CaseInsensitive') ? (text: string) => text.toLowerCase() : (text: string) => text;
+  return kept.filter((v) => { const key = same(psText(v)); return !seen.has(key) && Boolean(seen.add(key)); });
 }
 
 /** What a word of `Sort-Object` or `Group-Object` reads in each record: a column, or a block. */
-function reader(word: string, host: PsRecordsHost): (v: PsValue) => PsValue {
+function reader(word: string, host: PsRecordsHost, cmdlet: string): (v: PsValue) => PsValue {
   const block = /^\{([\s\S]*)\}$/.exec(word.trim());
-  if (block) return (v) => host.withItem(v, () => host.evaluate(block[1].trim()));
+  // `{ [int]$_ }` on a word: PowerShell says so, and goes on without a value.
+  if (block) return (v) => host.withItem(v, () => { try { return host.evaluate(block[1].trim()); } catch (e) { if (!(e instanceof PsError)) throw e; host.warn(`${cmdlet}: ${e.message}`, 'error'); return null; } });
   if (/^@/.test(word)) throw new PsNotSimulated();
   const name = wordValue(word, host);
   return (v) => psProperty(v, name);
 }
 
-const compare = (a: PsValue, b: PsValue): number => {
+const compare = (a: PsValue, b: PsValue, exact = false, culture = 'en'): number => {
   if (a === null || b === null) return a === b ? 0 : a === null ? -1 : 1;
-  return typeof a === 'number' && typeof b === 'number' ? a - b : psText(a).localeCompare(psText(b), 'en', { sensitivity: 'accent' });
+  return typeof a === 'number' && typeof b === 'number' ? a - b : psText(a).localeCompare(psText(b), culture, { sensitivity: exact ? 'variant' : 'accent' });
 };
 const columns = (w: Words): string[] => psSplit(w.options.get('Property') ?? w.loose.shift() ?? '', ',').map((n) => n.trim()).filter(Boolean);
 
+const cultureOf = (name: string, cmdlet: string): string => {
+  try { return new Intl.Locale(name).toString(); } catch { throw new PsError(`Culture is not supported. (Parameter 'name')`, cmdlet); }
+};
 function sort(rest: string, input: PsValue[], host: PsRecordsHost): PsValue[] {
-  const w = read('Sort-Object', rest, ['Property', 'Top', 'Bottom'], ['Descending', 'Unique', 'Stable'], ['Culture', 'CaseSensitive', 'InputObject']);
+  const w = readWords('Sort-Object', rest, ['Property', 'Top', 'Bottom', 'Culture'], ['Descending', 'Unique', 'Stable', 'CaseSensitive'], ['InputObject']);
+  const exact = w.options.has('CaseSensitive');
+  const culture = w.options.has('Culture') ? cultureOf(wordValue(w.options.get('Culture')!, host), 'Sort-Object') : 'en';
   const by = columns(w).map((n) => {
-    const read = reader(n, host);
-    return (v: PsValue): PsValue => (isPsRecord(v) ? Object.entries(v.rank ?? {}).find(([name]) => name.toLowerCase() === n.toLowerCase())?.[1] : undefined) ?? read(v);
+    const read = reader(n, host, 'Sort-Object');
+    // A folder has no Length: whatever the direction, it comes after the files.
+    return (v: PsValue): PsValue | undefined => (isPsItem(v) && v.folder && /^length$/i.test(n) ? undefined : isPsRecord(v) ? Object.entries(v.rank ?? {}).find(([name]) => name.toLowerCase() === n.toLowerCase())?.[1] ?? read(v) : read(v));
   });
+  // Nothing named: a text or a number by itself, a file by its name.
+  if (!by.length && input.every((v) => isPsItem(v) || typeof v === 'string' || typeof v === 'number')) by.push((v) => (isPsItem(v) ? v.name : v));
   if (!by.length) throw new PsNotSimulated();
+  const down = w.options.has('Descending') ? -1 : 1;
   const rows = input.map((v) => ({ v, keys: by.map((key) => key(v)) }));
-  const order = (a: PsValue[], b: PsValue[]) => a.reduce<number>((found, k, i) => found || compare(k, b[i]), 0);
-  rows.sort((a, b) => order(a.keys, b.keys) * (w.options.has('Descending') ? -1 : 1));
+  const order = (a: (PsValue | undefined)[], b: (PsValue | undefined)[]) => a.reduce<number>((found, k, i) => found || (k === undefined || b[i] === undefined ? Number(k === undefined) - Number(b[i] === undefined) : down * compare(k, b[i]!, exact, culture)), 0);
+  rows.sort((a, b) => order(a.keys, b.keys));
   const kept = w.options.has('Unique') ? rows.filter((r, i) => i === 0 || order(rows[i - 1].keys, r.keys) !== 0) : rows;
   const size = (name: string) => (w.options.has(name) ? psNumberOf(wordValue(w.options.get(name)!, host)) : null);
   const [top, bottom] = [size('Top'), size('Bottom')];
@@ -186,24 +201,25 @@ function sort(rest: string, input: PsValue[], host: PsRecordsHost): PsValue[] {
 }
 
 function group(rest: string, input: PsValue[], host: PsRecordsHost): PsValue[] {
-  const w = read('Group-Object', rest, ['Property'], ['NoElement'], ['AsHashTable', 'AHT', 'AsString', 'Culture', 'CaseSensitive', 'InputObject']);
-  const by = columns(w).map((n) => reader(n, host));
+  const w = readWords('Group-Object', rest, ['Property', 'Culture'], ['NoElement', 'CaseSensitive'], ['AsHashTable', 'AHT', 'AsString', 'InputObject']);
+  const exact = w.options.has('CaseSensitive');
+  const by = columns(w).map((n) => reader(n, host, 'Group-Object'));
   // Lines of text are grouped by what they say.
   if (!by.length && input.every((v) => typeof v === 'string')) by.push((v) => v);
   if (!by.length) throw new PsNotSimulated();
   const found = new Map<string, { group: PsGroup; keys: PsValue[] }>();
   for (const v of input) {
     const keys = by.map((key) => key(v));
-    const id = keys.map((k) => psText(k).toLowerCase()).join('\0');
+    const id = keys.map((k) => (exact ? psText(k) : psText(k).toLowerCase())).join('\0');
     const known = found.get(id);
     if (known) known.group.members.push(v);
     else found.set(id, { keys, group: { groupName: keys.map(psText).join(', '), members: [v], bare: w.options.has('NoElement') } });
   }
-  return [...found.values()].sort((a, b) => a.keys.reduce<number>((o, k, i) => o || compare(k, b.keys[i]), 0)).map((g) => g.group);
+  return [...found.values()].sort((a, b) => a.keys.reduce<number>((o, k, i) => o || compare(k, b.keys[i], exact), 0)).map((g) => g.group);
 }
 
 function format(as: 'table' | 'list', rest: string, input: PsValue[], host: PsRecordsHost): PsValue[] {
-  const w = read(as === 'table' ? 'Format-Table' : 'Format-List', rest, ['Property'], as === 'table' ? ['AutoSize', 'Wrap'] : [], ['GroupBy', 'View', 'HideTableHeaders', 'RepeatHeader', 'ShowError', 'DisplayError', 'Force', 'Expand', 'InputObject']);
+  const w = readWords(as === 'table' ? 'Format-Table' : 'Format-List', rest, ['Property'], as === 'table' ? ['AutoSize', 'Wrap'] : [], ['GroupBy', 'View', 'HideTableHeaders', 'RepeatHeader', 'ShowError', 'DisplayError', 'Force', 'Expand', 'InputObject']);
   if (!input.every(hasColumns)) throw new PsNotSimulated();
   const asked = names(w.options.get('Property') ?? w.loose.shift(), host).filter((n) => n !== '*');
   // The whole list of a service names other services this terminal does not follow.
@@ -227,12 +243,13 @@ export function recordStage(text: string, input: PsValue[], host: PsRecordsHost)
   if (!name) return null;
   const cmdlet = psCmdlet(name);
   if (cmdlet === 'convertfrom-csv') {
-    const w = read('ConvertFrom-Csv', rest, ['Delimiter', 'Header'], [], ['UseCulture', 'InputObject']);
+    const w = readWords('ConvertFrom-Csv', rest, ['Delimiter', 'Header'], [], ['UseCulture', 'InputObject']);
     return readCsv(input.map(psText).join('\n'), delimiter(w, host, 'ConvertFrom-Csv', w.loose.shift()), w.options.has('Header') ? names(w.options.get('Header'), host) : null, 'ConvertFrom-Csv');
   }
   // Lines of text are picked the same way: `ConvertTo-Csv | Select-Object -Skip 1`.
   if (cmdlet === 'select-object' && input.every((v) => typeof v === 'string' || isPsItem(v))) return select(rest, input, host);
-  if (cmdlet === 'group-object' && input.every((v) => typeof v === 'string')) return group(rest, input, host);
+  if (cmdlet === 'group-object' && input.every((v) => typeof v === 'string' || isPsItem(v))) return group(rest, input, host);
+  if (cmdlet === 'sort-object' && !input.some(hasColumns)) return sort(rest, input, host);
   if (!input.every(hasColumns)) {
     // `Get-ChildItem | Export-Csv f`: files have more columns than this terminal knows.
     if (/-csv$/.test(cmdlet)) throw new PsNotSimulated();
@@ -241,7 +258,7 @@ export function recordStage(text: string, input: PsValue[], host: PsRecordsHost)
   switch (cmdlet) {
     case 'export-csv': return exportCsv(rest, input, host);
     case 'convertto-csv': {
-      const w = read('ConvertTo-Csv', rest, ['Delimiter', 'UseQuotes'], ['NoTypeInformation', 'NTI'], LATER_CSV);
+      const w = readWords('ConvertTo-Csv', rest, ['Delimiter', 'UseQuotes'], ['NoTypeInformation', 'NTI'], LATER_CSV);
       return writeCsv(input, delimiter(w, host, 'ConvertTo-Csv', w.loose.shift()), quotesOf(w, 'ConvertTo-Csv'));
     }
     case 'select-object': return select(rest, input, host);

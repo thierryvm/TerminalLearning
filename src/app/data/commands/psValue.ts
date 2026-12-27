@@ -10,7 +10,7 @@ export interface PsItem {
   length: number;
 }
 /** What `Measure-Object` gives. */
-export interface PsMeasure { property: string | null; count: number; sum: number | null; average: number | null; maximum: number | null; minimum: number | null }
+export interface PsMeasure { property: string | null; count: number; sum: number | null; average: number | null; maximum: number | string | null; minimum: number | string | null; deviation?: number | null }
 /** How an object of a cmdlet shows itself: the heading of its table, its line, and the text it becomes. */
 export interface PsLook { head: string[]; line: string; text: string }
 /** One line of a CSV file: its columns, in order; or an object of psObjects.ts, which has a look of its own. */
@@ -128,7 +128,7 @@ export function psProperty(v: PsValue, name: string): PsValue {
     throw new PsNotSimulated();
   }
   if (key === 'length' && typeof v === 'string') return v.length;
-  if (isPsMeasure(v)) { if (key in v && Object.prototype.hasOwnProperty.call(v, key)) return v[key as keyof PsMeasure]; throw new PsNotSimulated(); }
+  if (isPsMeasure(v)) { if (key in v && Object.prototype.hasOwnProperty.call(v, key)) return v[key as keyof PsMeasure] ?? null; throw new PsNotSimulated(); }
   if (key === 'count' || key === 'length') return v === null ? 0 : 1;
   // An unknown property is `$null`: on a file it would be a real one the simulator lacks (LastWriteTime).
   if (v === null || !isPsItem(v)) return null;

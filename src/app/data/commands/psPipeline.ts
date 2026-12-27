@@ -2,12 +2,13 @@ import type { PsHost } from './psEvaluate';
 import { knowsEachBlock } from './psExpression';
 import { knowsWhereBlock } from './psFilters';
 import { psClosing } from './psSyntax';
-import { NO_COLUMNS, READS_CSV, importRecords, recordStage, type PsRecordsHost } from './psRecords';
+import { needsValueStage, valueStage, type PsStagesHost } from './psStages';
+import { READS_CSV, importRecords, recordStage } from './psRecords';
 import { matchesOf, readsObjects, ACCOUNT_STAGE, SERVICE_STAGE } from './psObjects';
 import { hasColumns } from './psTable';
-import { PsError, PsNotSimulated, isPsItem, isPsOpaque, isPsRecord, psNumberOf, psProperty, psText, psTruth, psUnlist, type PsItem, type PsValue } from './psValue';
+import { PsError, PsNotSimulated, isPsItem, isPsOpaque, isPsRecord, psProperty, psText, psTruth, psUnlist, type PsItem, type PsValue } from './psValue';
 
-export interface PsPipelineHost extends PsHost, PsRecordsHost {
+export interface PsPipelineHost extends PsHost, PsStagesHost {
   /** The files `Get-ChildItem` lists, or their names with `-Name`. */
   items: (text: string) => PsValue[];
   /** The path of a file seen from the current folder: `copies\\adam.txt`. */
@@ -67,47 +68,14 @@ function forItem(rest: string, item: PsItem, host: PsPipelineHost): string {
   return `'${item.path.replace(/'/g, "''")}' ${words.trim()}`;
 }
 
-/** `Name -Descending`, `First 3`: what follows the name of a stage, as words. */
-const words = (rest: string): string[] => rest.trim().split(/\s+/).filter(Boolean);
-
-function sorted(values: PsValue[], rest: string): PsValue[] | null {
-  const given = words(rest);
-  const down = given.some((w) => /^-des\w*$/i.test(w));
-  const names = given.filter((w) => !/^-(?:des\w*|property|unique)$/i.test(w));
-  if (names.length > 1 || names.some((n) => !/^\w+$/.test(n))) return null;
-  const key = (v: PsValue): PsValue => (names[0] ? psProperty(v, names[0]) : isPsItem(v) ? v.name : v);
-  const rows = values.map((v) => ({ v, k: key(v) }));
-  const compare = (a: PsValue, b: PsValue) => (typeof a === 'number' && typeof b === 'number' ? a - b : psText(a).localeCompare(psText(b), 'en', { sensitivity: 'accent' }));
-  rows.sort((a, b) => (down ? compare(b.k, a.k) : compare(a.k, b.k)));
-  const once = given.some((w) => /^-unique$/i.test(w));
-  return rows.filter((r, i) => !once || i === 0 || compare(rows[i - 1].k, r.k) !== 0).map((r) => r.v);
-}
-
 /** `Measure-Object -Line`: a table of its own. */
 export const COUNTS_LINES = /^measure(?:-object)?\s+-l(?:i(?:ne?)?)?$/i;
 export const MEASURE = /^measure(?:-object)?(?:\s+(?:-property\s+)?([A-Za-z]\w*))?((?:\s+-(?:sum|average|maximum|minimum))*)$/i;
 
-function measure(given: PsValue[], property: string | undefined, asked: string, host: PsPipelineHost): PsValue {
-  // A folder has no Length: it is neither counted nor added.
-  const input = property?.toLowerCase() === 'length' ? given.filter((v) => !isPsItem(v) || !v.folder) : given;
-  const wants = (name: string) => new RegExp(`-${name}\\b`, 'i').test(asked);
-  const values = asked ? input.flatMap((v) => {
-    const cell = property ? psProperty(v, property) : v;
-    try { return [psNumberOf(cell, 'System.Double')]; } catch (e) {
-      if (!(e instanceof PsError)) throw e;
-      host.warn(`Measure-Object: Input object "${psText(cell)}" is not numeric.`, 'error');
-      return [];
-    }
-  }) : [];
-  const sum = values.length ? values.reduce((a, b) => a + b, 0) : null;
-  return {
-    property: property ?? null, count: input.length, sum: wants('sum') ? sum : null, average: sum === null || !wants('average') ? null : sum / values.length,
-    maximum: values.length && wants('maximum') ? values.reduce((a, b) => Math.max(a, b)) : null, minimum: values.length && wants('minimum') ? values.reduce((a, b) => Math.min(a, b)) : null,
-  };
-}
-
 /** Runs one stage on the values that come in; null when it is not one of those known here. */
 function stage(text: string, input: PsValue[], host: PsPipelineHost): PsValue[] | null {
+  const rich = valueStage(text, input, host);
+  if (rich) return rich;
   const block = BLOCK_STAGE.exec(text);
   if (block) {
     const inner = blockOf(text.slice(block[0].length));
@@ -167,7 +135,7 @@ function stage(text: string, input: PsValue[], host: PsPipelineHost): PsValue[] 
   }
   if (SEARCHES.test(text) && /\s-q\w*(?=\s|$)/i.test(text)) return host.filter(text, input.map(psText)).map((l) => l === 'True');
   if (SEARCHES.test(text)) return matchesOf(host.filter(text, input.map(psText)));
-  if (input.some(hasColumns) || CSV_STAGE.test(text) || (/^(?:select-object|select|group-object|group)(?=\s|$)/i.test(text) && input.every((v) => typeof v === 'string' || isPsItem(v)))) {
+  if (input.some(hasColumns) || CSV_STAGE.test(text) || (/^(?:select-object|select|group-object|group|sort-object|sort)(?=\s|$)/i.test(text) && input.every((v) => typeof v === 'string' || typeof v === 'number' || isPsItem(v)))) {
     const done = recordStage(text, input, host);
     if (done) return done;
   }
@@ -178,20 +146,7 @@ function stage(text: string, input: PsValue[], host: PsPipelineHost): PsValue[] 
     return /^f/i.test(select[1]) ? input.slice(0, n) : n ? input.slice(-n) : [];
   }
   if (/^(?:select-object|select)\s+-unique$/i.test(text) && !input.some(isPsItem)) return input.filter((v, i) => input.findIndex((o) => psText(o) === psText(v)) === i);
-  const sort = /^(?:sort-object|sort)(?=\s|$)([\s\S]*)$/i.exec(text);
-  if (sort) return sorted(input, sort[1]);
   if (/^out-null$/i.test(text)) return [];
-  const wrong = /^measure(?:-object)?\s/i.test(text) && [...text.matchAll(/\s-([a-z]+)/gi)].map((m) => m[1]).find((n) => !['property', 'sum', 'average', 'maximum', 'minimum', 'line', 'word', 'character', 'allstats', 'standarddeviation', 'ignorewhitespace', 'inputobject'].some((k) => k.startsWith(n.toLowerCase())));
-  if (wrong) throw new PsError(`A parameter cannot be found that matches parameter name '${wrong}'.`, 'Measure-Object');
-  if (COUNTS_LINES.test(text)) return [{ row: [['Lines', input.flatMap((v) => psText(v).split('\n')).filter((l) => l.trim()).length], ['Words', null], ['Characters', null], ['Property', null]] }];
-  const measured = MEASURE.exec(text);
-  if (measured) {
-    if (measured[1] && input.length && input.every((v) => typeof v === 'string')) throw new PsNotSimulated(NO_COLUMNS);
-    if (measured[1] && input.length && /-m/i.test(measured[2]) && input.some((v) => typeof psProperty(v, measured[1]) === 'string' && !/^\s*[-+]?[\d.,]+\s*$/.test(psText(psProperty(v, measured[1]))))) throw new PsNotSimulated();
-    // A column nobody has: PowerShell answers nothing at all.
-    if (measured[1] && input.every((v) => hasColumns(v) && psProperty(v, measured[1]) === null)) return [];
-    return [measure(input, measured[1], measured[2], host)];
-  }
   // `Set-Content f`, `Out-File f`, `Select-String x`: texts are all they need.
   return /^(?:set-content|sc|add-content|ac|out-file|get-unique|gu|tee-object|tee)(?=\s)/i.test(text) ? host.filter(text, input.map(psText)) : null;
 }
@@ -204,6 +159,7 @@ export function needsPsPipeline(stages: string[]): boolean {
   if (rest.slice(0, -1).some((s) => MEASURE.test(s) || COUNTS_LINES.test(s))) return true;
   if (/^(?:get-content|gc|cat|type)\s/i.test(first) && rest.some((s) => MEASURE.exec(s)?.[1] || /^(?:select-object|select)\s+(?:-property\s+)?[a-z]\w*/i.test(s) || /^(?:import-csv|ipcsv)(?=\s|$)/i.test(s))) return true;
   if (rest.some((s) => /^(?:select-object|select)\s+-in?d?e?x?\s/i.test(s)) && /^(?:get-content|gc|cat|type)\s/i.test(first)) return true;
+  if ((LISTING.test(first) || TEXTS.test(first)) && rest.some(needsValueStage)) return true;
   if (LISTING.test(first) && rest.some((s) => SEARCHES.test(s))) return true;
   if (LISTING.test(first)) return rest.some((s) => ITEM_PROPERTY.test(s) || /\{/.test(s) || /^(?:where-object|where|\?|foreach-object|foreach|%)\s/i.test(s)) || FILE_STAGE.test(rest[0]) || /^compress-archive\s/i.test(rest[rest.length - 1]);
   if (readsObjects(first, rest)) return true;
