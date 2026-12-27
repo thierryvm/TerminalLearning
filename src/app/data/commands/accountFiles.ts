@@ -32,7 +32,7 @@ export function accountsOf(state: TerminalState): Account[] {
 export function groupsOf(state: TerminalState): Group[] {
   const text = textOf(state.root, GROUP);
   const lines = text !== undefined ? text.split('\n') : [
-    ...SYSTEM_GROUPS.map((l) => l.replace('USER', state.user)),
+    ...SYSTEM_GROUPS.map((l) => l.replace('USER', state.standardAccount ? '' : state.user)),
     ...accountsOf(state).filter((a) => a.gid >= 1000 && a.gid < 60000).map((a) => `${a.name}:x:${a.gid}:`),
   ];
   return lines.flatMap((line) => {

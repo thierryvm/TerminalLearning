@@ -57,7 +57,7 @@ export interface WindowsCmdDeps {
   /** How many items a folder holds, or undefined when the path is not a folder. */
   childCount: (state: TerminalState, path: string) => number | undefined;
   /** Content of a file, or why it cannot be read. */
-  readFile: (state: TerminalState, path: string) => { content: string } | { error: 'missing' | 'directory' };
+  readFile: (state: TerminalState, path: string) => { content: string } | { error: 'missing' | 'directory' | 'denied' };
   /** Writes (or appends to) a file; `errors` explains a refusal. */
   writeFile: (state: TerminalState, path: string, content: string, append: boolean, cmdlet?: string) => { root: DirectoryNode; errors: OutputLine[] };
   /**
@@ -107,7 +107,10 @@ function getContent(state: TerminalState, args: string[], deps: WindowsCmdDeps):
   if (!file) return fail('Get-Content: Cannot process command because of one or more missing mandatory parameters: Path.');
   // Each file of the list in turn: a missing one prints its error, the others are still read.
   // A wildcard reads the files it finds and passes over the folders; it finds nothing without an error.
-  return readPaths(state, file, deps).flatMap(({ path, found }) => (found && 'error' in deps.readFile(state, path) ? [] : contentOf(state, path, head, tail, deps)));
+  return readPaths(state, file, deps).flatMap(({ path, found }) => {
+    const read = deps.readFile(state, path);
+    return found && 'error' in read && read.error !== 'denied' ? [] : contentOf(state, path, head, tail, deps);
+  });
 }
 
 /** The files `a.txt,copies/*.txt` names; `found` by a wildcard, they do exist. */
@@ -145,6 +148,7 @@ function contentOf(state: TerminalState, file: string, head: number | undefined,
   const fail = (text: string): OutputLine[] => [{ text, type: 'error' }];
   const read = deps.readFile(state, file);
   if ('error' in read) {
+    if (read.error === 'denied') return fail(`Get-Content: Access to the path '${deps.winPath(state, file)}' is denied.`);
     return fail(read.error === 'missing'
       ? `Get-Content: Cannot find path '${deps.winPath(state, file)}' because it does not exist.`
       : `Get-Content: Unable to get content because it is a directory: '${deps.winPath(state, file)}'. Please use 'Get-ChildItem' instead.`);
@@ -266,6 +270,7 @@ function psErrors(cmdlet: string, lines: OutputLine[], state: TerminalState, env
     }
     if ((m = l.text.match(/^touch: cannot touch '(.+)': No such file or directory$/))) return err(`New-Item: Could not find a part of the path '${win(m[1])}'.`);
     if ((m = l.text.match(/^cp: '(.+)' and '.+' are the same file$/))) return err(`Copy-Item: Cannot overwrite the item ${win(m[1])} with itself.`);
+    if ((m = l.text.match(/^\w+: (?:.*?['‘](.+?)['’](?: to '.+')?|(.+?)): (?:Permission denied|Operation not permitted)$/))) return err(`${cmdlet}: Access to the path '${win(m[1] ?? m[2])}' is denied.`);
     if (l.text === 'mv: Source and destination path must be different.') return err('Move-Item: Source and destination path must be different.');
     if (/^mv: cannot move '.+' to '.+': No such file or directory$/.test(l.text)) return err('Move-Item: Could not find a part of the path.');
     if ((m = l.text.match(/^cd: (.+): No such file or directory$/))) return err(`Set-Location: Cannot find path '${win(m[1])}' because it does not exist.`);
@@ -389,7 +394,7 @@ export function handleWindows(
           '',
           row('TaskPath', 'TaskName', 'State'),
           row('--------', '--------', '-----'),
-          row('\\', 'Sauvegarde du soir', 'Ready'),
+          ...(newState.crontabRemoved ? [] : [row('\\', 'Sauvegarde du soir', 'Ready')]),
           row('\\Microsoft\\Windows\\Defrag\\', 'ScheduledDefrag', 'Ready'),
           row('\\Microsoft\\Windows\\WindowsUpdate\\', 'Scheduled Start', 'Ready'),
           '',
@@ -680,7 +685,9 @@ export function handleWindows(
       const firstOnly = words.some((a) => /^-li(st?)?$/i.test(a));
       const searched = (deps.patterns(pattern) ?? [pattern]).map((p) => (simple ? p.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&') : p)).join('|');
       const lines = readPaths(newState, filePath, deps).flatMap(({ path, found }): OutputLine[] => {
-        if ('error' in deps.readFile(newState, path)) return found ? [] : [{ text: `Select-String: Cannot find path '${deps.winPath(newState, path)}' because it does not exist.`, type: 'error' }];
+        const read = deps.readFile(newState, path);
+        if ('error' in read && read.error === 'denied') return [{ text: `Select-String: The file ${deps.winPath(newState, path)} cannot be read: Access to the path '${deps.winPath(newState, path)}' is denied.`, type: 'error' as const }];
+        if ('error' in read) return found ? [] : [{ text: `Select-String: Cannot find path '${deps.winPath(newState, path)}' because it does not exist.`, type: 'error' }];
         const shown = path.replace(/\//g, '\\');
         const matched = deps.cmdGrep(newState, [caseSensitive ? '-n' : '-in', ...(invert ? ['-v'] : []), searched, path]);
         // The search is grep's; the errors are Select-String's.

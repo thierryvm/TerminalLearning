@@ -51,9 +51,10 @@ export const newMode = (type: '-' | 'd', mask: number | undefined): string =>
   permString(type, (type === 'd' ? 0o777 : 0o666) & ~(mask ?? DEFAULT_UMASK));
 
 const RWX = 'rwxrwxrwx';
-/** The rights of a copy: those of the original, less what the mask takes away. The setuid and sticky bits stay behind (GNU cp 9.4). */
+/** The rights of a copy: those of the original, less what the mask takes away. The setuid bit stays behind, the sticky bit too except on a folder (GNU cp 9.4). */
 export const copiedMode = (permissions: string, mask: number | undefined): string =>
   permissions[0] + [...permissions.slice(1, 10)].map((bit, i) => {
     const held = bit !== '-' && !(i % 3 === 2 && /[ST]/.test(bit));
+    if (i === 8 && permissions[0] === 'd' && /[tT]/.test(bit)) return bit === 't' && !((mask ?? DEFAULT_UMASK) & 1) ? 't' : 'T';
     return held && !((mask ?? DEFAULT_UMASK) & (0o400 >> i)) ? RWX[i] : '-';
   }).join('') + permissions.slice(10);

@@ -1055,7 +1055,7 @@ function childItemRow(name: string, node: FSNode, hidden: boolean, readOnly = fa
  * Measure-Object` counts the items as PowerShell does.
  */
 type ChildItem = { key: string; name: string; node: FSNode; hidden: boolean };
-interface ChildItems { groups: { path: string[]; items: ChildItem[] }[]; basePath: string[]; base: FSNode; set: Set<string> }
+interface ChildItems { groups: { path: string[]; items: ChildItem[] }[]; basePath: string[]; base: FSNode; set: Set<string>; denied?: string[] }
 
 function cmdChildItem(state: TerminalState, args: string[]): OutputLine[] {
   const found = childItems(state, args);
@@ -1073,7 +1073,7 @@ function cmdChildItem(state: TerminalState, args: string[]): OutputLine[] {
       type: 'output' as const,
     })));
   }
-  return childItemTable(groups);
+  return [...(found.denied ?? []).map((path) => ({ text: `Get-ChildItem: Access to the path '${path}' is denied.`, type: 'error' as const })), ...childItemTable(groups)];
 }
 
 /** The files a path with wildcards stands for under PowerShell; the path itself without any. */
@@ -1135,6 +1135,8 @@ function childItemsAt(state: TerminalState, parsed: ReturnType<typeof parsePsArg
   const basePath = typedPath !== undefined ? resolvePath(state, typedPath) : state.cwd;
   const base = getNode(state.root, basePath);
   if (!base) return fail(`Cannot find path '${displayPathForEnv(basePath, 'windows')}' because it does not exist.`);
+  const shut = (path: string[], node: FSNode) => closedOnTheWay(state, path, 'windows') || (node.type === 'directory' && readRefused(state, node, 'windows'));
+  if (shut(basePath, base)) return fail(`Access to the path '${displayPathForEnv(basePath, 'windows')}' is denied.`);
 
   const recurse = set.has('Recurse') || values.Depth !== undefined;
   const depth = values.Depth !== undefined ? Number(values.Depth) : Infinity;
@@ -1152,7 +1154,9 @@ function childItemsAt(state: TerminalState, parsed: ReturnType<typeof parsePsArg
     return x < y ? -1 : x > y ? 1 : 0;
   };
   const groups: ChildItems['groups'] = [];
+  const denied: string[] = [];
   const walk = (path: string[], dir: DirectoryNode, level: number) => {
+    if (shut(path, dir)) { denied.push(displayPathForEnv(path, 'windows')); return; }
     const entries = Object.entries(dir.children);
     visit(entries.length);
     const children = entries
@@ -1172,7 +1176,7 @@ function childItemsAt(state: TerminalState, parsed: ReturnType<typeof parsePsArg
     walk(basePath, base, 0);
   }
 
-  return { groups, basePath, base, set };
+  return { groups, basePath, base, set, denied };
 }
 
 /** The table of Get-ChildItem, one per folder. */
@@ -1436,8 +1440,10 @@ function visit(count: number): void {
 const sharesGroup = (state: TerminalState, node: FSNode, env: TerminalEnv): boolean =>
   node.group === state.user || (env === 'macos' ? node.group === 'staff' || macAccounts(state).groups.some((g) => g.name === node.group && g.members.includes(state.user)) : inGroup(state, state.user, node.group));
 
+/** On Windows only an ordinary account is judged, and only on what is not its own. */
+const keptOut = (state: TerminalState, node: FSNode): boolean => Boolean(state.standardAccount) && node.owner !== state.user;
 function readRefused(state: TerminalState, node: FSNode, env?: TerminalEnv): boolean {
-  if (!env || env === 'windows' || runningAsRoot) return false;
+  if (!env || runningAsRoot || (env === 'windows' && !keptOut(state, node))) return false;
   // The owner is judged on the owner's bit alone: `chmod 000` shuts them out too.
   if (node.owner === state.user) return node.permissions[1] !== 'r';
   return (sharesGroup(state, node, env) ? node.permissions[4] : node.permissions[7]) !== 'r';
@@ -1634,12 +1640,16 @@ function isInside(inner: string[], outer: string[]): boolean {
  * Copies every entry of `src` into `dst`, merging sub-directories like `cp -r`
  * does. With `noClobber` (`-n` / `-i`), files already there are kept, at any depth.
  */
-function mergeDirInto(dst: DirectoryNode, src: DirectoryNode, noClobber: boolean): void {
+function mergeDirInto(dst: DirectoryNode, src: DirectoryNode, noClobber: boolean, keepsMode: boolean, umask: number | undefined): void {
   for (const [typed, child] of Object.entries(src.children)) {
     const [name] = ignoresCase() ? existingCase(dst, [typed]) : [typed];
     const existing = dst.children[name];
-    if (existing?.type === 'directory' && child.type === 'directory') mergeDirInto(existing, child, noClobber);
-    else if (!existing || (existing.type === child.type && !noClobber)) dst.children[name] = withoutAcl(cloneFSNode(child, { n: 0 }));
+    if (existing?.type === 'directory' && child.type === 'directory') mergeDirInto(existing, child, noClobber, keepsMode, umask);
+    else if (existing?.type === 'file' && child.type === 'file' && !noClobber && !keepsMode) dst.children[name] = { ...existing, content: child.content, size: child.size };
+    else if (!existing || (existing.type === child.type && !noClobber)) {
+      const copy = cloneFSNode(child, { n: 0 });
+      dst.children[name] = withoutAcl(keepsMode ? copy : withMask(copy, umask));
+    }
   }
 }
 
@@ -1676,6 +1686,7 @@ function transfer(cmd: 'cp' | 'mv', state: TerminalState, args: string[], env?: 
   const recursive = cmd === 'mv' || flags.has('r') || flags.has('R') || flags.has('a');
   // -f overrides an earlier -i / -n, as in coreutils when it comes last; kept simple: -f wins.
   const noClobber = !flags.has('f') && (flags.has('n') || flags.has('i'));
+  const keepsMode = flags.has('p') || flags.has('a');
   const dst = paths[paths.length - 1];
   const sources = paths.slice(0, -1);
   const newRoot = deepCloneRoot(state.root);
@@ -1766,7 +1777,7 @@ function transfer(cmd: 'cp' | 'mv', state: TerminalState, args: string[], env?: 
         }
         continue;
       }
-      // On Windows only a read-only file of one's own stops the copy: the ACL of another account's file is not simulated.
+      // On Windows a read-only file of one's own stops the copy; the file of another account, only when this one is not an administrator.
       if (cmd === 'cp' && existing.type === 'file' && writeRefused(state, existing, windowsPaths && existing.owner !== state.user ? 'windows' : 'linux')) {
         lines.push(err(`cannot create regular file '${shown}': Permission denied`));
         continue;
@@ -1779,7 +1790,7 @@ function transfer(cmd: 'cp' | 'mv', state: TerminalState, args: string[], env?: 
           continue;
         }
         if (cmd === 'cp') {
-          mergeDirInto(existing, srcNode, noClobber);
+          mergeDirInto(existing, srcNode, noClobber, keepsMode, state.umask);
           changed = true;
           if (flags.has('v')) lines.push({ text: `'${src}' -> '${shown}'`, type: 'output' });
           continue;
@@ -1805,7 +1816,6 @@ function transfer(cmd: 'cp' | 'mv', state: TerminalState, args: string[], env?: 
         for (const inside of Object.keys(copy.children).sort(compareNames)) lines.push(err(`cannot stat '${src.replace(/\/$/, '')}/${inside}': Permission denied`));
         copy.children = childMap([]);
       }
-      const keepsMode = flags.has('p') || flags.has('a');
       const made = withoutAcl(giveTo(keepsMode ? copy : withMask(copy, state.umask), runningAsRoot ? 'root' : state.user));
       // An existing file only gets the new text: its owner and its rights stay (GNU cp, 27 December 2026; Copy-Item too).
       parent.children[targetName] = existing?.type === 'file' && made.type === 'file' && !keepsMode
@@ -2033,6 +2043,11 @@ function cmdChown(tool: 'chown' | 'chgrp', rawArgs: string[], state: TerminalSta
 function cmdSudo(args: string[], state: TerminalState, env: TerminalEnv, piped?: { text: string; stdin: string }): CommandOutput {
   if (args.length === 0) {
     return { lines: [{ text: 'usage: sudo command [args...]', type: 'error' }], newState: state };
+  }
+  // Captured with sudo 1.9.15p5 on an account outside the sudo group, 27 December 2026.
+  if (state.standardAccount) {
+    const refusal = args[0] === '-l' ? `Sorry, user ${state.user} may not run sudo on ${state.hostname}.` : `${state.user} is not in the sudoers file.`;
+    return { lines: [{ text: `[sudo] password for ${state.user}: ****`, type: 'info' }, { text: refusal, type: 'error' }], newState: state, status: 1 };
   }
   // The first sudo of a session asks for the password; later ones reuse it (sudo's credential cache).
   const result = cmdSudoRun(args, state, env, piped);
@@ -2719,7 +2734,7 @@ const outLines = (texts: string[]): OutputLine[] => texts.map((text) => ({ text,
 
 function openFailure(typed: string, reason: string, env: TerminalEnv, cmdlet = 'Out-File'): OutputLine {
   return env === 'windows'
-    ? { text: `${cmdlet}: Could not find a part of the path '${typed}'.`, type: 'error' }
+    ? { text: `${cmdlet}: ${reason === 'Permission denied' ? `Access to the path '${typed}' is denied.` : `Could not find a part of the path '${typed}'.`}`, type: 'error' }
     : shellError(shellOf(env), typed, reason);
 }
 
@@ -2743,14 +2758,15 @@ function redirectTarget(state: TerminalState, raw: string, unquoted: string, env
 
 /**
  * A file of someone else: what only its owner or root may do (chmod) is refused.
- * PowerShell, where ownership is an ACL matter, is left alone.
+ * PowerShell, where ownership is an ACL matter, is left alone, except for an
+ * ordinary account: the shell of the other lessons runs as administrator.
  */
 function ownedByOther(state: TerminalState, node: FSNode | null | undefined, env: TerminalEnv): boolean {
-  return Boolean(node) && env !== 'windows' && !runningAsRoot && node!.owner !== state.user;
+  return Boolean(node) && (env !== 'windows' || Boolean(state.standardAccount)) && !runningAsRoot && node!.owner !== state.user;
 }
 /** The learner may not use this right: the owner is judged on the owner's bit alone, so `chmod 000` shuts them out too. */
 function rightRefused(state: TerminalState, node: FSNode | null | undefined, env: TerminalEnv, right: 'w' | 'x'): boolean {
-  if (!node || env === 'windows' || runningAsRoot) return false;
+  if (!node || runningAsRoot || (env === 'windows' && !keptOut(state, node))) return false;
   const bit = right === 'w' ? 2 : 3;
   const owned = node.owner === state.user ? 0 : sharesGroup(state, node, env) ? 3 : 6;
   const given = node.permissions[owned + bit];
@@ -5923,6 +5939,7 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
     readFile: (s, p) => {
       const node = getNode(s.root, resolvePath(s, p));
       if (!node) return { error: 'missing' };
+      if (closedOnTheWay(s, resolvePath(s, p), env) || readRefused(s, node, env)) return { error: 'denied' };
       return node.type === 'directory' ? { error: 'directory' } : { content: charge(node.content) };
     },
     writeFile: (s, p, content, append, cmdlet) => writeFromPipe(s, [p], content, append, env, cmdlet),
