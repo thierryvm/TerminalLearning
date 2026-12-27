@@ -1,4 +1,5 @@
 import { applyChange, installPlan, orphans, removePlan, upgradable, type Change } from './aptPlan';
+import { isOffline } from './activity';
 import { PACKAGES, packageOf, packagesOf } from './packages';
 import { sizeText } from './aptPlan';
 import type { TextToolResult } from './textTools';
@@ -66,12 +67,26 @@ export function runApt(state: TerminalState, tool: string, args: string[], asRoo
     : upgrade ? { ...installPlan(state, []), upgraded: upgradable(state) }
       : removePlan(state, verb === 'autoremove' ? [...names, ...orphans(state)] : names, purge);
   const { lines, asks } = announce(state, change, upgrade);
+  const got = [...change.fresh, ...change.upgraded];
   const start = [...READING, ...(upgrade ? ['Calculating upgrade... Done'] : [])].map(out);
   if (!change.fresh.length && !change.upgraded.length && !change.gone.length) return { ...applyChange(state, change), lines: [...start, ...lines] };
   const sure = options.some((o) => ['-y', '--yes', '--assume-yes'].includes(o));
   if (options.includes('--assume-no') && asks && !sure) return only(1, ...start, ...lines, out(`${APT_QUESTION} N`), out('Abort.'));
+  if (got.length && isOffline(state)) {
+    return only(100, ...start, ...lines, ...(asks && !sure ? [out(`${APT_QUESTION} Y`)] : []), ...cutOff(got));
+  }
   const done = applyChange(state, change);
   return { ...done, lines: [...start, ...lines, ...(asks && !sure ? [out(`${APT_QUESTION} Y`)] : []), ...done.lines] };
+}
+
+/** Without a network, no archive arrives (captured with apt 2.8, 26 December 2026). */
+function cutOff(names: string[]): OutputLine[] {
+  const failure = `Temporary failure resolving 'archive.ubuntu.com'`;
+  return [
+    ...names.flatMap((n, i) => [`Err:${i + 1} http://archive.ubuntu.com/ubuntu ${PACKAGES[n].from} amd64 ${n} ${PACKAGES[n].arch ?? 'amd64'} ${PACKAGES[n].version}`, `  ${failure}`]).map(out),
+    ...names.map((n) => err(`E: Failed to fetch http://archive.ubuntu.com/ubuntu/pool/${PACKAGES[n].from.split('/').pop()}/${n[0]}/${n}/${n}_${PACKAGES[n].version}_${archOf(n)}.deb  ${failure}`)),
+    err('E: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?'),
+  ];
 }
 
 /** What apt says before it starts, and whether it asks. */
@@ -104,6 +119,15 @@ function announce(state: TerminalState, change: Change, upgrade: boolean): { lin
 function update(state: TerminalState, tool: string, asRoot: boolean): Result {
   if (!asRoot) {
     return { state, status: 100, lines: [out(READING[0]), err('E: Could not open lock file /var/lib/apt/lists/lock - open (13: Permission denied)'), err('E: Unable to lock directory /var/lib/apt/lists/')] };
+  }
+  if (isOffline(state)) {
+    const lists = [['security.ubuntu.com', 'noble-security'], ['archive.ubuntu.com', 'noble'], ['archive.ubuntu.com', 'noble-updates']];
+    return { state, status: 0, lines: [
+      ...lists.flatMap(([host, suite], i) => [`Err:${i + 1} http://${host}/ubuntu ${suite} InRelease`, `  Temporary failure resolving '${host}'`]).map(out),
+      ...(tool === 'apt-get' ? [READING[0]] : READING).map(out),
+      ...lists.map(([host, suite]) => err(`W: Failed to fetch http://${host}/ubuntu/dists/${suite}/InRelease  Temporary failure resolving '${host}'`)),
+      err('W: Some index files failed to download. They have been ignored, or old ones used instead.'),
+    ] };
   }
   const before = packagesOf(state);
   const next = { ...state, packages: { ...before, fresh: true } };

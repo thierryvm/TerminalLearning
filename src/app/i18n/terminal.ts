@@ -18,6 +18,7 @@
 
 import { KEYWORD_HELP, UNIX_HELP, WINDOWS_HELP } from '../data/commands/lessonHelp';
 import { MISSION_TERMINAL } from './terminalMissions';
+import { HACKED_PC_TERMINAL } from './terminalPiratage';
 
 type Entry = readonly [fr: string, en: string];
 
@@ -2118,6 +2119,7 @@ const EXERCISE: Entry[] = [
  */
 const STEP_FEEDBACK: Entry[] = [
   ...MISSION_TERMINAL,
+  ...HACKED_PC_TERMINAL,
   // Module « Dépanner un poste »
   [
     'Il manque le début : le nom du service s\'écrit après `system/`.',
