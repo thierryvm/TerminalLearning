@@ -362,6 +362,11 @@ export interface Lesson {
   description: string;
   blocks: ContentBlock[];
   exercise?: Exercise;
+  /**
+   * Added to a module that learners may already have finished. It shows as to
+   * do, and never locks the next modules again (`isModuleEarned`).
+   */
+  addedLater?: true;
 }
 
 export interface Module {
