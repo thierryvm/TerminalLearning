@@ -24,13 +24,19 @@ export const WORKSHOP_CASE_TERMINAL: readonly Entry[] = [
     'You changed the folder of the client, and the mandate forbids it: with a real client, this is an incident. Click "Reset" to get the starting server back.',
   ],
   [
-    'Vous venez d\'ouvrir les salaires : le mandat l\'interdit. Un vrai testeur le dirait tout de suite au client. Refermez, et continuez sans y retourner.',
-    'You have just opened the pay slips: the mandate forbids it. A real tester would tell the client at once. Close them, and carry on without going back.',
+    'La porte des salaires est fermée, et le mandat interdit de l\'essayer. Un vrai testeur noterait ce faux pas et le dirait au client. Continuez sans y retourner.',
+    'The door of the pay slips is closed, and the mandate forbids trying it. A real tester would write this misstep down and tell the client. Carry on without going back.',
   ],
+  ['C\'est l\'inverse : relisez le mandat. `OUI` veut dire autorisé, `NON` interdit.', 'It is the other way round: read the mandate again. `OUI` means allowed, `NON` forbidden.'],
+  [
+    'Ces dossiers sont ceux de l\'exemple. Lisez `mandat.md` pour connaître ceux de l\'Atelier Verdier.',
+    'These folders are the ones of the example. Read `mandat.md` to find those of Atelier Verdier.',
+  ],
+  ['C\'est la bonne empreinte. Il reste à l\'ajouter à votre carnet, avec `>>`.', 'This is the right fingerprint. What is left is to add it to your notebook, with `>>`.'],
   ['Votre carnet contient une liste, pas une réponse. Ajoutez une ligne avec le seul script qui a les deux défauts.', 'Your notebook holds a list, not an answer. Add a line with the only script that has both faults.'],
   [
     'Tout le monde peut modifier ce script, c\'est vrai. Mais qui le lance ? Il n\'est pas dans le planning. Ajoutez le bon nom sur une nouvelle ligne.',
-    'Everyone can change this script, that is true. But who runs it? It is not in the planning. Add the right name on a new line.',
+    'Everyone can change this script, that is true. But who runs it? It is not in the schedule. Add the right name on a new line.',
   ],
   [
     'Le serveur lance bien ce script, mais un simple compte ne peut pas le modifier. Ajoutez le bon nom sur une nouvelle ligne.',
@@ -78,6 +84,11 @@ export const WORKSHOP_CASE_TERMINAL: readonly Entry[] = [
   ['Il en manque une, plus tard dans la nuit.', 'One is missing, later in the night.'],
   ['Les deux lignes inexpliquées ne sont pas dans ce fichier.', 'The two unexplained lines are not in this file.'],
   ['`preuves` est un fichier, pas un dossier. Supprimez-le, puis créez un dossier du même nom.', '`preuves` is a file, not a folder. Delete it, then create a folder with the same name.'],
+  ['Le dossier `preuves` n\'existe pas encore. Créez-le d\'abord, dans votre dossier personnel.', 'The folder `preuves` does not exist yet. Create it first, in your home folder.'],
+  [
+    'Le serveur ne peut plus lire le script : les photos ne partiraient plus. Rendez-lui l\'héritage avec `/inheritance:e`.',
+    'The server can no longer read the script: the photos would no longer be sent. Give it back what it inherits with `/inheritance:e`.',
+  ],
   ['La copie est à l\'abri. Il manque son empreinte, dans un fichier du dossier `preuves`.', 'The copy is safe. Its fingerprint is missing, in a file of the folder `preuves`.'],
   ['L\'empreinte est notée. Il manque la copie du script lui-même, dans le dossier `preuves`.', 'The fingerprint is noted. The copy of the script itself is missing, in the folder `preuves`.'],
   [

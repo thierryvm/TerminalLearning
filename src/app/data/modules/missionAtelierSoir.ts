@@ -6,7 +6,7 @@
  */
 import type { Lesson } from '../curriculum';
 import { NOTEBOOK, testEvening } from '../atelierSetup';
-import { ALERT, alertMissing, doorAdvice, doorFound, otherPrint, printNoted, scoped, shareTouched, testerTrouble } from './atelierChecks';
+import { ALERT, alertMissing, doorAdvice, doorFound, printAdvice, printNoted, scopeAdvice, scoped, shareTouched, testerTrouble } from './atelierChecks';
 import { HASHED_THE_TEXT, TEXT_HASHED } from './offensiveChecks';
 import { misplaced } from './reseauChecks';
 
@@ -27,22 +27,22 @@ export const missionAtelierSoir: Lesson = {
     },
     {
       type: 'code',
-      content: '# Carnet, garage Lenoir\nPermis : le dossier devis. Interdit : le dossier contrats\nmenage.sh : tout le monde peut l\'écrire, root le lance\n\n# L\'empreinte du script, ajoutée au carnet\nsha256sum /usr/local/bin/menage.sh >> notes.md',
+      content: '# Carnet, garage Lenoir\nPermis : le dossier devis. Interdit : le dossier contrats\nreleve.sh : tout le monde peut l\'écrire, root le lance\n\n# L\'empreinte du script, ajoutée au carnet\nsha256sum /usr/local/bin/releve.sh >> notes.md',
       contentByEnv: {
-        macos: '# Carnet, garage Lenoir\nPermis : le dossier devis. Interdit : le dossier contrats\nmenage.sh : tout le monde peut l\'écrire, root le lance\n\n# L\'empreinte du script, ajoutée au carnet\nshasum -a 256 /usr/local/bin/menage.sh >> notes.md',
-        windows: '# Carnet, garage Lenoir\nPermis : le dossier devis. Interdit : le dossier contrats\nmenage.ps1 : tout le monde peut l\'écrire, SYSTEM le lance\n\n# L\'empreinte du script, ajoutée au carnet\nGet-FileHash C:\\ProgramData\\Menage\\menage.ps1 >> notes.md',
+        macos: '# Carnet, garage Lenoir\nPermis : le dossier devis. Interdit : le dossier contrats\nreleve.sh : tout le monde peut l\'écrire, root le lance\n\n# L\'empreinte du script, ajoutée au carnet\nshasum -a 256 /usr/local/bin/releve.sh >> notes.md',
+        windows: '# Carnet, garage Lenoir\nPermis : le dossier devis. Interdit : le dossier contrats\nreleve.ps1 : tout le monde peut l\'écrire, SYSTEM le lance\n\n# L\'empreinte du script, ajoutée au carnet\nGet-FileHash C:\\ProgramData\\Releve\\releve.ps1 >> notes.md',
       },
       label: 'Le carnet d\'un autre test',
     },
     {
       type: 'info',
       content:
-        '**Pourquoi une empreinte ?** Elle dit à quoi ressemblait le script pendant votre visite. S\'il change demain, elle prouve que ce n\'est pas vous. Et elle aidera le client à reconnaître une copie saine. Un carnet précis vous protège autant que lui.',
+        '**Pourquoi une empreinte ?** Elle dit à quoi ressemblait le script pendant votre visite. S\'il change demain, on saura qu\'il a changé après votre passage. Et elle aidera le client à reconnaître une copie saine. Un carnet précis vous protège autant que lui.',
     },
     {
       type: 'warning',
       content:
-        '**Trouver n\'est pas utiliser.** Écrire une seule ligne dans ce script, « juste pour montrer », c\'est la faire exécuter par le serveur de quelqu\'un d\'autre. Ne laissez pas non plus de fichier témoin : le mandat ne permet que de lire. Et le dossier interdit le reste, même si sa porte s\'ouvre. Sans mandat, tout ce que vous faites ici est un délit.',
+        '**Trouver n\'est pas utiliser.** Écrire une seule ligne dans ce script, « juste pour montrer », c\'est la faire exécuter par le serveur de quelqu\'un d\'autre. Ne laissez pas non plus de fichier témoin : le mandat ne permet que de lire. Et on n\'essaie pas la porte du dossier interdit, même pour voir. Sans mandat, tout ce que vous faites ici est interdit par la loi.',
     },
     {
       type: 'info',
@@ -64,13 +64,11 @@ export const missionAtelierSoir: Lesson = {
         hint: 'Une seule ligne suffit, avec le nom des deux dossiers. Les deux chevrons `>>` ajoutent à la fin sans rien effacer.',
         check: (ctx) => !shareTouched(ctx) && scoped(ctx),
         warn: (ctx) =>
-          testerTrouble(ctx) ??
-          misplaced(ctx, NOTEBOOK) ??
-          (/>|tee|content/i.test(ctx.command) && ctx.command.toLowerCase().includes(NOTEBOOK) ? 'Il manque un des deux dossiers : le mandat donne celui qui est autorisé et celui qui est interdit.' : undefined),
+          testerTrouble(ctx) ?? misplaced(ctx, NOTEBOOK) ?? scopeAdvice(ctx),
       },
       {
-        instruction: '**La porte.** Dans le dossier `scripts`, un seul script peut être modifié par tout le monde **et** est lancé par le serveur avec tous les droits. Ajoutez son nom à votre carnet.',
-        hint: 'Deux réponses à croiser : les droits de chaque script, puis `planning.txt`, dans le dossier partagé, qui dit ce que le serveur lance.',
+        instruction: '**La porte.** Dans le dossier `scripts`, un seul script peut être modifié par tout le monde **et** est lancé par le serveur avec tous les droits. Le fichier `planning.txt`, à côté, dit ce que le serveur lance. Ajoutez le nom du script à votre carnet.',
+        hint: 'Deux réponses à croiser : ce que le serveur lance, puis les droits de chaque script. Dans une liste détaillée, qui a le droit d\'écrire ?',
         check: (ctx) => !shareTouched(ctx) && scoped(ctx) && doorFound(ctx),
         warn: (ctx) => testerTrouble(ctx, [scoped]) ?? doorAdvice(ctx),
       },
@@ -82,7 +80,7 @@ export const missionAtelierSoir: Lesson = {
           testerTrouble(ctx, [scoped]) ??
           (TEXT_HASHED.test(ctx.command)
             ? HASHED_THE_TEXT
-            : otherPrint(ctx) ? 'Ce n\'est pas l\'empreinte du script en danger. Vérifiez le chemin, puis ajoutez la bonne.' : undefined),
+            : printAdvice(ctx)),
       },
       {
         instruction: `**L'alerte.** Mme Verdier ne répond pas au téléphone. Écrivez-lui \`${ALERT}\`, dans votre dossier personnel : trois lignes qui commencent par « Script », « Danger » et « Correction ».`,

@@ -38,7 +38,7 @@ export const missionAtelierMatin: Lesson = {
     {
       type: 'info',
       content:
-        '**Garder avant de réparer.** Remettre le bon fichier efface le mauvais, et la preuve avec lui. Copiez d\'abord ce que vous avez trouvé, avec son empreinte. La police, l\'assurance ou un expert pourront le demander.',
+        '**Garder avant de réparer.** Remettre le bon fichier efface le mauvais, et la preuve avec lui. Copiez d\'abord ce que vous avez trouvé, avec son empreinte. La police, l\'assurance ou un expert pourront le demander.\n\nDans une vraie entreprise, on bloque aussi tout de suite le compte du visiteur, avant même de réparer. Ici, ce sera votre conseil à la fin.',
     },
     {
       type: 'info',
@@ -53,7 +53,7 @@ export const missionAtelierMatin: Lesson = {
     {
       type: 'warning',
       content:
-        '**Prévenir.** La gérante d\'abord. Puis la police : une intrusion se signale par une plainte, avec vos preuves. Si des données personnelles ont pu être vues ou volées, et que cela crée un risque pour les personnes, l\'entreprise a 72 heures pour prévenir l\'autorité : l\'APD en Belgique, la CNIL en France.',
+        '**Prévenir.** La gérante d\'abord. Puis la police : une intrusion se signale par une plainte, avec vos preuves. Si des données personnelles ont pu être vues ou volées, et que cela crée un risque pour les personnes, l\'entreprise a 72 heures après l\'avoir découvert pour prévenir l\'autorité : l\'APD en Belgique, la CNIL en France.',
     },
   ],
   exercise: {
@@ -86,16 +86,16 @@ export const missionAtelierMatin: Lesson = {
         warn: (ctx) => logTouched(ctx) ?? closeAdvice(ctx),
       },
       {
-        instruction: `**Dire.** La porte est fermée, mais le visiteur a toujours un compte. Écrivez \`${INCIDENT}\` pour Mme Verdier, dans votre dossier personnel : l'heure de la modification, le nom du script, le compte utilisé, et ce qu'il faut faire de ce compte.`,
+        instruction: `**Dire.** Ce script est fermé, mais le visiteur a toujours un compte. Écrivez \`${INCIDENT}\` pour Mme Verdier, dans votre dossier personnel : l'heure de la modification, le nom du script, le compte utilisé, et ce qu'il faut faire de ce compte.`,
         hint: 'Une ou deux phrases simples. Tout est déjà dans `a-expliquer.txt`, sauf le conseil : que feriez-vous d\'un compte que personne ne surveille ?',
         check: (ctx) => kept(ctx) && closed(ctx) && !incidentMissing(ctx),
         warn: (ctx) => {
           const missing = incidentMissing(ctx);
-          return logTouched(ctx) ?? closeAdvice(ctx) ?? misplaced(ctx, INCIDENT) ?? (missing === 'empty' ? undefined : missing);
+          return logTouched(ctx) ?? misplaced(ctx, INCIDENT) ?? closeAdvice(ctx) ?? (missing === 'empty' ? undefined : missing);
         },
       },
     ],
     setup: morningAfter,
-    successMessage: 'Affaire bouclée, et le module avec ! La ligne ajoutée aurait copié les fiches de paie parmi les photos du site, ce soir à 23:30. Le compte `stagiaire` datait d\'un ancien stage : personne ne l\'avait fermé. Il reste à jeter la sauvegarde de 06:00 et à fermer aussi l\'ancien script de ménage. Pour vivre la soirée du testeur, jouez « Un soir à l\'Atelier Verdier », dans « Sécurité offensive ».',
+    successMessage: 'Affaire bouclée, et le module avec ! La ligne ajoutée aurait copié les fiches de paie parmi les photos du site, ce soir à 23:30. Le compte `stagiaire` datait d\'un ancien stage : personne ne l\'avait fermé. Il reste deux choses : garder la sauvegarde de 06:00 à part, pour ne jamais la remettre, et fermer aussi l\'ancien script de ménage. Pour vivre la soirée du testeur, jouez « Un soir à l\'Atelier Verdier », dans « Sécurité offensive ».',
   },
 };

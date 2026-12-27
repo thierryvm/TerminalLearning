@@ -11,7 +11,7 @@ export const JOURNAUX_3_EN: ModuleBody['lessons'] = {
       },
       {
         content:
-          '**A trace is not an attack.** Most lines of a log have a good reason to be there. Explain each of them: a planned task? an authorised visit? What is left, once everything else is explained, deserves your attention.\n\nEach line reads in this order: the date, the time, the address, the **account**, the action, the file. `READ`: read. `WRITE`: changed. `RUN`: run. The notebook and the planning use the same words, with `COPY` for a backup.',
+          '**A trace is not an attack.** Most lines of a log have a good reason to be there. Explain each of them: a planned task? an authorised visit? What is left, once everything else is explained, deserves your attention.\n\nEach line reads in this order: the date, the time, the address, the **account**, the action, the file. `READ`: read. `WRITE`: changed. `RUN`: run. The notebook and the schedule use the same words, with `COPY` for a backup.',
       },
       {
         content: '# Take two accounts already explained out of the log\ngrep -vE "caisse|stock" visites.log > reste.txt\n\n# Keep a copy, then its fingerprint\nmkdir scelles\ncp /srv/devis/tarif.sh scelles/\nsha256sum scelles/tarif.sh > scelles/empreinte.txt\n\n# Close a script: only root can still write it\nsudo chmod 755 /srv/devis/tarif.sh',
@@ -23,7 +23,7 @@ export const JOURNAUX_3_EN: ModuleBody['lessons'] = {
       },
       {
         content:
-          '**Keep before you repair.** Putting the right file back erases the wrong one, and the evidence with it. First copy what you found, with its fingerprint. The police, the insurance company or an expert may ask for it.',
+          '**Keep before you repair.** Putting the right file back erases the wrong one, and the evidence with it. First copy what you found, with its fingerprint. The police, the insurance company or an expert may ask for it.\n\nIn a real company, the account of the visitor is also blocked at once, even before the repair. Here, it will be your advice at the end.',
       },
       {
         content:
@@ -35,13 +35,13 @@ export const JOURNAUX_3_EN: ModuleBody['lessons'] = {
       },
       {
         content:
-          '**Warn.** The manager first. Then the police: a break-in is reported with a complaint, along with your evidence. If personal data may have been seen or stolen, and this creates a risk for people, the company has 72 hours to warn the authority: the APD in Belgium, the CNIL in France.',
+          '**Warn.** The manager first. Then the police: a break-in is reported to them, along with your evidence. If personal data may have been seen or stolen, and this creates a risk for people, the company has 72 hours after finding out to warn the authority: the APD in Belgium, the CNIL in France.',
       },
     ],
     exercise: {
       instruction: 'Sort the traces of the night, keep the evidence, put the right script back, close the door, then write to Ms Verdier.',
       hint: 'Start by reading the two files in your folder. The address of the shared folder is in the welcome message.',
-      successMessage: 'Case closed, and the module with it! The added line would have copied the pay slips among the photos of the site, tonight at 23:30. The account `stagiaire`, “intern” in French, dated from an old internship: nobody had closed it. What is left: throw away the 06:00 backup, and close the old cleaning script too. To live the evening of the tester, play “An evening at Atelier Verdier”, in “Offensive security”.',
+      successMessage: 'Case closed, and the module with it! The added line would have copied the pay slips among the photos of the site, tonight at 23:30. The account `stagiaire`, “intern” in French, dated from an old internship: nobody had closed it. Two things are left: keep the 06:00 backup aside, so that it is never put back, and close the old cleaning script too. To see the evening from the side of the tester, play “An evening at Atelier Verdier”, in “Offensive security”.',
       steps: [
         {
           instruction: '**Sort.** The notebook of the tester and `planning.txt`, in the shared folder, explain almost all of the log `acces.log`. Save the two lines that are left in `a-expliquer.txt`, in your home folder.',
@@ -61,7 +61,7 @@ export const JOURNAUX_3_EN: ModuleBody['lessons'] = {
           hint: 'The theory closes another script. Then check the rights of yours.',
         },
         {
-          instruction: '**Tell.** The door is closed, but the visitor still has an account. Write `incident.md` for Ms Verdier, in your home folder: the time of the change, the name of the script, the account that was used, and what to do with this account.',
+          instruction: '**Tell.** This script is closed, but the visitor still has an account. Write `incident.md` for Ms Verdier, in your home folder: the time of the change, the name of the script, the account that was used, and what to do with this account.',
           hint: 'One or two simple sentences. Everything is already in `a-expliquer.txt`, except the advice: what would you do with an account that nobody watches?',
         },
       ],

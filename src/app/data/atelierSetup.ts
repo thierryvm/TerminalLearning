@@ -9,6 +9,7 @@ import type { DirectoryNode, FSNode, TerminalEnv, TerminalState } from './comman
 import { nodeAt, withNode } from './commands/gitTree';
 import { file, systemDir, withOwnFiles, type LessonSetup } from './lessonSetup';
 import { fingerprint } from './offensiveSetup';
+import { withNightTasks } from './atelierTasks';
 import { at, machine } from './reseauSetup';
 
 export type ScriptName = 'photos' | 'factures' | 'menage';
@@ -74,14 +75,17 @@ function withShare(start: DirectoryNode, env: TerminalEnv, altered: boolean): Di
   const closed: Partial<FSNode> = env === 'windows' ? { noInherit: true, acl: ['NT AUTHORITY\\SYSTEM:(OI)(CI)(F)', 'BUILTIN\\Administrators:(OI)(CI)(F)'] } : {};
   root = withNode(root, [...SHARE[env], 'salaires'], own({ type: 'directory', permissions: 'drwx------', owner, group, children: {}, ...closed } as FSNode));
   for (const [path, { text, mode }] of Object.entries(shareFiles(env, altered))) root = withNode(root, [...SHARE[env], ...path.split('/')], own(file(text, mode)));
-  return root;
+  return withNightTasks(root, env, [
+    { name: 'photos', hour: 23, minute: 30, script: inShare(env, `scripts/${scriptFile(env, 'photos')}`) },
+    { name: 'factures', hour: 5, minute: 0, script: inShare(env, `scripts/${scriptFile(env, 'factures')}`) },
+  ], owner, group);
 }
 
 /** The shared folder as the tester found it, to compare with. */
 export const shareOf = (env: TerminalEnv): FSNode | null =>
   nodeAt(withShare({ type: 'directory', permissions: 'drwxr-xr-x', owner: 'root', group: 'root', children: {} }, env, false), SHARE[env]);
 const onServer = (state: TerminalState, env: TerminalEnv, altered: boolean): TerminalState =>
-  ({ ...state, root: withShare(state.root, env, altered), hostname: 'atelier' });
+  ({ ...state, root: withShare(state.root, env, altered), hostname: 'atelier', crontabRemoved: true });
 
 // ── The evening: the authorised tester ─────────────────────────────────────
 
@@ -100,6 +104,7 @@ export const testEvening: LessonSetup = {
   apply: (s, env = 'linux') => ({
     ...withOwnFiles(onServer(s, env, false), env, { 'mandat.md': MANDATE, [NOTEBOOK]: FIRST_LINES }),
     activity: machine({ now: at(15, 22, 4) }),
+    standardAccount: true,
   }),
   note: eveningNote('linux'),
   noteByEnv: { macos: eveningNote('macos'), windows: eveningNote('windows') },
