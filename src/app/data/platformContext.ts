@@ -28,7 +28,7 @@
 import { escapeDelimiters } from '@/lib/ai/sanitizer';
 
 import { CAREER_PATHS } from './careerPaths';
-import { curriculum, getTotalLessons } from './curriculum';
+import { curriculumOutline as curriculum } from './curriculumOutline';
 import { lessonTitle, moduleTitle } from '../i18n/curriculum';
 import type { Locale } from '../i18n/locale';
 import { UNIX_ONLY } from './unixOnly';
@@ -90,7 +90,7 @@ export function buildPlatformContext(locale: Locale = 'fr'): string {
   return [
     'Terminal Learning — overview',
     `Total modules: ${curriculum.length}`,
-    `Total lessons: ${getTotalLessons()}`,
+    `Total lessons: ${curriculum.reduce((total, mod) => total + mod.lessons.length, 0)}`,
     `Available environments: ${SUPPORTED_ENVS.join(', ')}`,
     'Modules (level, number of lessons): titles',
     moduleLines,

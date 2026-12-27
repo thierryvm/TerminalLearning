@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { GraduationCap } from 'lucide-react';
-import { getLessonById, getModuleById } from '../../data/curriculum';
+import { curriculumOutline } from '../../data/curriculumOutline';
 import { lessonsOfCommand } from '../../data/lessonCommands';
 import { lessonTitle, moduleTitle } from '../../i18n/curriculum';
 import { useLocale } from '../../i18n/locale';
@@ -11,8 +11,8 @@ import { REFERENCE_COPY } from '../../i18n/reference/copy';
 export function CommandLessons({ commandId }: { commandId: string }) {
   const locale = useLocale();
   const lessons = lessonsOfCommand(commandId).flatMap(({ moduleId, lessonId }) => {
-    const mod = getModuleById(moduleId);
-    const lesson = getLessonById(moduleId, lessonId);
+    const mod = curriculumOutline.find((m) => m.id === moduleId);
+    const lesson = mod?.lessons.find((l) => l.id === lessonId);
     return mod && lesson ? [{ path: `/app/learn/${moduleId}/${lessonId}`, title: lessonTitle(moduleId, lesson, locale), module: moduleTitle(mod, locale) }] : [];
   });
   if (lessons.length === 0) return null;

@@ -1,4 +1,4 @@
-import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
+import { createElement, lazy, useState, type ComponentType, type LazyExoticComponent } from 'react';
 
 /**
  * Stale chunk auto-recovery — shared between the router (routes.ts), lazily
@@ -104,5 +104,52 @@ export function lazyWithRetry<T extends ComponentType<any>>(
       }
       throw err;
     }
+  });
+}
+
+let optionalLoads = 0;
+/** True while an optional part is on its way: its failure is no reason to reload the page (main.tsx). */
+export const loadingOptional = (): boolean => optionalLoads > 0;
+
+/**
+ * A part the page can do without. If its code does not arrive, nothing shows in
+ * its place: no reload under the learner's hands, no error screen over a lesson.
+ */
+export function lazyOptional<P extends object>(
+  factory: () => Promise<{ default: ComponentType<P> }>,
+): LazyExoticComponent<ComponentType<P>> {
+  return lazy(async (): Promise<{ default: ComponentType<P> }> => {
+    optionalLoads += 1;
+    try {
+      return await factory();
+    } catch {
+      return { default: () => null };
+    } finally {
+      optionalLoads -= 1;
+    }
+  });
+}
+
+export type LazyPage = ComponentType & {
+  /** Loads the page's code ahead of its first render, and says whether it arrived. Never rejects. */
+  preload: () => Promise<boolean>;
+};
+
+/**
+ * A page of the router, loaded on demand. A React.lazy component shows its
+ * fallback on its first render even when its code is already there: a page
+ * opened from its served HTML would give way to a loader. Once preloaded
+ * (main.tsx), this one renders at once. The choice is made when it mounts, so a
+ * preload that ends later never swaps the component of a page on screen.
+ */
+export function lazyPage(factory: () => Promise<{ default: ComponentType }>): LazyPage {
+  let loaded: ComponentType | undefined;
+  const Lazy = lazyWithRetry(factory);
+  function Page() {
+    const [Component] = useState<ComponentType>(() => loaded ?? Lazy);
+    return createElement(Component);
+  }
+  return Object.assign(Page, {
+    preload: () => factory().then((module) => { loaded = module.default; return true; }, () => false),
   });
 }

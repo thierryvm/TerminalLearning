@@ -5,7 +5,7 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight } from 'lucide-react';
-import { curriculum } from '../data/curriculum';
+import { curriculumOutline as curriculum } from '../data/curriculumOutline';
 import { FIRST_COMMAND, REEL_GROUPS, reelTipPath, type ReelTip } from '../data/reelTips';
 import { usePageSEO } from '../hooks/useLessonSEO';
 import { lessonTitle } from '../i18n/curriculum';

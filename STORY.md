@@ -1004,6 +1004,12 @@ Thierry a demandé si notre théorie suffisait pour comprendre les droits, « pa
 
 En écrivant l'exercice, on a découvert que notre terminal laissait effacer une feuille dans une pièce fermée. Il a fallu réparer la porte avant d'écrire la leçon.
 
+### Le texte qui disparaissait (26 décembre 2026)
+
+« On a tellement rajouté de contenu que je me pose la question de sa qualité ressentie. » Thierry n'avait pas de chiffre, juste un doute. J'ai simulé un téléphone lent et regardé une leçon s'ouvrir. Le texte arrivait, puis s'effaçait pendant cinq secondes derrière un rond qui tourne, puis revenait, en haut de la page.
+
+On envoyait le bon texte tout de suite, et on l'enlevait pour mieux le préparer. Maintenant il reste. L'accueil, lui, ne télécharge plus toutes les leçons pour dire combien il y en a.
+
 ### Le jour où ça arrive (27 décembre 2026)
 
 « On a une leçon pour savoir quoi faire si on est hacké ? » Non. On avait appris à attaquer, à enquêter, à verrouiller. Personne n'avait pensé à celui qui regarde sa souris bouger toute seule.

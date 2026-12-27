@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight, BookOpen, ClipboardCheck, ExternalLink, Hourglass, ShieldCheck } from 'lucide-react';
-import { curriculum } from '../../data/curriculum';
+import { curriculumOutline as curriculum } from '../../data/curriculumOutline';
 import { getCommandById } from '../../data/commandCatalogue';
 import { commandSlug } from '../reference/CommandDetails';
 import { COMPETENCY_LEVELS, FRAMEWORKS, type Competency, type CompetencyLevel } from '../../data/competencies';

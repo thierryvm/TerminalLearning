@@ -19,7 +19,7 @@ import { localizeCareerPath } from '@/app/i18n/careerPaths';
 import { lessonTitle, moduleTitle } from '@/app/i18n/curriculum';
 import { useLocale } from '@/app/i18n/locale';
 import { localizePath } from '@/app/i18n/paths';
-import { curriculum } from '@/app/data/curriculum';
+import { curriculumOutline as curriculum } from '@/app/data/curriculumOutline';
 import { useProgress } from '@/app/context/ProgressContext';
 import { useMyAssignments, type MyAssignment } from '@/lib/hooks/useMyAssignments';
 import { daysUntil, dueLabel, formatDueDay, myAssignmentProgress } from '@/lib/teacher/assignments';

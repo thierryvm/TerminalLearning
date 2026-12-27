@@ -1004,6 +1004,12 @@ Thierry asked whether our theory was enough to understand permissions, “becaus
 
 While writing the exercise, we found out that our terminal let you delete a sheet in a closed room. The door had to be repaired before the lesson could be written.
 
+### The text that disappeared (26 December 2026)
+
+“We have added so much content that I wonder how good it still feels.” Thierry had no figure, just a doubt. I simulated a slow phone and watched a lesson open. The text arrived, then vanished for five seconds behind a spinning circle, then came back, at the top of the page.
+
+We were sending the right text at once, and taking it away to prepare it better. Now it stays. As for the home page, it no longer downloads every lesson just to say how many there are.
+
 ### The day it happens (27 December 2026)
 
 “Do we have a lesson on what to do if you are hacked?” No. We had taught attacking, investigating, locking down. Nobody had thought of the person watching their mouse move on its own.

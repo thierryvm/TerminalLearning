@@ -3,7 +3,7 @@
  * frozen copy of the lessons the server verified for a learner. Pure helpers,
  * covered by src/test/certificates.test.ts.
  */
-import type { Module } from '@/app/data/curriculum';
+import type { ModuleOutline } from '@/app/data/outline';
 import { EXAM_INDEX } from '@/app/data/exams/examIndex';
 import { currentLessonKey } from '@/app/data/movedLessons';
 
@@ -23,7 +23,7 @@ export interface CertificateExam {
 
 export interface CertificateModule {
   moduleId: string;
-  module: Module;
+  module: ModuleOutline;
   total: number;
   lessons: { lessonId: string; title: string; env: VerifiedEnv | null }[];
 }
@@ -66,8 +66,8 @@ export function parseCertificateExams(raw: unknown): CertificateExam[] {
  */
 export function groupCertificateLessons(
   lessons: readonly CertificateLesson[],
-  curriculum: readonly Module[],
-  title: (mod: Module, lessonId: string) => string,
+  curriculum: readonly ModuleOutline[],
+  title: (mod: ModuleOutline, lessonId: string) => string,
 ): CertificateModule[] {
   const byId = new Map(lessons.map((l) => [currentLessonKey(l.lesson), l]));
   return curriculum.flatMap((mod) => {

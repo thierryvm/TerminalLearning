@@ -16,7 +16,7 @@ import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { Progress } from '../ui/progress';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
-import { curriculum } from '@/app/data/curriculum';
+import { curriculumOutline as curriculum } from '@/app/data/curriculumOutline';
 import { useLocale } from '@/app/i18n/locale';
 import { TEACHER_GUIDE_COPY } from '@/app/i18n/teacherGuide';
 

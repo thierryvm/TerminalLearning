@@ -209,7 +209,7 @@ export function MarkdownPage({ content, title, subtitle, seo, recentSections }: 
   const [archiveOpen, setArchiveOpen] = useState(() => archiveIds.has(hashId()));
 
   useEffect(() => {
-    // A link to a section (/story#partie-viii-…) lands on it; any other visit starts at the top.
+    // A link to a section (/story#partie-viii-…) lands on it; for any other visit, RootLayout sets the position.
     const hash = window.location.hash.slice(1);
     let id = hash;
     try {
@@ -219,7 +219,6 @@ export function MarkdownPage({ content, title, subtitle, seo, recentSections }: 
     }
     const target = id ? document.getElementById(id) : null;
     if (target) target.scrollIntoView();
-    else window.scrollTo(0, 0);
   }, []);
 
   // A link to an archived section, followed from the page itself: open the
