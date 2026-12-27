@@ -171,7 +171,8 @@ describe('promises kept', () => {
   });
 
   it('counts every way to open the manual of ls', () => {
-    const passes = (line: string, env: TerminalEnv = 'linux') => replayLesson({ lessonKey: 'navigation/command-anatomy', env, commands: [line] }).ok;
+    // The manual is the first of two steps: listing Documents by size ends the exercise.
+    const passes = (line: string, env: TerminalEnv = 'linux') => replayLesson({ lessonKey: 'navigation/command-anatomy', env, commands: [line, 'ls -S Documents'] }).ok;
     for (const line of ['man ls', 'man 1 ls', 'man -L en ls', 'man --locale=en ls', 'ls --help']) expect(passes(line), line).toBe(true);
     for (const line of ['man cp', 'man 5 ls', 'man -L en', 'man ls cp']) expect(passes(line), line).toBe(false);
     expect([passes('man 1 ls', 'macos'), passes('man -L en ls', 'macos')]).toEqual([true, false]);
