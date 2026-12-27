@@ -15,6 +15,16 @@
 
 **The impact:** a student can look up how to sort by size or keep the biggest files. Trying with `-WhatIf` no longer passes an exercise: saying is not doing. Still to come are `git`, `tar`, `curl`, `ssh` and the others, with their short help, and macOS, checked in Apple's pages but not on a real Mac.
 
+## 🔐 27 December 2026 — The tutor's key is typed without the machine
+
+*The machine and the AI tutor · French and English*
+
+**The challenge:** the Linux machine stays open while you read a lesson. If its screen ever gave in to an attack, it could take the keyboard for a few seconds. Nobody has managed it, but an access key deserves better than “nobody has managed it”.
+
+**The decision:** while the machine runs, the tutor's key and its passphrase cannot be typed. The site says why and offers to close the machine. The page of the machine also warns you before the start.
+
+**The impact:** your key is never typed while the machine is open. Nothing closes without you. The password of the account was already typed on a page where the machine is closed.
+
 ## 📈 27 December 2026 — Knowing whether Instagram brings students
 
 *Administrator panel · privacy*
