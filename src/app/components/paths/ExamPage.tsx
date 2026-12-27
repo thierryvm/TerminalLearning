@@ -307,7 +307,7 @@ function LevelExam({ exam }: { exam: Exam }) {
                       <div className={`min-w-0 break-words ${met ? 'text-[var(--github-text-secondary)]' : ''}`}>
                         {task.text[locale]}
                         {(met || grade) && <span className="sr-only">{` (${met ? t.taskMet : t.taskMissed})`}</span>}
-                        {!met && <ExamTaskHelp help={exam.help[task.id]} level={help} locale={locale} />}
+                        {!met && <ExamTaskHelp help={exam.help[task.id]} level={help} locale={locale} lessonEnv={selectedEnv === chosenEnv ? undefined : selectedEnv} />}
                       </div>
                     </li>
                   );

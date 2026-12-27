@@ -191,12 +191,12 @@ describe('Safari on the iPhone simulator', () => {
     const dash = (await specialKeys()).find(([, text]) => text === '-');
     assert.ok(dash);
     await pressKey(dash[0]);
-    await phone.type('la\n');
+    await phone.type('la projets\n');
     await phone.until('the exercise is passed', async () => (await output()).includes('Exercice réussi'));
     await phone.photo('terminal-exercice-reussi');
 
     await pressKey('commande précédente');
-    await phone.until('the previous command is back', async () => (await value()) === 'ls -la', 5_000);
+    await phone.until('the previous command is back', async () => (await value()) === 'ls -la projets', 5_000);
   });
 
   check('a real Python program runs in the page', 'python', async () => {

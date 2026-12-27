@@ -3189,7 +3189,14 @@ describe('PowerShell: $PROFILE, (Get-Content).Count, execution policy', () => {
     expect(set.lines[0].type).toBe('info');
     expect(set.lines[0].text).toContain('CurrentUser');
     expect(processCommand(set.newState, 'Get-ExecutionPolicy', 'windows').lines[0].text).toBe('RemoteSigned');
-    expect(processCommand(s(), 'Set-ExecutionPolicy -ExecutionPolicy bypass', 'windows').newState.executionPolicy).toBe('Bypass');
+    expect(processCommand(s(), 'Set-ExecutionPolicy -ExecutionPolicy bypass -Scope Process', 'windows').newState.executionPolicy).toBe('Bypass');
+  });
+
+  it('Set-ExecutionPolicy without a scope is refused, as it needs administrator rights', () => {
+    const refused = processCommand(s(), 'Set-ExecutionPolicy RemoteSigned', 'windows');
+    expect(refused.lines[0].type).toBe('error');
+    expect(refused.lines[0].text).toContain('-Scope CurrentUser');
+    expect(refused.newState.executionPolicy).toBeUndefined();
   });
 
   it('Set-ExecutionPolicy rejects a missing or unknown policy', () => {

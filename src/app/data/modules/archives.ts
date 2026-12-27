@@ -245,7 +245,8 @@ export const zip: Lesson = {
         warn: (ctx) => {
           if (POSTERS.some((f) => !exists(ctx, 'affiches', f))) return POSTERS_LOST;
           const made = archive(ctx, 'affiches.zip');
-          if (!made || postersPacked(ctx)) return undefined;
+          // Said after the command that made the archive, not after every command that follows.
+          if (!made || postersPacked(ctx) || !changed(ctx)) return undefined;
           if (made.kind !== 'zip') return TAR_NAMED_ZIP;
           if (POSTERS.every((f) => holds(made.entries, f))) return LOOSE_POSTERS;
           return ctx.env !== 'windows' && made.entries.every((e) => e.content === undefined) ? EMPTY_FOLDER : WRONG_CONTENT;

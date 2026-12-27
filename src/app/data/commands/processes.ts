@@ -26,6 +26,8 @@ export interface SimProcess {
   load?: { cpu: number; mem: number };
   /** The shell the learner types in: it ignores SIGTERM and cannot be removed. */
   shell?: boolean;
+  /** Listed because its service runs: derived from the unit each time, never kept. */
+  fromUnit?: boolean;
 }
 
 /** PID of the `node` process the lessons of the module talk about. */
@@ -40,11 +42,13 @@ const DEFAULT_PROCESSES: SimProcess[] = [
 /** The web server runs as long as its service does: `systemctl` starts it, not the list below. */
 function webServer(state: TerminalState): SimProcess[] {
   const unit = state.services?.find((s) => s.name === 'nginx' && s.status === 'Running');
-  return unit ? [{ pid: 1204 + (unit.starts ?? 0) * 1211, name: 'nginx', owner: 'root' }] : [];
+  return unit ? [{ pid: 1204 + (unit.starts ?? 0) * 1211, name: 'nginx', owner: 'root', fromUnit: true }] : [];
 }
 export const processesOf = (state: TerminalState): SimProcess[] => {
-  const listed = state.processes ?? DEFAULT_PROCESSES;
-  return state.services ? [...listed.filter((p) => p.name !== 'nginx'), ...webServer(state)] : listed;
+  const listed = (state.processes ?? DEFAULT_PROCESSES).filter((p) => !p.fromUnit);
+  // A machine that declares no nginx unit keeps the web server of its own list:
+  // restarting another service there used to make it vanish.
+  return state.services?.some((s) => s.name === 'nginx') ? [...listed.filter((p) => p.name !== 'nginx'), ...webServer(state)] : listed;
 };
 
 /** A process with this name is running. */

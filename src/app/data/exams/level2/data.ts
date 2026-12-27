@@ -191,14 +191,14 @@ export const dataLevel2 = defineExam<Scenario>({
       },
     },
     podium: {
-      review: ['lecture/uniq', 'lecture/mission-lecture', 'donnees/calculer'],
+      review: ['lecture/uniq', 'lecture/mission-lecture', 'donnees/calculer', 'lecture/cut'],
       hint: {
         fr: 'Isole la colonne des produits, regroupe les valeurs identiques en les comptant, puis classe ces comptes comme des nombres, le plus grand en premier. Il reste à garder trois lignes.',
         en: 'Isolate the column of products, group identical values while counting them, then order those counts as numbers, the largest first. Three lines are left to keep.',
       },
     },
     nouveaux: {
-      review: ['lecture/diff'],
+      review: ['lecture/diff', 'lecture/grep'],
       hint: {
         fr: 'La comparaison marque d’un signe les lignes d’un seul des deux fichiers. Le sens du signe dit lequel : garde seulement le côté de mardi.',
         en: 'The comparison marks with a sign the lines found in only one of the two files. The direction of the sign says which: keep only Tuesday’s side.',

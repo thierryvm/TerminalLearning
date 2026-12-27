@@ -1030,6 +1030,20 @@ La nôtre tenait en dix lignes. On l'a réécrite, option par option, en relevan
 
 Une notice complète oblige. Dès qu'elle dit tout, chaque phrase devient une promesse à tenir.
 
+### L'élève qui ne savait rien (26 décembre 2026)
+
+« Toi, quand tu fais les tests, tu connais déjà tous les sujets par cœur. » Thierry avait raison, et c'était gênant : des centaines de vérifications au vert, et pas une seule faite par quelqu'un qui découvre.
+
+On a donc demandé à un élève de ne rien savoir. C'est impossible à une IA, qui n'oublie pas. On lui a imposé une règle : pour chaque commande, montrer la phrase du cours qui la justifie. Il a tout réussi, ce qui ne prouvait rien. Ce sont ses chemins, repris avec des hésitations et des erreurs, qui ont parlé. Le cours disait « `rm -i` demande avant d'effacer ». Le terminal effaçait.
+
+Puis Thierry a ajouté que chaque exercice devait ressembler à la vraie vie. Personne ne liste un dossier pour le plaisir de taper deux lettres. On le fait avant de l'envoyer à quelqu'un.
+
+L'élève est ensuite parti du côté des métiers : la cybersécurité, le hacking éthique. Il a réussi partout. Et à l'épreuve de hacking, on lui donnait une autorisation pour un client, puis on l'envoyait fouiller le site d'un autre. La première règle du métier, enfreinte par l'exercice qui l'enseigne.
+
+Puis Thierry a rappelé qu'il avait demandé les trois systèmes. Les épreuves n'avaient été passées que sous Linux, et le compte rendu le disait en une ligne. Sous Windows, il a suffi d'une épreuve pour voir ce que ça cachait : on demandait à l'élève des commandes Linux, et le lien « Revoir » lui ouvrait la leçon Windows.
+
+Il a ensuite demandé qu'on s'assure que plus rien ne casse en appuyant sur « Revoir » ou sur un autre bouton. Le premier robot a tout trouvé parfait : il bloquait sans le vouloir un morceau du site, et ne lisait que des pages figées. Relancé correctement, il a ouvert toutes les leçons sans erreur. Les manques étaient ailleurs, dans les aides qui répondaient qu'elles n'existaient pas.
+
 ---
 
 ## Épilogue ouvert

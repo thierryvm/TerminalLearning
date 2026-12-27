@@ -9,7 +9,7 @@ import {
   validatePing, validateCurl, validateWget, validateDns, validateSsh, validateScp,
 } from './validators';
 import {
-  gitRepoEmpty, gitRepoWithChange, gitRepoWithCommit, gitRepoWithBranch, gitRepoWithConflict, gitRepoBehindRemote, gitRepoPushed, gitRepoWithWorkflow, powershellProfile, sshDirectoryOpenKey, rootOwnedReport, messyDownloads, suidAudit, scriptNotExecutable, stuckServer, STUCK_SERVER, exposedShellHistory, SHELL_HISTORY_FILE,
+  gitRepoEmpty, gitRepoWithChange, gitRepoWithCommit, gitRepoWithBranch, gitRepoWithConflict, gitRepoBehindRemote, gitRepoPushed, gitRepoWithWorkflow, powershellProfile, sshDirectoryOpenKey, rootOwnedReport, messyDownloads, colleagueFolder, suidAudit, scriptNotExecutable, stuckServer, STUCK_SERVER, exposedShellHistory, SHELL_HISTORY_FILE,
   type LessonSetup,
 } from './lessonSetup';
 import type { FSNode, OutputLine, TerminalState } from './commands/types';
@@ -18,7 +18,7 @@ import {
   branchContains, hasConflictMarkers, homeDirExists, homeFileContent, homeFileMode, homeFileOwner, inHomeDir, onServer, printed, printedError, pushed, repoFile, repoInHomeDir, stepAccepts, systemFile,
 } from './exerciseSteps';
 import {
-  countsReportLines, notesCopied, onlyNotesDeleted, reportRenamed, showsFirstLines, showsImportantLines, showsPathVariable, countsCurrentDirectory, listShownAndSaved, listsHereInFull, notesSent, readsRights, showsErrorFile, zipDownloaded, showsShellConfig, showsWholeFile,
+  countsReportLines, skipsBlankLines, listsDocumentsAsAsked, listsAnotherFolder, notesCopied, onlyNotesDeleted, reportRenamed, showsFirstLines, showsImportantLines, showsPathVariable, countsCurrentDirectory, listShownAndSaved, listsHereInFull, notesSent, readsRights, showsErrorFile, zipDownloaded, showsShellConfig, showsWholeFile,
 } from './exerciseResults';
 import {
   colleagueErased, hasColleagueCommit, inTeamRepo, madeElsewhere, originIsProject, pageCommitted, pageStaged, pageWritten, showsColleagueCommit, versionOf,
@@ -187,15 +187,19 @@ const notADate = (ctx: ExerciseCheckContext): string | undefined => {
 /** arborescence: the learner's ~/Documents is gone (moved or deleted), so the copy cannot be checked. */
 const DOCUMENTS_GONE = 'Le dossier `Documents` n\'est plus à sa place (déplacé ou supprimé). Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.';
 
-/** The command printed the path `a/b` (bash), `a\b` (PowerShell), or `b` in PowerShell's table for the directory `a`. */
+/** The command printed the path `a/b` (bash), `a\b` (PowerShell), or `b` under the heading of the folder `a` (`ls -R`, PowerShell's table). */
 const foundPath = (lines: OutputLine[], ...segments: string[]): boolean => {
   const text = printed(lines);
   if (text.includes(segments.join('/')) || text.includes(segments.join('\\'))) return true;
   const name = segments[segments.length - 1];
   const parent = `\\${segments.slice(0, -1).join('\\')}`;
   let directory = '';
+  let listed = '';
+  const folder = segments.slice(0, -1).join('/');
   return text.split('\n').some((line) => {
     directory = /^\s+Directory: (.*)$/.exec(line)?.[1] ?? directory;
+    listed = /^(\S.*):$/.exec(line)?.[1] ?? listed;
+    if (listed.endsWith(folder) && line.split(/\s+/).includes(name)) return true;
     return directory.endsWith(parent) && line.endsWith(` ${name}`);
   });
 };
@@ -393,7 +397,7 @@ export const curriculum: Module[] = [
           {
             type: 'tip',
             content:
-              'Dans ce simulateur, tapez `help` à tout moment pour voir la liste des commandes disponibles. Tapez `help <commande>` pour obtenir les détails d\'une commande spécifique.',
+              'Pour taper une commande : cliquez (ou touchez l\'écran) dans le terminal (sur téléphone, ouvrez-le avec le bouton «\u00a0Terminal\u00a0»), écrivez-la, puis appuyez sur la touche **Entrée**. La réponse s\'affiche juste en dessous. Dans ce cours, `<commande>` veut dire « mettez ici le nom d\'une commande », sans les signes `<` et `>`.\n\nDans ce simulateur, tapez `help` à tout moment pour voir la liste des commandes disponibles. Tapez `help <commande>` pour obtenir les détails d\'une commande spécifique.',
           },
           {
             type: 'code',
@@ -438,7 +442,7 @@ export const curriculum: Module[] = [
             {
               instruction: 'Affichez la liste de toutes les commandes que ce simulateur connaît.',
               hint: 'Un seul mot, le premier que montre la théorie : « aide », en anglais.',
-              check: ({ command, lines }) => /^help$/i.test(command.trim()) && !printedError(lines),
+              check: ({ command, env, lines }) => (env === 'windows' ? /^(help|get-command|gcm)$/i : /^help$/i).test(command.trim()) && !printedError(lines),
               warn: ({ command, lines }) =>
                 /^(help|man|get-help)\s+\S/i.test(command.trim()) && !printedError(lines)
                   ? 'C\'est la fiche d\'une seule commande. Pour voir la liste, tapez le mot tout seul.'
@@ -578,9 +582,9 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ ls -l\ntotal 12\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 Documents\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 Downloads\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 projets',
+            content: '$ ls -l\ntotal 12\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 Documents\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 Downloads\ndrwxr-xr-x 3 user user   4096 Mar 30 10:00 projets',
             contentByEnv: {
-              macos: '$ ls -l\ntotal 0\ndrwx------ 2 user staff     64 Mar 30 10:00 Desktop\ndrwx------ 4 user staff    128 Mar 30 10:00 Documents\ndrwx------ 2 user staff     64 Mar 30 10:00 Downloads\ndrwx------ 2 user staff     64 Mar 30 10:00 Library\ndrwx------ 2 user staff     64 Mar 30 10:00 Movies\ndrwx------ 2 user staff     64 Mar 30 10:00 Music\ndrwx------ 2 user staff     64 Mar 30 10:00 Pictures\ndrwxr-xr-x 2 user staff     64 Mar 30 10:00 Public\ndrwxr-xr-x 5 user staff    160 Mar 30 10:00 projets',
+              macos: '$ ls -l\ntotal 0\ndrwx------ 2 user staff     64 Mar 30 10:00 Desktop\ndrwx------ 4 user staff    128 Mar 30 10:00 Documents\ndrwx------ 2 user staff     64 Mar 30 10:00 Downloads\ndrwx------ 2 user staff     64 Mar 30 10:00 Library\ndrwx------ 2 user staff     64 Mar 30 10:00 Movies\ndrwx------ 2 user staff     64 Mar 30 10:00 Music\ndrwx------ 2 user staff     64 Mar 30 10:00 Pictures\ndrwxr-xr-x 2 user staff     64 Mar 30 10:00 Public\ndrwxr-xr-x 6 user staff    192 Mar 30 10:00 projets',
               windows: 'PS> Get-ChildItem\n\n    Directory: C:\\Users\\user\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd-r--           3/30/2026 10:00 AM                Contacts\nd-r--           3/30/2026 10:00 AM                Desktop\nd-r--           3/30/2026 10:00 AM                Documents\nd-r--           3/30/2026 10:00 AM                Downloads\nd-r--           3/30/2026 10:00 AM                Favorites\nd-r--           3/30/2026 10:00 AM                Links\nd-r--           3/30/2026 10:00 AM                Music\nd-r--           3/30/2026 10:00 AM                Pictures\nd----           3/30/2026 10:00 AM                projets\nd-r--           3/30/2026 10:00 AM                Saved Games\nd-r--           3/30/2026 10:00 AM                Searches\nd-r--           3/30/2026 10:00 AM                Videos',
             },
             label: 'ls -l (format long)',
@@ -599,7 +603,7 @@ export const curriculum: Module[] = [
             content: '$ ls -a\n.  ..  .bashrc  Documents  Downloads  .profile  projets  .zshrc',
             contentByEnv: {
               macos: '$ ls -a\n.  ..  .bashrc  .profile  .zshrc  Desktop  Documents  Downloads  Library  Movies  Music  Pictures  Public  projets',
-              windows: 'PS> cd projets\nPS> git init\nInitialized empty Git repository in C:/Users/user/projets/.git/\n\n# Sans -Force, le dossier .git n\'apparaît pas\nPS> Get-ChildItem -Name\n.env\nREADME.md\nscript.sh\n\n# Avec -Force, il apparaît : h (caché) dans la colonne Mode\nPS> Get-ChildItem -Force\n\n    Directory: C:\\Users\\user\\projets\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd--h-           3/30/2026 10:00 AM                .git\n-a---           3/30/2026 10:00 AM            223 .env\n-a---           3/30/2026 10:00 AM            116 README.md\n-a---           3/30/2026 10:00 AM             67 script.sh',
+              windows: 'PS> cd projets\n# Sans -Force, le dossier .git n\'apparaît pas\nPS> Get-ChildItem -Name\n.env\nREADME.md\nscript.sh\n\n# Avec -Force, il apparaît : h (caché) dans la colonne Mode\nPS> Get-ChildItem -Force\n\n    Directory: C:\\Users\\user\\projets\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd--h-           3/30/2026 10:00 AM                .git\n-a---           3/30/2026 10:00 AM            223 .env\n-a---           3/30/2026 10:00 AM            116 README.md\n-a---           3/30/2026 10:00 AM             67 script.sh',
             },
             label: 'ls -a (fichiers cachés)',
             labelByEnv: { windows: 'Get-ChildItem -Force (éléments cachés)' },
@@ -622,12 +626,14 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'En une seule commande, affichez tout le répertoire courant : les détails de chaque fichier, et les fichiers cachés.',
-          instructionByEnv: { windows: 'Affichez le contenu du répertoire courant, éléments cachés compris.' },
-          hint: 'Une option donne le format long, une autre montre les cachés. Un seul tiret suffit pour les deux lettres.',
-          hintByEnv: { windows: 'Ajoutez un paramètre à la commande qui liste : le mot anglais pour « forcer ».' },
+          instruction: 'Un collègue vous transmet son dossier `projets`. Avant de l\'envoyer plus loin, regardez tout ce qu\'il contient vraiment, en une seule commande : les détails de chaque fichier, et ce qui est caché.',
+          instructionByEnv: { windows: 'Un collègue vous transmet son dossier `projets`. Avant de l\'envoyer plus loin, affichez tout ce qu\'il contient vraiment, éléments cachés compris.' },
+          hint: 'Nommez le dossier après les options. Une option donne le format long, une autre montre les cachés. Un seul tiret suffit pour les deux lettres.',
+          hintByEnv: { windows: 'Nommez le dossier, puis ajoutez un paramètre à la commande qui liste : le mot anglais pour « forcer ».' },
+          setup: colleagueFolder,
           validate: validateLsLa,
-          successMessage: 'Bravo ! Vous maîtrisez maintenant les options de listage avancées.',
+          refuse: listsAnotherFolder,
+          successMessage: 'Bravo ! Le dossier caché `.git` garde tout l\'historique d\'un projet, et `.env` contient souvent des mots de passe : à vérifier avant d\'envoyer un dossier à quelqu\'un.',
         },
       },
       {
@@ -639,6 +645,9 @@ export const curriculum: Module[] = [
             type: 'text',
             content:
               'Vous venez d\'utiliser `ls -la`. Derrière, il y a un modèle universel que partagent presque toutes les commandes du terminal. Le comprendre une fois, c\'est savoir lire n\'importe quelle commande.',
+            contentByEnv: {
+              windows: 'Vous venez d\'utiliser `Get-ChildItem -Force`. Derrière, il y a un modèle universel que partagent presque toutes les commandes du terminal. Le comprendre une fois, c\'est savoir lire n\'importe quelle commande.',
+            },
           },
           {
             type: 'code',
@@ -659,7 +668,7 @@ export const curriculum: Module[] = [
           {
             type: 'text',
             content:
-              'Combiner les options courtes : `-la` est un raccourci pour `-l -a`. L\'ordre n\'a pas d\'importance — `-la` et `-al` sont identiques.',
+              'Combiner les options courtes : `-la` est un raccourci pour `-l -a`. L\'ordre n\'a pas d\'importance — `-la` et `-al` sont identiques. La majuscule, elle, compte : avec `ls`, `-s` affiche la place occupée sur le disque, alors que `-S` classe du plus gros au plus petit.',
             contentByEnv: {
               windows: 'En PowerShell, on ne combine pas les paramètres en une seule lettre : on les liste séparément, par ex. `Get-ChildItem -Force -Recurse`.',
             },
@@ -668,6 +677,9 @@ export const curriculum: Module[] = [
             type: 'info',
             content:
               'Une option peut attendre une valeur. Exemples : `--sort=size` (trier par taille) ou `-u alice` (préciser un utilisateur). Ce n\'est plus un simple oui/non : la valeur fait partie de l\'option.',
+            contentByEnv: {
+              windows: 'Un paramètre peut attendre une valeur, écrite après lui : `-Filter *.txt` (seulement les fichiers texte) ou `-Path Documents` (quel dossier). Ce n\'est plus un simple oui/non : la valeur fait partie du paramètre.',
+            },
           },
           {
             type: 'tip',
@@ -688,13 +700,33 @@ export const curriculum: Module[] = [
             type: 'info',
             content:
               'Note de pro — le séparateur `--`. Tout ce qui suit `--` est traité comme un argument, et non plus comme une option. Pratique pour agir sur un fichier dont le nom commence par un tiret : `rm -- -rf` supprime le fichier nommé `-rf` au lieu d\'interpréter `-rf` comme des options.',
+            contentByEnv: {
+              windows: 'Note de pro — un fichier dont le nom commence par un tiret serait pris pour un paramètre. Écrivez `.\\` devant : `Remove-Item .\\-brouillon.txt` supprime le fichier nommé `-brouillon.txt`.',
+            },
           },
         ],
         exercise: {
-          instruction: 'Ouvrez le manuel de la commande qui liste un répertoire, et repérez-y une option que vous ne connaissez pas.',
-          hint: 'La théorie montre la commande qui ouvre un manuel. Ajoutez un espace, puis le nom de la commande à étudier.',
-          validate: validateCommandAnatomy,
-          successMessage: 'Parfait ! Vous savez maintenant lire et explorer n\'importe quelle commande : nom, options (courtes ou longues), arguments.',
+          instruction: 'Votre disque se remplit : ouvrez le manuel qu\'il faut, puis classez des fichiers par taille.',
+          instructionByEnv: { windows: 'Un collègue veut une simple liste de noms : trouvez dans l\'aide comment l\'obtenir, puis faites-le.' },
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande d\'aide avec un autre exemple.',
+          steps: [
+            {
+              instruction: 'Ouvrez le manuel de la commande qui liste un répertoire : c\'est là que sont décrites toutes ses options, dont le classement par taille.',
+              instructionByEnv: { windows: 'Ouvrez l\'aide de la commande qui liste un dossier, pour y chercher le paramètre qui n\'affiche que les noms.' },
+              hint: 'La théorie montre la commande qui ouvre un manuel. Ajoutez un espace, puis le nom de la commande à étudier.',
+              hintByEnv: { windows: 'La théorie montre la commande qui ouvre une aide. Ajoutez un espace, puis le nom complet de la commande à étudier.' },
+              check: (ctx) => stepAccepts(validateCommandAnatomy, ctx),
+            },
+            {
+              instruction: 'Affichez le contenu de `Documents`, du plus gros fichier au plus petit.',
+              instructionByEnv: { windows: 'Affichez les noms des fichiers de `Documents`, sans dates ni tailles.' },
+              hint: 'Dans le manuel, cherchez ce qui parle de taille (size) : attention à la majuscule. Donnez aussi le nom du dossier.',
+              hintByEnv: { windows: 'Dans l\'aide, parcourez les paramètres et cherchez celui qui parle des noms. Donnez aussi le nom du dossier.' },
+              check: listsDocumentsAsAsked,
+            },
+          ],
+          successMessage: 'Parfait ! Vous avez cherché une option dans le manuel parce que vous en aviez besoin : c\'est comme cela qu\'on lit n\'importe quelle commande.',
+          successMessageByEnv: { windows: 'Parfait ! Vous avez cherché un paramètre dans l\'aide parce que vous en aviez besoin : c\'est comme cela qu\'on lit n\'importe quelle commande.' },
         },
       },
       {
@@ -874,7 +906,7 @@ export const curriculum: Module[] = [
               'Pour créer un fichier avec du contenu, utilisez `echo "contenu" > fichier.txt` ou un éditeur de texte comme `nano`.',
             contentByEnv: {
               windows:
-                'Pour créer un fichier avec du contenu, utilisez `echo "contenu" > fichier.txt` ou un éditeur de texte comme le Bloc-notes : `notepad fichier.txt`.',
+                'Pour créer un fichier avec du contenu, utilisez `echo "contenu" > fichier.txt`  ou un éditeur de texte comme le Bloc-notes : `notepad fichier.txt`. Sur un vrai PC, il s\'ouvre dans sa propre fenêtre ; ici, le fichier s\'ouvre dans l\'éditeur du terminal.',
             },
           },
         ],
@@ -986,6 +1018,9 @@ export const curriculum: Module[] = [
             type: 'warning',
             content:
               'Si le fichier de destination existe déjà, `mv` l\'écrasera sans avertissement. Faites attention !',
+            contentByEnv: {
+              windows: 'Si le fichier de destination existe déjà, `Move-Item` refuse et affiche une erreur. Le paramètre `-Force` le remplace, sans avertissement ni retour possible : vérifiez avant de l\'ajouter.',
+            },
           },
         ],
         exercise: {
@@ -1547,10 +1582,12 @@ export const curriculum: Module[] = [
         ],
         exercise: {
           instruction: 'Combien de lignes contient `Documents/rapport.md` ? Faites-les compter par le terminal, et rien que les lignes.',
+          instructionByEnv: { windows: 'Combien de lignes contient `Documents/rapport.md`, lignes vides comprises ? Faites-les compter par le terminal, et rien que les lignes.' },
           hint: 'La commande compte trois choses. Une option d\'une lettre ne garde que les lignes (lines, en anglais).',
           hintByEnv: { windows: 'Lisez le fichier entre parenthèses, puis demandez combien il y a d\'éléments.' },
           validate: validateWc,
           reached: countsReportLines,
+          refuse: skipsBlankLines,
           successMessage: 'Parfait ! Vous savez analyser la taille d\'un fichier.',
         },
       },
@@ -2435,6 +2472,9 @@ export const curriculum: Module[] = [
             type: 'text',
             content:
               'Par défaut, les commandes affichent leur résultat dans le terminal. Vous pouvez rediriger cette sortie vers un fichier avec `>` (écraser) ou `>>` (ajouter).',
+            contentByEnv: {
+              windows: 'Par défaut, les commandes affichent leur résultat dans le terminal. Vous pouvez rediriger cette sortie vers un fichier avec `>` (écraser) ou `>>` (ajouter).\n\nAvec `Write-Output`, mettez une phrase entre guillemets : sans eux, chaque mot part sur sa propre ligne.',
+            },
           },
           {
             type: 'code',
@@ -2584,6 +2624,9 @@ export const curriculum: Module[] = [
             type: 'warning',
             content:
               'Ne redirigez pas `2>/dev/null` systématiquement pour "éviter les messages d\'erreur". Vous masquez des problèmes réels. Utilisez-le uniquement pour les erreurs que vous avez analysées et décidé d\'ignorer.',
+            contentByEnv: {
+              windows: 'Ne redirigez pas `2>$null` systématiquement pour "éviter les messages d\'erreur". Vous masquez des problèmes réels. Utilisez-le uniquement pour les erreurs que vous avez analysées et décidé d\'ignorer.',
+            },
           },
         ],
         exercise: {
@@ -3453,10 +3496,10 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Générer une paire de clés ED25519 (recommandé)\n# À chaque question, Entrée accepte la valeur proposée\n$ ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\nEnter file in which to save the key (/home/user/.ssh/id_ed25519):\nEnter passphrase for "/home/user/.ssh/id_ed25519" (empty for no passphrase):\nEnter same passphrase again:\nYour identification has been saved in /home/user/.ssh/id_ed25519\nYour public key has been saved in /home/user/.ssh/id_ed25519.pub\n…\n\n# Copier la clé publique sur un serveur\n$ ssh-copy-id user@serveur.example.com',
+            content: '# Générer une paire de clés ED25519 (recommandé)\n# À chaque question, Entrée accepte la valeur proposée\n# La passphrase est un mot de passe qui protège la clé : rien ne s\'affiche pendant la frappe\n$ ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\nEnter file in which to save the key (/home/user/.ssh/id_ed25519):\nEnter passphrase for "/home/user/.ssh/id_ed25519" (empty for no passphrase):\nEnter same passphrase again:\nYour identification has been saved in /home/user/.ssh/id_ed25519\nYour public key has been saved in /home/user/.ssh/id_ed25519.pub\n…\n\n# Copier la clé publique sur un serveur\n$ ssh-copy-id user@serveur.example.com',
             contentByEnv: {
-              macos: '# Générer une paire de clés ED25519 (recommandé)\n# À chaque question, Entrée accepte la valeur proposée\n$ ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\nEnter file in which to save the key (/Users/user/.ssh/id_ed25519):\nEnter passphrase for "/Users/user/.ssh/id_ed25519" (empty for no passphrase):\nEnter same passphrase again:\nYour identification has been saved in /Users/user/.ssh/id_ed25519\nYour public key has been saved in /Users/user/.ssh/id_ed25519.pub\n…\n\n# Copier la clé publique sur un serveur\n$ ssh-copy-id user@serveur.example.com',
-              windows: '# Générer une paire de clés ED25519 (recommandé)\n# À chaque question, Entrée accepte la valeur proposée\nPS> ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\n…\n\n# ssh-copy-id n\'existe pas sous Windows : envoyez la clé publique avec ssh\nPS> Get-Content $env:USERPROFILE\\.ssh\\id_ed25519.pub | ssh user@serveur.example.com "cat >> ~/.ssh/authorized_keys"',
+              macos: '# Générer une paire de clés ED25519 (recommandé)\n# À chaque question, Entrée accepte la valeur proposée\n# La passphrase est un mot de passe qui protège la clé : rien ne s\'affiche pendant la frappe\n$ ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\nEnter file in which to save the key (/Users/user/.ssh/id_ed25519):\nEnter passphrase for "/Users/user/.ssh/id_ed25519" (empty for no passphrase):\nEnter same passphrase again:\nYour identification has been saved in /Users/user/.ssh/id_ed25519\nYour public key has been saved in /Users/user/.ssh/id_ed25519.pub\n…\n\n# Copier la clé publique sur un serveur\n$ ssh-copy-id user@serveur.example.com',
+              windows: '# Générer une paire de clés ED25519 (recommandé)\n# À chaque question, Entrée accepte la valeur proposée\n# La passphrase est un mot de passe qui protège la clé : rien ne s\'affiche pendant la frappe\nPS> ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\n…\n\n# ssh-copy-id n\'existe pas sous Windows : envoyez la clé publique avec ssh\nPS> Get-Content $env:USERPROFILE\\.ssh\\id_ed25519.pub | ssh user@serveur.example.com "cat >> ~/.ssh/authorized_keys"',
             },
             label: 'Générer des clés SSH',
           },
@@ -3803,7 +3846,7 @@ export const curriculum: Module[] = [
           },
           {
             type: 'warning',
-            content: 'Un `.gitignore` ajouté après que des fichiers ont déjà été commités ne les supprime PAS de l\'historique. Pour supprimer des secrets déjà commités, utilisez `git filter-repo` ou contactez GitHub Support — et considérez les secrets compromis.',
+            content: 'Un `.gitignore` ajouté après que des fichiers ont déjà été commités ne les supprime PAS de l\'historique. Et si Git suit déjà un fichier, le `.gitignore` n\'y change rien : `git rm --cached config.ini` arrête de le suivre sans l\'effacer du disque, puis enregistrez ce changement avec un commit. Pour supprimer des secrets déjà commités, utilisez `git filter-repo` ou contactez GitHub Support — et considérez les secrets compromis.',
           },
           {
             type: 'tip',
