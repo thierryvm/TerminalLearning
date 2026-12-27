@@ -224,6 +224,7 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
       'web-ligne-de-commande': { title: 'The web on the command line — What a site shows without meaning to' },
       'durcir-une-machine': { title: 'Hardening a machine — Close what is not needed' },
       'rapport-pentest': { title: 'The report — What the client really buys' },
+      'mission-atelier-soir': { title: 'Mission — An evening at Atelier Verdier' },
     },
   },
   journaux: {
@@ -234,6 +235,7 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
       'force-brute': { title: 'Brute force — Counting to understand' },
       'journal-web': { title: 'The log of a site — Following a visitor' },
       'mission-enquete': { title: 'Mission — The night of the bike shop' },
+      'mission-atelier-matin': { title: 'Mission — The next day at Atelier Verdier' },
     },
   },
   'securite-reseau': {
