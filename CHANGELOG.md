@@ -5,9 +5,9 @@
 
 ---
 
-## 🚨 26 décembre 2026 — Mon PC est piraté, je fais quoi ?
+## 🚨 27 décembre 2026 — Mon PC est piraté, je fais quoi ?
 
-*Sécurité réseau · nouvelle mission · 135 leçons · français et anglais*
+*Sécurité réseau · nouvelle mission · 136 leçons · français et anglais*
 
 **Le défi :** l'application apprenait à attaquer, à lire les traces, à fermer les portes. Mais pas quoi faire le jour où la souris bouge toute seule. C'est pourtant là qu'on perd ses photos, ses comptes et son sang-froid.
 
@@ -16,6 +16,45 @@
 **L'impact :** le terminal sait maintenant couper et rallumer le réseau (`nmcli`, `networksetup`, `Disable-NetAdapter`), et plus rien ne sort une fois coupé. Il lit aussi une clé USB, `E:` compris. La page Référence passe à 110 commandes. Partout, quand un conseil dit déjà comment réparer une étape, le terminal ne propose plus de tout réinitialiser.
 
 **La limite :** la leçon le dit clairement, le terminal ne prouve pas qu'un PC est redevenu propre. Seule une réinstallation le remet à neuf.
+
+## 🔐 27 décembre 2026 — Les droits, expliqués jusqu'au bout
+
+*Module Permissions · français et anglais, trois systèmes*
+
+**Le défi :** « Est-ce que notre théorie suffit pour bien comprendre les droits ? » La réponse était non. Les droits d'un dossier tenaient en une phrase, le calcul de `755` en une ligne, et rien ne disait quelles lettres concernent l'élève.
+
+**La décision :** une notion à la fois. Une nouvelle leçon, « Les droits sur un dossier », avec un dossier fermé à réparer. Les leçons « Comprendre les permissions » et « chmod » sont réécrites : quelles lettres me concernent, puis le calcul pas à pas. Sous Windows, l'héritage a son exercice, et la politique d'exécution n'est plus présentée comme un droit sur un fichier.
+
+**L'impact :** le module explique maintenant pourquoi un fichier lisible peut répondre « Permission denied », la panne que l'on retrouve sur la machine Linux.
+
+- Le terminal suit : un dossier sans `x` refuse tout ce qu'il contient, `umask` existe, et un fichier Windows reçoit les droits donnés à son dossier. Résultats relevés dans un vrai bash et sur un vrai Windows 11.
+- Sous Windows, `icacls` se comporte comme le vrai : un dossier personnel est fermé aux autres comptes, `/grant` ajoute sans jamais enlever, `/deny` inscrit un refus dans la liste. L'exercice de la clé SSH se termine par une réparation, plus par un simple constat.
+
+## 🎒 27 décembre 2026 — L'élève qui ne savait rien
+
+*Leçons · terminal · débutants · Linux, macOS et Windows · français et anglais*
+
+**Le défi :** nos propres tests réussissent toujours, parce qu'ils connaissent déjà les réponses. Un élève, lui, lit la leçon, essaie, se trompe. La première leçon ne disait pas où taper, le terminal annonçait des commandes qu'il ne connaissait pas, et `rm -i` effaçait sans poser sa question.
+
+**La décision :** une IA a joué le débutant sur les trois premiers modules, sous Linux et Windows : elle devait citer la phrase du cours qui justifiait chaque commande. Ses parcours, rejoués avec des gestes d'élève, ont montré douze défauts. Ils sont corrigés : `rm -i` et `Remove-Item -Confirm` demandent, `whatis`, `apropos` et `Get-Command` répondent, explorer pendant une mission ne compte plus comme une erreur. Deux exercices sonnaient faux : on vérifie maintenant le dossier d'un collègue avant de l'envoyer, et on cherche dans le manuel une option parce que le disque se remplit. La leçon sur les ports explique aussi `netstat`, vu dans les vidéos, et ce qu'il ne prouve pas.
+
+**L'impact :** un débutant sait où taper, et ce que le cours conseille fonctionne. Restent à passer au même crible les autres modules, et macOS, qui est simulé : nous n'avons pas de vrai Mac.
+
+**Puis les parcours cybersécurité et hacking éthique :** le même élève les a suivis, épreuves comprises. Il n'a jamais été bloqué, mais a trouvé des exercices qui félicitaient à tort et des messages qui ne disaient pas vrai. Sont corrigés : la phrase sans guillemets qui réussissait sous Windows, la politique d'exécution acceptée sans droits d'administrateur, `git rm --cached` demandé à l'épreuve sans être enseigné, le site fouillé qui n'était pas dans l'autorisation, et le durcissement SSH qui ne disait pas qu'il reste à l'appliquer.
+
+**Les épreuves sur les trois systèmes :** repassées sous Windows et sous macOS (simulé). Les épreuves de serveur se jouent sous Linux, et « Revoir » renvoyait à la leçon du système de l'élève, avec d'autres commandes : la leçon s'ouvre désormais en version Linux, sans changer son réglage. Redémarrer SSH faisait disparaître le serveur web de `ps`. L'aide connaît `base64`, montre `>` et `|`, et complète `chmod`, `cut`, `dig` et `ssh-keyscan`.
+
+**Chaque bouton qui ouvre une leçon :** les 134 leçons ont été ouvertes dans un vrai navigateur sous les trois systèmes, puis « Revoir », « Suivant » et les cartes du tableau de bord cliqués : aucune page cassée. Il restait des manques derrière ces boutons : des listes « Revoir » qui n'enseignaient pas la commande à trouver, et plus de cinquante commandes des leçons qui répondaient « pas d'aide ». Les listes sont complétées, et ces commandes ont une aide courte, que les exercices ne permettent pas de recopier.
+
+## 📖 27 décembre 2026 — Le manuel, en entier
+
+*Terminal · débutants · Linux, macOS et Windows · français et anglais*
+
+**Le défi :** dans nos terminaux, `man ls` tenait en dix lignes. Un vrai manuel en compte des dizaines, et un élève bloqué n'y trouvait pas l'option qu'il cherchait. L'aide de nano et de vim, elle, ne s'ouvrait pas du tout.
+
+**La décision :** pour les commandes les plus utilisées dans les leçons, l'aide liste maintenant toutes les options du vrai programme. Un résumé court ouvre la page, pour qui débute. Une coche verte dit ce qui fonctionne dans ce terminal d'entraînement. Le manuel s'ouvre en grand, se fait défiler, se fouille avec `/` et se ferme avec `q`, aussi depuis un téléphone. Dans nano, Ctrl+G ouvre l'aide ; dans vim, `:help` ou F1. Les textes sont les nôtres : les manuels officiels ont leurs licences, nous donnons le lien. La page de `man` dit aussi la réalité d'une machine Linux : le manuel français s'installe avec `manpages-fr`, et beaucoup de pages restent en anglais. `man -L en ls` permet de s'y habituer.
+
+**L'impact :** les listes d'options viennent des vrais programmes et un test les compare. Un agent a fait les exercices de ces commandes en s'aidant des manuels, dans les trois systèmes. Il a trouvé un piège sérieux : `vim -R`, qui promet la lecture seule, enregistrait quand même. Une option que ce terminal ne joue pas est désormais refusée, au lieu d'être ignorée en silence. Reste à faire : les autres commandes, qui gardent leur aide courte.
 
 ## 🔑 26 décembre 2026 — Prévenir avant d’effacer une clé
 

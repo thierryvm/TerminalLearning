@@ -46,6 +46,19 @@ export const openShare: LessonSetup = {
   note: 'Vous êtes dans ~/partage, que toute l\'équipe peut ouvrir.',
 };
 
+/** droits-dossiers: a folder that a `chmod -R 644` closed; on Windows, one that only its owner may open. */
+export const CLUB = 'club';
+export const PLANNING = 'Samedi 10 h : photo de rue, place du Marché';
+export const closedClub: LessonSetup = {
+  apply: (s, env = 'linux') => {
+    const state = withOwnFiles(s, env, { 'planning.txt': `${PLANNING}\nMercredi 19 h : tri des photos, chez Lina` }, CLUB);
+    return change(state, CLUB, env === 'windows'
+      ? { noInherit: true, acl: ['NT AUTHORITY\\SYSTEM:(OI)(CI)(F)', 'BUILTIN\\Administrators:(OI)(CI)(F)', 'TERMINAL-LAB\\user:(OI)(CI)(F)'] }
+      : { permissions: 'drw-r--r--' });
+  },
+  note: 'Un dossier `club` contient le planning de votre club photo. Le fichier `planning.txt` est à vous.',
+};
+
 // ── Processus ──
 export const GREEDY = { pid: 4410, name: 'convertir', owner: 'user', load: { cpu: 97.2, mem: 3.1 } } as const;
 export const HEAVY = { pid: 4502, name: 'catalogue', owner: 'user', load: { cpu: 0.2, mem: 58.6 } } as const;

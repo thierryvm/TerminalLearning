@@ -84,6 +84,7 @@ const SITEMAP_URLS = [
   // Module: Permissions
   { path: '/app/learn/permissions/comprendre-permissions', changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/permissions/chmod',                  changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/permissions/droits-dossiers',        changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/permissions/chown',                  changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/permissions/sudo',                   changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/permissions/suid-sgid-sticky',       changefreq: 'monthly', priority: '0.8' },

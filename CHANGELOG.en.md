@@ -5,9 +5,9 @@
 
 ---
 
-## 🚨 26 December 2026 — My PC has been hacked, what do I do?
+## 🚨 27 December 2026 — My PC has been hacked, what do I do?
 
-*Network security · new mission · 135 lessons · French and English*
+*Network security · new mission · 136 lessons · French and English*
 
 **The challenge:** the app taught how to attack, read the traces, close the doors. But not what to do on the day the mouse moves on its own. Yet that is when people lose their photos, their accounts and their calm.
 
@@ -16,6 +16,45 @@
 **The impact:** the terminal can now cut the network and turn it back on (`nmcli`, `networksetup`, `Disable-NetAdapter`), and nothing leaves once it is cut. It also reads a USB key, `E:` included. The Reference page goes up to 110 commands. Everywhere, when an advice already says how to repair a step, the terminal no longer suggests starting all over.
 
 **The limit:** the lesson says it clearly, the terminal does not prove that a PC is clean again. Only a reinstall makes it as new.
+
+## 🔐 27 December 2026 — Permissions, explained all the way
+
+*Permissions module · French and English, three systems*
+
+**The challenge:** “Is our theory enough to really understand permissions?” The answer was no. The rights of a folder took one sentence, the calculation of `755` one line, and nothing said which letters concern the learner.
+
+**The decision:** one idea at a time. A new lesson, “Permissions on a folder”, with a closed folder to repair. The lessons “Understanding permissions” and “chmod” are rewritten: which letters concern me, then the calculation step by step. On Windows, inheritance has its exercise, and the execution policy is no longer presented as a right on a file.
+
+**The impact:** the module now explains why a readable file can answer “Permission denied”, the outage you meet again on the Linux machine.
+
+- The terminal follows: a folder without `x` refuses everything it contains, `umask` exists, and a Windows file receives the rights given to its folder. Results read in a real bash and on a real Windows 11.
+- On Windows, `icacls` behaves like the real one: a personal folder is closed to the other accounts, `/grant` adds without ever taking away, `/deny` writes a refusal in the list. The exercise on the SSH key now ends with a repair, no longer with a mere observation.
+
+## 🎒 27 December 2026 — The student who knew nothing
+
+*Lessons · terminal · beginners · Linux, macOS and Windows · French and English*
+
+**The challenge:** our own tests always pass, because they already know the answers. A student reads the lesson, tries, gets it wrong. The first lesson did not say where to type, the terminal announced commands it did not know, and `rm -i` deleted without asking its question.
+
+**The decision:** an AI played the beginner on the first three modules, on Linux and Windows: it had to quote the sentence of the course that justified each command. Its runs, replayed with the gestures of a student, showed twelve flaws. They are fixed: `rm -i` and `Remove-Item -Confirm` ask, `whatis`, `apropos` and `Get-Command` answer, exploring during a mission no longer counts as a mistake. Two exercises sounded false: you now check a colleague's folder before sending it on, and you look for an option in the manual because the disk is filling up. The lesson on ports also explains `netstat`, seen in videos, and what it does not prove.
+
+**The impact:** a beginner knows where to type, and what the course advises works. The other modules still have to go through the same sieve, and so does macOS, which is simulated: we have no real Mac.
+
+**Then the cybersecurity and ethical hacking paths:** the same student followed them, exams included. It was never stuck, but found exercises that praised a wrong result and messages that did not tell the truth. Fixed: the sentence without quotes that passed on Windows, the execution policy accepted without administrator rights, `git rm --cached` required by an exam without being taught, the searched site that was not in the authorisation, and the SSH hardening that did not say it still has to be applied.
+
+**The exams on all three systems:** sat again on Windows and on macOS (simulated). Server exams run on Linux, and “Review” led to the lesson of the learner’s own system, with other commands: the lesson now opens in its Linux version, without changing their setting. Restarting SSH made the web server vanish from `ps`. The help knows `base64`, shows `>` and `|`, and says more about `chmod`, `cut`, `dig` and `ssh-keyscan`.
+
+**Every button that opens a lesson:** the 134 lessons were opened in a real browser on the three systems, then “Review”, “Next” and the cards of the dashboard were clicked: no broken page. There were still gaps behind those buttons: “Review” lists that did not teach the command to find, and more than fifty commands of the lessons that answered “no help”. The lists are completed, and those commands have a short help, which does not hand out the answer of an exercise.
+
+## 📖 27 December 2026 — The manual, in full
+
+*Terminal · beginners · Linux, macOS and Windows · French and English*
+
+**The challenge:** in our terminals, `man ls` was ten lines long. A real manual has dozens, and a student who was stuck could not find the option they were looking for. The help of nano and vim did not open at all.
+
+**The decision:** for the commands the lessons use most, the help now lists every option of the real program. A short summary opens the page, for beginners. A green tick says what works in this training terminal. The manual opens full size, scrolls, can be searched with `/` and closes with `q`, on a phone too. In nano, Ctrl+G opens the help; in vim, `:help` or F1. The texts are our own: the official manuals have their licences, and we give the link. The page of `man` also tells how a real Linux machine works: French manuals are installed with `manpages-fr`, and many pages stay in English. `man -L en ls` lets you get used to it.
+
+**The impact:** the lists of options come from the real programs and a test compares them. An agent did the exercises of these commands with the help of the manuals, on the three systems. It found a serious trap: `vim -R`, which promises read-only, saved the file anyway. An option that this terminal does not play is now refused, instead of being silently ignored. Still to do: the other commands, which keep their short help.
 
 ## 🔑 26 December 2026 — A warning before a key is erased
 

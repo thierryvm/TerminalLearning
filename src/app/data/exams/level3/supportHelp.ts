@@ -31,7 +31,7 @@ export const SUPPORT_LEVEL3_HELP: Record<string, TaskHelp> = {
     },
   },
   panne: {
-    review: ['lecture/grep', 'journaux/lire-un-journal'],
+    review: ['lecture/grep', 'journaux/lire-un-journal', 'lecture/head-tail', 'lecture/cut'],
     hint: {
       fr: 'Le journal mélange plusieurs programmes. Garde seulement les lignes du service que tu as trouvé : elles sont dans l’ordre de la matinée, et la dernière est celle qui compte.',
       en: 'The log mixes several programs. Keep only the lines of the service you found: they follow the order of the morning, and the last one is the one that matters.',

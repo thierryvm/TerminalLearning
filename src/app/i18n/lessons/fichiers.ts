@@ -82,7 +82,7 @@ export const FICHIERS_EN: ModuleBody = {
             'To create a file with some content, use `echo "contenu" > fichier.txt` or a text editor such as `nano`.',
           contentByEnv: {
             windows:
-              'To create a file with some content, use `echo "contenu" > fichier.txt` or a text editor such as Notepad: `notepad fichier.txt`.',
+              'To create a file with some content, use `echo "contenu" > fichier.txt` or a text editor such as Notepad: `notepad fichier.txt`. On a real PC it opens in its own window; here, the file opens in the terminal\'s editor.',
           },
         },
       ],
@@ -174,6 +174,9 @@ export const FICHIERS_EN: ModuleBody = {
         {
           content:
             'If the destination file already exists, `mv` will overwrite it without warning. Be careful!',
+          contentByEnv: {
+            windows: 'If the destination file already exists, `Move-Item` refuses and shows an error. The `-Force` parameter replaces it, with no warning and no way back: check before you add it.',
+          },
         },
       ],
       exercise: {

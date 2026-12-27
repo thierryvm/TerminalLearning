@@ -89,13 +89,16 @@ export function MachineHost({ visible, onRun }: { visible: boolean; onRun: (runn
                       <p>{t.read}</p>
                       <ul className="mt-1 space-y-1">
                         {t.outages[id].lessons.map((lesson, i) => {
-                          const { moduleId, lessonId } = OUTAGE_LESSONS[id][i];
+                          const { moduleId, lessonId, addedLater } = OUTAGE_LESSONS[id][i];
                           return (
                             <li key={lesson.to} className="flex items-start gap-2">
                               {isLessonEarned(moduleId, lessonId)
                                 ? <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-emerald-400" aria-label={t.done} />
                                 : <span className="mt-1 size-3 shrink-0 rounded-full border border-[var(--github-text-secondary)]" aria-hidden="true" />}
-                              <LessonLink lesson={lesson} locale={locale} />
+                              <span>
+                                <LessonLink lesson={lesson} locale={locale} />
+                                {addedLater && !isLessonEarned(moduleId, lessonId) && ` ${t.advised}`}
+                              </span>
                             </li>
                           );
                         })}

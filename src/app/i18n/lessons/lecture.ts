@@ -180,6 +180,7 @@ export const LECTURE_EN: ModuleBody = {
       ],
       exercise: {
         instruction: 'How many lines are there in `Documents/rapport.md`? Make the terminal count them, and only the lines.',
+        instructionByEnv: { windows: 'How many lines are there in `Documents/rapport.md`, blank lines included? Make the terminal count them, and only the lines.' },
         hint: 'The command counts three things. A one-letter option only keeps the lines.',
         hintByEnv: { windows: 'Read the file between parentheses, then ask how many items there are.' },
         successMessage: 'Perfect! You know how to analyse the size of a file.',

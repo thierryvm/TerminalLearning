@@ -39,6 +39,8 @@ export interface Attempt {
   prevState: TerminalState;
   state: TerminalState;
   lines: OutputLine[];
+  /** The exercise is a mission: searching the folders is the work asked. */
+  mission?: boolean;
 }
 
 const NOT_A_TRY = /^(?:help|man|get-help|clear|cls|clear-host|history|get-history)(?:\s|$)/i;
@@ -78,7 +80,7 @@ function sameMachine(a: TerminalState, b: TerminalState): boolean {
 const answerWrites = (answer: string, env: EnvId, state: TerminalState): boolean =>
   withoutQuotes(answer).includes('>') || !sameMachine(state, processCommand(state, answer, env).newState);
 
-export function attemptKind({ command, answer, env, prevState, state, lines }: Attempt): AttemptKind {
+export function attemptKind({ command, answer, env, prevState, state, lines, mission }: Attempt): AttemptKind {
   const typed = command.trim();
   if (!typed || NOT_A_TRY.test(typed)) return 'none';
   if (!sameMachine(prevState, state)) return 'try';
@@ -92,6 +94,8 @@ export function attemptKind({ command, answer, env, prevState, state, lines }: A
   const looksOnly = ran.every((p) => LOOKING.has(p));
   if (looksOnly && !usesAnswer) return 'look';
   if (isOffline(state) && !usesAnswer && ran.every((p) => NETWORK_TESTS.has(p.toLowerCase()))) return 'look';
+  // In a mission, a `cd` or an `ls` that works is exploring, even when the answer uses the same program.
+  if (mission && looksOnly && !lines.some((l) => l.type === 'error')) return 'look';
   if (lines.some((l) => l.type === 'error')) return ran.every((p) => ELSEWHERE.has(p.toLowerCase())) ? 'look' : 'try';
   if (!usesAnswer) return 'look';
   return answer && answerWrites(answer, env, prevState) ? 'look' : 'try';

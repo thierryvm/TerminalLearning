@@ -17,9 +17,12 @@ import { exerciseAccepts, type ValidateFn } from './validators';
 /** The command printed an error line: it did not do its job. */
 export const printedError = (lines: OutputLine[]): boolean => lines.some((l) => l.type === 'error');
 
+/** The terminal stopped at an option it does not play: the command did nothing (commands/unplayedOptions.ts). */
+const stoppedAtOption = (lines: OutputLine[]): boolean => lines.some((l) => l.type === 'info' && /^(?:L'option|Le paramètre) \S+ de \S+ n'est pas simulée? /.test(l.text));
+
 /** The learner accepted by `validate`, and the command ran without error. */
 export const stepAccepts = (validate: ValidateFn, { command, env, lines }: ExerciseCheckContext): boolean =>
-  exerciseAccepts(validate, command, env) && !printedError(lines);
+  exerciseAccepts(validate, command, env) && !printedError(lines) && !stoppedAtOption(lines);
 
 /** `path` is `~/<segments>` (the same path on every environment). */
 const isHomePath = (state: TerminalState, path: string[] | undefined, segments: string[]): boolean =>

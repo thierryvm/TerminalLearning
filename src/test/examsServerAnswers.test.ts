@@ -130,3 +130,13 @@ describe('what the terminal answers along the way', () => {
     expect(type(state, 'git -C boutique status').newState.cwd).toEqual(state.cwd);
   });
 });
+
+// A first-time learner restarted SSH and the web server vanished from `ps`, which undid a task for good.
+describe('restarting one service leaves the others alone', () => {
+  it.each(['cybersecurite-n3', 'hacking-ethique-n3'])('%s: nginx is still in ps after `systemctl restart ssh`', (id) => {
+    const run = findExam(id)!.open(seedOf(id, 'reviewer', 0), 'linux');
+    const state = processCommand(startOf(run, 'linux'), 'sudo systemctl restart ssh', 'linux').newState;
+    const listed = processCommand(state, 'ps aux', 'linux').lines.map((l) => l.text).join('\n');
+    expect(listed).toMatch(/\bnginx\b/);
+  });
+});

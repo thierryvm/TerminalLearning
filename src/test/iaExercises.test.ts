@@ -38,6 +38,7 @@ describe('IA : another honest way passes', () => {
     ['prompts-avances', 'linux', ['ls -aR ia/boutique', 'ls -R ia/boutique > ia/contexte.txt', 'cat ia/boutique/package.json >> ia/contexte.txt', 'cat ia/contexte.txt'], 4],
     ['valider', 'linux', ['cat ia/nettoyer.sh', 'cat -n ia/nettoyer.sh', 'grep -v "rm -rf" ia/nettoyer.sh > ia/nettoyer-relu.sh'], 3],
     ['securite', 'windows', ['cd ia', 'Select-String -Path app.log -Pattern "password|email"', 'Get-Content app.log | Select-String -NotMatch "password|email" > app-propre.log', 'cat app-propre.log'], 3],
+    ['securite', 'windows', ['Select-String -Path ia\\app.log -Pattern email,password'], 1],
     ['claude-cli', 'linux', ['git status -s', 'git diff', 'git checkout -- index.html', 'git add .', 'git commit -m "docs: installation"'], 4],
     ['claude-cli', 'linux', ['git restore index.html', 'git status', 'git commit -am "installation"'], 4],
     ['claude-cli', 'linux', ['git restore index.html', 'git status', 'git commit -am "maj"', 'git reset --soft HEAD~1', 'git commit -m "docs: installation"'], 4],
@@ -99,7 +100,6 @@ describe('IA : a near miss does not pass, and says why', () => {
     ['debug', 'linux', ['grep ERROR ia/app.log', 'grep ERROR ia/app.log > ia/bug.txt', 'cat ia/package.json >> ia/bug.txt'], 2, 'seule ligne'],
     ['prompts-basics', 'linux', ['cat ia/erreur.txt', 'echo "Contexte : Python" > ia/demande.txt'], 1, 'sa version'],
     ['securite', 'linux', ['grep "email|password" ia/app.log'], 0, 'cette option'],
-    ['securite', 'windows', ['Select-String -Path ia\\app.log -Pattern email,password'], 0, 'mêmes guillemets'],
     ['metiers', 'linux', ['ai-help careers', 'rm -r ia/prompts', 'cat ia/prompts/data.txt'], 1, 'modèles ont disparu'],
   ])('%s [%s] %j', (id, env, commands, step, advice = '') => {
     const { index, warn } = play(id, env, commands);

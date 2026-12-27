@@ -17,7 +17,7 @@ export const CYBERSECURITE: CareerReferential = {
       id: 'auditer-les-droits',
       level: 'operationnel',
       statement: 'Repérer un fichier trop ouvert, dire ce qu’il expose, puis réduire ses droits au strict nécessaire.',
-      lessons: ['permissions/comprendre-permissions', 'permissions/chmod', 'permissions/security-permissions'],
+      lessons: ['permissions/comprendre-permissions', 'permissions/chmod', 'permissions/droits-dossiers', 'permissions/security-permissions'],
       commands: ['ls', 'chmod', 'find'],
       objectives: [{ framework: 'lpi-101', id: '104.5' }],
     },
