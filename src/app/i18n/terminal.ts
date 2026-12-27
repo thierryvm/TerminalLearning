@@ -4292,6 +4292,7 @@ const PYTHON: readonly Entry[] = [
 
 /** The short help keeps its two languages side by side (data/commands/lessonHelp.ts). */
 const LESSON_HELP: Entry[] = [
+  ["(Ce terminal d'entraînement ne connaît qu'une partie des commandes : un vrai PC peut en trouver d'autres.)", '(This practice terminal only knows part of the commands: a real PC may find others.)'],
   ['Syntaxe :', 'Syntax:'],
   ['Ce n\'est pas une cmdlet : sous un vrai Windows, son aide s\'ouvre avec « {0} /? ».', 'This is not a cmdlet: on a real Windows, its help opens with "{0} /?".'],
   // A command both Windows and Unix have (ssh-keygen) says the same thing twice.

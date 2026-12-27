@@ -38,8 +38,16 @@ export const validateLsLa: ValidateFn = (cmd, env) => {
     const c = cmd.trim().toLowerCase();
     if (env === 'windows') return /^(get-childitem|gci|dir|ls)\s(.*\s)?-force(\s|$)/.test(c);
     // `-l` and `-a` in any order, together or apart, with other display options (`-lha`).
-    const options = /^ls((?:\s+-[a-z]+)+)(\s+[\w.~/-]+)?$/.exec(c)?.[1] ?? '';
-    return options.includes('l') && options.includes('a');
+    const [program, ...words] = c.split(/\s+/);
+    if (program !== 'ls' || /[|;&<>]/.test(c)) return false;
+    const options = words.filter((w) => w.startsWith('-'));
+    if (words.length - options.length > 1) return false;
+    // BSD ls (macOS) reads no option after a folder, and has no `--all`.
+    const folderAt = words.findIndex((w) => !w.startsWith('-'));
+    if (env === 'macos' && folderAt >= 0 && folderAt < words.length - 1) return false;
+    if (!options.every((w) => /^-[a-z]+$/.test(w) || (w === '--all' && env === 'linux'))) return false;
+    const short = options.filter((w) => !w.startsWith('--')).join('');
+    return short.includes('l') && (short.includes('a') || options.includes('--all'));
   };
 
 export const validateCommandAnatomy: ValidateFn = (cmd, env) => {

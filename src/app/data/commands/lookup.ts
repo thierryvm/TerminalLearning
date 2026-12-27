@@ -35,6 +35,35 @@ export function apropos(words: string[], known: Descriptions): LookupAnswer {
 
 const named = (pattern: string) => new RegExp(`^${pattern.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.')}$`, 'i');
 
+/** The other names PowerShell 7 gives, on Windows, to cmdlets of this course. */
+const ALIASES: Record<string, string> = {
+  ls: 'Get-ChildItem', dir: 'Get-ChildItem', gci: 'Get-ChildItem', cat: 'Get-Content', gc: 'Get-Content', type: 'Get-Content',
+  cd: 'Set-Location', sl: 'Set-Location', chdir: 'Set-Location', pwd: 'Get-Location', gl: 'Get-Location',
+  cp: 'Copy-Item', copy: 'Copy-Item', cpi: 'Copy-Item', mv: 'Move-Item', move: 'Move-Item', mi: 'Move-Item',
+  rm: 'Remove-Item', del: 'Remove-Item', erase: 'Remove-Item', ri: 'Remove-Item', rmdir: 'Remove-Item', rd: 'Remove-Item',
+  ni: 'New-Item', echo: 'Write-Output', write: 'Write-Output', ps: 'Get-Process', gps: 'Get-Process',
+  kill: 'Stop-Process', spps: 'Stop-Process', sls: 'Select-String', sort: 'Sort-Object', cls: 'Clear-Host', clear: 'Clear-Host',
+  select: 'Select-Object', where: 'Where-Object', '?': 'Where-Object', measure: 'Measure-Object', group: 'Group-Object',
+  foreach: 'ForEach-Object', '%': 'ForEach-Object', history: 'Get-History', h: 'Get-History', man: 'help',
+  iex: 'Invoke-Expression', iwr: 'Invoke-WebRequest', gcm: 'Get-Command',
+};
+const FUNCTIONS = ['help', 'mkdir'];
+/** Programs, not cmdlets: files Windows finds on the PATH. */
+const APPLICATIONS = [
+  'curl', 'git', 'icacls', 'ipconfig', 'netstat', 'node', 'notepad', 'npm', 'ping', 'python', 'query',
+  'ssh', 'ssh-keygen', 'ssh-keyscan', 'takeown', 'taskkill', 'tasklist', 'whoami',
+];
+
+/** What a name that is no cmdlet stands for, in the words of the `Get-Command` table. */
+function otherCommand(name: string): string | null {
+  const key = name.toLowerCase().replace(/\.exe$/, '');
+  if (!name.toLowerCase().endsWith('.exe')) {
+    if (Object.prototype.hasOwnProperty.call(ALIASES, key)) return `Alias           ${key} -> ${ALIASES[key]}`;
+    if (FUNCTIONS.includes(key)) return `Function        ${key}`;
+  }
+  return APPLICATIONS.includes(key) ? `Application     ${key}.exe` : null;
+}
+
 /** `Get-Command`: the cmdlets this terminal knows, or those asked for, wildcards included. */
 export function getCommand(args: string[], cmdlets: readonly string[]): LookupAnswer {
   const wanted: string[] = [];
@@ -53,9 +82,15 @@ export function getCommand(args: string[], cmdlets: readonly string[]): LookupAn
     const [v, n = ''] = c.split('-');
     return verbs.test(v) && nouns.test(n) && (!wanted.length || wanted.some((w) => named(w).test(c)));
   });
+  // Aliases, functions and programs answer to their name, not to a verb or a noun.
+  const others = verb === '*' && noun === '*' ? wanted.flatMap((w) => otherCommand(w) ?? []) : [];
+  const rows = [...others, ...found.map((c) => `Cmdlet          ${c}`)];
   // A pattern that matches nothing prints nothing; a name that is unknown is an error.
-  if (wanted.length && !found.length && !/[*?]/.test(wanted[0])) {
-    return { lines: [{ text: `Get-Command: The term '${wanted[0]}' is not recognized as a name of a cmdlet, function, script file, or executable program.`, type: 'error' }], status: 1 };
+  if (wanted.length && !rows.length && !/[*?]/.test(wanted[0])) {
+    return { lines: [
+      { text: `Get-Command: The term '${wanted[0]}' is not recognized as a name of a cmdlet, function, script file, or executable program.`, type: 'error' },
+      { text: "(Ce terminal d'entraînement ne connaît qu'une partie des commandes : un vrai PC peut en trouver d'autres.)", type: 'info' },
+    ], status: 1 };
   }
-  return { lines: [out(''), out('CommandType     Name'), out('-----------     ----'), ...found.map((c) => out(`Cmdlet          ${c}`)), out('')], status: 0 };
+  return { lines: [out(''), out('CommandType     Name'), out('-----------     ----'), ...rows.map(out), out('')], status: 0 };
 }

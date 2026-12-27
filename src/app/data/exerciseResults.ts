@@ -158,25 +158,54 @@ export const showsPathVariable: Reached = (ctx) => {
 export const showsShellConfig: Reached = (ctx) =>
   ctx.env !== 'windows' && showsWholeFile(ctx.env === 'macos' ? '.zshrc' : '.bashrc')(ctx);
 
+/** The folder an operand names, read as the shell would from here: `~`, `$HOME`, `..`, relative or full. */
+const folderOf = (cwd: string[], operand: string): string[] => {
+  const path = operand.replace(/["']/g, '').replace(/\\/g, '/')
+    .replace(/^(?:~|\$home|\$\{home\}|\$env:userprofile)(?=\/|$)/i, '/home/user').replace(/^[a-z]:/i, '');
+  const segments = path.startsWith('/') ? [] : [...cwd];
+  for (const part of path.split('/')) {
+    if (part === '..') segments.pop();
+    else if (part && part !== '.') segments.push(part);
+  }
+  if (segments[0]?.toLowerCase() === 'users') segments[0] = 'home';
+  return segments;
+};
+
+/** The listing names every file of the folder, the largest first: whatever the options, that was the goal. */
+const largestFirst = (folder: FSNode | null, listing: string): boolean => {
+  if (folder?.type !== 'directory') return false;
+  const sizes = Object.entries(folder.children)
+    .filter(([name]) => !name.startsWith('.'))
+    .map(([name, node]) => {
+      const at = new RegExp(`(?:^|\\s)${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=[\\s*/]|$)`).exec(listing)?.index ?? -1;
+      return { at, size: node.type === 'file' ? new TextEncoder().encode(node.content).length : 4096 };
+    });
+  if (!sizes.length || sizes.some((f) => f.at < 0)) return false;
+  return sizes.sort((a, b) => a.at - b.at).every((f, i) => i === 0 || sizes[i - 1].size >= f.size);
+};
+
 /** command-anatomy, step 2: ~/Documents listed by size, or by name only under PowerShell. */
 export const listsDocumentsAsAsked = ({ command, env, state, lines }: ExerciseCheckContext): boolean => {
   if (printedError(lines) || /[|;&<>]/.test(command)) return false;
   const [program, ...args] = command.trim().split(/\s+/);
-  // The folder written from home, from here or in full.
-  const documents = /^(?:(?:~|\.|\$home|(?:c:)?\/(?:home|users)\/[^/]+)\/)?documents\/?$/i;
-  const operands = args.filter((a) => !a.startsWith('-')).map((a) => a.replace(/["']/g, '').replace(/\\/g, '/'));
-  const named = operands.some((a) => documents.test(a));
-  const elsewhere = operands.some((a) => !documents.test(a));
-  if (elsewhere || !(named || state.cwd.join('/').endsWith('/Documents'))) return false;
+  const operands = args.filter((a) => !a.startsWith('-'));
+  const folders = operands.length ? operands.map((o) => folderOf(state.cwd, o)) : [state.cwd];
+  if (!folders.every((f) => f.join('/').toLowerCase() === 'home/user/documents')) return false;
   if (env === 'windows') return /^(get-childitem|gci|dir|ls)$/i.test(program) && args.some((a) => /^-n(a(me?)?)?$/i.test(a));
-  return program === 'ls' && args.some((a) => /^-[a-zA-Z]*S[a-zA-Z]*$/.test(a) || a === '--sort=size');
+  if (program !== 'ls') return false;
+  // GNU's long spelling of -S: a right answer on Linux, though this terminal does not play it.
+  if (args.includes('--sort=size')) return env === 'linux' && !args.some((a) => a === '--reverse' || /^-[a-zA-Z]*[rd]/.test(a));
+  // In GNU ls the last sort option wins: `-St` sorts by date.
+  const letters = args.filter((a) => /^-[a-zA-Z]+$/.test(a)).join('');
+  if (!letters.includes('S') || letters.lastIndexOf('t') > letters.lastIndexOf('S')) return false;
+  return largestFirst(nodeAt(state.root, ['home', 'user', 'Documents']), printed(lines));
 };
 
 /** ls-la: the full listing has to be of the colleague's folder, not of wherever one stands. */
 export const listsAnotherFolder = ({ command, state }: ExerciseCheckContext): string | undefined => {
   const [program, ...args] = command.trim().split(/\s+/);
   if (!/^(ls|dir|gci|get-childitem)$/i.test(program)) return undefined;
-  const target = args.find((a) => !a.startsWith('-'));
+  const target = args.find((a) => !a.startsWith('-'))?.replace(/["']/g, '');
   const folder = target ? target.replace(/[\\/]+$/, '').split(/[\\/]/).pop() : state.cwd[state.cwd.length - 1];
   const here = !target || /^\.$/.test(target.replace(/[\\/]+$/, ''));
   if ((here ? state.cwd[state.cwd.length - 1] : folder)?.toLowerCase() === 'projets') return undefined;

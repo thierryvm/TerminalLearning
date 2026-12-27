@@ -1506,6 +1506,7 @@ function cmdRm(state: TerminalState, args: string[], env?: TerminalEnv): { lines
   const newRoot = deepCloneRoot(state.root);
   // GNU rm reports each operand it cannot remove and still removes the others (`rm *`).
   const errors: OutputLine[] = [];
+  let removed = false;
 
   for (const p of paths) {
     const resolved = resolvePath(state, p);
@@ -1539,8 +1540,9 @@ function cmdRm(state: TerminalState, args: string[], env?: TerminalEnv): { lines
       say(target, p);
     }
     delete parent.children[name];
+    removed = true;
   }
-  if (on('iI') && !force) {
+  if (on('iI') && !force && removed) {
     errors.push({ text: "(Un vrai rm -i pose une question avant chaque suppression. Ici, la question n'est posée que pour des fichiers, avec rm -i seul sur la ligne : cette fois, rm a supprimé sans demander.)", type: 'info' });
   }
   return { lines: errors, newRoot };
@@ -4911,14 +4913,23 @@ const CMD_HELP: Record<string, CmdHelp> = {
 };
 
 /** One line per command of this system, for `whatis` and `apropos`. */
-const descriptions = (env: TerminalEnv): Descriptions =>
-  Object.entries(CMD_HELP)
-    .filter(([, entry]) => entry.examples?.[env] ?? entry.examples?.linux)
-    .map(([name, entry]) => [name, entry.description] as const);
+/** Programs a Mac does not have, although their help shows a Linux example. */
+const NOT_ON_MAC = new Set(['ss', 'ip', 'ufw', 'journalctl', 'apt', 'adduser', 'usermod', 'getent', 'systemctl', 'free']);
+
+const descriptions = (env: TerminalEnv): Descriptions => [
+  ...Object.entries(CMD_HELP)
+    .filter(([name, entry]) => (entry.examples?.[env] ?? entry.examples?.linux) && !(env === 'macos' && NOT_ON_MAC.has(name)))
+    .map(([name, entry]) => [name, entry.description] as const),
+  ...[...UNIX_HELP.values()]
+    .filter((entry) => (entry.envs === 'both' || entry.envs === env) && !CMD_HELP[entry.name])
+    .map((entry) => [entry.name, entry.description] as const),
+];
 
 /** The cmdlets the list of `help` names, spelled as PowerShell spells them. */
-const listedCmdlets = (): string[] =>
-  [...new Set(getHelpText('windows').match(/\b[A-Z][a-z]+-[A-Z][A-Za-z]+\b/g) ?? [])].sort();
+const listedCmdlets = (): string[] => [...new Set([
+  ...(getHelpText('windows').match(/\b[A-Z][a-z]+-[A-Z][A-Za-z]+\b/g) ?? []),
+  ...[...WINDOWS_HELP.values()].map((h) => h.name).filter((name) => /^[A-Z][a-z]+-[A-Z]/.test(name)),
+])].sort();
 
 // Alias map: maps PS cmdlet names / aliases back to CMD_HELP keys
 const CMD_HELP_ALIASES: Record<string, string> = {

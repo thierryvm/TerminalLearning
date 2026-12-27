@@ -29,8 +29,10 @@ function quoted(path: string): string {
 /** The line as typed for the history, `command` for what it did and for what replays it. */
 function ran(state: TerminalState, line: string, command: string, env: TerminalEnv, said: OutputLine[]): Turn {
   const result = processCommand(state, command, env);
-  const newState = { ...result.newState, commandHistory: processCommand(state, line, env).newState.commandHistory };
-  return { said: [], done: { ...result, lines: [...said, ...result.lines], newState }, typed: command };
+  // A file rm could not remove, told before the questions, still fails the command.
+  const failed = said.length > 0 && { status: 1 };
+  const newState = { ...result.newState, commandHistory: processCommand(state, line, env).newState.commandHistory, ...(failed && { lastStatus: 1 }) };
+  return { said: [], done: { ...result, ...failed, lines: [...said, ...result.lines], newState }, typed: command };
 }
 
 /** One question per file, then `finish` with the accepted ones. */
@@ -69,7 +71,8 @@ function unixRemove(state: TerminalState, line: string, env: TerminalEnv): Turn 
   const empty = (file: string) => processCommand(state, `wc -c ${quoted(file)}`, env).lines[0]?.text.trim().startsWith('0 ');
   return askEach(
     files,
-    (file) => `rm: remove regular ${empty(file) ? 'empty ' : ''}file '${file}'? `,
+    // BSD rm, on a Mac, asks in fewer words than GNU rm.
+    (file) => (env === 'macos' ? `remove ${file}? ` : `rm: remove regular ${empty(file) ? 'empty ' : ''}file '${file}'? `),
     // Nothing accepted: a command that touches nothing stands for it in the transcript.
     (accepted) => ran(state, line, accepted.length ? `rm ${verbose}${accepted.map(quoted).join(' ')}` : 'true', env, errors),
     [],
