@@ -199,7 +199,7 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
           ...(asked === undefined ? [note('(simulation : sur une vraie machine, sans -c, ping continue jusqu\'à Ctrl+C)')] : []),
           ...(mac ? [] : [{ text: '', type: 'output' as const }]),
           { text: `--- ${host} ping statistics ---`, type: 'output' },
-          { text: `${count} packets transmitted, ${count} received, 0% packet loss${mac ? '' : `, time ${(count - 1) * 1001}ms`}`, type: 'success' },
+          { text: mac ? `${count} packets transmitted, ${count} packets received, 0.0% packet loss` : `${count} packets transmitted, ${count} received, 0% packet loss, time ${(count - 1) * 1001}ms`, type: 'success' },
           { text: roundTrip(replies, mac), type: 'success' as const },
           ...notes,
         ],
