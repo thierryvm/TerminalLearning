@@ -127,7 +127,7 @@ export const SCRIPTS_3_EN: ModuleBody['lessons'] = {
           hint: 'The same thing, with the other name. A check that always says yes checks nothing.',
         },
       ],
-      successMessage: 'Mission accomplished! Two oversights repaired, a precious old copy left in peace, and a check that speaks to other programs. A check like yours, run every evening on each table, saves you from discovering the oversight on the day the disk fails.',
+      successMessage: 'Mission accomplished! Two oversights repaired, a precious old copy left in peace, and a check that speaks to other programs. A check like yours, run every evening on each table, saves you from discovering the oversight on the day a file is deleted or damaged.',
     },
   },
 };

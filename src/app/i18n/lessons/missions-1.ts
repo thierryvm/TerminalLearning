@@ -77,7 +77,8 @@ export const MISSION_PERMISSIONS_EN: Lessons = {
           hintByEnv: { windows: 'Same move as for `acces.txt`, on a folder.' },
         },
       ],
-      successMessage: 'Mission accomplished: the password is protected, the script runs, and nobody can empty the invoices folder any more. “Open everything so that it works” is never the right answer.',
+      successMessage: 'Mission accomplished: the password is protected, the script can run, and nobody can empty the invoices folder any more. “Open everything so that it works” is never the right answer.',
+      successMessageByEnv: { windows: 'Mission accomplished: the password is protected, your scripts are allowed, and nobody can empty the invoices folder any more. “Open everything so that it works” is never the right answer.' },
     },
   },
 };

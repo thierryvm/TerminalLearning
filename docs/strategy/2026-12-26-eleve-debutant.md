@@ -76,3 +76,18 @@ Leçons sous Linux, Windows et macOS (celles dont le texte diffère de Linux), p
 
 - Corrigés : revenir sur une branche (`git switch main`, leçon et aide), message « placez-vous sur main » quand on y est, essais comptés à tort sur une étape à plusieurs commandes, compte et dépôt GitHub à créer, vocabulaire de GitHub Actions, `HEAD` dans un conflit, `code index.html` (absent), « Ouvrez index.html » qui poussait vers `open`, et des astérisques affichés tels quels dans quatre leçons.
 - Reste, plus gros : la leçon Pull Request s'arrête au push (aucune PR ouverte, relue ou fusionnée) ; `git log --graph` n'est pas dessiné pour un historique qui se sépare ; la mission des conflits ne force jamais à corriger le fichier à la main.
+
+## Lot 7 (28 décembre) : Linux (« L'IA comme outil dev »)
+
+12 leçons jamais jouées : 12 réussies seul. « Réussi seul » surestime un débutant, qui doit transposer chaque exemple.
+
+- Corrigés : dossier devant le nom dans les exemples, `>>` avec `echo`, consignes des demandes (langage, fonction à garder), exemples à lire signalés, `.env`, `rm -rf`, `$HOME`, `ls` avant de choisir un modèle, « publier » remplacé par « entrer dans `main` », deux messages de réussite, `ai-help` annoncé comme propre au site, installation de Claude Code (npm fonctionne toujours, la documentation propose aussi son installateur).
+- Laissés : les sigles des exemples avancés (signalés), les messages de Git en anglais (comme le vrai), l'absence de modèle « bureautique » (contenu à ajouter, pas une correction).
+
+## Lot 8 (28 décembre) : Windows (variables, droits, redirection, scripts, processus)
+
+14 leçons : 11 réussies seul, 1 avec l'aide, 1 avec l'indice, 1 avec la réponse, aucune bloquée. Le banc n'ouvre pas les « rappels » des missions : `2>` et `$args[0]`, signalés introuvables, y sont.
+
+- Corrigés : les messages de réussite de `chown`, de la mission des droits et de la mission des scripts.
+- Restes : `top` demande cinq processus sur une machine qui en a trois, des titres Linux (`.bashrc`, « Scripts bash », « bg, fg et & ») s'affichent sous Windows.
+

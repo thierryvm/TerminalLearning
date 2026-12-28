@@ -176,7 +176,8 @@ export const missionPermissions: Lesson = {
           ? 'Le dossier a changé, mais relisez ses droits : vous gardez tout, le groupe et les autres peuvent lire et entrer, sans écrire.' : undefined),
       },
     ],
-    successMessage: 'Mission accomplie : le mot de passe est protégé, le script se lance, et plus personne ne peut vider le dossier des factures. « Tout ouvrir pour que ça marche » n\'est jamais la bonne réponse.',
+    successMessage: 'Mission accomplie : le mot de passe est protégé, le script peut se lancer, et plus personne ne peut vider le dossier des factures. « Tout ouvrir pour que ça marche » n\'est jamais la bonne réponse.',
+    successMessageByEnv: { windows: 'Mission accomplie : le mot de passe est protégé, vos scripts sont autorisés, et plus personne ne peut vider le dossier des factures. « Tout ouvrir pour que ça marche » n\'est jamais la bonne réponse.' },
   },
 };
 

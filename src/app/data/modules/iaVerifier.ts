@@ -73,7 +73,7 @@ const capacites: Exercise = {
     },
   ],
   setup: countedByAi,
-  successMessage: 'Bravo ! L\'IA avait juste pour deux villes sur trois, et rien ne le signalait. Un chiffre se vérifie toujours à la source.',
+  successMessage: 'Bravo ! Pour Mons, l\'IA s\'était trompée, et rien ne le signalait. Les autres chiffres se vérifient de la même façon, à la source.',
 };
 
 const shownVersions = (shown: string): string => shown.split('\n').map((l) => l.trim()).filter((l) => VERSIONS.includes(l)).join();
@@ -138,7 +138,7 @@ const promptsBasics: Exercise = {
       warn: ({ state }) => lost(state, 'erreur.txt', ERROR_TEXT),
     },
     {
-      instruction: 'Créez `demande.txt`, dans `ia`. Sa première ligne commence par le mot Contexte, puis dit quel langage vous utilisez, avec sa version.',
+      instruction: 'Créez `demande.txt`, dans `ia`. Sa première ligne commence par le mot Contexte, puis donne le langage du projet et sa version : ici, TypeScript 5.',
       hint: 'La commande qui affiche un texte, votre phrase entre guillemets, puis le chevron et le nom du fichier.',
       check: ({ state }) => saysContext(request(state)),
       warn: ({ state }) => requestWarn(state),
@@ -154,7 +154,7 @@ const promptsBasics: Exercise = {
           : undefined),
     },
     {
-      instruction: 'Terminez par une limite : une ligne qui commence par le mot Contrainte, puis dit ce que l\'IA ne doit pas toucher.',
+      instruction: 'Terminez par une limite : une ligne qui commence par le mot Contrainte, puis dit ce que l\'IA ne doit pas changer : ici, le nom de la fonction `fetchUser`.',
       hint: 'Comme pour la première ligne, mais avec les deux chevrons qui ajoutent sans effacer.',
       check: ({ state }) => {
         const text = request(state);
@@ -217,7 +217,7 @@ const promptsAvances: Exercise = {
     },
   ],
   setup: shopProject,
-  successMessage: 'Bravo ! L\'IA connaît maintenant la forme du projet et ses versions, et votre mot de passe est resté chez vous.',
+  successMessage: 'Bravo ! L\'IA connaît maintenant la forme du projet et ses versions, et le mot de passe rangé dans `.env` n\'est pas parti avec.',
 };
 
 /** The script was run: it deleted the learner's documents, as it would in real life. */

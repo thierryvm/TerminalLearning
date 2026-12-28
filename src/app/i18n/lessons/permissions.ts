@@ -224,6 +224,7 @@ export const PERMISSIONS_EN: ModuleBody = {
         ],
         successMessage:
           'Perfect! You now know how to read the owner of a file, and you know that changing it is reserved for the administrator.',
+        successMessageByEnv: { windows: 'Perfect! You know how to see who has rights on a file. Its owner, a single account, is read with `Get-Acl`.' },
       },
     },
     sudo: {

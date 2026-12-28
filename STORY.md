@@ -1046,6 +1046,8 @@ Le quatrième a fait mieux : il a réussi à se faire féliciter avec un program
 
 Le cinquième a eu le reproche inverse : il était sur `main`, et on lui disait d'y aller. Il a relu trois fois ce qu'il venait de taper. Un message doit regarder où l'élève se trouve avant de lui indiquer le chemin.
 
+Le sixième a joué le module sur l'IA, celui qui apprend à ne rien croire sans vérifier. Notre « bravo » lui a assuré que l'IA avait juste pour deux villes sur trois. Il n'en avait compté qu'une. Nous étions pris à notre propre leçon, et le message ne dit plus que ce qui a été vérifié.
+
 ---
 
 ## Épilogue ouvert
@@ -1061,4 +1063,4 @@ Ce journal continuera d'être écrit tant que le projet continue d'être constru
 ---
 
 *Terminal Learning est un projet open source, construit bénévolement en Belgique.*
-*Dernière mise à jour : 27 décembre 2026.*
+*Dernière mise à jour : 28 décembre 2026.*
