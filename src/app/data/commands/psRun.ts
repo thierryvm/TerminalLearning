@@ -12,6 +12,7 @@ import { serviceRecords } from './services';
 import { processRecords } from './processes';
 import { startsValue, usesPsValues } from './psDetect';
 import { MEASURE, runPsPipeline, type PsPipelineHost } from './psPipeline';
+import { jobRecords } from './psJobs';
 import { READS_CSV, importRecords } from './psRecords';
 import { hasColumns, showColumns } from './psTable';
 import { PsProblem, psSplit, readPsScript, type PsStatement } from './psSyntax';
@@ -501,6 +502,10 @@ export class PsRun {
     }
     if (cmdlet === 'get-process') {
       this.gathered.push(...processRecords(this.state, out.lines.map((l) => l.text)));
+      return;
+    }
+    if (cmdlet === 'get-job' || cmdlet === 'start-job' || cmdlet === 'wait-job') {
+      this.gathered.push(...jobRecords(this.state, out.lines.map((l) => l.text)));
       return;
     }
     if (cmdlet === 'get-service') {

@@ -56,6 +56,7 @@ export const matchesOf = (lines: string[]): PsRecord[] => lines.map((line) => ({
 
 /** Commands whose output this file knows. */
 const PROCESSES = /^(?:get-process|gps|ps)(?=\s|$)/i;
+const JOBS = /^(?:get-job|gjb)(?=\s|$)/i;
 const LOCATION = /^(?:get-location|gl|pwd|\$pwd)$/i;
 const MATCHES = /^(?:select-string|sls)(?=\s)/i;
 const SERVICES = /^(?:get-service|gsv)(?=\s|$)/i;
@@ -65,6 +66,8 @@ export const ACCOUNT_STAGE = /^(?:(?:enable|disable|remove|set)-localuser|remove
 const MACHINE = /^(?:get-computerinfo|get-uptime)(?=\s|$)/i;
 /** A stage that acts on the services it receives. */
 export const SERVICE_STAGE = /^(?:(?:start|stop|restart|set)-service|sasv|spsv)(?=\s|$)/i;
+/** A stage that acts on the jobs it receives. */
+export const JOB_STAGE = /^(?:(?:receive|wait|stop|remove)-job|(?:rc|w|sp|r)jb)(?=\s|$)/i;
 const COMPARES = /^(?:compare-object|compare|diff)(?=\s|$)/i;
 const STAGE = /^(?:where-object|where|\?|foreach-object|foreach|%|select-object|select|select-string|sls|sort-object|sort|group-object|group|format-table|ft|format-list|fl|stop-process|spps|kill)(?=[\s{]|$)/i;
 /** A stage that reads a property: `Select-Object Name, Id`, `? CPU -gt 100`, `% Line`, `{ $_.Id }`. */
@@ -79,6 +82,7 @@ export function readsObjects(first: string, rest: string[]): boolean {
   if (LOCATION.test(first)) return rest.some((s) => STAGE.test(s) && !MATCHES.test(s) && !/^(?:format-table|ft)$/i.test(s));
   if (SERVICES.test(first)) return rest.some((s) => STAGE.test(s) || SERVICE_STAGE.test(s));
   if (ACCOUNTS.test(first)) return rest.some((s) => STAGE.test(s) || ACCOUNT_STAGE.test(s));
+  if (JOBS.test(first)) return rest.some((s) => STAGE.test(s) || JOB_STAGE.test(s) || COUNTS.test(s));
   if (COMPARES.test(first)) return rest.some((s) => STAGE.test(s));
   if (PROCESSES.test(first) && rest.some((s) => /^(?:stop-process|spps|kill)\s[\s\S]*-w/i.test(s))) return true;
   // `Sort-Object Handles`: a property the table does not show.

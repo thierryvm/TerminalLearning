@@ -14,8 +14,8 @@ import { asLessonAccount } from './commands/account';
 import { isAncestor } from './commands/gitHistory';
 import { exerciseAccepts, type ValidateFn } from './validators';
 
-/** The line stopped at something this terminal does not play: an option (commands/unplayedOptions.ts, `git status -z`), a real command (commands/realWords.ts). */
-const notPlayed = (l: OutputLine): boolean => l.type === 'info' && /^(?:L'option|Le paramètre|«|git) .*n'est pas simulée? /.test(l.text);
+/** The line went nowhere: the terminal is held by a command (commands/jobs.ts), or it does not play this: an option (commands/unplayedOptions.ts, `git status -z`), a real command (commands/realWords.ts). */
+const notPlayed = (l: OutputLine): boolean => l.type === 'info' && /^(?:(?:L'option|Le paramètre|«|git) .*n'est pas simulée? |\(Le terminal est occupé par )/.test(l.text);
 
 /** The command printed an error line, or this terminal does not play it: it did not do its job. */
 export const printedError = (lines: OutputLine[]): boolean => lines.some((l) => l.type === 'error' || notPlayed(l));

@@ -12,7 +12,7 @@ import { createInitialState, processCommand, type TerminalState } from '@/app/da
 import { withAccount } from '@/app/data/commands/account';
 import { seedOf, type ExamRun } from '@/app/data/exams/exam';
 import { findExam } from '@/app/data/exams/registry';
-import { REPLAY_ENVS, REPLAY_LIMITS } from './replayExercise';
+import { pressEnter, REPLAY_ENVS, REPLAY_LIMITS } from './replayExercise';
 
 export const MAX_ATTEMPT = 9999;
 
@@ -56,7 +56,10 @@ export function replayRun(run: ExamRun, env: EnvId, commands: readonly string[],
   let state = startOf(run, env, account);
   for (const raw of commands) {
     const typed = sanitise(raw.trim());
-    if (!typed) continue;
+    if (!typed) {
+      state = pressEnter(state, env);
+      continue;
+    }
     try {
       state = processCommand(state, typed, env).newState;
     } catch {
