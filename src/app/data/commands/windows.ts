@@ -972,7 +972,7 @@ export function handleWindows(
     case 'open': {
       if (!args.length) return { lines: [{ text: 'open: missing argument', type: 'error' }], newState };
       const target = args[args.length - 1];
-      return { lines: [{ text: `Ouverture de '${target}'…`, type: 'success' }], newState };
+      return { lines: [{ text: `Ouverture de '${target}'…`, type: 'success' }, { text: 'Ce terminal d\'entraînement n\'ouvre pas de fenêtre : pour lire un fichier ici, utilisez `cat` ; pour voir un dossier, `ls`.', type: 'info' }], newState };
     }
 
     case 'pbcopy':

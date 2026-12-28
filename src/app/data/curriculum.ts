@@ -4125,7 +4125,7 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Lister les branches locales (* = branche active)\n$ git branch\n* main\n  feature/login\n  fix/typo-header\n\n# Créer une nouvelle branche\n$ git branch feature/panier\n\n# Créer et basculer immédiatement (méthode classique)\n$ git checkout -b feature/paiement\n\n# Méthode moderne (Git 2.23+)\n$ git switch -c feature/recherche\nSwitched to a new branch \'feature/recherche\'',
+            content: '# Lister les branches locales (* = branche active)\n$ git branch\n* main\n  feature/login\n  fix/typo-header\n\n# Créer une nouvelle branche\n$ git branch feature/panier\n\n# Créer et basculer immédiatement (méthode classique)\n$ git checkout -b feature/paiement\n\n# Méthode moderne (Git 2.23+)\n$ git switch -c feature/recherche\nSwitched to a new branch \'feature/recherche\'\n\n# Revenir sur une branche qui existe déjà (sans -c)\n$ git switch main\nSwitched to branch \'main\'',
             label: 'Créer et lister des branches (Linux/macOS/Windows)',
           },
           {
@@ -4206,12 +4206,12 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Retourner sur la branche cible\n$ git checkout main\n\n# Fusionner la branche feature\n$ git merge feature/panier\nUpdating a3f8c12..b7e2d45\nFast-forward\n panier.html | 42 ++++++++++++\n 1 file changed, 42 insertions(+)',
+            content: '# Retourner sur la branche cible\n$ git switch main\n\n# Fusionner la branche feature\n$ git merge feature/panier\nUpdating a3f8c12..b7e2d45\nFast-forward\n panier.html | 42 ++++++++++++\n 1 file changed, 42 insertions(+)',
             label: 'Merge fast-forward (Linux/macOS/Windows)',
           },
           {
             type: 'code',
-            content: '# En cas de conflit :\n$ git merge feature/login\nAuto-merging index.html\nCONFLICT (content): Merge conflict in index.html\nAutomatic merge failed; fix conflicts and then commit the result.\n\n# Ouvrez le fichier conflictueux :\n<<<<<<< HEAD\n<title>Mon App</title>\n=======\n<title>Login — Mon App</title>\n>>>>>>> feature/login\n\n# Après résolution manuelle :\n$ git add index.html\n$ git commit -m "merge: resolve conflict in index.html"',
+            content: '# En cas de conflit (la leçon « conflits », plus loin, les règle pas à pas) :\n$ git merge feature/login\nAuto-merging index.html\nCONFLICT (content): Merge conflict in index.html\nAutomatic merge failed; fix conflicts and then commit the result.\n\n# Ouvrez le fichier conflictueux :\n<<<<<<< HEAD\n<title>Mon App</title>\n=======\n<title>Login — Mon App</title>\n>>>>>>> feature/login\n\n# Après résolution manuelle :\n$ git add index.html\n$ git commit -m "merge: resolve conflict in index.html"',
             label: 'Résoudre un conflit de merge',
           },
           {
@@ -4454,9 +4454,9 @@ export const curriculum: Module[] = [
           {
             type: 'info',
             content:
-              'GitHub a supprimé l\'authentification par mot de passe en 2021. Pour HTTPS, vous avez besoin d\'un **Personal Access Token (PAT)** ou d\'utiliser GitHub CLI (`gh auth login`). Pour SSH, configurez vos clés SSH dans les paramètres GitHub → SSH and GPG keys.',
+              'Sur votre vrai ordinateur, il faut d\'abord un compte gratuit sur github.com, puis un dépôt vide créé avec le bouton « New repository », dont vous copiez l\'adresse.\n\nGitHub a supprimé l\'authentification par mot de passe en 2021. Pour HTTPS, vous avez besoin d\'un **Personal Access Token (PAT)** ou d\'utiliser GitHub CLI (`gh auth login`). Pour SSH, configurez vos clés SSH dans les paramètres GitHub → SSH and GPG keys.',
             contentByEnv: {
-              windows: 'Sur Windows, **Git Credential Manager** (inclus avec Git for Windows) stocke automatiquement vos tokens HTTPS. Pour SSH, les clés générées avec `ssh-keygen` dans PowerShell ou Git Bash fonctionnent identiquement.',
+              windows: 'Sur votre vrai ordinateur, il faut d\'abord un compte gratuit sur github.com, puis un dépôt vide créé avec le bouton « New repository », dont vous copiez l\'adresse.\n\nSur Windows, **Git Credential Manager** (inclus avec Git for Windows) stocke automatiquement vos tokens HTTPS. Pour SSH, les clés générées avec `ssh-keygen` dans PowerShell ou Git Bash fonctionnent identiquement.',
             },
           },
           {
@@ -4827,7 +4827,7 @@ export const curriculum: Module[] = [
           {
             type: 'text',
             content:
-              'Les conflits de merge sont inévitables en équipe. Ils surviennent quand deux développeurs modifient la même ligne dans la même période. Ce n\'est pas un bug Git — c\'est Git qui refuse de deviner lequel des deux changements est correct.',
+              'Les conflits de merge sont inévitables en équipe. Ils surviennent quand deux développeurs modifient la même ligne dans la même période. Ce n\'est pas un bug Git — c\'est Git qui refuse de deviner lequel des deux changements est correct. Dans le fichier, il encadre les deux versions : sous `<<<<<<< HEAD`, la vôtre (`HEAD` désigne l\'endroit où vous êtes) ; sous `=======`, le travail qui arrive.',
           },
           {
             type: 'code',
@@ -4836,7 +4836,7 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Résolution en 4 étapes\n\n# 1. Ouvrir le fichier conflictueux dans votre éditeur\n$ code index.html  # VS Code avec extension GitLens\n\n# 2. Choisir ou combiner les deux versions\n<title>Login — Mon App v2</title>  # version fusionnée\n\n# 3. Supprimer les marqueurs de conflit\n# (<<<, ===, >>> n\'ont plus lieu d\'être)\n\n# 4. Stager et committer\n$ git add index.html\n$ git commit -m "merge: resolve title conflict between main and feature/login"',
+            content: '# Résolution en 4 étapes\n\n# 1. Ouvrir le fichier conflictueux dans votre éditeur\n# Linux, macOS : nano index.html. Windows : edit index.html. Ou VS Code.\n\n# 2. Choisir ou combiner les deux versions\n<title>Login — Mon App v2</title>  # version fusionnée\n\n# 3. Supprimer les marqueurs de conflit\n# (<<<, ===, >>> n\'ont plus lieu d\'être)\n\n# 4. Stager et committer\n$ git add index.html\n$ git commit -m "merge: resolve title conflict between main and feature/login"',
             label: 'Résolution étape par étape',
           },
           {
@@ -4923,7 +4923,7 @@ export const curriculum: Module[] = [
           {
             type: 'text',
             content:
-              'GitHub Actions est la plateforme CI/CD intégrée à GitHub. Elle permet d\'automatiser tout ce qui doit se passer à chaque push, PR ou merge : tests, linting, build, déploiement. En entreprise, c\'est le garde-fou qualité de l\'équipe.',
+              'GitHub Actions est la plateforme CI/CD intégrée à GitHub. Elle permet d\'automatiser tout ce qui doit se passer à chaque push, PR ou merge : tests, linting, build, déploiement. En entreprise, c\'est le garde-fou qualité de l\'équipe.\n\nQuelques mots d\'abord. **CI/CD** : vérifier le code, puis le mettre en ligne, automatiquement. Un **workflow** est la liste des étapes, écrite dans un fichier `.yml` (du texte où les espaces en début de ligne comptent). Le **build** fabrique le programme, le **linting** relit le code à la recherche de maladresses.',
           },
           {
             type: 'code',

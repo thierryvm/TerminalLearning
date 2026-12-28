@@ -784,6 +784,7 @@ const ENGINE: Entry[] = [
   ['[contenu copié dans le presse-papiers]', '[content copied to the clipboard]'],
   ['[contenu du presse-papiers]', '[clipboard content]'],
   ['Ouverture de \'{0}\'…', 'Opening \'{0}\'…'],
+  ['Ce terminal d\'entraînement n\'ouvre pas de fenêtre : pour lire un fichier ici, utilisez `cat` ; pour voir un dossier, `ls`.', 'This practice terminal opens no window: to read a file here, use `cat`; to see a folder, `ls`.'],
 ];
 
 /** What `help`, `man` and `Get-Help` print: the simulator's short manual. */

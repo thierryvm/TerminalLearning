@@ -5019,9 +5019,9 @@ const CMD_HELP: Record<string, CmdHelp> = {
     synopsis: 'git commande',
     description: 'Enregistre l\'historique d\'un projet.',
     examples: {
-      linux: ['git status', 'git log --oneline'],
-      macos: ['git status', 'git log --oneline'],
-      windows: ['git status', 'git log --oneline'],
+      linux: ['git status', 'git log --oneline', 'git switch main'],
+      macos: ['git status', 'git log --oneline', 'git switch main'],
+      windows: ['git status', 'git log --oneline', 'git switch main'],
     },
   },
   'ssh-keyscan': {

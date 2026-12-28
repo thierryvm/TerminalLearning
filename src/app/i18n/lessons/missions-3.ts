@@ -42,7 +42,7 @@ export const MISSION_GITHUB_EN: Lessons = {
         { instruction: 'Get what was published on GitHub, without changing any of your files.', hint: 'Two commands can receive: one merges at once, the other does not. Take the second.' },
         { instruction: 'Before bringing anything in, read: display the message of Alice\'s commit.', hint: 'The history can be displayed for another branch than yours: the one on the server is called `origin/main`.' },
         { instruction: 'Bring Alice\'s work into your `main` branch. Git will stop on a conflict: that is expected.', hint: 'The verb is “merge”, followed by the name of the branch on the server.' },
-        { instruction: 'Open `index.html`: both titles are there. Keep Alice\'s, without Git\'s marks, and finish the merge.', hint: 'Three moves: fix the file (by hand in an editor, or by asking for her whole version), tell Git that it is settled, then record.' },
+        { instruction: 'Show `index.html`: both titles are there. Keep Alice\'s (the work coming in), without Git\'s marks, and finish the merge.', hint: 'Three moves: fix the file (by hand in an editor, or by asking for her whole version), tell Git that it is settled, then record.' },
         { instruction: 'Publish the result on GitHub.', hint: 'The same command would have been refused at the start. This time, you have everything the server has.' },
       ],
       successMessage: 'Mission accomplished: both commits are in the history, the right title is online, and nobody lost their work. This is the daily life of a team, and you have just settled it without forcing.',

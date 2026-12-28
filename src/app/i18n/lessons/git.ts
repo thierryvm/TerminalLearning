@@ -336,7 +336,7 @@ export const GIT_EN: ModuleBody = {
         },
         {
           content:
-            "# List the local branches (* = active branch)\n$ git branch\n* main\n  feature/login\n  fix/typo-header\n\n# Create a new branch\n$ git branch feature/panier\n\n# Create it and switch to it straight away (classic method)\n$ git checkout -b feature/paiement\n\n# Modern method (Git 2.23+)\n$ git switch -c feature/recherche\nSwitched to a new branch 'feature/recherche'",
+            "# List the local branches (* = active branch)\n$ git branch\n* main\n  feature/login\n  fix/typo-header\n\n# Create a new branch\n$ git branch feature/panier\n\n# Create it and switch to it straight away (classic method)\n$ git checkout -b feature/paiement\n\n# Modern method (Git 2.23+)\n$ git switch -c feature/recherche\nSwitched to a new branch 'feature/recherche'\n\n# Go back to a branch that already exists (without -c)\n$ git switch main\nSwitched to branch 'main'",
           label: 'Create and list branches (Linux/macOS/Windows)',
         },
         {
@@ -395,12 +395,12 @@ export const GIT_EN: ModuleBody = {
         },
         {
           content:
-            '# Go back to the target branch\n$ git checkout main\n\n# Merge the feature branch\n$ git merge feature/panier\nUpdating a3f8c12..b7e2d45\nFast-forward\n panier.html | 42 ++++++++++++\n 1 file changed, 42 insertions(+)',
+            '# Go back to the target branch\n$ git switch main\n\n# Merge the feature branch\n$ git merge feature/panier\nUpdating a3f8c12..b7e2d45\nFast-forward\n panier.html | 42 ++++++++++++\n 1 file changed, 42 insertions(+)',
           label: 'Fast-forward merge (Linux/macOS/Windows)',
         },
         {
           content:
-            '# In case of a conflict:\n$ git merge feature/login\nAuto-merging index.html\nCONFLICT (content): Merge conflict in index.html\nAutomatic merge failed; fix conflicts and then commit the result.\n\n# Open the conflicting file:\n<<<<<<< HEAD\n<title>Mon App</title>\n=======\n<title>Login — Mon App</title>\n>>>>>>> feature/login\n\n# After resolving it by hand:\n$ git add index.html\n$ git commit -m "merge: resolve conflict in index.html"',
+            '# In case of a conflict (the “conflicts” lesson, further on, solves them step by step):\n$ git merge feature/login\nAuto-merging index.html\nCONFLICT (content): Merge conflict in index.html\nAutomatic merge failed; fix conflicts and then commit the result.\n\n# Open the conflicting file:\n<<<<<<< HEAD\n<title>Mon App</title>\n=======\n<title>Login — Mon App</title>\n>>>>>>> feature/login\n\n# After resolving it by hand:\n$ git add index.html\n$ git commit -m "merge: resolve conflict in index.html"',
           label: 'Resolve a merge conflict',
         },
         {

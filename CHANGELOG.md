@@ -5,6 +5,16 @@
 
 ---
 
+## 🌿 28 décembre 2026 — Revenir sur sa branche
+
+*Leçons Git et GitHub · Linux, macOS et Windows · français et anglais*
+
+**Le défi :** un élève a joué treize leçons Git et GitHub. Aucune ne l'a bloqué, mais la leçon sur les branches ne montrait jamais comment revenir sur une branche qui existe, et une mission lui demandait d'aller sur `main` alors qu'il y était déjà.
+
+**La décision :** `git switch main` est dans la leçon et dans l'aide. Le message de la mission regarde sur quelle branche on est. Une commande juste d'une suite demandée ne compte plus comme un essai raté. La leçon GitHub dit qu'il faut d'abord un compte et un dépôt vide, GitHub Actions explique ses mots, les conflits disent ce qu'est `HEAD`, et `open` annonce qu'aucune fenêtre ne s'ouvre ici.
+
+**L'impact :** restent à faire une Pull Request qu'on ouvre et relit à l'écran, et le dessin `git log --graph` d'un historique qui se sépare.
+
 ## 🔍 28 décembre 2026 — Un « bravo » sur un programme cassé
 
 *Leçons · Linux, macOS et Windows · français et anglais*

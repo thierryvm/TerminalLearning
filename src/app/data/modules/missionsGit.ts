@@ -107,7 +107,8 @@ export const missionGit: Lesson = {
         hint: 'On fusionne depuis la branche qui reçoit : placez-vous d\'abord dessus. Une branche se supprime avec une option d\'une lettre.',
         check: ({ state }) => state.git?.branch === 'main' && teamPage(state, 'main') && !state.git.branches.includes(TEAM),
         warn: (ctx) => workLost(ctx) ?? (!ctx.state.git?.branches.includes(TEAM) && !teamPage(ctx.state, 'main') ? 'La branche est supprimée, mais son travail n\'était pas dans `main`. Cliquez sur « Réinitialiser » pour repartir du dépôt de départ.'
-          : teamPage(ctx.state, 'main') ? 'La page est dans `main`. Il reste à vous placer sur `main` et à supprimer la branche.' : undefined),
+          : !teamPage(ctx.state, 'main') ? undefined
+            : ctx.state.git?.branch === 'main' ? 'La page est dans `main`. Il reste à supprimer la branche devenue inutile.' : 'La page est dans `main`. Il reste à vous placer sur `main` et à supprimer la branche.'),
       },
     ],
     successMessage: 'Mission accomplie : le texte est réparé, le journal reste chez vous, et la page de l\'équipe est dans `main` avec une histoire propre. Vous savez reprendre un dépôt que quelqu\'un d\'autre a laissé en désordre.',
@@ -170,7 +171,7 @@ export const missionGithub: Lesson = {
         warn: (ctx) => overwritten(ctx) ?? yoursLost(ctx),
       },
       {
-        instruction: 'Ouvrez `index.html` : les deux titres sont là. Gardez celui d\'Alice, sans les marques de Git, et terminez la fusion.',
+        instruction: 'Affichez `index.html` : les deux titres sont là. Gardez celui d\'Alice (le travail qui arrive), sans les marques de Git, et terminez la fusion.',
         hint: 'Trois temps : corriger le fichier (à la main dans un éditeur, ou en demandant sa version entière), dire à Git que c\'est réglé, puis enregistrer.',
         check: ({ state }) => !state.git?.merge && branchContains(state, 'main', THEIRS) && branchContains(state, 'main', YOURS) && TITLE_KEPT(state),
         warn: (ctx) => {

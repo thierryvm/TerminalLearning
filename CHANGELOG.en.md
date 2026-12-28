@@ -5,6 +5,16 @@
 
 ---
 
+## 🌿 28 December 2026 — Going back to your branch
+
+*Git and GitHub lessons · Linux, macOS and Windows · French and English*
+
+**The challenge:** a student played thirteen Git and GitHub lessons. None of them blocked them, but the lesson on branches never showed how to go back to a branch that exists, and a mission told them to move to `main` while they were already there.
+
+**The decision:** `git switch main` is in the lesson and in the help. The message of the mission looks at which branch you are on. One right command out of a requested chain no longer counts as a failed try. The GitHub lesson says you first need an account and an empty repository, GitHub Actions explains its words, conflicts say what `HEAD` is, and `open` announces that no window opens here.
+
+**The impact:** still to do, a Pull Request that you open and review on screen, and the `git log --graph` drawing of a history that splits.
+
 ## 🔍 28 December 2026 — “Well done” on a broken program
 
 *Lessons · Linux, macOS and Windows · French and English*

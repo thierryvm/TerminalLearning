@@ -24,10 +24,10 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
         },
         {
           content:
-            'GitHub removed password authentication in 2021. For HTTPS, you need a **Personal Access Token (PAT)** or GitHub CLI (`gh auth login`). For SSH, set up your SSH keys in the GitHub settings → SSH and GPG keys.',
+            'On your real computer, you first need a free account on github.com, then an empty repository created with the “New repository” button, whose address you copy.\n\nGitHub removed password authentication in 2021. For HTTPS, you need a **Personal Access Token (PAT)** or GitHub CLI (`gh auth login`). For SSH, set up your SSH keys in the GitHub settings → SSH and GPG keys.',
           contentByEnv: {
             windows:
-              'On Windows, **Git Credential Manager** (included with Git for Windows) stores your HTTPS tokens automatically. For SSH, the keys generated with `ssh-keygen` in PowerShell or Git Bash work identically.',
+              'On your real computer, you first need a free account on github.com, then an empty repository created with the “New repository” button, whose address you copy.\n\nOn Windows, **Git Credential Manager** (included with Git for Windows) stores your HTTPS tokens automatically. For SSH, the keys generated with `ssh-keygen` in PowerShell or Git Bash work identically.',
           },
         },
         {
@@ -293,7 +293,7 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
       blocks: [
         {
           content:
-            'Merge conflicts are inevitable in a team. They occur when two developers modify the same line at around the same time. It is not a Git bug — it is Git refusing to guess which of the two changes is correct.',
+            'Merge conflicts are inevitable in a team. They occur when two developers modify the same line at around the same time. It is not a Git bug — it is Git refusing to guess which of the two changes is correct. In the file, it frames both versions: under `<<<<<<< HEAD`, yours (`HEAD` means the place where you are); under `=======`, the work that is coming in.',
         },
         {
           content:
@@ -302,7 +302,7 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
         },
         {
           content:
-            '# Resolution in 4 steps\n\n# 1. Open the conflicting file in your editor\n$ code index.html  # VS Code with the GitLens extension\n\n# 2. Choose or combine the two versions\n<title>Login — Mon App v2</title>  # merged version\n\n# 3. Remove the conflict markers\n# (<<<, ===, >>> no longer have any reason to be there)\n\n# 4. Stage and commit\n$ git add index.html\n$ git commit -m "merge: resolve title conflict between main and feature/login"',
+            '# Resolution in 4 steps\n\n# 1. Open the conflicting file in your editor\n# Linux, macOS: nano index.html. Windows: edit index.html. Or VS Code.\n\n# 2. Choose or combine the two versions\n<title>Login — Mon App v2</title>  # merged version\n\n# 3. Remove the conflict markers\n# (<<<, ===, >>> no longer have any reason to be there)\n\n# 4. Stage and commit\n$ git add index.html\n$ git commit -m "merge: resolve title conflict between main and feature/login"',
           label: 'Resolution step by step',
         },
         {
@@ -353,7 +353,7 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
       blocks: [
         {
           content:
-            'GitHub Actions is the CI/CD platform built into GitHub. It lets you automate everything that must happen on every push, PR or merge: tests, linting, build, deployment. In a company, it is the team\'s quality gate.',
+            'GitHub Actions is the CI/CD platform built into GitHub. It lets you automate everything that must happen on every push, PR or merge: tests, linting, build, deployment. In a company, it is the team\'s quality gate.\n\nA few words first. **CI/CD**: check the code, then put it online, automatically. A **workflow** is the list of steps, written in a `.yml` file (text where the spaces at the start of a line matter). The **build** produces the program, **linting** reads the code again looking for clumsy spots.',
         },
         {
           content:

@@ -85,8 +85,6 @@ export const KNOWN_THEORY_GAPS = new Set<string>([
   "github-collaboration/conflicts b1 [linux] git status",
   "github-collaboration/conflicts b1 [macos] git merge feature/login",
   "github-collaboration/conflicts b1 [macos] git status",
-  "github-collaboration/conflicts b2 [linux] code index.html",
-  "github-collaboration/conflicts b2 [macos] code index.html",
   "github-collaboration/conflicts b3 [linux] git merge --abort",
   "github-collaboration/conflicts b3 [linux] git pull --rebase origin main",
   "github-collaboration/conflicts b3 [macos] git merge --abort",

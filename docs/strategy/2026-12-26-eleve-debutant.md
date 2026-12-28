@@ -69,3 +69,10 @@ Leçons sous Linux, Windows et macOS (celles dont le texte diffère de Linux), p
 - Corrigés : le message « Le montant devient un nombre » affiché sur un programme cassé, les crochets dans `-replace` et `sed`, « dépôt » et « commit », le jargon de `ping`, la première connexion de `scp`, « en-têtes », le `$` recopié d'un exemple, la sortie inventée d'`Invoke-WebRequest -OutFile`.
 - Laissés : `. $PROFILE` annonce « loaded » alors qu'un vrai shell se tait. C'est un retour voulu du simulateur, qui n'a sinon rien à montrer. La leçon Git « annuler » demande de fabriquer l'erreur exprès.
 - À vérifier sur un vrai Windows PowerShell 5.1 : relire et réécrire un fichier accentué avec `Get-Content` / `Set-Content`.
+
+## Lot 6 (28 décembre) : macOS simulé (Git, puis GitHub et collaboration)
+
+13 leçons jamais jouées : 11 réussies seul, 1 avec l'aide, 1 avec l'indice (`git-branch`), aucune bloquée.
+
+- Corrigés : revenir sur une branche (`git switch main`, leçon et aide), message « placez-vous sur main » quand on y est, essais comptés à tort sur une étape à plusieurs commandes, compte et dépôt GitHub à créer, vocabulaire de GitHub Actions, `HEAD` dans un conflit, `code index.html` (absent), « Ouvrez index.html » qui poussait vers `open`, et des astérisques affichés tels quels dans quatre leçons.
+- Reste, plus gros : la leçon Pull Request s'arrête au push (aucune PR ouverte, relue ou fusionnée) ; `git log --graph` n'est pas dessiné pour un historique qui se sépare ; la mission des conflits ne force jamais à corriger le fichier à la main.

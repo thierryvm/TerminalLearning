@@ -1044,6 +1044,8 @@ The third learner passed all fourteen lessons, and stalled on one step of a miss
 
 The fourth one did better: they managed to be congratulated with a program in pieces. Our message looked for “an `int(` somewhere”, and they had put one anywhere. Praise that does not look at the work is worth nothing, and a beginner believes it.
 
+The fifth one got the opposite complaint: they were on `main`, and were told to go there. They read three times what they had just typed. A message must look at where the learner is before showing them the way.
+
 ---
 
 ## Open epilogue
