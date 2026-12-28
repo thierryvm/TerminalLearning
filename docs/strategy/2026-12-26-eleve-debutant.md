@@ -42,3 +42,15 @@ Leçons sous Linux, Windows et macOS (celles dont le texte diffère de Linux), p
 - Le journal de l'épreuve cybersécurité niveau 3 n'a aucune ligne « invalid user » : un script qui lit la 11e colonne passe.
 - Ensuite le reste de l'application, sous Linux, Windows et macOS. macOS est simulé : rien n'est vérifié sur un vrai Mac.
 - `tasklist /FI` ignore son filtre dans le simulateur.
+
+## Lot 3 (28 décembre) : macOS (navigation, fichiers) et Windows (« Dépanner », « Administrer »)
+
+28 leçons, aucune bloquante. Les 138 leçons ont été résolues en 390 px sur les trois systèmes avec les réponses de référence : aucun débordement, aucune erreur de console.
+
+- `mission-fichiers` : un fichier renommé est reconnu à son contenu, et la mission dit comment le reprendre au lieu d'imposer « Réinitialiser ».
+- `arborescence` supprime un dossier `temporaire` créé pour elle. Un vrai Mac protège `Downloads` contre la suppression (non vérifié sur un Mac), et le supprimer est un mauvais geste partout.
+- `nano`, `vim` : un point en trop à la fin de la ligne est signalé, pas accepté (dans un fichier de réglages, il change la valeur).
+- Windows, comptes : le message de fin ne promet plus qu'Inès peut ouvrir une session sans le groupe `Users`. Pas d'étape ajoutée à l'exercice.
+- Laissés : la longueur de `help`, les touches `~` et `|` d'un clavier Mac français (aucune combinaison non vérifiée dans une leçon), les services sans commande pour leur journal.
+- À corriger à part, avec un vrai PowerShell : le simulateur accepte `mkdir a b` sous Windows.
+

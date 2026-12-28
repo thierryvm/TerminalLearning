@@ -5,6 +5,16 @@
 
 ---
 
+## 🧒 28 December 2026 — What two beginners got wrong
+
+*Lessons · Linux, macOS and Windows · French and English*
+
+**The challenge:** two learners (AIs that only had the text on the screen) played twenty-eight lessons on macOS and Windows. None of them blocked, but several sentences misled them.
+
+**The decision:** a file renamed by mistake is no longer declared lost: the mission says what it is now called and how to repair it. A full stop copied at the end of a line in `nano` or `vim` is named. The lesson about folders no longer asks to delete `Downloads`, but an empty folder called `temporaire`. And a few sentences now tell the truth: what `mv` does depending on the destination, `nano` keys that are not those of `edit`, a Windows account that cannot open a session without the `Users` group.
+
+**The impact:** all 138 lessons were also solved at phone width on the three systems, with no overflow and no error. macOS is still simulated: no real Mac.
+
 ## 📚 27 December 2026 — Twenty-five more manuals
 
 *Terminal · beginners · Linux, macOS and Windows · French and English*

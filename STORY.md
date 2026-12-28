@@ -1034,6 +1034,12 @@ Pour la suite des manuels, on a installé un vrai PowerShell à côté du nôtre
 
 On croyait écrire de la documentation. On a surtout réparé ce qu'elle décrivait.
 
+### Le fichier qui s'appelait Documents (28 décembre 2026)
+
+Un élève IA rangeait un dossier. Il tape `mv notes-reunion.txt Documents`, et le terminal lui annonce que son fichier a disparu. Il n'avait pas disparu : il s'appelait désormais `Documents`. Comme sur une vraie machine, et comme on l'a tous fait une fois.
+
+Le simulateur avait raison, notre message avait tort. Il dit maintenant où le fichier est passé, et laisse l'élève le reprendre. Se tromper fait partie de la leçon, à condition qu'on lui raconte ce qui s'est vraiment passé.
+
 ---
 
 ## Épilogue ouvert

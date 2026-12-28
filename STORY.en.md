@@ -1034,6 +1034,12 @@ For the next manuals, we installed a real PowerShell next to ours and asked them
 
 We thought we were writing documentation. Mostly, we repaired what it described.
 
+### The file called Documents (28 December 2026)
+
+An AI learner was tidying a folder. It types `mv notes-reunion.txt Documents`, and the terminal tells it the file is gone. It was not gone: it was now called `Documents`. As on a real machine, and as we have all done once.
+
+The simulator was right, our message was wrong. It now says where the file went, and lets the learner take it back. Making the mistake is part of the lesson, as long as we tell them what really happened.
+
 ---
 
 ## Open epilogue

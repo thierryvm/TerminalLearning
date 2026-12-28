@@ -12,7 +12,7 @@ export const SYSTEME_2_EN: ModuleBody['lessons'] = {
           macos:
             'A server has neither a mouse nor windows. To change a setting, you open an **editor** in the terminal itself. The simplest one is called `nano`: you write, you save, you leave. On a recent Mac, this name actually opens `pico`, its big brother: same gestures, same keys, apart from one detail. `brew install nano` gives the real one.',
           windows:
-            'A server does not always have windows, and an SSH connection never does. To change a setting, you open an **editor** in the terminal itself. On Windows 11, it is called `edit`: you write, you save, you leave. On Linux, you will find the same gestures with `nano`.',
+            'A server does not always have windows, and an SSH connection never does. To change a setting, you open an **editor** in the terminal itself. On Windows 11, it is called `edit`: you write, you save, you leave. On Linux, the simplest editor is called `nano`: same idea, but other keys.',
         },
       },
       {
@@ -171,7 +171,7 @@ export const SYSTEME_2_EN: ModuleBody['lessons'] = {
           hint: 'The package manager of your system takes care of it.',
         },
         {
-          instruction: 'Inès Bernard arrives: create her account, following the house rule.',
+          instruction: 'Inès Bernard arrives: create her account, with a name built like those of her colleagues.',
           hint: 'Marc Dupont is called `mdupont`, Claire Lefebvre `clefebvre`. It is up to you to guess the rest.',
         },
         {

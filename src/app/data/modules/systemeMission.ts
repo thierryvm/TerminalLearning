@@ -68,7 +68,7 @@ export const missionSysteme: Lesson = {
         warn: damage,
       },
       {
-        instruction: 'Inès Bernard arrive : créez son compte, selon la règle de la maison.',
+        instruction: 'Inès Bernard arrive : créez son compte, avec un nom bâti comme ceux de ses collègues.',
         hint: `Marc Dupont s'appelle \`${LEFT}\`, Claire Lefebvre \`${STAYS}\`. À vous de deviner la suite.`,
         check: (ctx) => hasAccount(ctx, NEW) && !isAdmin(ctx, NEW),
         warn: damage,

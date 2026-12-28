@@ -399,6 +399,10 @@ const ENGINE: Entry[] = [
     'Get-Command {0} is not simulated here. Try -Name, -Verb or -Noun.',
   ],
   [
+    'Un dossier vide, temporaire, attend dans votre dossier personnel.',
+    'An empty folder, temporaire, is waiting in your home folder.',
+  ],
+  [
     'Le dossier projets contient le travail qu\'un collègue vous a transmis.',
     'The projets folder holds the work a colleague handed to you.',
   ],
@@ -4130,6 +4134,14 @@ const STEP_FEEDBACK: Entry[] = [
   [
     'Les originaux sont encore à la racine de `Downloads` : vous avez copié au lieu de déplacer. Supprimez les originaux, ou déplacez-les la prochaine fois.',
     'The originals are still at the top of `Downloads`: you copied instead of moving. Delete the originals, or move them next time.',
+  ],
+  [
+    'Il y a un point en trop au bout de votre ligne : celui de la consigne termine la phrase, il ne fait pas partie du texte. Effacez-le.',
+    'There is one full stop too many at the end of your line: the one in the instruction ends the sentence, it is not part of the text. Delete it.',
+  ],
+  [
+    '`{0}` n\'est pas perdu : il s\'appelle maintenant `{1}`. `mv` renomme quand la destination n\'est pas un dossier qui existe à cet endroit. Redonnez-lui son nom avec la même commande, puis visez le bon dossier : `..` remonte d\'un niveau.',
+    '`{0}` is not lost: it is now called `{1}`. `mv` renames when the destination is not a folder that exists at that place. Give it its name back with the same command, then aim at the right folder: `..` goes up one level.',
   ],
   [
     '`{0}` a disparu (supprimé, ou renommé en déplaçant vers un dossier qui n\'existait pas encore). Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.',

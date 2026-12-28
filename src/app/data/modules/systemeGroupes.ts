@@ -27,7 +27,7 @@ const lostGroup = (ctx: ExerciseCheckContext): string | undefined =>
 export const groupes: Lesson = {
   id: 'groupes',
   title: 'Les groupes — Un dossier pour toute l\'équipe',
-  description: 'Partager un dossier avec une équipe, et avec elle seule : le groupe, ses membres, ses droits, puis la preuve',
+  description: 'Partager un dossier avec une équipe : le groupe, ses membres, ses droits, puis la preuve',
   blocks: [
     {
       type: 'text',

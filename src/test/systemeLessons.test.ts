@@ -108,6 +108,9 @@ describe('the editors', () => {
     expect(play('editeur-nano', 'linux', ['nano borne.conf ⌨<Down*2><End><BS*5>08:30<^X>n']).warn).toContain('enregistré');
     expect(play('editeur-nano', 'linux', ['nano borne.conf ⌨<Down*3><End><BS*5>08:30<^O><CR><^X>']).warn).toContain('fermeture = 17:00');
     expect(play('editeur-vim', 'linux', ['vim annonce.txt ⌨dd:q!<CR>']).warn).toContain('enregistré');
+    // A beginner copies the full stop that ends the instruction: the advice names it.
+    expect(play('editeur-nano', 'linux', ['nano borne.conf ⌨<Down*2><End><BS*5>08:30<Down*2><^K>affichage = grand.<^X>y<CR>']).warn).toContain('point en trop');
+    expect(play('editeur-vim', 'linux', ['vim annonce.txt ⌨dd:%s/2025/2026/g<CR>GoCafé offert.<Esc>ZZ']).warn).toContain('point en trop');
   });
   it('sends a sed user into the editor without undoing the work', () => {
     const sed = "sed -i 's/09:00/08:30/' borne.conf";
