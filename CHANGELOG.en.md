@@ -15,6 +15,16 @@
 
 **The impact:** every lesson on the three systems has now been played once by a student who knew only what the site told them. macOS stays simulated: we have no Mac. A Pull Request reviewed on screen and a conflict fixed by hand are still to be added.
 
+## 🧪 December 28, 2026 — A double of the site to try everything
+
+*Development tool · Docker · Windows, macOS and Linux*
+
+**The challenge:** trying the site with a student, teacher or school account happened on the real site, with passwords kept on a single computer.
+
+**The decision:** one command, `node docker/stack.mjs up`, creates a complete copy on the computer: the site, its own database, a mailbox that receives the emails and one account per role. A first try left the test database visible from the home network. The copy can now only be reached from the computer that runs it.
+
+**The impact:** it can be broken, erased and created again without touching the students. Sign-in with GitHub or Google and Moodle are not in it: they are checked elsewhere.
+
 ## 🌐 December 28, 2026 — The words nobody had explained
 
 *Network, data, themes, reading, troubleshooting on simulated macOS · French and English*

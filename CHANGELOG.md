@@ -15,6 +15,16 @@
 
 **L'impact :** toutes les leçons des trois systèmes ont maintenant été jouées une fois par un élève qui ne savait que ce que le site lui disait. macOS reste simulé : nous n'avons pas de Mac. Une Pull Request relue à l'écran et un conflit corrigé à la main restent à ajouter.
 
+## 🧪 28 décembre 2026 — Un double du site pour tout essayer
+
+*Outil de développement · Docker · Windows, macOS et Linux*
+
+**Le défi :** essayer le site avec un compte d'élève, d'enseignant ou d'école se faisait sur le vrai site, avec des mots de passe rangés sur un seul ordinateur.
+
+**La décision :** une commande, `node docker/stack.mjs up`, crée sur l'ordinateur une copie complète : le site, sa propre base, une boîte où tombent les e-mails et un compte par rôle. Un premier essai laissait la base de test visible depuis le réseau de la maison. La copie n'est plus joignable que depuis l'ordinateur qui la fait tourner.
+
+**L'impact :** on peut la casser, l'effacer et la recréer sans toucher aux élèves. La connexion avec GitHub ou Google et Moodle n'y sont pas : ils se vérifient ailleurs.
+
 ## 🌐 28 décembre 2026 — Les mots que personne n'avait expliqués
 
 *Réseau, données, thèmes, lecture, dépannage en macOS simulé · français et anglais*
