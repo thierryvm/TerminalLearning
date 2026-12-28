@@ -124,11 +124,15 @@ export const GIT_TEAM_TERMINAL: readonly Entry[] = [
     'Karim sees that there is a problem, but not which one. Say which day is wrong, and why.',
   ],
   [
-    'Il manque le titre ou la description. Une Pull Request s\'adresse à quelqu\'un : dites en quelques mots ce qu\'elle apporte.',
-    'The title or the description is missing. A Pull Request speaks to someone: say in a few words what it brings.',
+    'Il manque le titre ou la description. Une Pull Request s\'adresse à quelqu\'un : dites en quelques mots ce qu\'elle apporte. (Sur votre ordinateur, gh vous poserait lui-même les deux questions.)',
+    'The title or the description is missing. A Pull Request speaks to someone: say in a few words what it brings. (On your computer, gh would ask you the two questions itself.)',
   ],
   [
     'Vous êtes sur main, et une Pull Request part d\'une autre branche. Revenez sur feature/tarifs, puis recommencez.',
     'You are on main, and a Pull Request starts from another branch. Go back to feature/tarifs, then try again.',
+  ],
+  [
+    'L\'option {0} de gh pr {1} n\'est pas simulée ici.',
+    'The {0} option of gh pr {1} is not simulated here.',
   ],
 ];

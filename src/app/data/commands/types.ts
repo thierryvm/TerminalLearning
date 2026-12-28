@@ -75,6 +75,8 @@ export interface GitStashEntry {
  */
 /** A pull request of the simulated GitHub (commands/gh.ts). */
 export interface PullRequest {
+  /** `owner/name`: a clone whose `origin` changes no longer sees them. */
+  repo: string;
   number: number;
   title: string;
   body: string;

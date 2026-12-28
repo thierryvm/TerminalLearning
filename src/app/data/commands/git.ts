@@ -1239,21 +1239,18 @@ export function handleGit(
       ? (branch === g.branch ? `Reset branch '${branch}'` : `Switched to and reset branch '${branch}'`)
       : create ? `Switched to a new branch '${branch}'` : `Switched to branch '${branch}'`;
     const after = tracks ? [`branch '${branch}' set up to track '${tracks}'.`] : create ? [] : branchTracking();
-    return { lines: [...carried, { text: said, type: 'success', stderr: true }, ...after.map((text) => ({ text, type: 'output' as const }))], newState };
+    const switched: OutputLine = { text: said, type: 'success', stderr: true };
+    const followed: OutputLine[] = after.map((text) => ({ text, type: 'output' }));
+    // On a screen, git 2.43 says which branch the new one follows before "Switched to a new branch".
+    return { lines: tracks ? [...carried, ...followed, switched] : [...carried, switched, ...followed], newState };
   };
 
   /** What switching to a branch says about its upstream: status's lines, without the blank one. */
   const branchTracking = () => trackingLines(newState.git!).filter(Boolean);
 
   /** `git switch feature` when only `origin/feature` exists: a local branch that tracks it. */
-  const track = (branch: string, remote: string, verb: 'switch' | 'checkout', quiet = false): CommandOutput => {
-    const out = switchTo(branch, verb, true, remote, { quiet });
-    if (out.status || quiet) return out;
-    // Here git says it first: the tracking line comes before "Switched to a new branch".
-    const lines = [...out.lines];
-    const said = lines.splice(lines.length - 2, 1);
-    return { ...out, lines: [...lines, ...said] };
-  };
+  const track = (branch: string, remote: string, verb: 'switch' | 'checkout', quiet = false): CommandOutput =>
+    switchTo(branch, verb, true, remote, { quiet });
   /** `git switch --track origin/dev`: a branch `dev` of our own, that follows it. */
   const trackNamed = (remote: string, verb: 'switch' | 'checkout', quiet: boolean): CommandOutput => {
     const g = newState.git!;
@@ -1985,6 +1982,9 @@ export function handleGit(
             status = 1;
           } else if (!force && !isAncestor(objects, next[name], followed(name) ?? tip ?? '')) {
             // -d only deletes a branch whose commits are all in the one it tracks, or else in the current one.
+            if (followed(name) && tip && isAncestor(objects, next[name], tip)) {
+              lines.push(err(`warning: not deleting branch '${name}' that is not yet merged to`), err(`         'refs/remotes/${g.upstream![name]}', even though it is merged to HEAD`));
+            }
             lines.push(
               err(`error: the branch '${name}' is not fully merged`),
               err(`hint: If you are sure you want to delete it, run 'git branch -D ${name}'`),

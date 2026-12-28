@@ -99,6 +99,7 @@ describe('envoi-refuse', () => {
     ['a second push without fetching', ['git push', 'git push'], 1, ''],
     ['her version taken, mine thrown away', ['git push', 'git fetch', MAP, 'git reset --hard origin/main'], 3, 'votre propre commit a été écarté'],
     ['a map without the server', ['git push', 'git fetch', 'git log --oneline --graph'], 2, 'celle du serveur comprise'],
+    ['the refusal typed by hand', ['echo "[rejected]"'], 0, ''],
     ['no drawing', ['git push', 'git fetch', 'git log --oneline --all'], 2, 'pas le dessin'],
     ['a bare pull', ['git push', 'git fetch', MAP, 'git pull'], 3, 'fusionner ou rejouer'],
   ])('%s: never passes, and says why', (_name, commands, step, words) => {
@@ -131,6 +132,13 @@ describe('as git 2.43 does', () => {
       .toMatch(/^warning: deleting branch 'essai' that has been merged to\n {9}'refs\/remotes\/origin\/essai', but not yet merged to HEAD\nDeleted branch essai \(was [0-9a-f]{7}\)\.$/);
     expect(play('cloner-projet', [...base, 'echo b > b.txt', 'git add .', 'git commit -m "feat: b"', 'git switch main', 'git branch -d essai']).output)
       .toContain("the branch 'essai' is not fully merged");
+    expect(play('cloner-projet', [...base, 'echo b > b.txt', 'git add .', 'git commit -m "feat: b"', 'git switch main', 'git merge essai', 'git branch -d essai']).output)
+      .toMatch(/^warning: not deleting branch 'essai' that is not yet merged to\n {9}'refs\/remotes\/origin\/essai', even though it is merged to HEAD\nerror: the branch 'essai' is not fully merged/);
+  });
+
+  it('a new branch says what it follows before the switch', () => {
+    expect(play('cloner-projet', [CLONE, 'cd bibliotheque', 'git checkout -b essai --track origin/feature/agenda']).output)
+      .toBe("branch 'essai' set up to track 'origin/feature/agenda'.\nSwitched to a new branch 'essai'");
   });
 });
 
@@ -144,6 +152,10 @@ describe('relire-pull-request', () => {
     ['on Windows', ['gh pr list', 'gh pr diff 2', 'gh pr checkout 2', 'type horaires.html', `gh pr review 2 -r -b ${SAY}`], 'windows'],
     ['approved first, then corrected', [...READ, 'gh pr review 2 --approve', `gh pr review 2 -r -b ${SAY}`]],
     ['in English', [...READ, 'gh pr review 2 -r -b "The library is closed on Sundays"']],
+    ['no name of a day', [...READ, 'gh pr review 2 -r -b "Le 25 janvier tombe un jour où la bibliothèque est close"']],
+    ['the day shortened', [...READ, 'gh pr review 2 -r -b "La bibliothèque n\'ouvre pas le dim. 25"']],
+    ['« that day »', [...READ, 'gh pr review 2 -r -b "It is not open that day"']],
+    ['the days of opening', [...READ, 'gh pr review 2 -r -b "The library is only open Tuesday to Sat"']],
     ['straight to the answer', [`gh pr review 2 -r -b ${SAY}`]],
   ])('%s', (_name, commands, env) => {
     expect(play('relire-pull-request', commands, env).done).toBe(true);
@@ -155,6 +167,8 @@ describe('relire-pull-request', () => {
     ['a comment does not block', [...READ, `gh pr review 2 --comment -b ${SAY}`], 4, 'ne bloque rien'],
     ['no explanation', [...READ, 'gh pr review 2 -r'], 4, 'demande une explication'],
     ['an empty explanation', [...READ, 'gh pr review 2 -r -b "Il y a une erreur"'], 4, 'pas lequel'],
+    ['one word, which explains nothing', [...READ, 'gh pr review 2 -r -b samedi'], 4, 'pas lequel'],
+    ['the hours named, no mistake said', [...READ, 'gh pr review 2 -r -b "La page est parfaite, comme la page horaires"'], 4, 'pas lequel'],
     ['the list typed by hand', ['echo "commence la page agenda feature/agenda"'], 0, ''],
   ])('%s: does not pass, and says why', (_name, commands, step, words) => {
     const r = play('relire-pull-request', commands);

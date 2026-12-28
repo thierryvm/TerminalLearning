@@ -128,7 +128,7 @@ describe('opening one', () => {
 });
 
 describe('what it does not play', () => {
-  it.each(['gh', 'gh issue list', 'gh pr merge 2', 'gh pr list --web', 'gh pr constructor', 'gh pr review 2 -Z', 'gh pr review 2 --__proto__=x', 'gh __proto__ x'])('%s says so, and changes nothing', (command) => {
+  it.each(['gh', 'gh issue list', 'gh pr merge 2', 'gh pr constructor', 'gh __proto__ x'])('%s says so, and changes nothing', (command) => {
     const before = inRepo();
     const r = processCommand(before.state, command, 'linux');
     expect(r.lines.map((l) => l.type)).toEqual(['info']);
@@ -137,6 +137,14 @@ describe('what it does not play', () => {
 
   it.each(['gh --help', 'gh pr --help', 'gh pr create --help', 'help gh', 'man gh'])('%s opens the short page', (command) => {
     expect(inRepo(command).text).toContain('gh pr create | list | view');
+  });
+
+  it.each([['gh pr list --web', '--web'], ['gh pr review 2 -Z', '-Z'], ['gh pr review 2 --__proto__=x', '--__proto__']])('%s names the option', (command, option) => {
+    expect(inRepo(command).text).toContain(`L'option ${option} de gh pr`);
+  });
+
+  it('another remote has its own pull requests', () => {
+    expect(inRepo('git remote set-url origin https://github.com/user/autre.git', 'gh pr list').text).toBe('no open pull requests in user/autre');
   });
 
   it('outside a repository, and without a remote', () => {

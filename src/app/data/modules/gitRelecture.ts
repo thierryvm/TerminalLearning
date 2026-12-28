@@ -11,8 +11,12 @@ import { gitLibraryCloned } from '../lessonSetup';
 const BRANCH = 'feature/agenda';
 const pull = ({ state }: ExerciseCheckContext): PullRequest | undefined => state.git?.pulls?.find((p) => p.branch === BRANCH);
 const verdict = (ctx: ExerciseCheckContext): PullRequest['reviews'][number] | undefined => pull(ctx)?.reviews.filter((r) => r.author === ctx.state.user).pop();
-/** The remark names the problem, in either language: the day, or the closing. */
-const namesIt = (body: string): boolean => /dimanche|sunday|ferm[eé]|closed|horaires|opening|samedi|saturday/i.test(body);
+/** The remark says which day is wrong and why, or recalls the days of opening, in either language. */
+const namesIt = (body: string): boolean => {
+  const day = /\b(?:dim|sun)(?:\b|anche|day)|\b25\b|(?:ce|that) (?:jour|day)/i.test(body);
+  const shut = /ferm|\bclos|\bshut|n['’]?(?:est|ouvre|sera)\b.{0,20}\bpas\b|pas ouvert|(?:not|n['’]t|never) (?:be )?open|horaires|opening|ouvert/i.test(body);
+  return (day && shut) || (/\bmar(?:di|\.)|\btue/i.test(body) && /\bsam(?:edi|\.)|\bsat/i.test(body));
+};
 const done = (ctx: ExerciseCheckContext): boolean => {
   const last = verdict(ctx);
   return last?.state === 'CHANGES_REQUESTED' && namesIt(last.body);
@@ -20,6 +24,9 @@ const done = (ctx: ExerciseCheckContext): boolean => {
 /** On the screen, and not written there by the learner. */
 const shows = ({ command, lines }: ExerciseCheckContext, words: RegExp): boolean =>
   !printedError(lines) && !/\b(?:echo|printf|write-output|write-host)\b/i.test(command) && words.test(printed(lines));
+/** The list of gh, or that pull request in it. */
+const listed = (ctx: ExerciseCheckContext): boolean =>
+  shows(ctx, /commence la page agenda/) && /\bgh\b/.test(ctx.command) && ctx.lines.some((l) => l.text.startsWith('#2 '));
 
 export const relirePr: Lesson = {
   id: 'relire-pull-request',
@@ -41,7 +48,7 @@ export const relirePr: Lesson = {
       type: 'code',
       content:
         '# Le même travail dans le terminal, avec l\'outil gh.\n# L\'exemple relit la Pull Request numéro 42.\n\n#   gh pr list              les Pull Requests ouvertes, avec leur numéro\n#   gh pr view 42           qui propose quoi, et pourquoi\n#   gh pr diff 42           les lignes ajoutées (+) et retirées (-)\n#   gh pr checkout 42       sa branche chez vous, pour ouvrir les fichiers\n\n# Puis votre avis, un seul des trois :\n#   gh pr review 42 --approve\n#   gh pr review 42 --comment --body "Une question : ..."\n#   gh pr review 42 --request-changes --body "Il manque ..."',
-      label: 'Relire depuis le terminal, sur les trois systèmes',
+      label: 'Relire depuis le terminal : tapez la ligne sans le # du début',
     },
     {
       type: 'info',
@@ -67,7 +74,7 @@ export const relirePr: Lesson = {
       {
         instruction: 'Affichez la liste des Pull Requests ouvertes, pour trouver le numéro de celle de Karim.',
         hint: 'L\'outil de la théorie, puis `pr`, puis le mot anglais pour « liste ».',
-        check: (ctx) => done(ctx) || shows(ctx, /commence la page agenda[^\n]*feature\/agenda/),
+        check: (ctx) => done(ctx) || listed(ctx),
       },
       {
         instruction: 'Lisez les lignes que Karim ajoute au projet.',

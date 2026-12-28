@@ -25,7 +25,7 @@ const OPTIONS: Record<string, Record<string, string>> = {
   review: { a: 'approve', r: 'request-changes', c: 'comment', b: 'body=' },
 };
 
-interface Parsed { flags: Map<string, string>; words: string[]; problem?: string; unplayed?: boolean }
+interface Parsed { flags: Map<string, string>; words: string[]; problem?: string; unplayed?: string }
 
 function parse(sub: string, args: string[]): Parsed {
   const known = OPTIONS[sub];
@@ -35,13 +35,13 @@ function parse(sub: string, args: string[]): Parsed {
     const long = args[i].match(/^--([a-z-]+)(?:=([\s\S]*))?$/);
     const short = long ? null : args[i].match(/^-([A-Za-z])=?([\s\S]*)$/);
     if (!long && !short) {
-      if (/^-./.test(args[i])) return { ...out, unplayed: true };
+      if (/^-./.test(args[i])) return { ...out, unplayed: args[i] };
       out.words.push(args[i]);
       continue;
     }
     const letter = short?.[1] ?? '';
     const spec = long ? names.find((n) => n.replace('=', '') === long[1]) : Object.prototype.hasOwnProperty.call(known, letter) ? known[letter] : undefined;
-    if (!spec) return { ...out, unplayed: true };
+    if (!spec) return { ...out, unplayed: args[i] };
     if (!spec.endsWith('=')) { out.flags.set(spec, ''); continue; }
     const attached = long ? long[2] : short![2] || undefined;
     if (attached === undefined && i + 1 >= args.length) {
@@ -90,7 +90,7 @@ export function handleGh(state: TerminalState, args: string[], env: Env, resolve
   const [group, sub = '', ...rest] = args;
   if (group !== 'pr' || !Object.prototype.hasOwnProperty.call(OPTIONS, sub)) return notPlayed;
   const { flags, words, problem, unplayed } = parse(sub, rest);
-  if (unplayed) return notPlayed;
+  if (unplayed) return { lines: [{ text: `L'option ${unplayed.split('=')[0]} de gh pr ${sub} n'est pas simulée ici.`, type: 'info' }], newState: state, status: 1 };
   if (problem) return fail(1, problem);
   if (sub === 'create' && !flags.has('fill') && !(flags.has('title') && flags.has('body'))) {
     return fail(1, 'must provide `--title` and `--body` (or `--fill` or `fill-first` or `--fillverbose`) when not running interactively');
@@ -102,8 +102,9 @@ export function handleGh(state: TerminalState, args: string[], env: Env, resolve
   if (!Object.keys(g.remotes).length) return fail(1, 'no git remotes found');
   const repo = (g.remotes.origin ?? '').match(/^(?:https:\/\/github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)([^/]+\/[^/]+?)(?:\.git)?\/?$/)?.[1];
   if (!repo) return notPlayed;
-  const pulls = g.pulls ?? [];
-  const keep = (next: PullRequest[], from = state): TerminalState => ({ ...from, git: { ...from.git!, pulls: next } });
+  const pulls = (g.pulls ?? []).filter((p) => p.repo === repo);
+  const elsewhere = (g.pulls ?? []).filter((p) => p.repo !== repo);
+  const keep = (next: PullRequest[]): TerminalState => ({ ...state, git: { ...g, pulls: [...elsewhere, ...next] } });
   const url = (n: number): string => `https://github.com/${repo}/pull/${n}`;
   /** The repository as the server sees it, to compare two branches of it. */
   const online: TerminalState = { ...state, git: { ...g, remoteRefs: serverRefs(g) } };
@@ -133,7 +134,7 @@ export function handleGh(state: TerminalState, args: string[], env: Env, resolve
     return show([
       ...(dirty ? [`Warning: ${plural(dirty, 'uncommitted change')}`] : []),
       '', `Creating pull request for ${g.branch} into ${base} in ${repo}`, '', url(number),
-    ], keep([...pulls, { number, title, body: flags.get('body') ?? '', author: state.user, branch: g.branch, base, opened: 'less than a minute ago', reviews: [] }]));
+    ], keep([...pulls, { repo, number, title, body: flags.get('body') ?? '', author: state.user, branch: g.branch, base, opened: 'less than a minute ago', reviews: [] }]));
   }
 
   const asked = words[0]?.replace(/^#/, '').replace(/^https:\/\/github\.com\/[^/]+\/[^/]+\/pull\/(\d+)\/?$/, '$1');

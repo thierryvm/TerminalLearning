@@ -61,7 +61,7 @@ export const clonerProjet: Lesson = {
     {
       type: 'text',
       content:
-        '**2. Regarder où en est le travail.** La carte vue dans « Lire l\'historique » (`git log` avec le dessin et toutes les branches) prend ici tout son sens. Une ligne `*` est un commit. Quand deux traits se séparent, deux personnes ont travaillé en même temps. Quand ils se rejoignent, une branche a été fusionnée. Les noms entre parenthèses disent où chaque branche s\'arrête : `origin/…` est une branche du serveur.',
+        '**2. Regarder où en est le travail.** La carte vue dans « Lire l\'historique » (`git log --oneline --graph --all` : une ligne par commit, le dessin, toutes les branches) prend ici tout son sens. Une ligne `*` est un commit. Quand deux traits se séparent, deux personnes ont travaillé en même temps. Quand ils se rejoignent, une branche a été fusionnée. Les noms entre parenthèses disent où chaque branche s\'arrête : `origin/…` est une branche du serveur.',
     },
     {
       type: 'code',
@@ -165,7 +165,7 @@ export const envoiRefuse: Lesson = {
     {
       type: 'text',
       content:
-        '**Quatre temps pour s\'en sortir.**\n1. **Récupérer** sans rien changer chez vous : `git fetch`.\n2. **Regarder** la carte de toutes les branches. Les deux histoires se séparent : la vôtre d\'un côté, `origin/main` de l\'autre.\n3. **Réunir** les deux.\n4. **Renvoyer** : cette fois, vous avez tout ce que GitHub a, et il accepte.',
+        '**Quatre temps pour s\'en sortir.**\n1. **Récupérer** sans rien changer chez vous : `git fetch`.\n2. **Regarder** la carte de toutes les branches. Les deux histoires se séparent : la vôtre d\'un côté, `origin/main` de l\'autre.\n3. **Réunir** les deux.\n4. **Renvoyer** avec `git push` : cette fois, vous avez tout ce que GitHub a, et il accepte.',
     },
     {
       type: 'code',
@@ -175,7 +175,7 @@ export const envoiRefuse: Lesson = {
     {
       type: 'info',
       content:
-        '**Laquelle choisir ?** `git merge origin/main` garde les deux histoires et ajoute un commit qui les réunit. `git rebase origin/main` repose votre commit **après** celui de votre collègue : l\'histoire reste en ligne droite, mais votre commit change de numéro. Les deux sont justes : suivez l\'habitude de l\'équipe. `git pull --no-rebase` et `git pull --rebase` font la récupération et la réunion d\'un coup.',
+        '**Laquelle choisir ?** `git merge origin/main` garde les deux histoires et ajoute un commit qui les réunit. `git rebase origin/main` repose votre commit **après** celui de votre collègue : l\'histoire reste en ligne droite, mais votre commit change de numéro. Les deux sont justes : suivez l\'habitude de l\'équipe. `git pull --no-rebase` et `git pull --rebase` font la récupération et la réunion d\'un coup.\n\nSur votre ordinateur, `git merge` peut ouvrir un éditeur pour le message du commit : il est déjà rempli, enregistrez et fermez. L\'option `--no-edit` l\'évite.',
     },
     {
       type: 'warning',
@@ -189,14 +189,14 @@ export const envoiRefuse: Lesson = {
     },
   ],
   exercise: {
-    instruction: 'Votre page contact est enregistrée, il ne reste qu\'à l\'envoyer. Sauf qu\'Alice a publié la sienne il y a cinq minutes.',
+    instruction: 'Votre page contact est enregistrée, il ne reste qu\'à l\'envoyer. Sauf qu\'Alice a publié un changement il y a cinq minutes.',
     hint: 'Chaque étape dit le résultat à obtenir. Lisez les messages de Git : ils disent souvent la suite.',
     setup: gitRepoBothMoved,
     steps: [
       {
         instruction: 'Envoyez votre travail sur GitHub. Il va être refusé : c\'est prévu. Lisez sa réponse.',
         hint: 'La commande qui « pousse », sans option.',
-        check: (ctx) => !damage(ctx) && (/\[rejected\]/.test(printed(ctx.lines)) || seen(ctx)),
+        check: (ctx) => !damage(ctx) && ((byGit(ctx) && /\[rejected\]/.test(printed(ctx.lines))) || seen(ctx)),
         warn: damage,
       },
       {

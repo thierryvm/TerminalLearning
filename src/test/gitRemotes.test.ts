@@ -373,7 +373,7 @@ describe('switching branches tells where the upstream stands', () => {
     const t = repo();
     t.run('git remote add origin ../o.git');
     t.run('git push -q -u origin main');
-    expect(texts(t.run('git switch -c new origin/main'))).toEqual(["Switched to a new branch 'new'", "branch 'new' set up to track 'origin/main'."]);
+    expect(texts(t.run('git switch -c new origin/main'))).toEqual(["branch 'new' set up to track 'origin/main'.", "Switched to a new branch 'new'"]);
     expect(texts(t.run('git status -sb'))).toEqual(['## new...origin/main']);
     const mismatch = [
       'fatal: The upstream branch of your current branch does not match',

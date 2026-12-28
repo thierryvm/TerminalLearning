@@ -21,7 +21,7 @@ export const GIT_EQUIPE_EN: ModuleBody['lessons'] = {
       },
       {
         content:
-          '**2. Look at where the work stands.** The map seen in “Read the history” (`git log` with the drawing and every branch) makes full sense here. A `*` line is a commit. When two lines part, two people worked at the same time. When they meet again, a branch was merged. The names in brackets say where each branch stops: `origin/…` is a branch of the server.',
+          '**2. Look at where the work stands.** The map seen in “Read the history” (`git log --oneline --graph --all`: one line per commit, the drawing, every branch) makes full sense here. A `*` line is a commit. When two lines part, two people worked at the same time. When they meet again, a branch was merged. The names in brackets say where each branch stops: `origin/…` is a branch of the server.',
       },
       {
         content: '* 9d1c4e7 (HEAD -> main, origin/main) fix: corrige le menu\n| * 4b8a2f0 (origin/develop) feat: ajoute les photos\n|/\n* 2e6f9a3 feat: première version',
@@ -79,7 +79,7 @@ export const GIT_EQUIPE_EN: ModuleBody['lessons'] = {
       },
       {
         content:
-          '**Four moves to get out of it.**\n1. **Get** what is there without changing anything on your side: `git fetch`.\n2. **Look** at the map of every branch. The two histories part: yours on one side, `origin/main` on the other.\n3. **Bring** the two together.\n4. **Send** again: this time, you have everything GitHub has, and it accepts.',
+          '**Four moves to get out of it.**\n1. **Get** what is there without changing anything on your side: `git fetch`.\n2. **Look** at the map of every branch. The two histories part: yours on one side, `origin/main` on the other.\n3. **Bring** the two together.\n4. **Send** again with `git push`: this time, you have everything GitHub has, and it accepts.',
       },
       {
         content: '# After a fetch: two histories\n* 7a1b2c3 (HEAD -> main) your commit\n| * 3f9d8e7 (origin/main) hers\n|/\n* 1d0a5b6 starting point\n\n# git merge: one more commit joins the two\n*   c4e9f01 (HEAD -> main) Merge…\n|\\\n| * 3f9d8e7 (origin/main) hers\n* | 7a1b2c3 your commit\n|/\n* 1d0a5b6 starting point\n\n# git rebase: your commit is put back after hers, with a new number\n* 8b2c4d6 (HEAD -> main) your commit\n* 3f9d8e7 (origin/main) hers\n* 1d0a5b6 starting point',
@@ -87,7 +87,7 @@ export const GIT_EQUIPE_EN: ModuleBody['lessons'] = {
       },
       {
         content:
-          '**Which one to choose?** `git merge origin/main` keeps both histories and adds a commit that joins them. `git rebase origin/main` puts your commit back **after** the one of your colleague: the history stays in a straight line, but your commit changes number. Both are right: follow the habit of the team. `git pull --no-rebase` and `git pull --rebase` get and join in one go.',
+          '**Which one to choose?** `git merge origin/main` keeps both histories and adds a commit that joins them. `git rebase origin/main` puts your commit back **after** the one of your colleague: the history stays in a straight line, but your commit changes number. Both are right: follow the habit of the team. `git pull --no-rebase` and `git pull --rebase` get and join in one go.\n\nOn your computer, `git merge` may open an editor for the message of the commit: it is already filled in, save and close. The `--no-edit` option avoids it.',
       },
       {
         content:
@@ -99,7 +99,7 @@ export const GIT_EQUIPE_EN: ModuleBody['lessons'] = {
       },
     ],
     exercise: {
-      instruction: 'Your contact page is recorded, all that is left is to send it. Except that Alice published hers five minutes ago.',
+      instruction: 'Your contact page is recorded, all that is left is to send it. Except that Alice published a change five minutes ago.',
       hint: 'Each step says the result to reach. Read Git\'s messages: they often say what comes next.',
       successMessage:
         'Both pieces of work are online, and nobody lost anything. A refusal is not an error: it is GitHub telling you “get what is there first”. Get, look, bring together, send again: you will do this every week.',

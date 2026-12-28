@@ -16,7 +16,7 @@ export const GIT_RELECTURE_EN: ModuleBody['lessons'] = {
       {
         content:
           '# The same work in the terminal, with the gh tool.\n# The example reviews Pull Request number 42.\n\n#   gh pr list              the open Pull Requests, with their number\n#   gh pr view 42           who proposes what, and why\n#   gh pr diff 42           the lines added (+) and removed (-)\n#   gh pr checkout 42       its branch on your machine, to open the files\n\n# Then your opinion, only one of the three:\n#   gh pr review 42 --approve\n#   gh pr review 42 --comment --body "One question: ..."\n#   gh pr review 42 --request-changes --body "There is no ..."',
-        label: 'Review from the terminal, on the three systems',
+        label: 'Review from the terminal: type the line without the # at the start',
       },
       {
         content:

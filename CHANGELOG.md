@@ -5252,7 +5252,7 @@ Tests UI passés via Chrome DevTools MCP :
 - PR #177 — THI-140 scrubber Sentry étendu aux 4 types d'envelopes (M6) + 12 tests
 - PR #178 — THI-137 retrait `vercel.live` de la CSP (M2)
 
-**Issues Linear** : 5 Done aujourd'hui (THI-133, 134, 135, 137, 141) ; 5 backlog ciblé (THI-136 M1 hashes Vite, THI-138 M3 CORS LTI flow réel bloqué Phase 7c, THI-139 M5 RLS migration order test, THI-112 M4 keyManager couplé Phase 7b, plus H3 git filter-repo accepté résiduel).
+**Issues Linear** : 5 Done aujourd'hui (THI-133, 134, 135, 137, 140) ; 5 backlog ciblé (THI-136 M1 hashes Vite, THI-138 M3 CORS LTI flow réel bloqué Phase 7c, THI-139 M5 RLS migration order test, THI-112 M4 keyManager couplé Phase 7b, plus H3 git filter-repo accepté résiduel).
 
 **Process hardening :**
 

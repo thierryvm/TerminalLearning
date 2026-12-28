@@ -47,7 +47,7 @@ function library(): RemoteProject {
   const phone = add('alice', 76, 'fix: corrige le numéro de téléphone', [merged], { 'index.html': home('081 00 00 42', true) });
   // The page announces a Sunday, and the library is closed on Sundays: what a reviewer has to see.
   const pull: PullRequest = {
-    number: 2, title: 'feat: commence la page agenda', body: 'Première version de l\'agenda, avec la lecture pour les enfants.',
+    repo: 'org/bibliotheque', number: 2, title: 'feat: commence la page agenda', body: 'Première version de l\'agenda, avec la lecture pour les enfants.',
     author: 'karim', branch: 'feature/agenda', base: 'main', opened: 'about 1 day ago', reviews: [],
   };
   return { objects, branches: { main: phone, 'feature/agenda': agenda }, pulls: [pull] };
