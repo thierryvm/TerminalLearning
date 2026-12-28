@@ -356,6 +356,12 @@ export function handleWindows(
     case 'get-item':
     case 'gi': {
       if (env !== 'windows') return null;
+      // `Get-Item a.txt, b.txt`: each one its turn.
+      const list = args.filter((a) => !a.startsWith('-')).join(' ');
+      if (/,/.test(list)) {
+        const each = psList(list).map((name) => handleWindows(cmd, [name], newState, env, deps));
+        return { lines: each.flatMap((r) => r?.lines ?? []), newState };
+      }
       const target = psPath(args);
       if (!target) return { lines: [{ text: 'Get-Item: indiquez un chemin, par exemple Get-Item Documents', type: 'error' }], newState };
       if (deps.cmdLs(newState, [target]).some((l) => l.type === 'error')) {

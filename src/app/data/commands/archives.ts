@@ -1,6 +1,7 @@
 import type { FSNode, OutputLine, TerminalEnv } from './types';
 import { deflatedBytes, entriesOf, entryBytes, pack, unpack, type Entry } from './archivePack';
 import { notSimulated, type TextToolResult } from './textTools';
+import { tarHas } from './programOptions';
 
 /**
  * `tar`, `zip` and `unzip`, on files that exist only here. Captured on 22
@@ -47,7 +48,8 @@ const wanted = (name: string, members: string[]) => !members.length || members.s
 interface TarRequest { mode?: 'c' | 'x' | 't'; file?: string; dir?: string; gzip: boolean; verbose: boolean; keep: boolean; exclude: string[]; lateExclude: string[]; operands: string[] }
 
 const TAR_LONG: Record<string, string> = {
-  create: 'c', extract: 'x', get: 'x', list: 't', gzip: 'z', gunzip: 'z', verbose: 'v', file: 'f', directory: 'C', 'keep-old-files': 'k', exclude: 'exclude',
+  create: 'c', extract: 'x', get: 'x', list: 't', gzip: 'z', gunzip: 'z', ungzip: 'z', verbose: 'v', file: 'f', directory: 'C', cd: 'C', 'keep-old-files': 'k', exclude: 'exclude',
+  'preserve-permissions': 'p', 'same-permissions': 'p',
 };
 const TAR_VALUED = new Set(['f', 'C', 'exclude']);
 
@@ -65,7 +67,7 @@ function tarOptions(typed: string[], gnu: boolean, fail: (...texts: string[]) =>
     else if (key === 'f') request.file = value;
     else if (key === 'C') request.dir = request.dir && value && !/^([\\/]|[a-z]:)/i.test(value) ? under(request.dir, value) : value;
     else if (key === 'exclude' && value) (request.operands.length ? request.lateExclude : request.exclude).push(value);
-    else if (key !== 'p') return /^[jJaArudWhPSOmoUw]$/.test(key) ? notSimulated('tar', `-${key}`) : fail(`invalid option -- '${key}'`);
+    else if (key !== 'p') return tarHas(key, gnu) ? notSimulated('tar', `-${key}`) : fail(`invalid option -- '${key}'`);
     return undefined;
   };
   // The old way: a first word of letters without a dash; its values are the next words, in order.
@@ -84,7 +86,7 @@ function tarOptions(typed: string[], gnu: boolean, fail: (...texts: string[]) =>
     if (arg.startsWith('--')) {
       const [name, inline] = arg.slice(2).split(/=(.*)/s, 2) as [string, string | undefined];
       const key = Object.prototype.hasOwnProperty.call(TAR_LONG, name) ? TAR_LONG[name] : undefined;
-      if (!key) return notSimulated('tar', `--${name}`);
+      if (!key) return tarHas(name, gnu) ? notSimulated('tar', `--${name}`) : fail(gnu ? `unrecognized option '--${name}'` : `Option --${name} is not supported`);
       const value = TAR_VALUED.has(key) ? inline ?? args[++i] : undefined;
       const failed = TAR_VALUED.has(key) && value === undefined ? fail(`option '--${name}' requires an argument`) : set(key, value);
       if (failed) return failed;

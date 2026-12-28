@@ -6,6 +6,7 @@ import { firstContact, runSshKeyscan } from './remoteHosts';
 import { answers, silentPing } from './reach';
 import { cannotLeave, noSuchHost, portOf, sshTrouble } from './unreachable';
 import { isOffline } from './activity';
+import { CURL_VALUED, readCurlOptions, readSshOptions, valuedLetters } from './programOptions';
 import { askSite, ownServer, refusesHttps, SITE_HOST, type SiteAnswer } from './localSite';
 
 
@@ -14,15 +15,10 @@ import { askSite, ownServer, refusesHttps, SITE_HOST, type SiteAnswer } from './
  * user@host, not to « 2222 ». A `--long=value` option carries its own value.
  */
 const words = (list: string): Set<string> => new Set(list.split(' '));
-const VALUE_OPTIONS: Record<string, Set<string>> = {
-  ssh: words('-p -i -l -o -F -J -L -R -D -b -c -E -e -m -O -Q -S -W -w'),
-  scp: words('-P -i -o -F -l -c -J -S'),
-  curl: words(
-    '-w --write-out -o --output -u --user -X --request -H --header -d --data --data-raw --data-binary --data-urlencode --data-ascii --json ' +
-    '-F --form -A --user-agent -e --referer -b --cookie -c --cookie-jar -m --max-time --connect-timeout --retry --retry-delay --retry-max-time ' +
-    '-x --proxy -U --proxy-user -D --dump-header -T --upload-file -K --config -r --range -C --continue-at -E --cert --cacert --key ' +
-    '-z --time-cond -y --speed-time -Y --speed-limit --limit-rate --max-redirs --resolve --connect-to --oauth2-bearer',
-  ),
+const VALUE_OPTIONS: Record<string, ReadonlySet<string>> = {
+  ssh: valuedLetters('ssh'),
+  scp: valuedLetters('scp'),
+  curl: CURL_VALUED,
   wget: words(
     '-O --output-document -o --output-file -a --append-output -i --input-file -P --directory-prefix -t --tries -T --timeout --limit-rate ' +
     '-U --user-agent -l --level -w --wait --header -A --accept -R --reject -D --domains -Q --quota -e --execute -B --base ' +
@@ -213,8 +209,11 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
       if (VALUE_OPTIONS.curl.has(last)) {
         return { lines: textLines(`curl: option ${last}: requires parameter\ncurl: try 'curl --help' or 'curl --manual' for more information`).map((l) => ({ ...l, type: 'error' as const })), newState, status: 2 };
       }
+      const read = readCurlOptions(args);
+      if ('lines' in read) return { ...read, newState };
+      args = read.args;
       const url = operands('curl', args)[0] ?? '';
-      if (!url) return { lines: [{ text: 'Usage: curl [options] <url>', type: 'error' }], newState };
+      if (!url) return { lines: [{ text: "curl: try 'curl --help' or 'curl --manual' for more information", type: 'error' }], newState, status: 2 };
       // `-s` keeps quiet about errors, unless `-S` asks for them back.
       const failed = (status: number, text: string): CommandOutput => ({
         lines: (args.includes('-s') || args.includes('--silent')) && !args.includes('-S') && !args.includes('--show-error')
@@ -257,7 +256,7 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
         if (!outFile) return { lines: [{ text: 'curl: (23) Remote file name has no length', type: 'error' }], newState, status: 23 };
         const saved = save(newState, outFile, body);
         if ('error' in saved) return { lines: [{ text: `curl: (23) Failure writing output to destination, passed ${body.length} returned 0`, type: 'error' }], newState, status: 23 };
-        return { lines: progressMeter(body.length), newState: saved.state };
+        return { lines: args.includes('-s') || args.includes('--silent') ? [] : progressMeter(body.length), newState: saved.state };
       }
       const withHeaders = args.includes('-i') || args.includes('--include');
       return { lines: [...(withHeaders ? [...headers, { text: '', type: 'output' as const }] : []), { text: body, type: 'output' }], newState };
@@ -436,7 +435,12 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
       return { ...runSshKeyscan(newState, args), newState };
 
     case 'ssh': {
-      const target = operands('ssh', args)[0] ?? '';
+      const stopped = readSshOptions('ssh', args);
+      if (stopped) return { ...stopped, newState };
+      const machine = operands('ssh', args)[0] ?? '';
+      // `ssh -l lea machine` is `ssh lea@machine`.
+      const account = optionValue(splitShortOptions('ssh', args), '-l');
+      const target = account && machine && !machine.includes('@') ? `${account}@${machine}` : machine;
       if (!target) return { lines: [{ text: 'Usage: ssh user@hostname', type: 'error' }], newState };
       const host = target.slice(target.indexOf('@') + 1);
       const trouble = sshTrouble(newState, host, env);
@@ -480,6 +484,8 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
 
     case 'scp': {
       if (args.length < 2) return { lines: [{ text: 'Usage: scp <source> user@host:<dest>', type: 'error' }], newState };
+      const stopped = readSshOptions('scp', args);
+      if (stopped) return { ...stopped, newState };
       const files = operands('scp', args);
       if (files.length < 2) return { lines: [{ text: 'usage: scp [-346ABCOpqRrsTv] [-c cipher] [-D sftp_server_path] [-F ssh_config] [-i identity_file] [-J destination] [-l limit] [-o ssh_option] [-P port] [-S program] [-X sftp_option] source ... target', type: 'error' }], newState, status: 1 };
       const missing = files.slice(0, -1).filter((f) => !f.includes(':') && io && !io.exists(newState, f));

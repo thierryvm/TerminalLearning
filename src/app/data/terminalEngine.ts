@@ -23,7 +23,7 @@ import { nodeAt } from './commands/gitTree';
 import { fileAccess, handleWindows, patternList, whatIf } from './commands/windows';
 import { STAR, starSource } from './commands/starPattern';
 import { LISTING, writtenBy } from './commands/psPipeline';
-import { GET_CHILD_ITEM, JOIN_PATH, parsePsArgs, psNotSimulated } from './commands/psParams';
+import { GET_CHILD_ITEM, JOIN_PATH, parsePsArgs, psList as psNames, psNotSimulated } from './commands/psParams';
 import type { PsCmdlet } from './commands/psParams';
 import { GET_UNIQUE, GROUP_OBJECT, SORT_OBJECT, helpNote, psGetUnique, psGroupLines, psSortLines, runCut, runDiff, runSort, runUniq, runWc, notSimulated, teeTargets } from './commands/textTools';
 import { compareLines, compareTable, psWhereObject } from './commands/psFilters';
@@ -40,11 +40,12 @@ import { runLast, runWho } from './commands/logins';
 import { runTar, runUnzip, runZip, type ArchiveDeps, type ArchiveResult } from './commands/archives';
 import { psNumber, runDf, runDu, type DiskDeps } from './commands/diskUsage';
 import { editorArguments, editorKind } from './commands/editorCommand';
-import { getHelp, manTarget, openManual, printHelp, type ManualAnswer } from './commands/manualCommand';
+import { getHelp, manTarget, openManual, printHelp, topicHint, type ManualAnswer } from './commands/manualCommand';
 import { apropos, getCommand, whatis, type Descriptions } from './commands/lookup';
 import { unplayedOption } from './commands/unplayedOptions';
 import { psLinux } from './commands/psLinux';
 import { manualId } from './manual/index';
+import { realWord } from './commands/realWords';
 import type { ManualPage } from './manual/types';
 import { fileBytes, markedBytes } from './commands/fileBytes';
 import { openEditor, play, type EditorKind, type Session } from './editor';
@@ -2582,11 +2583,14 @@ function psEngine(env: TerminalEnv): PsEngine {
       const [cmd, ...args] = parseArgs(asked?.line ?? typed, expansionVars(s, env));
       const refused = (lines: OutputLine[]) => (asked?.silent ? withoutErrors(lines) : lines);
       if (/^(?:get-item|gi)$/i.test(cmd)) {
-        const at = resolvePath(s, args.filter((a) => !a.startsWith('-'))[0] ?? '');
-        const node = getNode(s.root, at);
-        if (!node) return refused([{ text: `Get-Item: Cannot find path '${displayPathForEnv(at, 'windows')}' because it does not exist.`, type: 'error' }]);
-        const key = at[at.length - 1] ?? '';
-        return [psItemOf(at.slice(0, -1), { key, name: windowsName(at.slice(0, -1), key, true), node, hidden: false })];
+        const asked = psNames(args.filter((a) => !a.startsWith('-')).join(' '));
+        return (asked.length ? asked : ['']).flatMap((name): Array<PsItem | OutputLine> => {
+          const at = resolvePath(s, name);
+          const node = getNode(s.root, at);
+          if (!node) return refused([{ text: `Get-Item: Cannot find path '${displayPathForEnv(at, 'windows')}' because it does not exist.`, type: 'error' }]);
+          const key = at[at.length - 1] ?? '';
+          return [psItemOf(at.slice(0, -1), { key, name: windowsName(at.slice(0, -1), key, true), node, hidden: false })];
+        });
       }
       const found = childItems(s, args);
       return Array.isArray(found) ? refused(found) : found.groups.flatMap((g) => g.items.map((item) => psItemOf(g.path, item)));
@@ -3091,13 +3095,16 @@ const publicKeyAt = (state: TerminalState, path: string[]): string | undefined =
 function cmdSshKeygen(state: TerminalState, args: string[], env: TerminalEnv): CommandOutput {
   const parsed = keygenOptions(args);
   if ('missing' in parsed) {
-    return { lines: [{ text: `ssh-keygen: option requires an argument -- ${parsed.missing}`, type: 'error' }], newState: state, status: 255 };
+    return { lines: [{ text: `option requires an argument -- ${parsed.missing}`, type: 'error' }], newState: state, status: 1 };
   }
+  if ('unknown' in parsed) return { lines: [{ text: `unknown option -- ${parsed.unknown}`, type: 'error' }], newState: state, status: 1 };
   const { opts } = parsed;
   const fileArg = typeof opts.f === 'string' ? opts.f : undefined;
   const sshDir = [...homePath, '.ssh'];
   const sshDirShown = env === 'windows' ? `${displayPathForEnv(homePath, env)}/.ssh` : '/' + sshDir.join('/');
 
+  const otherMode = opts.l ? undefined : ['y', 'p', 'c', 'e', 'i', 'R', 'F', 'H', 'D', 'k', 'Q', 's', 'Y', 'A', 'L', 'K', 'B', 'M', 'r'].find((m) => opts[m] !== undefined);
+  if (!otherMode && parsed.words.length) return { lines: [{ text: 'Too many arguments.', type: 'error' }], newState: state, status: 1 };
   if (opts.l) {
     if (opts.E !== undefined && !/^sha256$/i.test(String(opts.E))) {
       return { lines: [{ text: 'Ici, ssh-keygen calcule les empreintes en SHA256, le format que ssh affiche.', type: 'info' }], newState: state };
@@ -3110,12 +3117,11 @@ function cmdSshKeygen(state: TerminalState, args: string[], env: TerminalEnv): C
       node = getNode(state.root, [...path.slice(0, -1), `${path[path.length - 1]}.pub`]);
     }
     if (!node) return { lines: [{ text: `ssh-keygen: ${typed}: No such file or directory`, type: 'error' }], newState: state, status: 255 };
-    const found = node.type === 'file' ? fingerprintLines(node.content) : null;
+    const found = node.type === 'file' ? fingerprintLines(node.content, opts.v !== undefined) : null;
     return found
       ? { lines: found.map((text) => ({ text, type: 'output' as const })), newState: state }
       : { lines: [{ text: `${typed} is not a public key file.`, type: 'error' }], newState: state, status: 255 };
   }
-  const otherMode = ['y', 'p', 'c', 'e', 'i', 'R', 'F', 'H', 'D', 'k', 'Q', 's', 'Y', 'A'].find((m) => opts[m] !== undefined);
   if (otherMode) {
     return { lines: [{ text: `ssh-keygen -${otherMode} n'est pas simulé dans ce terminal : essayez-le dans le terminal de votre ordinateur.`, type: 'info' }], newState: state };
   }
@@ -3935,8 +3941,8 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
     case 'ssh-keygen': {
       // `ssh-keyscan … | ssh-keygen -lf -`: the keys come through the pipe.
       const parsed = keygenOptions(args);
-      if ('missing' in parsed || !parsed.opts.l || parsed.opts.f !== '-') return runSimple(state, text, env);
-      const found = fingerprintLines(stdin);
+      if (!('opts' in parsed) || !parsed.opts.l || parsed.opts.f !== '-') return runSimple(state, text, env);
+      const found = fingerprintLines(stdin, parsed.opts.v !== undefined);
       return found ? same(outLines(found)) : { ...same([{ text: '(stdin) is not a public key file.', type: 'error' }]), status: 255 };
     }
 
@@ -4145,7 +4151,9 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
       }
     }
 
-    const openEnded = pipedOpen && stage.stdinFile === undefined;
+    if (!openError && stage.stdinText !== undefined) stdin = charge(`${parseArgs(stage.stdinText, expansionVars(start, env)).join(' ')}`);
+
+    const openEnded = pipedOpen && stage.stdinFile === undefined && stage.stdinText === undefined;
     piped = '';
     pipedOpen = false;
     if (openError) {
@@ -5347,18 +5355,21 @@ function getHelpText(env: TerminalEnv = 'linux'): string {
     linux: `─────────────────────────────────────────────────────────────
 💡 Dans un vrai terminal Linux, cherche de l'aide avec :
   man <commande>       # manuel complet (q pour quitter)
+  man bash             # les pipes, les redirections, les opérateurs
   <commande> --help    # aide rapide
   whatis <commande>    # description en une ligne
   apropos <mot-clé>    # trouver une commande par description`,
     macos: `─────────────────────────────────────────────────────────────
 💡 Dans un vrai terminal macOS, cherche de l'aide avec :
   man <commande>       # manuel complet (q pour quitter)
+  man zsh              # les pipes, les redirections, les opérateurs
   <commande> --help    # souvent, la syntaxe seulement
   whatis <commande>    # description en une ligne
   apropos <mot-clé>    # trouver une commande par description`,
     windows: `─────────────────────────────────────────────────────────────
 💡 Dans un vrai PowerShell, cherche de l'aide avec :
   Get-Help <commande>   # aide complète (ex: Get-Help Get-ChildItem)
+  Get-Help about_Redirection  # les redirections ; about_Pipelines, about_Operators
   <commande> -?         # aide rapide
   Get-Command           # lister toutes les commandes disponibles
   Get-Member            # explorer les propriétés et méthodes d'un objet`,
@@ -5368,7 +5379,7 @@ function getHelpText(env: TerminalEnv = 'linux'): string {
 }
 
 /** Commands whose real program answers `--help`, and that have no full manual here yet: the short help, not an error that sends back to `--help`. */
-const SHORT_HELP = new Set(['awk', 'base64', 'chgrp', 'chmod', 'chown', 'cut', 'df', 'diff', 'du', 'env', 'find', 'gzip', 'head', 'id', 'killall', 'less', 'ln', 'ps', 'rmdir', 'sed', 'sort', 'source', 'ssh-keygen', 'tail', 'tar', 'tee', 'umask', 'uniq', 'wc']);
+const SHORT_HELP = new Set(['awk', 'base64', 'chgrp', 'chmod', 'chown', 'cut', 'df', 'diff', 'du', 'env', 'find', 'gzip', 'head', 'id', 'killall', 'less', 'ln', 'ps', 'rmdir', 'sed', 'sort', 'source', 'tail', 'tar', 'tee', 'umask', 'uniq', 'wc']);
 
 function shortHelp(cmd: string, args: string[], env: TerminalEnv): ManualAnswer | null {
   if (env === 'windows') {
@@ -5543,7 +5554,7 @@ function processLine(state: TerminalState, input: string, env: TerminalEnv): Com
   // A trailing `;` ends the list with nothing after it (`echo c;`, `echo c;# note`); `\;` stays (find -exec).
   const stripped = stripComment(trimmed, env).replace(env === 'windows' ? /(?<!`);\s*$/ : /(?<!\\);\s*$/, '').trimEnd();
   // `(Get-PSReadLineOption).HistorySavePath`: where PSReadLine keeps its history file. `Get-Date -?` opens its help.
-  const code = env === 'windows' ? stripped.replace(/\(\s*get-psreadlineoption\s*\)\.historysavepath\b/gi, psReadLineHistory()).replace(/^([\w-]+)\s+-\?$/, 'Get-Help $1').replace(/^([\w-]+)\s[^|;&'"`]*(?<=\s)-\?(?=\s|$)[^|;&'"`]*$/, (line, name: string) => (manualId(name, env) ? `Get-Help ${name}` : line)) : stripped;
+  const code = env === 'windows' ? stripped.replace(/'[^']*'|\$psitem\b/gi, (m) => (m[0] === '$' ? '$_' : m)).replace(/\(\s*get-psreadlineoption\s*\)\.historysavepath\b/gi, psReadLineHistory()).replace(/^([\w-]+)\s+-\?$/, 'Get-Help $1').replace(/^([\w-]+)\s[^|;&'"`]*(?<=\s)-\?(?=\s|$)[^|;&'"`]*$/, (line, name: string) => (manualId(name, env) ? `Get-Help ${name}` : line)) : stripped;
   if (!code) return { lines: expandedFrom ? [expandedFrom] : [], newState };
   const wasWindows = windowsPaths;
   windowsPaths = env === 'windows';
@@ -5639,6 +5650,8 @@ const PIPE_EXAMPLE: Record<string, string> = {
 const withState = ({ state, ...result }: TextToolResult & { state: TerminalState }): CommandOutput => ({ ...result, newState: state });
 
 function commandNotFound(typed: string, state: TerminalState): CommandOutput {
+  const real = realWord(typed, windowsPaths ? 'windows' : onMac() ? 'macos' : 'linux');
+  if (real) return { lines: [real], newState: state, status: 1 };
   const lines: OutputLine[] = [{ text: `${typed}: commande introuvable. Tapez 'help' pour la liste des commandes.`, type: 'error' }];
   // Copied from an example together with its prompt: `$ git config --list`.
   if (typed === '$') lines.push({ text: 'Le `$` du début est l\'invite de l\'exemple : ne le recopiez pas, tapez seulement la commande.', type: 'info' });
@@ -5650,6 +5663,9 @@ const DOUBLE_BRACKET_NOTE: OutputLine = { text: "Cette écriture de [[ … ]] n'
 /** Runs `test` on words already expanded; `cmd` is the name shown in its errors. */
 function testResult(cmd: string, operands: string[], state: TerminalState, env: TerminalEnv): CommandOutput {
   const mine = (node: FSNode) => node.owner === state.user || runningAsRoot;
+  if (operands.length === 3 && /^-(?:nt|ot|ef)$/.test(operands[1])) {
+    return { lines: [{ text: `L'option ${operands[1]} de ${cmd} n'est pas simulée dans ce terminal d'entraînement.`, type: 'info' }], newState: state, status: 2 };
+  }
   const { status, error, zshError } = runTest(operands, {
     node: (p) => (closedOnTheWay(state, resolvePath(state, p), env) ? null : getNode(state.root, resolvePath(state, p))),
     allowed: (node, right) => (right === 'w' ? !writeRefused(state, node, env) : right === 'r' ? !readRefused(state, node, env)
@@ -6107,6 +6123,11 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
   if (env !== 'windows' && args[0] === '-c' && ['bash', 'sh', 'zsh'].includes(parts[0])) return runInline(newState, args, parts[0], env);
   const script = scriptCall(parts, env);
   if (script) return runScript(newState, script, env);
+  if (env !== 'windows' && /^-./.test(args[0] ?? '') && ['bash', 'sh', 'zsh'].includes(parts[0])) {
+    return { lines: [{ text: `L'option ${args[0]} de ${parts[0]} n'est pas simulée dans ce terminal d'entraînement.`, type: 'info' }], newState, status: 1 };
+  }
+  // `& "Get-Date"`: runs the command whose name follows.
+  if (env === 'windows' && parts[0] === '&' && /^[A-Za-z]/.test(args[0] ?? '')) return runSimpleLine(newState, trimmed.replace(/^&\s*(?:(["'])([^"']*)\1)?/, '$2'), env);
 
   // Dependencies for Windows/macOS alias handler
   // The rights of the files are checked for an ordinary account only: the other lessons run as administrator.
@@ -6648,7 +6669,7 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
         if (helpLines) return { lines: [...helpLines, ...full], newState };
         const keyword = env === 'windows' ? undefined : KEYWORD_HELP.get(target);
         if (keyword) return { lines: lessonHelpLines(keyword), newState };
-        return { lines: [{ text: `help: pas d'aide disponible pour '${args[0]}'`, type: 'error' }], newState };
+        return { lines: [{ text: `help: pas d'aide disponible pour '${args[0]}'`, type: 'error' }, ...topicHint(args[0], env)], newState };
       }
       return {
         lines: getHelpText(env).split('\n').map((t) => ({ text: t, type: 'output' as const })),
@@ -6670,7 +6691,7 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
       // In a pipe, every line is the page, titles included.
       if (manLines) return { lines: stdoutIsTerminal ? manLines : manLines.map((l) => ({ ...l, type: 'output' as const })), newState };
       // man-db's own status for a page that does not exist.
-      return { lines: [{ text: `man: pas de page de manuel pour '${name}'`, type: 'error' }], newState, status: env === 'linux' ? 16 : 1 };
+      return { lines: [{ text: `man: pas de page de manuel pour '${name}'`, type: 'error' }, ...topicHint(name, env)], newState, status: env === 'linux' ? 16 : 1 };
     }
 
     case 'whatis':
@@ -6697,7 +6718,7 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
       if (!entry) {
         const windows = WINDOWS_HELP.get(name.toLowerCase());
         if (windows) return { lines: lessonHelpLines(windows), newState };
-        return { lines: [{ text: `Get-Help: Get-Help could not find ${name} in a help file in this session.`, type: 'error' }], newState };
+        return { lines: [{ text: `Get-Help: Get-Help could not find ${name} in a help file in this session.`, type: 'error' }, ...topicHint(name, env)], newState, status: 1 };
       }
       // PowerShell's layout: NAME, SYNOPSIS (one sentence), then EXAMPLES with -Examples.
       // The name as typed: the simulator does not know every cmdlet's official casing.
