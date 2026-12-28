@@ -179,7 +179,7 @@ export function cmdKill(args: string[], state: TerminalState, asRoot: boolean): 
     }
     const proc = processesOf(state).find((p) => p.pid === (job?.pid ?? Number(target)));
     if (!proc) {
-      lines.push({ text: `bash: kill: (${target}) - No such process`, type: 'error' });
+      lines.push({ text: `bash: kill: (${job?.pid ?? target}) - No such process`, type: 'error' });
     } else if (proc.owner === 'root' && !asRoot) {
       lines.push({ text: `bash: kill: (${target}) - Operation not permitted`, type: 'error' });
     } else if (SUSPENDS.has(signal) && !proc.shell && proc.pid !== 1) {

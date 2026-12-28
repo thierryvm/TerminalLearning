@@ -193,10 +193,10 @@ export const PROCESSUS_EN: ModuleBody = {
       blocks: [
         {
           content:
-            'A long command holds the terminal: until it is over, the prompt does not come back and your lines start nothing. It happens with a big download, a copy or a development server. `Ctrl+C` stops the command and gives you the prompt back. Here, `sleep` is the example: it waits for the number of seconds given, then ends.',
+            'A long command holds the terminal: until it is over, the prompt does not come back and what you type gets no answer. It happens with a big download, a copy or a development server. `Ctrl+C` stops the command and gives you the prompt back. Here, `sleep` is the example: it waits for the number of seconds given, then ends.',
           contentByEnv: {
             windows:
-              'A long command holds the terminal: until it is over, the prompt does not come back and your lines start nothing. It happens with a big download, a copy or a development server. `Ctrl+C` stops the command and gives you the prompt back. Here, `Start-Sleep` is the example: it waits for the number of seconds given, then ends.',
+              'A long command holds the terminal: until it is over, the prompt does not come back and what you type gets no answer. It happens with a big download, a copy or a development server. `Ctrl+C` stops the command and gives you the prompt back. Here, `Start-Sleep` is the example: it waits for the number of seconds given, then ends.',
           },
         },
         {

@@ -40,6 +40,26 @@ describe('TerminalEmulator: a command holds the terminal', () => {
     expect(typed).toEqual(['sleep 600', '^Z']);
   });
 
+  it('does not take the two characters ^C for the key, and reads it with Caps Lock', () => {
+    const typed = open();
+    type('sleep 600');
+    type('^C');
+    expect(prompts()).toBe(1);
+    expect(typed).toEqual(['sleep 600', '^']);
+    fireEvent.keyDown(input(), { key: 'C', ctrlKey: true });
+    expect(prompts()).toBe(2);
+  });
+
+  it('frees the terminal when the pause is over', () => {
+    const typed = open();
+    type('sleep 24');
+    for (let i = 0; i < 4; i++) type('');
+    expect(prompts()).toBe(1);
+    type('');
+    expect(prompts()).toBe(2);
+    expect(typed).toEqual(['sleep 24', '', '', '', '', '']);
+  });
+
   it('leaves Ctrl+Z alone in PowerShell', () => {
     const typed = open('windows');
     type('Start-Sleep 600');

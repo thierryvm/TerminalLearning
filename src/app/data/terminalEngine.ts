@@ -9,7 +9,7 @@ export type { TerminalEnv, FileNode, DirectoryNode, FSNode, GitCommit, GitState,
 // ─── Command module handlers ──────────────────────────────────────────────────
 import { handleGit } from './commands/git';
 import { activateRepo, keptOf } from './commands/gitRepos';
-import { changeJob, cmdBg, cmdJobs, endProcess, foregroundOf, hasJobs, heldNote, isRunning, jobsOf, LINE_SECONDS, newJob, noSuchJob, passTime, pauseOf, pressWhileHeld, reapJobs, SHORT_PAUSE, sleepMistake, sleepSeconds, takeJob, tellJobs, withJobs, findJob, type SimJob } from './commands/jobs';
+import { isHeldKey, isOver, changeJob, cmdBg, cmdJobs, endProcess, foregroundOf, hasJobs, heldNote, isRunning, jobsOf, LINE_SECONDS, newJob, noSuchJob, passTime, pauseOf, pressWhileHeld, reapJobs, SHORT_PAUSE, sleepMistake, sleepSeconds, takeJob, tellJobs, withJobs, findJob, type SimJob } from './commands/jobs';
 import { mentionsJobs, psJobs, psPause, runPsJobs, setPsJobs, tooManyJobs, type PsJobHost } from './commands/psJobs';
 import { handleNetwork } from './commands/network';
 import { loadOf, memoryOf, nowOf, runFree, runHostnamectl, runLsbRelease, runSwVers, runSysctl, runUptime, upFor } from './commands/machine';
@@ -4222,8 +4222,12 @@ const afterSubshell = (before: TerminalState, s: TerminalState): TerminalState =
 
 /** Seconds spent in `sleep` by the line, or by the task being run. */
 let slept = 0;
+/** A task runs in a shell of its own: it sees no other task, and cannot wait for itself. */
+let taskDepth = 0;
+let pieceDepth = 0;
+const MAX_PIECES = 50;
 /** Tasks belong to the terminal: a script or a `$(…)` runs `a &` like any other command. */
-const hasTasks = () => scriptDepth === 0 && substitutionDepth === 0 && functionDepth === 0 && blockDepth === 0;
+const hasTasks = () => scriptDepth === 0 && substitutionDepth === 0 && functionDepth === 0 && blockDepth === 0 && taskDepth === 0;
 
 /** Pieces of a line, one after the other, some of them sent to the background. */
 function oneByOne(state: TerminalState, pieces: { text: string; background: boolean }[], env: TerminalEnv): CommandOutput {
@@ -4231,8 +4235,16 @@ function oneByOne(state: TerminalState, pieces: { text: string; background: bool
   let lines: OutputLine[] = [];
   let clear = false;
   let open = false;
+  // `alias b='b & b'`: each piece reads its aliases again.
+  if (pieceDepth >= MAX_PIECES) throw new TooManyCommands();
   for (const { text, background } of pieces) {
-    const r = background ? launch(s, text, env) : runLine(s, text, env);
+    pieceDepth++;
+    let r: CommandOutput;
+    try {
+      r = background ? launch(s, text, env) : runLine(s, text, env);
+    } finally {
+      pieceDepth--;
+    }
     if (r.clear) { lines = []; clear = true; }
     lines = appendOutput(lines, open && !r.clear, r.lines);
     if (r.lines.length || r.clear) open = Boolean(r.openEnded);
@@ -4271,6 +4283,21 @@ function runUntilPause(start: TerminalState, text: string, env: TerminalEnv): Ta
   return run;
 }
 
+/** Runs a part of a task with the tasks of the terminal out of its sight, then puts them back. */
+function inTask(state: TerminalState, text: string, env: TerminalEnv): TaskRun {
+  const { list, ps, psGiven, bang, foreground } = jobsOf(state);
+  taskDepth++;
+  try {
+    const ran = runUntilPause(withJobs(state, { list: [], ps: [], foreground: undefined }), text, env);
+    const alive = new Set(processesOf(ran.state).map((p) => p.pid));
+    // `sleep 9 && kill 4101 &` stops the process of another task all the same.
+    const kept = list.map((j) => (isOver(j) || alive.has(j.pid) ? j : { ...j, signal: 15, late: true }));
+    return { ...ran, state: withJobs(ran.state, { list: kept, ps, psGiven, bang, foreground }) };
+  } finally {
+    taskDepth--;
+  }
+}
+
 /** `command &`: a task with its number, its process, and what it writes at once. */
 function launch(state: TerminalState, text: string, env: TerminalEnv): CommandOutput {
   if (!hasTasks()) {
@@ -4280,7 +4307,7 @@ function launch(state: TerminalState, text: string, env: TerminalEnv): CommandOu
   const full = tooManyJobs(jobsOf(state).list.length);
   if (full) return { lines: [full], newState: state, status: 1 };
   const { state: started, job } = newJob(state, text, env);
-  const ran = runUntilPause(started, text, env);
+  const ran = inTask(started, text, env);
   let s = afterSubshell(started, ran.state);
   const over = ran.seconds === 0 && ran.rest === undefined;
   if (over) s = endProcess(s, job.pid);
@@ -4292,7 +4319,7 @@ function launch(state: TerminalState, text: string, env: TerminalEnv): CommandOu
 /** What waited for a pause; past the limits of a line it stops there, and is not run again. */
 function runRest(state: TerminalState, cwd: string[], rest: string, env: TerminalEnv): TaskRun {
   try {
-    const ran = runUntilPause({ ...state, cwd }, rest, env);
+    const ran = inTask({ ...state, cwd }, rest, env);
     if (ran.state.root !== state.root && tooManyNodes(ran.state.root)) throw new FilesystemTooLarge();
     return { ...ran, state: afterSubshell(state, ran.state) };
   } catch (e) {
@@ -4326,7 +4353,7 @@ function settleTasks(state: TerminalState, env: TerminalEnv): { state: TerminalS
 
 const psJobHost = (env: TerminalEnv): PsJobHost => ({
   run: (state, text) => {
-    const { state: after, ...ran } = runUntilPause({ ...state, shellVars: undefined, psVars: undefined }, text, env);
+    const { state: after, ...ran } = inTask({ ...state, shellVars: undefined, psVars: undefined }, text, env);
     return { ...ran, state: afterSubshell(state, after) };
   },
   until: (state, clock) => settleTasks(passTime(state, clock - jobsOf(state).clock), env).state,
@@ -4366,13 +4393,35 @@ function waitFor(state: TerminalState, args: string[], env: TerminalEnv): Comman
   return { lines: [...errors, ...lines], newState: s, status: errors.length ? 127 : last?.signal ? 128 + last.signal : last?.status ?? 0 };
 }
 
-/** `sleep 600` alone on its line: the prompt does not come back. */
+/** A long pause on the line: the prompt does not come back, and what follows it (`sleep 600 && ls`) waits. */
 function holdTerminal(state: TerminalState, code: string, env: TerminalEnv): CommandOutput | null {
-  const seconds = env === 'windows' ? psPause(code) : pauseOf(code);
-  if (seconds === undefined || seconds <= SHORT_PAUSE) return null;
-  const { state: started, job } = newJob(state, code, env);
-  const held: SimJob = { ...job, id: 0, ends: jobsOf(started).clock + seconds };
-  return finished({ lines: [heldNote(held, env)], newState: withJobs(started, { foreground: held }), status: 0 });
+  const pause = env === 'windows' ? psPause : pauseOf;
+  // The body of a loop or of a function is not a list of the line itself.
+  const parts = /[{(]|\b(?:do|then|function)\b/.test(code) || /(?<!&)&(?!&)/.test(code) ? [code] : env === 'windows' ? psSplit(code, ';') : splitList(code, env)?.map((p) => p.text) ?? [code];
+  if (!parts.some((p) => (pause(p.trim()) ?? 0) > SHORT_PAUSE)) return null;
+  let run = runUntilPause(state, code, env);
+  let lines = run.lines;
+  while (run.rest !== undefined && run.seconds <= SHORT_PAUSE) {
+    run = runUntilPause(passTime(run.state, run.seconds), run.rest, env);
+    lines = [...lines, ...run.lines];
+  }
+  // `false && sleep 600`: the pause never came.
+  if (run.seconds <= SHORT_PAUSE) return finished({ lines, newState: run.state, status: run.status });
+  const held = (env === 'windows' ? psSplit(run.from, ';')[0] : splitList(run.from, env)?.[0].text ?? run.from).trim();
+  const { state: started, job } = newJob(run.state, held, env);
+  const foreground: SimJob = { ...job, id: 0, ends: jobsOf(started).clock + run.seconds, rest: run.rest };
+  return finished({ lines: [...lines, heldNote(foreground, env)], newState: withJobs(started, { foreground }), status: 0 });
+}
+
+/** A line, or Enter, while a command holds the terminal: only the time goes by, until the end of the command. */
+function whileHeld(state: TerminalState, held: SimJob, typed: string, env: TerminalEnv): CommandOutput {
+  const early = settleTasks(passTime(state, LINE_SECONDS), env);
+  if (held.ends > jobsOf(early.state).clock) return { lines: [...early.lines, ...(typed ? [heldNote(held, env)] : [])], newState: early.state, status: 0 };
+  const free = { ...endProcess(withJobs(early.state, { foreground: undefined }), held.pid), lastStatus: 0 };
+  const next = held.rest === undefined ? { lines: [], newState: free, status: 0 } : holdTerminal(free, held.rest, env) ?? runLine(free, held.rest, env);
+  if (foregroundOf(next.newState)) return { ...next, lines: [...early.lines, ...next.lines] };
+  const told = tellJobs(reapJobs(next.newState), env);
+  return { ...next, lines: [...early.lines, ...next.lines, ...told.lines], newState: told.state };
 }
 
 /** One line typed in the terminal: the tasks move on before it, and say so after it. */
@@ -5704,7 +5753,9 @@ function processLine(state: TerminalState, input: string, env: TerminalEnv): Com
   let trimmed = input.trim();
   let expandedFrom: OutputLine | null = null;
   const held = lineDepth === 0 ? foregroundOf(state) : undefined;
-  if (held) return pressWhileHeld(state, held, trimmed, env);
+  if (held && isHeldKey(trimmed, env)) return pressWhileHeld(state, held, trimmed, env);
+  const ignored = held ? trimmed : '';
+  if (held) trimmed = '';
 
   // Bash history expansion: `!!` is the previous command (`sudo !!`), outside single quotes.
   if (env !== 'windows' && hasHistoryBang(trimmed)) {
@@ -5735,7 +5786,7 @@ function processLine(state: TerminalState, input: string, env: TerminalEnv): Com
   if (lineDepth === 0) { charged = visits = commandsRun = loopTurns = loopLines = 0; jump = null; resetPatternWork(); }
   lineDepth++;
   try {
-    result = lineDepth === 1 ? runTyped(newState, code, env) : runLine(newState, code, env);
+    result = held ? whileHeld(newState, held, ignored, env) : lineDepth === 1 ? runTyped(newState, code, env) : runLine(newState, code, env);
     // Checked after the line too: past the limit, not even `rm` could copy the files any more.
     if (lineDepth === 1 && result.newState.root !== state.root && tooManyNodes(result.newState.root)) throw new FilesystemTooLarge();
   } catch (e) {

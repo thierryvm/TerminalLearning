@@ -56,12 +56,8 @@ export function replayRun(run: ExamRun, env: EnvId, commands: readonly string[],
   let state = startOf(run, env, account);
   for (const raw of commands) {
     const typed = sanitise(raw.trim());
-    if (!typed) {
-      state = pressEnter(state, env);
-      continue;
-    }
     try {
-      state = processCommand(state, typed, env).newState;
+      state = typed ? processCommand(state, typed, env).newState : pressEnter(state, env);
     } catch {
       // A fault of the simulator refuses the attempt; it must not take the page or the server down.
       return null;

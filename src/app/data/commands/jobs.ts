@@ -52,13 +52,15 @@ export const LINE_SECONDS = 5;
 /** Past this, a pause in the foreground holds the terminal; below, it is over at once. */
 export const SHORT_PAUSE = 20;
 export const MAX_JOBS = 20;
+/** Longer than any lesson, and still a number: past 300 digits a duration would be Infinity, and the clock would never catch up. */
+export const LONGEST_PAUSE = 1e9;
 const FIRST_PID = 4101;
 const NO_JOBS: JobTable = { clock: 0, list: [] };
 
 export const jobsOf = (state: TerminalState): JobTable => state.jobs ?? NO_JOBS;
 export const withJobs = (state: TerminalState, change: Partial<JobTable>): TerminalState => ({ ...state, jobs: { ...jobsOf(state), ...change } });
 /** Whether Enter alone has something to move on: a task that runs, or news to give. */
-export const hasJobs = (state: TerminalState): boolean => jobsOf(state).list.length > 0 || Boolean(state.jobs?.ps?.some((j) => j.state === 'Running'));
+export const hasJobs = (state: TerminalState): boolean => state.jobs?.foreground !== undefined || jobsOf(state).list.length > 0 || Boolean(state.jobs?.ps?.some((j) => j.state === 'Running'));
 export const foregroundOf = (state: TerminalState): SimJob | undefined => state.jobs?.foreground;
 
 const UNITS: Record<string, number> = { '': 1, s: 1, m: 60, h: 3600, d: 86400 };
@@ -66,13 +68,14 @@ const UNITS: Record<string, number> = { '': 1, s: 1, m: 60, h: 3600, d: 86400 };
 /** Seconds of `sleep 1m 30`; undefined when a word is not a duration. */
 export function sleepSeconds(args: string[]): number | undefined {
   if (!args.length) return undefined;
+  if (/^inf(?:inity)?$/i.test(args[0]) && args.length === 1) return LONGEST_PAUSE;
   let total = 0;
   for (const arg of args) {
     const m = /^(\d+(?:\.\d+)?|\.\d+)([smhd]?)$/.exec(arg);
     if (!m) return undefined;
     total += Number(m[1]) * UNITS[m[2]];
   }
-  return total;
+  return Math.min(total, LONGEST_PAUSE);
 }
 
 /** The seconds of a command that is a `sleep` and nothing else. */
@@ -252,13 +255,14 @@ export const heldNote = (job: SimJob, env: TerminalEnv): OutputLine => ({ text: 
 export const CTRL_C = '^C';
 export const CTRL_Z = '^Z';
 
-/** What a line does while a command holds the terminal: nothing, unless it is Ctrl+C or Ctrl+Z. */
+export const isHeldKey = (typed: string, env: TerminalEnv): boolean => typed === CTRL_C || (typed === CTRL_Z && env !== 'windows');
+
+/** Ctrl+C or Ctrl+Z while a command holds the terminal. What followed it on its line is given up, as in bash. */
 export function pressWhileHeld(state: TerminalState, job: SimJob, typed: string, env: TerminalEnv): Answer {
   const table: JobTable = { ...jobsOf(state), foreground: undefined };
   const free: TerminalState = { ...state, jobs: table };
   if (typed === CTRL_C) return { lines: [{ text: CTRL_C, type: 'output' }], newState: { ...endProcess(free, job.pid), lastStatus: 130 }, status: 130 };
-  if (typed !== CTRL_Z || env === 'windows') return { lines: [heldNote(job, env)], newState: state, status: 0 };
-  const kept: SimJob = { ...job, id: job.id || nextId(table.list, env) };
+  const kept: SimJob = { ...job, id: job.id || nextId(table.list, env), rest: undefined };
   const newState = { ...setStopped(withJobs(free, { list: [...table.list, kept] }), job.pid, true), lastStatus: 148 };
   const text = env === 'macos' ? `zsh: suspended  ${job.command}` : jobLine(newState, kept, env).text;
   return { lines: [{ text: CTRL_Z, type: 'output' }, { text, type: 'output' }], newState, status: 148 };

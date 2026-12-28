@@ -276,15 +276,18 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
   );
 
   // Shows what a line printed, lets the exercise judge it and keeps the state it left.
+  const print = useCallback(
+    (printed: OutputLine[], typed: string): TerminalLine[] => printed.map((l) => ({
+      id: nextId(),
+      type: l.type === 'error' || l.type === 'success' || l.type === 'removed' ? l.type : 'output' as const,
+      text: localize ? localize(l.text, typed) : l.text,
+      parts: l.parts,
+    })),
+    [localize]
+  );
   const commit = useCallback(
     (trimmed: string, result: CommandOutput, echo: TerminalLine[]) => {
-      const shown = (text: string) => (localize ? localize(text, trimmed) : text);
-      const printed = result.lines.map((l: OutputLine) => ({
-        id: nextId(),
-        type: l.type === 'error' || l.type === 'success' || l.type === 'removed' ? l.type : 'output' as const,
-        text: shown(l.text),
-        parts: l.parts,
-      }));
+      const printed = print(result.lines, trimmed);
 
       if (result.clear) {
         // A script can clear the screen and then print: keep what came after.
@@ -302,7 +305,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
       });
       setTermState(result.newState);
     },
-    [activeState, onCommand, localize]
+    [activeState, onCommand, print]
   );
 
   const { loading: manualLoading, page: manual, withManuals, cancel: cancelManual, read, close: closeManual } = useManual(environment, locale);
@@ -377,15 +380,15 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
       // Sanitise before any processing — terminal is simulated, defence in depth
       const trimmed = sanitiseInput(input.trim());
 
-      if (held) {
-        const echo: TerminalLine = { id: nextId(), type: 'output', text: trimmed };
-        if (trimmed) sendHeld(trimmed, [echo]);
-        else setLines((prev) => appendLines(prev, echo));
+      if (held && trimmed) {
+        emptyEnters.current = 0;
+        // The two characters `^C` typed one by one are not the key: any other line stands for them.
+        sendHeld(trimmed === CTRL_C || trimmed === CTRL_Z ? '^' : trimmed, [{ id: nextId(), type: 'output', text: trimmed }]);
         return;
       }
 
       if (!trimmed) {
-        const empty: TerminalLine = { id: nextId(), type: 'prompt', text: '', prompt };
+        const empty: TerminalLine = held ? { id: nextId(), type: 'output', text: '' } : { id: nextId(), type: 'prompt', text: '', prompt };
         if (!hasJobs(activeState) || emptyEnters.current >= MAX_EMPTY_ENTERS) {
           setLines((prev) => appendLines(prev, empty));
           return;
@@ -393,7 +396,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
         emptyEnters.current += 1;
         const result = processCommand(activeState, '', environment);
         onTyped?.('');
-        setLines((prev) => appendLines(prev, empty, ...result.lines.map((l) => ({ id: nextId(), type: 'output' as const, text: l.text }))));
+        setLines((prev) => appendLines(prev, empty, ...print(result.lines, '')));
         setTermState(result.newState);
         return;
       }
@@ -434,7 +437,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
         setLines((prev) => appendLines(prev, ...now));
       });
     },
-    [input, dialog, activeState, prompt, finish, said, environment, startEditor, startPython, pythonBusy, manualLoading, withManuals, held, sendHeld, onTyped]
+    [input, dialog, activeState, prompt, finish, said, environment, startEditor, startPython, pythonBusy, manualLoading, withManuals, held, sendHeld, onTyped, print]
   );
 
   // Recall the previous command (history ↑). Shared by the keyboard handler
@@ -516,7 +519,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
       e.preventDefault();
       triggerTabCompletion();
       return;
-    } else if (e.key === 'c' && e.ctrlKey) {
+    } else if (e.key.toLowerCase() === 'c' && e.ctrlKey && !e.shiftKey) {
       if (manualLoading) cancelManual();
       e.preventDefault();
       if (pythonBusy) {
@@ -537,7 +540,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
       setDialog(null);
       setInput('');
       setHistoryIndex(-1);
-    } else if (held && environment !== 'windows' && e.key === 'z' && e.ctrlKey) {
+    } else if (held && environment !== 'windows' && e.key.toLowerCase() === 'z' && e.ctrlKey) {
       // Only while a command holds the terminal: at the prompt, Ctrl+Z undoes the typing.
       e.preventDefault();
       sendHeld(CTRL_Z);

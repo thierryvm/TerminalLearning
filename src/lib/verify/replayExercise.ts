@@ -46,7 +46,7 @@
 import { curriculum, type EnvId, type Exercise } from '@/app/data/curriculum';
 import { progressExercise } from '@/app/data/exerciseSteps';
 import { withAccount } from '@/app/data/commands/account';
-import { foregroundOf, hasJobs } from '@/app/data/commands/jobs';
+import { hasJobs } from '@/app/data/commands/jobs';
 import { stripComment } from '@/app/data/commands/shellSyntax';
 import { splitKeys } from '@/app/data/editor/keys';
 import { createInitialState, processCommand, type TerminalState } from '@/app/data/terminalEngine';
@@ -80,7 +80,7 @@ const sanitise = (raw: string) => raw.replace(/[\x00-\x08\x0A-\x1F\x7F]/g, '');
 
 /** As in the page: Enter alone gives the background tasks their time, and judges nothing. */
 export const pressEnter = (state: TerminalState, env: EnvId): TerminalState =>
-  hasJobs(state) && !foregroundOf(state) ? processCommand(state, '', env).newState : state;
+  hasJobs(state) ? processCommand(state, '', env).newState : state;
 
 const fail = (reason: ReplayFailure, commandsRun = 0): ReplayResult => ({ ok: false, reason, commandsRun });
 
@@ -122,6 +122,8 @@ export function replayExercise(
     const typed = sanitise(commands[i].trim());
     if (!typed) {
       state = pressEnter(state, env);
+      // The tasks can write too: Enter is held to the same size.
+      if (JSON.stringify(state).length > REPLAY_LIMITS.maxStateChars) return fail('too-large', i + 1);
       continue;
     }
     // A leading space keeps the line out of the shell history, as in the page.

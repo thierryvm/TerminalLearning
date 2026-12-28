@@ -3,7 +3,7 @@
  * `Wait-Job`, `Stop-Job`, `Remove-Job`. Tables and errors read on PowerShell 7.7
  * (28 December 2026). They follow the clock of `jobs.ts`.
  */
-import { jobsOf, MAX_JOBS, withJobs } from './jobs';
+import { jobsOf, LONGEST_PAUSE, MAX_JOBS, withJobs } from './jobs';
 import { psCmdlet } from './psAliases';
 import { psSplit } from './psSyntax';
 import type { PsRecord } from './psValue';
@@ -175,14 +175,14 @@ function nameJobs(line: string, state: TerminalState): string {
 
 const MENTIONS = /\b(?:(?:start|get|receive|wait|stop|remove)-job|(?:sa|g|rc|w|sp|r)jb)\b/i;
 
-const BACKGROUND = /^(?!&)([\s\S]*[^&\s;>])\s*&$/;
+const BACKGROUND = /^(?!&)([\s\S]*[^&\s;>`])\s*&$/;
 /** Whether a statement starts a job or names one of their cmdlets. */
 export const mentionsJobs = (statement: string): boolean => BACKGROUND.test(statement.trim()) || MENTIONS.test(statement.replace(/'[^']*'|"[^"]*"/g, ''));
 
 /** The seconds of a `Start-Sleep` alone. */
 export function psPause(text: string): number | undefined {
   const m = /^(?:start-sleep|sleep)(?:\s+-(s\w*|m\w*))?\s+(\d+(?:\.\d+)?)$/i.exec(text.trim());
-  return m ? Number(m[2]) / (/^m/i.test(m[1] ?? '') ? 1000 : 1) : undefined;
+  return m ? Math.min(Number(m[2]), LONGEST_PAUSE) / (/^m/i.test(m[1] ?? '') ? 1000 : 1) : undefined;
 }
 
 /**
@@ -191,7 +191,8 @@ export function psPause(text: string): number | undefined {
  * `line` comes back with its variables read, for that road.
  */
 export function runPsJobs(state: TerminalState, typed: string, host: PsJobHost): { answer: Answer | null; line: string } {
-  const line = nameJobs(typed, state);
+  // `Stop-Job (Get-Job)`: the same as sending the list through the pipe.
+  const line = nameJobs(typed, state).replace(/^\s*([\w-]+)\s+\((\s*(?:get-job|gjb)\b[^()|;]*)\)((?:\s+-\w+)*)\s*$/i, (whole, name: string, list: string, flags: string) => (JOB_CMDLETS.has(psCmdlet(name)) ? `${list.trim()} | ${name}${flags}` : whole));
   if (!mentionsJobs(line)) return { answer: null, line };
   const background = BACKGROUND.exec(line)?.[1];
   const kept = /^\$(\w+)\s*=\s*([\s\S]+)$/.exec(background ?? line);

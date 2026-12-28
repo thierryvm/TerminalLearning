@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { createInitialState, processCommand, type TerminalState } from '../app/data/terminalEngine';
 import type { TerminalEnv } from '../app/data/commands/types';
-import type { Exercise } from '../app/data/curriculum';
+import { curriculum, type Exercise } from '../app/data/curriculum';
 import { foregroundOf, jobsOf, MAX_JOBS } from '../app/data/commands/jobs';
 import { processesOf } from '../app/data/commands/processes';
 import { replayExercise } from '../lib/verify/replayExercise';
@@ -188,6 +188,66 @@ describe('limits: the server replays these lines', () => {
   });
 });
 
+describe('a task has a shell of its own', () => {
+  it('does not wait for itself, and the terminal still answers', () => {
+    for (const line of ['sleep 1 && wait &', 'sleep 5 && wait %1 &', 'sleep 5 && fg &']) {
+      const { state, said } = play('linux', line, '', '', 'wait', 'echo encore');
+      expect(said, line).toContain('encore');
+      expect(jobsOf(state).list.some((j) => j.status === undefined), line).toBe(false);
+    }
+    const ps = play('windows', 'Start-Job { Start-Sleep 1; Get-Job | Wait-Job; "fini" }', '', 'Receive-Job 1');
+    expect(ps.said).toEqual(['fini']);
+  });
+
+  it('reads an endless duration, and an alias that calls itself', () => {
+    expect(play('linux', `sleep ${'9'.repeat(310)} & wait`, 'sleep 1 & wait', 'echo encore').said).toContain('encore');
+    expect(foregroundOf(play('linux', 'sleep infinity').state)).toBeDefined();
+    expect(play('linux', "alias b='b & b'", 'b').types).toContain('error');
+  });
+});
+
+describe('a command that holds the terminal ends by itself', () => {
+  it('then runs what followed it on its line', () => {
+    const enters = (n: number) => Array.from({ length: n }, () => '');
+    expect(foregroundOf(play('linux', 'sleep 30 && echo fini', ...enters(3)).state)).toBeDefined();
+    const over = play('linux', 'sleep 30 && echo fini', ...enters(6));
+    expect(over.said).toEqual(['fini']);
+    expect(foregroundOf(over.state)).toBeUndefined();
+    expect(names(over.state)).not.toContain('sleep');
+    expect(play('windows', 'Start-Sleep 30; "fini"', ...enters(6)).said).toEqual(['fini']);
+  });
+
+  it('gives up what followed it on Ctrl+C, and never starts a pause that was not reached', () => {
+    const { state } = play('linux', 'sleep 600; mkdir jamais', '^C');
+    expect(processCommand(state, 'ls', 'linux').lines.map((l) => l.text).join(' ')).not.toContain('jamais');
+    expect(foregroundOf(play('linux', 'false && sleep 600').state)).toBeUndefined();
+  });
+});
+
+describe('PowerShell: the short names, and the list in brackets', () => {
+  it('stops and removes', () => {
+    expect(play('windows', 'Start-Job { Start-Sleep 600 }', 'spjb 1', 'Get-Job').said.join()).toContain('Stopped');
+    expect(play('windows', 'Start-Job { Start-Sleep 600 }', 'Stop-Job (Get-Job)', 'Get-Job').said.join()).toContain('Stopped');
+    expect(play('windows', 'Start-Job { Start-Sleep 600 }', 'Remove-Job (Get-Job) -Force', 'Get-Job').said).toEqual([]);
+  });
+
+  it('does not take an escaped & for a task', () => {
+    expect(jobsOf(play('windows', 'echo a `&').state).ps ?? []).toEqual([]);
+  });
+});
+
+describe('the lesson', () => {
+  const lesson = curriculum.flatMap((m) => m.lessons).find((l) => l.id === 'background')!;
+
+  it('is passed with a long pause, and not with one that ends by itself', () => {
+    const long = ['sleep 600', '^C', 'sleep 600 &', 'jobs', 'kill %1'];
+    expect(replayExercise(lesson.exercise!, 'linux', long)).toMatchObject({ ok: true });
+    expect(replayExercise(lesson.exercise!, 'linux', ['sleep 20', '^C', 'sleep 20 &', 'jobs', '', '', '', '', '', 'pwd'])).toMatchObject({ ok: false });
+    expect(replayExercise(lesson.exercise!, 'linux', ['sleep 600', '^C', 'sleep 6 &', 'jobs', '', '', '', 'pwd'])).toMatchObject({ ok: false });
+    expect(replayExercise(lesson.exercise!, 'windows', ['Start-Sleep 600', '^C', 'Start-Job { Start-Sleep 5 }', 'Get-Job', '', '', 'Get-Location'])).toMatchObject({ ok: false });
+  });
+});
+
 describe('the server plays Ctrl+C, Ctrl+Z and Enter like the page', () => {
   const exercise = (check: (state: TerminalState, command: string) => boolean): Exercise => ({
     instruction: '', hint: '', successMessage: '',
@@ -204,5 +264,12 @@ describe('the server plays Ctrl+C, Ctrl+Z and Enter like the page', () => {
     expect(replayExercise(freed, 'linux', ['sleep 12 &', 'pwd'])).toMatchObject({ ok: false });
     expect(replayExercise(freed, 'linux', ['sleep 12 &', '', '', '', 'pwd'])).toMatchObject({ ok: true, completedAt: 4 });
     expect(replayExercise(exercise(() => true), 'linux', ['', ''])).toMatchObject({ ok: false });
+  });
+
+  it('holds what a task writes to the size of a session', () => {
+    const grown = replayExercise(freed, 'linux', [`echo ${'x'.repeat(180)} > a`, 'cat a a a a a a a a a a > b', 'cat b b b b b b b b b b > c', 'cat c c c c c > d', ...Array.from({ length: 6 }, (_, i) => `sleep 60 && cp d e${i} &`), ...Array.from({ length: 14 }, () => ''), 'pwd']);
+    expect(grown).toMatchObject({ ok: false, reason: 'too-large' });
+    // Stopped on an Enter, before `pwd` (the 25th line) is played.
+    expect(!grown.ok && grown.commandsRun).toBeLessThan(25);
   });
 });

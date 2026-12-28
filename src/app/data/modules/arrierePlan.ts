@@ -15,6 +15,14 @@ const alive = (state: TerminalState, env: TerminalEnv): number =>
 const running = (state: TerminalState, env: TerminalEnv): boolean =>
   env === 'windows' ? alive(state, env) > 0 : jobsOf(state).list.some((j) => isRunning(state, j));
 const held = (state: TerminalState): boolean => foregroundOf(state) !== undefined;
+/** Long enough to be found and stopped by hand: a pause of one second would end the exercise by itself. */
+const LONG_ENOUGH = 300;
+const longPause = (state: TerminalState, env: TerminalEnv): boolean => {
+  const { clock, foreground, ps, list } = jobsOf(state);
+  const tasks = foreground ? [foreground] : env === 'windows' ? ps?.filter((j) => j.state === 'Running') ?? [] : list.filter((j) => isRunning(state, j));
+  return tasks.some((j) => j.ends - clock >= LONG_ENOUGH);
+};
+const TOO_SHORT = 'Cette pause est trop courte pour l\'exercice : demandez bien 600 secondes.';
 /** The list itself: one row per task, whatever the options. */
 const listed = ({ command, lines, state, env }: ExerciseCheckContext): boolean =>
   /^\s*(?:jobs|get-job|gjb)\b/i.test(command) && !printedError(lines) && alive(state, env) > 0 && lines.length > 0;
@@ -32,10 +40,10 @@ export const lessonBackground: Lesson = {
     {
       type: 'text',
       content:
-        'Une commande longue garde le terminal : tant qu\'elle n\'a pas fini, l\'invite ne revient pas et vos lignes ne lancent rien. C\'est le cas d\'un gros téléchargement, d\'une copie ou d\'un serveur de développement. `Ctrl+C` arrête la commande et vous rend la main. Ici, `sleep` sert d\'exemple : elle attend le nombre de secondes donné, puis s\'arrête.',
+        'Une commande longue garde le terminal : tant qu\'elle n\'a pas fini, l\'invite ne revient pas et ce que vous tapez reste sans réponse. C\'est le cas d\'un gros téléchargement, d\'une copie ou d\'un serveur de développement. `Ctrl+C` arrête la commande et vous rend la main. Ici, `sleep` sert d\'exemple : elle attend le nombre de secondes donné, puis s\'arrête.',
       contentByEnv: {
         windows:
-          'Une commande longue garde le terminal : tant qu\'elle n\'a pas fini, l\'invite ne revient pas et vos lignes ne lancent rien. C\'est le cas d\'un gros téléchargement, d\'une copie ou d\'un serveur de développement. `Ctrl+C` arrête la commande et vous rend la main. Ici, `Start-Sleep` sert d\'exemple : elle attend le nombre de secondes donné, puis s\'arrête.',
+          'Une commande longue garde le terminal : tant qu\'elle n\'a pas fini, l\'invite ne revient pas et ce que vous tapez reste sans réponse. C\'est le cas d\'un gros téléchargement, d\'une copie ou d\'un serveur de développement. `Ctrl+C` arrête la commande et vous rend la main. Ici, `Start-Sleep` sert d\'exemple : elle attend le nombre de secondes donné, puis s\'arrête.',
       },
     },
     {
@@ -112,8 +120,8 @@ export const lessonBackground: Lesson = {
         instruction: 'Demandez au terminal d\'attendre 600 secondes, et regardez ce que devient l\'invite.',
         hint: 'La théorie attend 300 secondes : changez le nombre, sans rien ajouter à la fin.',
         hintByEnv: { windows: 'La théorie attend 300 secondes : changez le nombre, sans accolades ni job.' },
-        check: ({ state }) => held(state),
-        warn: ({ state, env }) => (alive(state, env) ? 'Vous avez gardé la main : c\'est le but des étapes suivantes. Ici, lancez la pause seule, pour voir le terminal se bloquer.' : undefined),
+        check: ({ state, env }) => held(state) && longPause(state, env),
+        warn: ({ state, env }) => (held(state) ? 'Cette pause est trop courte pour l\'exercice : reprenez la main, puis demandez bien 600 secondes.' : alive(state, env) ? 'Vous avez gardé la main : c\'est le but des étapes suivantes. Ici, lancez la pause seule, pour voir le terminal se bloquer.' : undefined),
       },
       {
         instruction: 'Le terminal est bloqué pour dix minutes. Reprenez la main.',
@@ -124,9 +132,9 @@ export const lessonBackground: Lesson = {
         instruction: 'Relancez la même pause de 600 secondes, mais en gardant la main cette fois.',
         hint: 'La même ligne, avec un signe de plus à la fin. La théorie le montre juste après « Pour garder la main ».',
         hintByEnv: { windows: 'La même commande, entre accolades, confiée à celle qui démarre un job.' },
-        check: ({ state, env }) => !held(state) && running(state, env),
+        check: ({ state, env }) => !held(state) && running(state, env) && longPause(state, env),
         warn: ({ state, env }) => (held(state) ? 'Le terminal est de nouveau bloqué : reprenez la main, puis demandez l\'arrière-plan dès le départ.'
-          : alive(state, env) ? 'La tâche est suspendue : elle n\'avance plus. Faites-la repartir en arrière-plan.' : undefined),
+          : running(state, env) ? TOO_SHORT : alive(state, env) ? 'La tâche est suspendue : elle n\'avance plus. Faites-la repartir en arrière-plan.' : undefined),
       },
       {
         instruction: 'Affichez la liste des tâches de ce terminal, et repérez le numéro de la vôtre.',
@@ -141,7 +149,7 @@ export const lessonBackground: Lesson = {
         hint: 'La commande qui arrête un processus accepte aussi un numéro de tâche, précédé du signe pour cent.',
         hintByEnv: { windows: 'Le verbe Stop et le nom des tâches de PowerShell, puis le numéro lu dans la colonne Id.' },
         check: ({ state, env }) => !held(state) && alive(state, env) === 0,
-        warn: ({ state, prevState, env }) => (!held(state) && alive(state, env) < alive(prevState, env) ? 'Une tâche est arrêtée, mais il en reste : affichez la liste.' : undefined),
+        warn: ({ command, state, prevState, env }) => (/^\s*kill\s+\d{1,2}\s*$/.test(command) && env !== 'windows' ? 'Sans le signe `%`, ce nombre désigne un processus, pas une tâche.' : !held(state) && alive(state, env) < alive(prevState, env) ? 'Une tâche est arrêtée, mais il en reste : affichez la liste.' : undefined),
       },
     ],
     successMessage: 'Bien joué ! Vous savez reprendre la main, lancer une commande longue en arrière-plan, la retrouver et l\'arrêter.',
