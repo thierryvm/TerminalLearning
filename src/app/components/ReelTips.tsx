@@ -1,6 +1,7 @@
 /**
  * The page behind the link of the Instagram account (/reels, /en/reels): a
- * first command to type, then each tip of the reels with its lesson.
+ * first command to type, the comic (announced there too), then each tip of the
+ * reels with its lesson.
  */
 import { useEffect } from 'react';
 import { Link } from 'react-router';
@@ -8,12 +9,14 @@ import { ArrowRight } from 'lucide-react';
 import { curriculumOutline as curriculum } from '../data/curriculumOutline';
 import { FIRST_COMMAND, REEL_GROUPS, reelTipPath, type ReelTip } from '../data/reelTips';
 import { usePageSEO } from '../hooks/useLessonSEO';
+import { COMIC_COPY } from '../i18n/comic';
 import { lessonTitle } from '../i18n/curriculum';
 import { useLocale } from '../i18n/locale';
 import { localizePath } from '../i18n/paths';
 import { REELS_COPY, REELS_PATH, reelsSeo } from '../i18n/reels';
 import { useAlternates } from '../i18n/useAlternates';
 import { rememberReels } from '@/lib/signUpSource';
+import { ComicStoryLink } from './comic/ComicDoors';
 import { PathsHero, PathsShell } from './paths/CareerPathPage';
 import { Button } from './ui/button';
 
@@ -60,6 +63,8 @@ export function ReelTipsContent() {
         </Button>
         <p className="mt-3 text-sm text-[var(--github-text-secondary)]">{t.startNote}</p>
       </PathsHero>
+
+      <ComicStoryLink title={COMIC_COPY[locale].title} />
 
       <section aria-labelledby="tips-title">
         <h2 id="tips-title" className="tl-display text-2xl font-semibold mb-1">{t.tipsTitle}</h2>
