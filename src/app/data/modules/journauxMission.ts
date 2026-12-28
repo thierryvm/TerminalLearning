@@ -107,7 +107,7 @@ export const missionEnquete: Lesson = {
         warn: (ctx) => trouble(ctx, [hasAddress]),
       },
       {
-        instruction: 'À quelle heure ? Ajoutez l\'heure et les minutes de la connexion réussie, par exemple `08:30`.',
+        instruction: 'À quelle heure ? Ajoutez l\'heure et les minutes de la connexion réussie, par exemple `14:15`.',
         hint: 'L\'heure de la connexion acceptée, et non celle du premier échec.',
         check: ({ state }) => hasTime(state),
         warn: (ctx) => trouble(ctx, [hasAddress, hasAccount]) ?? (/(?<!\d)0?3\s?[:hH]\s?4[56](?!\d)/.test(note(ctx.state)) ? 'C\'est l\'heure d\'un échec. Reprenez la ligne de la connexion acceptée.' : undefined),

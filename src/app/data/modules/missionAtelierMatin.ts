@@ -43,7 +43,7 @@ export const missionAtelierMatin: Lesson = {
     {
       type: 'info',
       content:
-        '**Quelle sauvegarde choisir ?** Pas la plus récente : la dernière **d\'avant** la visite. Une sauvegarde faite après a copié le problème avec le reste. L\'empreinte tranche : si elle est la même que celle du fichier sain, la copie est saine.',
+        '**Quelle sauvegarde choisir ?** Pas la plus récente : la dernière **d\'avant** la modification. Une sauvegarde faite après a copié le problème avec le reste. L\'empreinte tranche : si elle est la même que celle du fichier sain, la copie est saine.',
     },
     {
       type: 'warning',

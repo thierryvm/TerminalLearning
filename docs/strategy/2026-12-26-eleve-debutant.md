@@ -122,3 +122,10 @@ Leçons sous Linux, Windows et macOS (celles dont le texte diffère de Linux), p
 - Corrigés : le service d'impression tombé affiche `- 1` et plus `- 0` à la mission « Dépanner » ; la fiche du poste ne dit plus « à jour » ; la leçon réseau dit lire la réponse de `ping` et l'arrêter avec `-c 4` ; les numéros et `---` de `diff` ; les rappels `sudo` et `ps` sous macOS ; la méthode de la mission ne demande plus le redémarrage automatique sous macOS.
 - Écartés : des chemins complets dans les consignes de `diff` (la consigne générale dit déjà `Documents`, et se tromper de dossier s'apprend) ; `Password:` déjà enseigné à la leçon `sudo`.
 - Le banc d'essai n'ouvrait pas encore les « rappels » : corrigé et vérifié après le lot 11.
+
+## Lot 13 (28 décembre) : macOS simulé (journaux, sécurité réseau)
+
+13 leçons réussies, dont 2 avec l'aide du terminal.
+
+- Corrigés : la sauvegarde à choisir est « d'avant la modification » (et non la visite) ; le mot `from` devant l'adresse dans un journal SSH ; `(LISTEN)` dit dans la leçon des ports ; la phrase du mode furtif du pare-feu ; l'heure d'exemple de la mission n'est plus celle d'une vraie connexion.
+- Écartés : des rappels `ls` et `cat` (enseignés au premier module) ; retirer le paragraphe `awk` (utile au-delà de l'exercice) ; l'explication de `Password:` (leçon `sudo`).
