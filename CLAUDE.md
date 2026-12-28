@@ -20,6 +20,7 @@ npm ci --legacy-peer-deps            # même commande que la CI et Vercel
 npm run type-check && npm run lint && npm run test && npm run build   # les contrôles de la CI
 npx vitest run src/test/<fichier>    # un seul fichier de tests
 npm run test:e2e:chromium -- --trace off
+node docker/stack.mjs up             # copie complète du site avec sa base et 8 comptes de test (docker/README.md)
 ```
 
 `npm run build` régénère `public/sitemap.xml` : `git checkout -- public/sitemap.xml` avant de committer.

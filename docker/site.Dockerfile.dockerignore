@@ -1,0 +1,16 @@
+# No key ever enters the image: the files that may hold production values stay out.
+**/.env*
+**/.secrets
+**/.tmp
+.git
+.claude
+.vercel
+node_modules
+dist
+coverage
+test-results
+playwright-report
+public/vm
+public/python
+api/_verify
+api/_lti
