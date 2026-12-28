@@ -1,0 +1,140 @@
+# The services of the test stack (docker/README.md), started by docker/stack.mjs,
+# which draws the STACK_* values of this computer and keeps them in docker/.tmp/.
+# The versions work together: they are those of the Supabase CLI 3.8.0.
+#
+# Only two ports leave Docker, both written with 127.0.0.1: without it, Docker opens
+# a port to the whole network around the computer.
+name: terminal-learning-test
+
+services:
+  site:
+    image: terminal-learning-test-site
+    pull_policy: never
+    restart: unless-stopped
+    ports: ['127.0.0.1:15320:15320']
+    env_file: [.tmp/stack.env]
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://localhost:15320/').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      start_period: 60s
+      start_interval: 1s
+
+  db:
+    image: supabase/postgres:17.12.0.012
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${STACK_DB_PASSWORD:?start with node docker/stack.mjs up}
+    volumes:
+      - db:/var/lib/postgresql/data
+      # The key that encrypts the vault: without it, kept data could not be read again.
+      - db-config:/etc/postgresql-custom
+    healthcheck:
+      # Over TCP: the temporary server of the first start only listens on its socket.
+      test: [CMD, pg_isready, -U, postgres, -h, 127.0.0.1]
+      interval: 5s
+      start_period: 60s
+      start_interval: 1s
+
+  # Sign-in, with the settings of production (supabase/email-templates/README.md).
+  auth:
+    image: supabase/gotrue:v2.200.0
+    restart: unless-stopped
+    # The texts of the emails are read from the site.
+    depends_on: { db: { condition: service_healthy }, site: { condition: service_healthy } }
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: http://localhost:15320/auth/v1
+      GOTRUE_SITE_URL: http://localhost:15320
+      GOTRUE_URI_ALLOW_LIST: http://localhost:15320/auth/callback
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgresql://supabase_auth_admin:${STACK_DB_PASSWORD}@db:5432/postgres
+      GOTRUE_JWT_SECRET: ${STACK_JWT_SECRET}
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_DISABLE_SIGNUP: 'false'
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: 'true'
+      GOTRUE_EXTERNAL_EMAIL_MAGIC_LINK_ENABLED: 'false'
+      GOTRUE_EXTERNAL_PHONE_ENABLED: 'false'
+      GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: 'false'
+      GOTRUE_SECURITY_MANUAL_LINKING_ENABLED: 'false'
+      GOTRUE_MFA_TOTP_ENROLL_ENABLED: 'false'
+      GOTRUE_SECURITY_REFRESH_TOKEN_ROTATION_ENABLED: 'true'
+      GOTRUE_SECURITY_REFRESH_TOKEN_REUSE_INTERVAL: 10
+      GOTRUE_PASSWORD_MIN_LENGTH: 16
+      GOTRUE_MAILER_AUTOCONFIRM: 'false'
+      GOTRUE_MAILER_SECURE_EMAIL_CHANGE_ENABLED: 'true'
+      GOTRUE_MAILER_OTP_EXP: 1800
+      GOTRUE_MAILER_SUBJECTS_CONFIRMATION: Confirme ton adresse · Confirm your address
+      GOTRUE_MAILER_TEMPLATES_CONFIRMATION: http://site:15320/emails/confirmation.html
+      GOTRUE_MAILER_SUBJECTS_RECOVERY: Choisis un nouveau mot de passe · Choose a new password
+      GOTRUE_MAILER_TEMPLATES_RECOVERY: http://site:15320/emails/recovery.html
+      GOTRUE_MAILER_NOTIFICATIONS_PASSWORD_CHANGED_ENABLED: 'true'
+      GOTRUE_MAILER_SUBJECTS_PASSWORD_CHANGED_NOTIFICATION: Ton mot de passe est enregistré · Your password is saved
+      GOTRUE_MAILER_TEMPLATES_PASSWORD_CHANGED_NOTIFICATION: http://site:15320/emails/password_changed.html
+      GOTRUE_SMTP_HOST: mail
+      GOTRUE_SMTP_PORT: 1025
+      GOTRUE_SMTP_ADMIN_EMAIL: compte@example.com
+      GOTRUE_SMTP_SENDER_NAME: Terminal Learning (test)
+      GOTRUE_SMTP_MAX_FREQUENCY: 1s
+      # Higher than production: an automatic test signs in much more often than a class.
+      GOTRUE_RATE_LIMIT_EMAIL_SENT: 1000
+      GOTRUE_RATE_LIMIT_VERIFY: 1000
+      GOTRUE_RATE_LIMIT_OTP: 1000
+      GOTRUE_RATE_LIMIT_TOKEN_REFRESH: 1000
+    healthcheck:
+      test: [CMD, wget, -q, --spider, http://127.0.0.1:9999/health]
+      interval: 5s
+      start_period: 60s
+      start_interval: 1s
+
+  rest:
+    image: postgrest/postgrest:v16.8
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      PGRST_DB_URI: postgresql://authenticator:${STACK_DB_PASSWORD}@db:5432/postgres
+      PGRST_DB_SCHEMAS: public,graphql_public
+      PGRST_DB_EXTRA_SEARCH_PATH: public,extensions
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_DB_MAX_ROWS: 1000
+      PGRST_JWT_SECRET: ${STACK_JWT_SECRET}
+
+  storage:
+    image: supabase/storage-api:v1.112.34
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      DATABASE_URL: postgresql://supabase_storage_admin:${STACK_DB_PASSWORD}@db:5432/postgres
+      AUTH_JWT_SECRET: ${STACK_JWT_SECRET}
+      ANON_KEY: ${VITE_SUPABASE_ANON_KEY}
+      SERVICE_KEY: ${STACK_SERVICE_KEY}
+      TENANT_ID: stub
+      STORAGE_BACKEND: file
+      STORAGE_FILE_BACKEND_PATH: /mnt
+      STORAGE_S3_REGION: local
+      STORAGE_S3_BUCKET: stub
+      FILE_SIZE_LIMIT: 52428800
+      IMAGE_TRANSFORMATION_ENABLED: 'false'
+    volumes: ['files:/mnt']
+    healthcheck:
+      test: [CMD, wget, -q, --spider, http://127.0.0.1:5000/status]
+      interval: 5s
+      start_period: 60s
+      start_interval: 1s
+
+  # Every email the site sends lands here, nothing leaves the computer.
+  mail:
+    image: axllent/mailpit:v1.31.3
+    restart: unless-stopped
+    ports: ['127.0.0.1:15324:8025']
+    environment:
+      # A web page open in the same browser must not read the emails through its own domain name.
+      MP_ALLOWED_HOSTS: localhost,127.0.0.1
+
+volumes:
+  db:
+  db-config:
+  files:

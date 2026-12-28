@@ -18,6 +18,9 @@ npm run dev
 - `VITE_SUPABASE_ANON_KEY` — same location (public anon key, safe for client)
 - `VITE_SENTRY_DSN` — optional, Sentry project DSN
 
+**Trying the site with an account:** `node docker/stack.mjs up` starts a complete copy in Docker, with
+its own Supabase and one test account per role. See [`docker/README.md`](docker/README.md).
+
 ## Quality Gates (must pass before every commit)
 
 ```bash
