@@ -27,7 +27,7 @@ export const JOURNAUX_3_EN: ModuleBody['lessons'] = {
       },
       {
         content:
-          '**Which backup should you choose?** Not the most recent one: the last one from **before** the visit. A backup made afterwards copied the problem with the rest. The fingerprint decides: if it is the same as the one of the healthy file, the copy is healthy.',
+          '**Which backup should you choose?** Not the most recent one: the last one from **before** the change. A backup made afterwards copied the problem with the rest. The fingerprint decides: if it is the same as the one of the healthy file, the copy is healthy.',
       },
       {
         content:

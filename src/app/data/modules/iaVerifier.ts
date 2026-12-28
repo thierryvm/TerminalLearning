@@ -53,7 +53,7 @@ const capacites: Exercise = {
       warn: ({ state }) => lost(state, 'reponse-ia.txt', 'Mons: 5'),
     },
     {
-      instruction: 'Cinq ventes à Mons : est-ce vrai ? Comptez-les vous-même dans `ventes.csv`, au même endroit.',
+      instruction: 'Cinq ventes à Mons : est-ce vrai ? Faites-les compter par le terminal, dans `ventes.csv`, au même endroit.',
       hint: 'La recherche d\'un mot dans un fichier, avec l\'option qui compte les lignes au lieu de les montrer.',
       hintByEnv: { windows: 'Cherchez les lignes qui contiennent la ville, puis envoyez-les à l\'applet qui les compte.' },
       check: ({ command, lines }) => !typedByHand(command) && countedMons(output(lines)),

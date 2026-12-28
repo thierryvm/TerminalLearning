@@ -5,6 +5,16 @@
 
 ---
 
+## 🎓 28 décembre 2026 — Tout a été joué
+
+*Sécurité, comptes, éditeurs, Git, GitHub, IA · Linux, Windows et macOS simulé · français et anglais*
+
+**Le défi :** il restait des leçons qu'aucun élève n'avait jouées. Celles-ci aussi sont passées, mais en laissant deviner : ce que veut dire `(LISTEN)`, comment corriger une faute dans `nano`, ce que `git branch -D` détruit, ce que garde `Where-Object`.
+
+**La décision :** la théorie le dit avant l'exercice. La leçon prévient que `ours` et `theirs` s'inversent pendant un rebase, montre une suppression de branche qui réussit, envoie les élèves Mac vers `man sort`, et montre aussi sous Windows les cinq étapes annoncées du cycle avec l'IA.
+
+**L'impact :** toutes les leçons des trois systèmes ont maintenant été jouées une fois par un élève qui ne savait que ce que le site lui disait. macOS reste simulé : nous n'avons pas de Mac. Une Pull Request relue à l'écran et un conflit corrigé à la main restent à ajouter.
+
 ## 🌿 28 décembre 2026 — Git explique enfin ses options
 
 *Aide du terminal · Git, tar, curl, ssh, pipes et redirections · français et anglais*

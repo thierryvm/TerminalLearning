@@ -150,7 +150,7 @@ const claudeCli: Exercise = {
           : undefined),
     },
     {
-      instruction: 'L\'agent a aussi changé le titre de `index.html`, sans qu\'on le lui demande. Annulez cette modification, et gardez celle du README.',
+      instruction: 'L\'agent a aussi changé le grand titre de `index.html` (sa ligne `<h1>`), sans qu\'on le lui demande. Annulez cette modification, et gardez celle du README.',
       hint: 'La commande de Git dont le nom veut dire « restaurer », suivie du seul fichier à remettre comme avant.',
       check: ({ state }) => undone(state) && keepsRequest(state),
       warn: ({ command, state }) =>
@@ -192,7 +192,7 @@ const metiers: Exercise = {
       warn: ({ command }) => (/^ai-help\b/i.test(command.trim()) ? 'Ce n\'est pas ce guide-là. Sans nom, la commande donne la liste de tous les guides.' : undefined),
     },
     {
-      instruction: 'Le dossier `prompts`, dans `ia`, contient un modèle de demande par métier. Affichez celui qui vous ressemble le plus.',
+      instruction: 'Le dossier `prompts`, dans `ia`, contient des modèles de demande pour plusieurs métiers. Affichez celui qui vous ressemble le plus.',
       hint: 'Listez d\'abord le dossier pour voir les noms, puis affichez un des fichiers.',
       check: (ctx) => TEMPLATES.some((t) => showed(ctx, t)),
       warn: ({ state }) => templatesLost(state),
@@ -280,7 +280,7 @@ const workflow: Exercise = {
       warn: ({ state }) => (state.git?.refs && FEATURE in state.git.refs ? 'La branche existe, mais vous n\'êtes pas dessus : changez de branche.' : undefined),
     },
     {
-      instruction: 'L\'IA a préparé `contact.html`, dans `~/ia`. Relisez cette page : une ligne n\'a rien à faire sur un site public.',
+      instruction: 'L\'IA a préparé `contact.html`, dans le dossier `ia` de votre dossier personnel (`~/ia`). Relisez cette page : une ligne n\'a rien à faire sur un site public.',
       hint: 'La commande qui affiche un fichier. Depuis le projet, le dossier `ia` est à côté : remontez d\'un cran avec deux points.',
       check: (ctx) => showed(ctx, PAGE[1]) || cleanPage(repoFile(ctx.state, 'contact.html')),
       warn: ({ state }) => lost(state, 'contact.html', PAGE[1]),

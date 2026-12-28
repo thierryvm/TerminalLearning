@@ -130,6 +130,6 @@ export const groupes: Lesson = {
       },
     ],
     setup: folderToShare,
-    successMessage: 'Un groupe, un dossier, une preuve. Le mois prochain, une nouvelle collègue arrivera à la comptabilité : une seule ligne suffira, et vous ne toucherez plus au dossier.',
+    successMessage: 'Un groupe, un dossier, une preuve. Vous-même n\'y entrez plus sans droits d\'administrateur : c\'est voulu, vous n\'êtes pas du groupe. Le mois prochain, une nouvelle collègue arrivera à la comptabilité : une seule ligne suffira, et vous ne toucherez plus au dossier.',
   },
 };
