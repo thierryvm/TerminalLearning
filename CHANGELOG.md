@@ -5,6 +5,16 @@
 
 ---
 
+## ✍️ 28 décembre 2026 — Ajouter une ligne sans tout effacer
+
+*Leçons · Linux, macOS et Windows · français et anglais*
+
+**Le défi :** un troisième élève a joué quatorze leçons sous Linux. Il les a toutes réussies, mais la mission « variables » demandait d'ajouter une ligne à un fichier de réglages qu'aucune leçon ne montrait comment compléter. Avec un seul `>`, le fichier est effacé.
+
+**La décision :** la leçon sur la configuration montre `>>` (et `Add-Content`). On dit à quoi sert `export`, qu'un mot de passe `sudo` se tape sans rien voir ou presque, pourquoi écrire la ligne `#!`, comment finir un script avec `exit 0`. `tee` perd son jargon, `paie.csv` est présenté comme un nom absent du dossier, et le programme fautif de la mission « La machine qui rame » n'affiche plus trois heures de calcul deux minutes après son lancement.
+
+**L'impact :** reste à faire pratiquer l'arrière-plan (`&`, `jobs`), que le terminal simulé ne joue pas encore.
+
 ## 🧒 28 décembre 2026 — Ce que deux débutants ont raté
 
 *Leçons · Linux, macOS et Windows · français et anglais*

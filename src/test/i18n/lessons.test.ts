@@ -175,7 +175,7 @@ const VALIDATOR_TEXT = ['"Bonjour le monde!"'];
 const SAID_ALOUD: Record<string, string> = {
   '$ echo "Serveur lancé !"': '$ echo "Server started!"',
   'PS> $job = Start-Job -ScriptBlock { Start-Sleep 30; "Terminé!" }': 'PS> $job = Start-Job -ScriptBlock { Start-Sleep 30; "Done!" }',
-  '$ echo \'echo "Bonjour $USER !"\' > bonjour.sh': '$ echo \'echo "Hello $USER!"\' > bonjour.sh',
+  '$ echo \'echo "Bonjour $USER !"\' >> bonjour.sh': '$ echo \'echo "Hello $USER!"\' >> bonjour.sh',
   'PS> Set-Content bonjour.ps1 \'Write-Output "Bonjour"\'': 'PS> Set-Content bonjour.ps1 \'Write-Output "Hello"\'',
   '$ if [ -f journal.txt ]; then echo "Trouvé"; else echo "Rien ici"; fi': '$ if [ -f journal.txt ]; then echo "Found"; else echo "Nothing here"; fi',
   '$ if [ -f agenda.txt ]; then echo "Trouvé"; else echo "Rien ici"; fi': '$ if [ -f agenda.txt ]; then echo "Found"; else echo "Nothing here"; fi',

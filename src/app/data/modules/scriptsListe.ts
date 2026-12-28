@@ -233,13 +233,13 @@ export const missionScripts: Lesson = {
         warn: (ctx) => missionTrouble(ctx) ?? readAgain(ctx, 'stock.csv'),
       },
       {
-        instruction: 'Testez le cas faux : `paie.csv`, qui n\'a pas de copie. Le code ne doit plus être 0.',
+        instruction: 'Testez le cas faux : `paie.csv`, un nom qui n\'est pas dans le dossier, donc sans copie. Le code ne doit plus être 0.',
         hint: 'La même chose, avec l\'autre nom. Un contrôle qui dit toujours oui ne contrôle rien.',
         check: (ctx) => answered(ctx, 'paie.csv', false),
         warn: (ctx) => (namesIn(ctx.state).includes('paie.csv.bak') ? 'Une copie de `paie.csv` existe maintenant : supprimez-la pour tester ce cas.' : missionTrouble(ctx) ?? readAgain(ctx, 'paie.csv')),
       },
     ],
     setup: accounts,
-    successMessage: 'Mission accomplie ! Deux oublis réparés, une vieille copie précieuse laissée en paix, et un contrôle qui parle aux autres programmes. Un script comme le vôtre, lancé chaque soir, évite de découvrir l\'oubli le jour où le disque lâche.',
+    successMessage: 'Mission accomplie ! Deux oublis réparés, une vieille copie précieuse laissée en paix, et un contrôle qui parle aux autres programmes. Un contrôle comme le vôtre, lancé chaque soir sur chaque tableau, évite de découvrir l\'oubli le jour où le disque lâche.',
   },
 };

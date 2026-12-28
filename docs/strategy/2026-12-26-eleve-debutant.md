@@ -54,3 +54,10 @@ Leçons sous Linux, Windows et macOS (celles dont le texte diffère de Linux), p
 - Laissés : la longueur de `help`, les touches `~` et `|` d'un clavier Mac français (aucune combinaison non vérifiée dans une leçon), les services sans commande pour leur journal.
 - À corriger à part, avec un vrai PowerShell : le simulateur accepte `mkdir a b` sous Windows.
 
+## Lot 4 (28 décembre) : Linux (variables, `chown`, redirection, scripts, processus)
+
+14 leçons : 13 réussies seul, 1 avec l'indice (`mission-variables`, étape 5 : `>>` jamais montré).
+
+- Corrigés : `>>` et `Add-Content` montrés, rôle d'`export`, mot de passe `sudo` (rien à l'écran, ou des étoiles sur les Ubuntu récents avec `sudo-rs`), ligne `#!`, `exit 0`, jargon de `tee`, `paie.csv`, identifiant de `node` entre `top` et `ps`, temps processeur de la mission « La machine qui rame ».
+- Écarté : expliquer `>` à nouveau dans la leçon sur les scripts au-delà d'un commentaire. Le module « Redirection » est un prérequis.
+- Reste : faire pratiquer l'arrière-plan (`&`, `jobs`, `kill %1`), que le moteur ne joue pas. `top` reste une image fixe, et la leçon le dit.

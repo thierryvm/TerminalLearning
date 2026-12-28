@@ -251,6 +251,16 @@ export const PERMISSIONS_EN: ModuleBody = {
         },
         {
           content:
+            '`sudo` first asks for your password: type it, then press Enter. While you type, the screen stays silent, or shows only stars on the most recent Ubuntu. It is not frozen.',
+          contentByEnv: {
+            macos:
+              '`sudo` first asks for your password: type it, then press Enter. While you type, the screen stays silent. It is not frozen.',
+            windows:
+              'Windows asks nothing in the terminal: it opens a separate window. From an account without administrator rights, you must type the password of an administrator there.',
+          },
+        },
+        {
+          content:
             'Never run `sudo rm -rf /` or any `sudo` command found on the internet without understanding exactly what it does. With root rights, one mistake can destroy your system.',
           contentByEnv: {
             windows:

@@ -137,12 +137,12 @@ export const PROCESSUS_EN: ModuleBody = {
         },
         {
           content:
-            '$ top\ntop - 17:00:00 up 2 days,  4:00,  1 user,  load average: 0.15, 0.10, 0.08\nTasks:  95 total,   1 running,  94 sleeping\n%Cpu(s):  2.3 us,  0.7 sy,  0.0 ni, 96.8 id\nMiB Mem :   7900.0 total,   3200.0 free,   2400.0 used\n\n  PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND\n 1234 user      20   0  450000  25000  10000 S   2.3   0.3   0:05.23 node\n    1 root      20   0   22000   1500   1000 S   0.0   0.0   0:01.00 systemd',
+            '$ top\ntop - 17:00:00 up 2 days,  4:00,  1 user,  load average: 0.15, 0.10, 0.08\nTasks:  95 total,   1 running,  94 sleeping\n%Cpu(s):  2.3 us,  0.7 sy,  0.0 ni, 96.8 id\nMiB Mem :   7900.0 total,   3200.0 free,   2400.0 used\n\n  PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND\n 2048 user      20   0  450000  25000  10000 S   2.3   0.3   0:05.23 node\n    1 root      20   0   22000   1500   1000 S   0.0   0.0   0:01.00 systemd',
           label: 'Output of top (Linux)',
           labelByEnv: { macos: 'Output of top', windows: 'The ten that took the most processor time' },
           contentByEnv: {
             macos:
-              '$ top\nProcesses: 250 total, 2 running\nLoad Avg: 1.45, 1.30, 1.20\nCPU usage: 8.33% user, 4.16% sys, 87.50% idle\nMemNet: 7.30G/8G used\n\n  PID COMMAND      %CPU TIME     #TH   #WQ  #POR MEM   PURG CMPR\n 1234 node         2.5  00:05.23 10    2    50   25M   0    0',
+              '$ top\nProcesses: 250 total, 2 running\nLoad Avg: 1.45, 1.30, 1.20\nCPU usage: 8.33% user, 4.16% sys, 87.50% idle\nMemNet: 7.30G/8G used\n\n  PID COMMAND      %CPU TIME     #TH   #WQ  #POR MEM   PURG CMPR\n 2048 node         2.5  00:05.23 10    2    50   25M   0    0',
             windows:
               'PS> Get-Process | Sort-Object CPU -Descending | Select-Object -First 10 Name,CPU,WorkingSet\nName          CPU WorkingSet\n----          --- ----------\nChrome     124.5  350000000\nVSCode      45.2   80000000\nnode        12.3   45000000\n...\n# For a dynamic view: open Task Manager\n# or type "taskmgr" in the search bar',
           },
@@ -157,7 +157,7 @@ export const PROCESSUS_EN: ModuleBody = {
         },
         {
           content:
-            'Shortcuts in `top`: `q` to quit, `k` to kill a process (enter the PID), `M` to sort by memory, `P` to sort by CPU, `h` for help.',
+            'Shortcuts in `top`: `q` to quit, `k` to kill a process (enter the PID), `M` to sort by memory, `P` to sort by CPU, `h` for help. Here, the simulated terminal only shows a still picture: try these keys on a real machine.',
           contentByEnv: {
             windows:
               'To watch the list move live, open the Task Manager (`taskmgr`), "Processes" tab. A click on "CPU" or "Memory" sorts the column.',

@@ -45,7 +45,7 @@ export const SCRIPTS_2_EN: ModuleBody['lessons'] = {
       },
       {
         content:
-          'Every command returns an **exit code**, a number that nobody sees. **Zero means that all is well**, anything else reports a problem. `$?` gives the one of the **last** command: read it right away, because the next command replaces it.\n\nOther programs use it. `&&` goes on only if the code is zero, `||` only if it is not. A scheduled task or a test chain on GitHub does not read your messages: it reads this number.',
+          'Every command returns an **exit code**, a number that nobody sees. **Zero means that all is well**, anything else reports a problem. A script chooses its own with `exit` followed by the number: `exit 0` if all is well, `exit 1` if not. `$?` gives the one of the **last** command: read it right away, because the next command replaces it.\n\nOther programs use it. `&&` goes on only if the code is zero, `||` only if it is not. A scheduled task or a test chain on GitHub does not read your messages: it reads this number.',
         contentByEnv: {
           windows:
             'Every script can return an **exit code**, a number that nobody sees. **Zero means that all is well**, anything else reports a problem. `$LASTEXITCODE` keeps the last code returned by `exit`. A script without `exit` does not touch it: the old number stays. So end an important script with `exit 0`.\n\nOther programs use it. A scheduled task or a test chain on GitHub does not read your messages: it reads this number.',

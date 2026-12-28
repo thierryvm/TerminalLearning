@@ -98,7 +98,7 @@ export const argumentsEtCodes: Lesson = {
     {
       type: 'text',
       content:
-        'Chaque commande rend un **code de retour**, un nombre que personne ne voit. **Zéro veut dire que tout va bien**, tout le reste signale un problème. `$?` donne celui de la **dernière** commande : lisez-le tout de suite, car la commande suivante le remplace.\n\nLes autres programmes s\'en servent. `&&` ne continue que si le code est zéro, `||` seulement s\'il ne l\'est pas. Une tâche planifiée ou une chaîne de tests sur GitHub ne lit pas vos messages : elle lit ce nombre.',
+        'Chaque commande rend un **code de retour**, un nombre que personne ne voit. **Zéro veut dire que tout va bien**, tout le reste signale un problème. Un script choisit le sien avec `exit` suivi du nombre : `exit 0` si tout va bien, `exit 1` sinon. `$?` donne celui de la **dernière** commande : lisez-le tout de suite, car la commande suivante le remplace.\n\nLes autres programmes s\'en servent. `&&` ne continue que si le code est zéro, `||` seulement s\'il ne l\'est pas. Une tâche planifiée ou une chaîne de tests sur GitHub ne lit pas vos messages : elle lit ce nombre.',
       contentByEnv: {
         windows:
           'Chaque script peut rendre un **code de retour**, un nombre que personne ne voit. **Zéro veut dire que tout va bien**, tout le reste signale un problème. `$LASTEXITCODE` garde le dernier code rendu par `exit`. Un script sans `exit` n\'y touche pas : l\'ancien nombre reste. Terminez donc un script important par `exit 0`.\n\nLes autres programmes s\'en servent. Une tâche planifiée ou une chaîne de tests sur GitHub ne lit pas vos messages : elle lit ce nombre.',

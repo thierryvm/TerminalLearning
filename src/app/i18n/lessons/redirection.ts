@@ -173,7 +173,7 @@ export const REDIRECTION_EN: ModuleBody = {
       blocks: [
         {
           content:
-            '`tee` reads from stdin and writes to stdout AND to a file at the same time. Its name comes from the T-shaped fitting used in plumbing. Very useful for build logs or long operations that you want to follow AND keep.',
+            '`tee` receives what the pipe sends it, displays it on screen AND writes it to a file. Its name comes from the T-shaped fitting used in plumbing. Very useful for long operations that you want to follow AND keep.',
           contentByEnv: {
             windows:
               '`Tee-Object` is the PowerShell equivalent of `tee`. It can send the output to a file or a variable while letting it carry on down the pipeline.',
@@ -181,7 +181,7 @@ export const REDIRECTION_EN: ModuleBody = {
         },
         {
           content:
-            '$ ls -la | tee liste.txt\n[displays the list in the terminal]\n[and saves it to liste.txt]\n\n$ npm run build 2>&1 | tee build.log\n# Watch the build live + keep the log\n\n$ tee -a fichier.txt\n# -a: append instead of overwriting',
+            '$ ls -la | tee liste.txt\n[displays the list in the terminal]\n[and saves it to liste.txt]\n\n$ npm run build 2>&1 | tee build.log\n# Watch the build live + keep the log (2>&1: errors too)\n\n$ tee -a fichier.txt\n# -a: append instead of overwriting',
           label: 'tee — examples',
           contentByEnv: {
             windows:
@@ -193,7 +193,11 @@ export const REDIRECTION_EN: ModuleBody = {
         },
         {
           content:
-            'Typical use cases for `tee`:\n• `npm run build 2>&1 | tee build.log` — build log\n• `make install | tee install.log` — installation log\n• `ansible-playbook deploy.yml | tee deploy-$(date +%Y%m%d).log` — dated log',
+            'Typical use cases for `tee`:\n• `df -h | tee disque.txt`: see the free space and keep a record of it\n• `ping -c 4 example.com | tee reseau.txt`: follow a network test, then send it to support\n• `make install | tee install.log`: keep the log of an installation',
+          contentByEnv: {
+            windows:
+              'Typical use cases for `Tee-Object`:\n• `Get-Process | Tee-Object -FilePath processus.txt`: see what is running and keep a record of it\n• `ping example.com | Tee-Object -FilePath reseau.txt`: follow a network test, then send it to support',
+          },
         },
         {
           content:
