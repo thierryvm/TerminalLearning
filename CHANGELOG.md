@@ -5,6 +5,16 @@
 
 ---
 
+## 🌐 28 décembre 2026 — Les mots que personne n'avait expliqués
+
+*Réseau, données, thèmes, lecture, dépannage en macOS simulé · français et anglais*
+
+**Le défi :** deux élèves ont joué vingt-sept leçons en macOS et les ont toutes réussies, parfois en recopiant sans comprendre : « API », « JSON », l'option `-C` de `ssh-keygen`, les options de `sort`, les numéros de `diff`.
+
+**La décision :** la théorie dit ce que ces mots veulent dire, précise que `wget` n'est pas fourni avec un vrai Mac, et `ping` en macOS finit par la ligne des temps, comme le vrai. Au dépannage, le service d'impression tombé n'a plus l'air « normal » dans la liste, et la fiche ne dit plus « à jour » un système ancien.
+
+**L'impact :** ces explications se lisent avant l'exercice. Nous n'avons pas de vrai Mac : ce système reste simulé.
+
 ## 🍏 28 décembre 2026 — Le Mac demande « Password: »
 
 *Leçons en macOS simulé · français et anglais*

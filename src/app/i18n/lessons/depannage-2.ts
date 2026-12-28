@@ -91,6 +91,10 @@ export const DEPANNAGE_2_EN: Record<string, LessonBody> = {
       {
         content:
           '**The method, in order.**\n• **The processor**: does one program take almost everything? You stop that one, and not the others.\n• **The disk**: is it full? Which file weighs the most? Can you do without it?\n• **The service**: is it running, and will it come back at the next start?\n• **The report**: what you found, what you did.',
+          contentByEnv: {
+            macos:
+              '**The method, in order.**\n• **The processor**: does one program take almost everything? You stop that one, and not the others.\n• **The disk**: is it full? Which file weighs the most? Can you do without it?\n• **The service**: is it running? If not, start it again.\n• **The report**: what you found, what you did.',
+          },
       },
       {
         content:

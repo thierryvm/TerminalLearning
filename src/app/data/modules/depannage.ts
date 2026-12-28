@@ -99,7 +99,7 @@ const ficheDuPoste: Lesson = {
       },
     ],
     setup: slowDesk,
-    successMessage: 'Fiche prête : un système à jour, 8 Go de mémoire, et 34 jours sans redémarrer. La première chose à proposer est toute trouvée : enregistrer son travail, puis redémarrer.',
+    successMessage: 'Fiche prête : le système et sa version, 8 Go de mémoire, et 34 jours sans redémarrer. La première chose à proposer est toute trouvée : enregistrer son travail, puis redémarrer.',
   },
 };
 

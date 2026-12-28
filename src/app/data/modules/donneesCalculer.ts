@@ -57,7 +57,7 @@ export const calculer: Lesson = {
     {
       type: 'text',
       content:
-        '**La moyenne** : `n++` compte les lignes, puis on divise. Cette fois, `NR > 1` est indispensable : le titre serait compté comme un trajet, et la moyenne serait fausse sans que rien ne le montre.\n\n**Le total par personne** : `km[$2]` est une rangée de tiroirs, un par nom. Chaque ligne ajoute ses kilomètres dans le tiroir de son chauffeur. À la fin, `for (nom in km)` ouvre les tiroirs un par un, dans un ordre quelconque : d\'où le `sort`.',
+        '**La moyenne** : `n++` compte les lignes, puis on divise. Cette fois, `NR > 1` est indispensable : le titre serait compté comme un trajet, et la moyenne serait fausse sans que rien ne le montre.\n\n**Le total par personne** : `km[$2]` est une rangée de tiroirs, un par nom. Chaque ligne ajoute ses kilomètres dans le tiroir de son chauffeur. À la fin, `for (nom in km)` ouvre les tiroirs un par un, dans un ordre quelconque : d\'où le `sort`.\n\n**Les plus grands d\'abord** : avec `sort`, `-t\';\'` dit que les colonnes sont séparées par `;`, `-k 3` trie sur la troisième, `-n` compare des nombres et non des lettres, `-r` met le plus grand en tête.',
       contentByEnv: {
         windows:
           '**La moyenne** : le même outil, avec `-Average`.\n\n**Le total par personne** : `Group-Object chauffeur` fait un paquet par nom. Dans chaque paquet, `$_.Name` est le nom, `$_.Count` le nombre de lignes, et `$_.Group` les lignes elles-mêmes. On les donne à `Measure-Object`, un paquet à la fois. Dans un texte entre guillemets, `$( )` entoure tout calcul.',

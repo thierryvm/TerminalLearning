@@ -3436,7 +3436,7 @@ export const curriculum: Module[] = [
               windows: 'Exemple (Windows)',
             },
             contentByEnv: {
-              macos: '$ ping google.com\nPING google.com (142.250.74.46): 56 data bytes\n64 bytes from google.com: icmp_seq=0 ttl=54 time=12.3 ms\n64 bytes from google.com: icmp_seq=1 ttl=54 time=11.8 ms\n\n--- google.com ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss',
+              macos: '$ ping google.com\nPING google.com (142.250.74.46): 56 data bytes\n64 bytes from google.com: icmp_seq=0 ttl=54 time=12.3 ms\n64 bytes from google.com: icmp_seq=1 ttl=54 time=11.8 ms\n64 bytes from google.com: icmp_seq=2 ttl=54 time=12.1 ms\n\n--- google.com ping statistics ---\n3 packets transmitted, 3 packets received, 0.0% packet loss\nround-trip min/avg/max/stddev = 11.800/12.067/12.300/0.205 ms',
               windows: 'PS> ping google.com\nPinging google.com [142.250.74.46] with 32 bytes of data:\nReply from 142.250.74.46: bytes=32 time=12ms TTL=117\nReply from 142.250.74.46: bytes=32 time=11ms TTL=117\n\nPing statistics for 142.250.74.46:\n    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)',
             },
           },
@@ -3479,11 +3479,11 @@ export const curriculum: Module[] = [
           {
             type: 'text',
             content:
-              '`curl` (Client URL) permet d\'envoyer des requêtes HTTP depuis le terminal. C\'est un outil indispensable pour tester des APIs, télécharger des fichiers et déboguer des endpoints web.',
+              '`curl` (Client URL) envoie une demande à une adresse web et affiche la réponse, sans navigateur. HTTP est la langue que parlent les navigateurs et les serveurs. Il sert à télécharger un fichier, ou à interroger une API : une adresse faite pour les programmes, qui répond par des données, souvent en JSON (un texte rangé en paires nom et valeur, comme `{"status": "ok"}`). `GET` demande quelque chose, `POST` en envoie.',
           },
           {
             type: 'code',
-            content: '# Requête GET simple\n$ curl https://example.com\n\n# Afficher les en-têtes (headers) HTTP\n$ curl -I https://example.com\n\n# Envoyer du JSON (POST)\n$ curl -X POST https://api.example.com/data \\\n  -H "Content-Type: application/json" \\\n  -d \'{"key": "value"}\'',
+            content: '# Requête GET simple\n$ curl https://example.com\n\n# Afficher les en-têtes (headers) HTTP\n$ curl -I https://example.com\n\n# Envoyer du JSON (POST) ; un \\ en fin de ligne : la commande continue en dessous\n$ curl -X POST https://api.example.com/data \\\n  -H "Content-Type: application/json" \\\n  -d \'{"key": "value"}\'',
             label: 'Usages courants (Linux/macOS)',
             labelByEnv: {
               windows: 'Usages courants (Windows)',
@@ -3529,7 +3529,7 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Télécharger un fichier\n$ wget https://example.com/archive.zip\n\n# Nommer le fichier à la sortie\n$ wget -O mon-archive.zip https://example.com/archive.zip\n\n# Reprendre un téléchargement interrompu\n$ wget -c https://example.com/gros-fichier.iso',
+            content: '# Télécharger un fichier\n$ wget https://example.com/archive.zip\n\n# Nommer le fichier à la sortie (un chemin marche aussi : dossier/nom)\n$ wget -O mon-archive.zip https://example.com/archive.zip\n\n# Reprendre un téléchargement interrompu\n$ wget -c https://example.com/gros-fichier.iso',
             label: 'Usages courants (Linux/macOS)',
             labelByEnv: {
               windows: 'Usages courants (Windows)',
@@ -3543,6 +3543,7 @@ export const curriculum: Module[] = [
             content:
               '`wget` est préinstallé sur la plupart des distributions Linux. Sur macOS, il s\'installe avec Homebrew : `brew install wget`.',
             contentByEnv: {
+              macos: '`wget` n\'est pas fourni avec macOS : sur un vrai Mac, on l\'ajoute avec Homebrew, un installateur de programmes (`brew install wget`). Ici, il est déjà là. Sans lui, `curl -O` suivi de l\'adresse fait le même travail.',
               windows: 'Sur Windows, l\'équivalent natif de `wget` est `Invoke-WebRequest` (alias `iwr`). Donnez toujours `-OutFile` : sans lui, la page s\'affiche et rien n\'est enregistré. Attention, dans Windows PowerShell 5.1, `wget` n\'est qu\'un alias d\'`Invoke-WebRequest`.',
             },
           },
@@ -3640,10 +3641,10 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Générer une paire de clés ED25519 (recommandé)\n# À chaque question, Entrée accepte la valeur proposée\n# La passphrase est un mot de passe qui protège la clé : rien ne s\'affiche pendant la frappe\n$ ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\nEnter file in which to save the key (/home/user/.ssh/id_ed25519):\nEnter passphrase for "/home/user/.ssh/id_ed25519" (empty for no passphrase):\nEnter same passphrase again:\nYour identification has been saved in /home/user/.ssh/id_ed25519\nYour public key has been saved in /home/user/.ssh/id_ed25519.pub\n…\n\n# Copier la clé publique sur un serveur\n$ ssh-copy-id user@serveur.example.com',
+            content: '# Générer une paire de clés ED25519 (recommandé)\n# -C ajoute une étiquette pour reconnaître la clé, souvent votre e-mail\n# À chaque question, Entrée accepte la valeur proposée\n# La passphrase est un mot de passe qui protège la clé : rien ne s\'affiche pendant la frappe\n$ ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\nEnter file in which to save the key (/home/user/.ssh/id_ed25519):\nEnter passphrase for "/home/user/.ssh/id_ed25519" (empty for no passphrase):\nEnter same passphrase again:\nYour identification has been saved in /home/user/.ssh/id_ed25519\nYour public key has been saved in /home/user/.ssh/id_ed25519.pub\n…\n\n# Copier la clé publique sur un serveur\n$ ssh-copy-id user@serveur.example.com',
             contentByEnv: {
-              macos: '# Générer une paire de clés ED25519 (recommandé)\n# À chaque question, Entrée accepte la valeur proposée\n# La passphrase est un mot de passe qui protège la clé : rien ne s\'affiche pendant la frappe\n$ ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\nEnter file in which to save the key (/Users/user/.ssh/id_ed25519):\nEnter passphrase for "/Users/user/.ssh/id_ed25519" (empty for no passphrase):\nEnter same passphrase again:\nYour identification has been saved in /Users/user/.ssh/id_ed25519\nYour public key has been saved in /Users/user/.ssh/id_ed25519.pub\n…\n\n# Copier la clé publique sur un serveur\n$ ssh-copy-id user@serveur.example.com',
-              windows: '# Générer une paire de clés ED25519 (recommandé)\n# À chaque question, Entrée accepte la valeur proposée\n# La passphrase est un mot de passe qui protège la clé : rien ne s\'affiche pendant la frappe\nPS> ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\n…\n\n# ssh-copy-id n\'existe pas sous Windows : envoyez la clé publique avec ssh\nPS> Get-Content $env:USERPROFILE\\.ssh\\id_ed25519.pub | ssh user@serveur.example.com "cat >> ~/.ssh/authorized_keys"',
+              macos: '# Générer une paire de clés ED25519 (recommandé)\n# -C ajoute une étiquette pour reconnaître la clé, souvent votre e-mail\n# À chaque question, Entrée accepte la valeur proposée\n# La passphrase est un mot de passe qui protège la clé : rien ne s\'affiche pendant la frappe\n$ ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\nEnter file in which to save the key (/Users/user/.ssh/id_ed25519):\nEnter passphrase for "/Users/user/.ssh/id_ed25519" (empty for no passphrase):\nEnter same passphrase again:\nYour identification has been saved in /Users/user/.ssh/id_ed25519\nYour public key has been saved in /Users/user/.ssh/id_ed25519.pub\n…\n\n# Copier la clé publique sur un serveur\n$ ssh-copy-id user@serveur.example.com',
+              windows: '# Générer une paire de clés ED25519 (recommandé)\n# -C ajoute une étiquette pour reconnaître la clé, souvent votre e-mail\n# À chaque question, Entrée accepte la valeur proposée\n# La passphrase est un mot de passe qui protège la clé : rien ne s\'affiche pendant la frappe\nPS> ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\n…\n\n# ssh-copy-id n\'existe pas sous Windows : envoyez la clé publique avec ssh\nPS> Get-Content $env:USERPROFILE\\.ssh\\id_ed25519.pub | ssh user@serveur.example.com "cat >> ~/.ssh/authorized_keys"',
             },
             label: 'Générer des clés SSH',
           },

@@ -72,7 +72,7 @@ export const DEPANNAGE_EN: ModuleBody = {
             },
           },
         ],
-        successMessage: 'Sheet ready: an up-to-date system, 8 GB of memory, and 34 days without a restart. The first thing to suggest is easy to find: save the work, then restart.',
+        successMessage: 'Sheet ready: the system and its version, 8 GB of memory, and 34 days without a restart. The first thing to suggest is easy to find: save the work, then restart.',
       },
     },
     'panne-reseau': {
@@ -84,10 +84,10 @@ export const DEPANNAGE_EN: ModuleBody = {
         },
         {
           content:
-            '**1. Do I have an address, and who is my gateway?** `ip a` shows the address of the computer, `ip route` that of the gateway, after `default via`.\n\n**2. Does the gateway answer?** A `ping` to its address. No: the problem is here, cable, Wi-Fi or box.\n\n**3. Does the Internet answer?** A `ping` to a known public address, such as `9.9.9.9`. No: the box is cut off from the world, it is up to the provider.\n\n**4. Are names translated?** A `ping` or an `nslookup` to a name. No, while step 3 works: the connection is good, only the DNS is down.',
+            '**1. Do I have an address, and who is my gateway?** `ip a` shows the address of the computer, `ip route` that of the gateway, after `default via`.\n\n**2. Does the gateway answer?** A `ping` to its address: `ping -c 4` then the address makes four tries and stops. `0% packet loss`: nothing is lost, it answers. `100% packet loss`: nobody answered. No: the problem is here, cable, Wi-Fi or box.\n\n**3. Does the Internet answer?** A `ping` to a known public address, such as `9.9.9.9`. No: the box is cut off from the world, it is up to the provider.\n\n**4. Are names translated?** A `ping` or an `nslookup` to a name. No, while step 3 works: the connection is good, only the DNS is down.',
           contentByEnv: {
             macos:
-              '**1. Do I have an address, and who is my gateway?** `ifconfig` shows the address of the computer, `route -n get default` that of the gateway, on the `gateway` line.\n\n**2. Does the gateway answer?** A `ping` to its address. No: the problem is here, cable, Wi-Fi or box.\n\n**3. Does the Internet answer?** A `ping` to a known public address, such as `9.9.9.9`. No: the box is cut off from the world, it is up to the provider.\n\n**4. Are names translated?** A `ping` or an `nslookup` to a name. No, while step 3 works: the connection is good, only the DNS is down.',
+              '**1. Do I have an address, and who is my gateway?** `ifconfig` shows the address of the computer, `route -n get default` that of the gateway, on the `gateway` line.\n\n**2. Does the gateway answer?** A `ping` to its address: `ping -c 4` then the address makes four tries and stops. `0.0% packet loss`: nothing is lost, it answers. `100.0% packet loss`: nobody answered. No: the problem is here, cable, Wi-Fi or box.\n\n**3. Does the Internet answer?** A `ping` to a known public address, such as `9.9.9.9`. No: the box is cut off from the world, it is up to the provider.\n\n**4. Are names translated?** A `ping` or an `nslookup` to a name. No, while step 3 works: the connection is good, only the DNS is down.',
             windows:
               '**1. Do I have an address, and who is my gateway?** `ipconfig` shows both: `IPv4 Address` and `Default Gateway`. An address starting with `169.254.` means that nobody gave one to the computer.\n\n**2. Does the gateway answer?** A `ping` to its address. No: the problem is here, cable, Wi-Fi or box.\n\n**3. Does the Internet answer?** A `ping` to a known public address, such as `9.9.9.9`. No: the box is cut off from the world, it is up to the provider.\n\n**4. Are names translated?** A `ping` or an `nslookup` to a name. No, while step 3 works: the connection is good, only the DNS is down.',
           },

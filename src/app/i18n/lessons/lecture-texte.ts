@@ -211,7 +211,7 @@ export const LECTURE_TEXTE_EN: ModuleBody['lessons'] = {
       },
       {
         content:
-          'The arrow says where the line comes from: `<` for the first file (Monday: Lina is no longer there the next day), `>` for the second one (Tuesday: Victor is new). The codes give the place and the kind of change: `d` for a deleted line, `a` for an added line, `c` for a changed line.',
+          'The arrow says where the line comes from: `<` for the first file (Monday: Lina is no longer there the next day), `>` for the second one (Tuesday: Victor is new). The codes give the place and the kind of change: `d` for a deleted line, `a` for an added line, `c` for a changed line. The numbers give the lines: before the letter, in the first file; after it, in the second one. With `c`, a `---` line separates the old version from the new one.',
         contentByEnv: {
           windows:
             'The arrow shows the side where the line is: `<=` for the first file (Monday: Lina is no longer there the next day), `=>` for the second one (Tuesday: Victor is new). So a modified line appears twice: the old version with `<=`, the new one with `=>`.',
