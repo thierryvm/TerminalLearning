@@ -1024,6 +1024,7 @@ const HELP: Entry[] = [
   ['git commande', 'git command'],
   ['(simulation : l\'affichage s\'arrête après {0} réponses)', '(simulation: the display stops after {0} replies)'],
   ['(simulation : sur un vrai PC, ping -t continue jusqu\'à Ctrl+C)', '(simulation: on a real PC, ping -t goes on until Ctrl+C)'],
+  ['(simulation : sur une vraie machine, sans -c, ping continue jusqu\'à Ctrl+C)', '(simulation: on a real machine, without -c, ping goes on until Ctrl+C)'],
   ['(simulation : sur un vrai PC, le journal Security ne s\'ouvre que dans un PowerShell administrateur)', '(simulation: on a real PC, the Security log only opens in an administrator PowerShell)'],
   ['Votre classement mélange des adresses avec des heures et des numéros : votre motif doit exiger les points d\'une adresse.', 'Your ranking mixes addresses with times and numbers: your pattern must require the dots of an address.'],
   ['Un rapport tranche : gardez seulement ce qui concerne l\'intrus. Réécrivez la note avec `>`.', 'A report makes a call: keep only what concerns the intruder. Write the note again with `>`.'],
@@ -2772,6 +2773,10 @@ const STEP_FEEDBACK: Entry[] = [
   [
     'La copie ne contient plus l\'ancienne version : elle a été faite trop tard. Cliquez sur « Réinitialiser » pour le retrouver.',
     'The copy no longer holds the old version: it was made too late. Click "Reset" to get it back.',
+  ],
+  [
+    '`site.conf.bak` ne contient plus la version d\'origine : une deuxième copie l\'a remplacée. Pour une deuxième modification, donnez un autre nom à la copie (avec `sed`, `-i.v2`). Cliquez sur « Réinitialiser » pour la retrouver.',
+    '`site.conf.bak` no longer holds the original version: a second copy replaced it. For a second change, give the copy another name (with `sed`, `-i.v2`). Click "Reset" to get it back.',
   ],
   [
     'La ligne du port est devenue `{0}` : le motif a pris trop, ou pas assez. Corrigez-la avec un autre remplacement.',

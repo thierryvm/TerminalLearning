@@ -197,12 +197,12 @@ export const themes: Lesson = {
     {
       type: 'text',
       content:
-        'Le plus utile arrive dans un dépôt Git : l\'invite montre la branche. Starship ajoute des signes : `!` un fichier modifié, `?` un nouveau fichier, `+` un fichier prêt pour le prochain commit. Fini les commits sur la mauvaise branche : elle est sous vos yeux.',
+        'Le plus utile arrive dans un dépôt Git, un dossier dont Git garde l\'historique : l\'invite montre la branche, la ligne de travail où vous êtes. Starship ajoute des signes : `!` un fichier modifié, `?` un nouveau fichier, `+` un fichier prêt pour le prochain commit. Fini les versions enregistrées (les commits) sur la mauvaise branche : elle est sous vos yeux. Le module Git explique tout cela.',
       contentByEnv: {
         macos:
-          'Le plus utile arrive dans un dépôt Git : l\'invite montre la branche. Avec `robbyrussell`, un `✗` jaune dit qu\'un fichier a changé ; avec `agnoster`, le segment passe du vert au jaune. Fini les commits sur la mauvaise branche : elle est sous vos yeux.',
+          'Le plus utile arrive dans un dépôt Git, un dossier dont Git garde l\'historique : l\'invite montre la branche, la ligne de travail où vous êtes. Avec `robbyrussell`, un `✗` jaune dit qu\'un fichier a changé ; avec `agnoster`, le segment passe du vert au jaune. Fini les versions enregistrées (les commits) sur la mauvaise branche : elle est sous vos yeux. Le module Git explique tout cela.',
         windows:
-          'Le plus utile arrive dans un dépôt Git : l\'invite montre la branche. Des signes s\'y ajoutent : `~1` un fichier modifié, `?1` un nouveau fichier et, selon le thème, `≢` une branche qui n\'existe pas encore en ligne. Fini les commits sur la mauvaise branche : elle est sous vos yeux.',
+          'Le plus utile arrive dans un dépôt Git, un dossier dont Git garde l\'historique : l\'invite montre la branche, la ligne de travail où vous êtes. Des signes s\'y ajoutent : `~1` un fichier modifié, `?1` un nouveau fichier et, selon le thème, `≢` une branche qui n\'existe pas encore en ligne. Fini les versions enregistrées (les commits) sur la mauvaise branche : elle est sous vos yeux. Le module Git explique tout cela.',
       },
     },
     {

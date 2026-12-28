@@ -3675,7 +3675,7 @@ export const curriculum: Module[] = [
           {
             type: 'text',
             content:
-              '`scp` (Secure Copy Protocol) copie des fichiers entre machines en utilisant le protocole SSH. C\'est la méthode la plus simple pour transférer des fichiers vers un serveur distant sans interface graphique. La première fois, il vous demande de confirmer le serveur (`yes`), puis votre mot de passe, sauf si une clé SSH le remplace. Et il n\'écrit que là où votre compte en a le droit.',
+              '`scp` (Secure Copy Protocol) copie des fichiers entre machines en utilisant le protocole SSH. C\'est la méthode la plus simple pour transférer des fichiers vers un serveur distant sans interface graphique. La première fois, il vous demande de confirmer le serveur (`yes`), puis votre mot de passe, sauf si une clé SSH le remplace. Et il n\'écrit que là où votre compte en a le droit. Ici, le serveur est simulé : la copie part sans poser de question.',
           },
           {
             type: 'code',
@@ -3797,7 +3797,7 @@ export const curriculum: Module[] = [
           {
             type: 'text',
             content:
-              'Avant de commencer à committer, Git a besoin de savoir qui vous êtes. Cette identité est attachée à chaque commit — elle est visible dans l\'historique et sur GitHub.',
+              'Avant de commencer à committer, Git a besoin de savoir qui vous êtes. Cette identité est attachée à chaque commit — elle est visible dans l\'historique et sur GitHub. Dans ce terminal, `git config --list` montre aussi des réglages déjà faits ; sur un ordinateur neuf, la liste peut être plus courte.',
           },
           {
             type: 'code',
@@ -4065,7 +4065,7 @@ export const curriculum: Module[] = [
           {
             type: 'info',
             content:
-              '`HEAD~1` veut dire « le commit juste avant HEAD ». Les trois modes de `git reset` déplacent tous la branche ; ils diffèrent par ce qu\'ils font de vos changements : `--soft` les garde préparés, `--mixed` les garde dans les fichiers, `--hard` les efface.',
+              '`HEAD` désigne le commit où vous êtes, le dernier de votre branche. `HEAD~1` veut dire « le commit juste avant ». Les trois modes de `git reset` déplacent tous la branche ; ils diffèrent par ce qu\'ils font de vos changements : `--soft` les garde préparés, `--mixed` les garde dans les fichiers, `--hard` les efface.',
           },
           {
             type: 'warning',

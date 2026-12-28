@@ -67,12 +67,12 @@ export const PERSONNALISER_THEMES_EN: ModuleBody['lessons'] = {
       },
       {
         content:
-          'The most useful part comes in a Git repository: the prompt shows the branch. Starship adds signs: `!` a changed file, `?` a new file, `+` a file ready for the next commit. No more commits on the wrong branch: it is right in front of you.',
+          'The most useful part comes in a Git repository, a folder whose history Git keeps: the prompt shows the branch, the line of work you are on. Starship adds signs: `!` a changed file, `?` a new file, `+` a file ready for the next commit. No more saved versions (commits) on the wrong branch: it is right in front of you. The Git module explains all this.',
         contentByEnv: {
           macos:
-            'The most useful part comes in a Git repository: the prompt shows the branch. With `robbyrussell`, a yellow `✗` says that a file has changed; with `agnoster`, the segment goes from green to yellow. No more commits on the wrong branch: it is right in front of you.',
+            'The most useful part comes in a Git repository, a folder whose history Git keeps: the prompt shows the branch, the line of work you are on. With `robbyrussell`, a yellow `✗` says that a file has changed; with `agnoster`, the segment goes from green to yellow. No more saved versions (commits) on the wrong branch: it is right in front of you. The Git module explains all this.',
           windows:
-            'The most useful part comes in a Git repository: the prompt shows the branch. Signs come with it: `~1` a changed file, `?1` a new file and, depending on the theme, `≢` a branch that does not exist online yet. No more commits on the wrong branch: it is right in front of you.',
+            'The most useful part comes in a Git repository, a folder whose history Git keeps: the prompt shows the branch, the line of work you are on. Signs come with it: `~1` a changed file, `?1` a new file and, depending on the theme, `≢` a branch that does not exist online yet. No more saved versions (commits) on the wrong branch: it is right in front of you. The Git module explains all this.',
         },
       },
       {

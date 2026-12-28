@@ -1048,6 +1048,8 @@ The fifth one got the opposite complaint: they were on `main`, and were told to 
 
 The sixth played the module on AI, the one that teaches to believe nothing without checking. Our “well done” assured them that the AI was right for two cities out of three. They had counted only one. We were caught by our own lesson, and the message now only says what was checked.
 
+The seventh had a backup, and lost it by doing exactly what we had just taught them. The theory warned that a second copy replaces the first; the exercise did not look, and praised them for having something to go back to. A warning that no exercise checks is a warning nobody has read.
+
 ---
 
 ## Open epilogue
