@@ -252,13 +252,9 @@ describe('getTabCompletions — path completion (with space)', () => {
 
 describe('PowerShell aliases — navigation', () => {
   it('Get-Location returns current directory', () => {
-    const state = createInitialState();
-    // Without env param, uses linux default → displayPath returns '~'
-    const result = processCommand(state, 'Get-Location', 'windows');
-    expect(result.lines[0].text).toBeTruthy();
-    // With windows env → Windows-style path
-    const resultWin = processCommand(state, 'Get-Location', 'windows');
-    expect(resultWin.lines[0].text).toContain('C:\\Users\\user');
+    const result = processCommand(createInitialState(), 'Get-Location', 'windows');
+    // The table of PowerShell 7.7, blank lines included.
+    expect(result.lines.map((l) => l.text)).toEqual(['', 'Path', '----', 'C:\\Users\\user', '']);
   });
 
   it('gl is an alias for Get-Location', () => {
@@ -580,10 +576,10 @@ describe('PowerShell aliases — processes & search', () => {
 
   it('Get-Process and Stop-Process read -Id, -Name, lists and wildcards; kill is an alias, piped too', () => {
     const text = (command: string) => processCommand(createInitialState(), command, 'windows').lines.map((l) => l.text).join('\n');
-    expect(text('Get-Process -Id 2048')).toMatch(/2048 node/);
-    expect(text('Get-Process -Name node')).toMatch(/2048 node/);
-    expect(text('Get-Process n*')).toMatch(/2048 node/);
-    expect(text('Get-Process node,pwsh')).toMatch(/2048 node[\s\S]*5678 pwsh/);
+    expect(text('Get-Process -Id 2048')).toMatch(/2048 +1 node/);
+    expect(text('Get-Process -Name node')).toMatch(/2048 +1 node/);
+    expect(text('Get-Process n*')).toMatch(/2048 +1 node/);
+    expect(text('Get-Process node,pwsh')).toMatch(/2048 +1 node[\s\S]*5678 +1 pwsh/);
     expect(text('Get-Process -Id 9999')).toBe('Get-Process: Cannot find a process with the process identifier 9999.');
     for (const command of ['Get-Process node | kill', 'gps node | spps', 'Stop-Process -Id 2048,9998', 'Stop-Process -Name n*']) {
       const after = processCommand(processCommand(createInitialState(), command, 'windows').newState, 'Get-Process', 'windows');
@@ -916,26 +912,26 @@ describe('pwd — env-aware path output', () => {
   it('windows → C:\\Users\\user for home directory', () => {
     const state = createInitialState();
     const result = processCommand(state, 'pwd', 'windows');
-    expect(result.lines[0].text).toBe('C:\\Users\\user');
+    expect(result.lines[3].text).toBe('C:\\Users\\user');
   });
 
   it('windows after cd → shows Windows-style path', () => {
     const state = createInitialState();
     const after = processCommand(state, 'cd Documents', 'windows');
     const result = processCommand(after.newState, 'pwd', 'windows');
-    expect(result.lines[0].text).toBe('C:\\Users\\user\\Documents');
+    expect(result.lines[3].text).toBe('C:\\Users\\user\\Documents');
   });
 
   it('Get-Location on windows → Windows-style path', () => {
     const state = createInitialState();
     const result = processCommand(state, 'Get-Location', 'windows');
-    expect(result.lines[0].text).toBe('C:\\Users\\user');
+    expect(result.lines[3].text).toBe('C:\\Users\\user');
   });
 
   it('gl alias on windows → Windows-style path', () => {
     const state = createInitialState();
     const result = processCommand(state, 'gl', 'windows');
-    expect(result.lines[0].text).toBe('C:\\Users\\user');
+    expect(result.lines[3].text).toBe('C:\\Users\\user');
   });
 });
 
@@ -1975,14 +1971,14 @@ describe('Windows paths in PowerShell', () => {
   it('accepts backslash separators and .\\', () => {
     expect(run('windows', 'Get-Content Documents\\notes.txt')[0]).toBe('Mes notes importantes');
     expect(run('windows', 'cat .\\Documents\\rapport.md')[0]).toBe('# Rapport Mensuel');
-    expect(run('windows', 'cd Documents\\', 'pwd')).toEqual(['C:\\Users\\user\\Documents']);
+    expect(run('windows', 'cd Documents\\', 'pwd')[3]).toBe('C:\\Users\\user\\Documents');
   });
 
   it('accepts drive paths, C:\\Users is the parent of the home', () => {
     expect(run('windows', 'ls -Name C:\\Users\\user\\projets')).toEqual(['.env', 'README.md', 'script.sh']);
-    expect(run('windows', 'cd C:\\Users\\user\\Downloads', 'pwd')).toEqual(['C:\\Users\\user\\Downloads']);
-    expect(run('windows', 'cd ..', 'pwd')).toEqual(['C:\\Users']);
-    expect(run('windows', 'cd \\', 'pwd')).toEqual(['C:\\']);
+    expect(run('windows', 'cd C:\\Users\\user\\Downloads', 'pwd')[3]).toBe('C:\\Users\\user\\Downloads');
+    expect(run('windows', 'cd ..', 'pwd')[3]).toBe('C:\\Users');
+    expect(run('windows', 'cd \\', 'pwd')[3]).toBe('C:\\');
   });
 
   it('mkdir creates missing parent folders, like New-Item -ItemType Directory', () => {
@@ -2006,7 +2002,7 @@ describe('Windows paths in PowerShell', () => {
 
   it('C:\\ shows Users (never the internal home) for ls, cd and Tab', () => {
     expect(run('windows', 'ls -Name C:\\')).toEqual(['tmp', 'Users']);
-    expect(run('windows', 'cd \\', 'cd users', 'pwd')).toEqual(['C:\\Users']);
+    expect(run('windows', 'cd \\', 'cd users', 'pwd')[3]).toBe('C:\\Users');
     expect(getTabCompletions('cd C:\\U', createInitialState(), 'windows')).toEqual(['cd C:\\Users\\']);
     expect(run('linux', 'ls /')).toEqual(['etc  home  root  tmp']);
   });
@@ -3310,14 +3306,14 @@ describe('Get-Item and pipeline cmdlets', () => {
 
   it('Sort-Object sorts a table by a column, header kept', () => {
     const lines = out(createInitialState(), 'Get-Process | Sort-Object Id -Descending').split('\n');
-    expect(lines[0]).toContain('ProcessName');
-    expect(lines.slice(2).map((l) => l.trim().split(/\s+/)[6])).toEqual(['5678', '2048', '1234']);
+    expect(lines[1]).toContain('ProcessName');
+    expect(lines.slice(3, -1).map((l) => l.trim().split(/\s+/)[4])).toEqual(['5678', '2048', '1234']);
   });
 
   it('Select-Object -First keeps the table header', () => {
     const lines = out(createInitialState(), 'Get-Process | Select-Object -First 1').split('\n');
-    expect(lines).toHaveLength(3);
-    expect(lines[2]).toContain('WindowsTerminal');
+    expect(lines).toHaveLength(5);
+    expect(lines[3]).toContain('WindowsTerminal');
   });
 
   it('Measure-Object -Line / -Word', () => {
@@ -3392,7 +3388,7 @@ describe('theory ↔ terminal: engine fidelity', () => {
     expect(out(createInitialState(), 'pwd')).toBe('/home/user');
     expect(out(build('linux', 'cd Documents'), 'pwd')).toBe('/home/user/Documents');
     expect(out(build('macos', 'cd Documents'), 'pwd', 'macos')).toBe('/Users/user/Documents');
-    expect(out(createInitialState(), 'Get-Location', 'windows')).toBe('C:\\Users\\user');
+    expect(out(createInitialState(), 'Get-Location', 'windows')).toBe('\nPath\n----\nC:\\Users\\user\n');
   });
 
   it('cd - goes back to the previous directory and prints it', () => {
@@ -3682,7 +3678,8 @@ describe('reference replay gaps — engine matches the real shells', () => {
 
   it('PowerShell: $HOME and $PWD are automatic variables', () => {
     expect(text(run(['echo $HOME'], 'windows'))).toBe('C:\\Users\\user');
-    expect(text(run(['cd Documents', 'echo $PWD'], 'windows'))).toBe('C:\\Users\\user\\Documents');
+    expect(text(run(['cd Documents', 'echo $PWD'], 'windows'))).toBe('\nPath\n----\nC:\\Users\\user\\Documents\n');
+    expect(text(run(['cd Documents', 'echo "$PWD"'], 'windows'))).toBe('C:\\Users\\user\\Documents');
     expect(run(['cd Documents', 'cd $HOME'], 'windows').newState.cwd).toEqual(['home', 'user']);
   });
 
@@ -4021,7 +4018,7 @@ describe('sort, uniq, cut (Phase 5d, lot 1)', () => {
       '', 'Count Name', '----- ----', '    2 the dog', '    3 the cat', '    1 a bird', '',
     ]);
     expect(ps('Get-Content fruits.txt | Select-Object -Unique -Last 1')).toEqual(['banane']);
-    const names = (cmd: string) => ps(cmd).slice(2).map((row) => row.trim().split(/\s+/).pop());
+    const names = (cmd: string) => ps(cmd).slice(3, -1).map((row) => row.trim().split(/\s+/).pop());
     expect(names('Get-Process | Sort-Object Name')).toEqual(['node', 'pwsh', 'WindowsTerminal']);
     expect(names('Get-Process | Sort-Object Name -Descending')).toEqual(['WindowsTerminal', 'pwsh', 'node']);
   });

@@ -21,7 +21,7 @@ const room = ({ state, env }: ExerciseCheckContext): boolean => treeBytes(state.
 const STILL_FULL = 'Le fichier a changé de place, mais il pèse toujours autant : le disque est encore plein.';
 const lasting = ({ state, env }: ExerciseCheckContext): boolean => printsAgain(state, env) && printService(state, env)?.startType === 'Automatic';
 
-const DUMP = /load average|^USER +PID|^Filesystem|^Handles|^PID\tStatus|^ +(?:Loaded|Active):|^\S+ +\d+ +\d+\.\d +\d+\.\d |^Name +Used/m;
+const DUMP = /load average|^USER +PID|^Filesystem|NPM\(K\) +PM\(M\)|^PID\tStatus|^ +(?:Loaded|Active):|^\S+ +\d+ +\d+\.\d +\d+\.\d |^Name +Used/m;
 const note = (ctx: ExerciseCheckContext): string => noteOf(ctx.state, FILE);
 const FACTS: Array<[RegExp, string]> = [
   [/\bsynchro/i, 'Il manque le programme qui occupait le processeur : donnez son nom.'],

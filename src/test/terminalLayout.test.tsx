@@ -10,7 +10,7 @@ const line = (text: string, type = 'output') => ({ id: ++id, type, text });
 
 describe('terminal output layout', () => {
   it('recognises lines laid out in columns, not prose', () => {
-    expect(isColumnar('Handles  NPM(K)    PM(K)')).toBe(true);
+    expect(isColumnar(' NPM(K)    PM(M)      WS(M)')).toBe(true);
     expect(isColumnar('-------  ------    -----')).toBe(true);
     expect(isColumnar('    256      14   4560')).toBe(true);
     expect(isColumnar('Liste le contenu d\'un répertoire.')).toBe(false);
@@ -28,7 +28,7 @@ describe('terminal output layout', () => {
   });
 
   it('names a table after its header row', () => {
-    expect(tableLabel('Handles  NPM(K)    PM(K)')).toBe('Handles NPM(K) PM(K)');
+    expect(tableLabel(' NPM(K)    PM(M)      WS(M)')).toBe('NPM(K) PM(M) WS(M)');
   });
 
   it('groups a table into one block and keeps prompts and prose as lines', () => {

@@ -41,6 +41,7 @@ export interface WindowsCmdDeps {
   /** Compress-Archive and Expand-Archive, with the files they leave on disk. */
   archive: (state: TerminalState, cmdlet: 'compress-archive' | 'expand-archive', args: string[]) => CommandOutput;
   cmdPwd: (state: TerminalState, env: TerminalEnv) => OutputLine[];
+  currentFolder: (state: TerminalState, env: TerminalEnv) => string;
   cmdCd: (state: TerminalState, args: string[], env?: TerminalEnv) => { lines: OutputLine[]; newCwd?: string[] };
   cmdLs: (state: TerminalState, args: string[]) => OutputLine[];
   /** Get-ChildItem as PowerShell prints it (a table per folder). */
@@ -358,7 +359,7 @@ export function handleWindows(
       const target = psPath(args);
       if (!target) return { lines: [{ text: 'Get-Item: indiquez un chemin, par exemple Get-Item Documents', type: 'error' }], newState };
       if (deps.cmdLs(newState, [target]).some((l) => l.type === 'error')) {
-        const cwd = deps.cmdPwd(newState, env)[0]?.text ?? '';
+        const cwd = deps.currentFolder(newState, env);
         const full = /^([a-z]:|[\\/~])/i.test(target) ? target : `${cwd}\\${target.replace(/\//g, '\\')}`;
         return { lines: [{ text: `Get-Item: Cannot find path '${full}' because it does not exist.`, type: 'error' }], newState };
       }

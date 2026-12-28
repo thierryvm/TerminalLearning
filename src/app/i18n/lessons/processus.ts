@@ -18,7 +18,7 @@ export const PROCESSUS_EN: ModuleBody = {
         {
           content: '$ ps\n  PID TTY          TIME CMD\n 1234 pts/0    00:00:00 bash\n 5678 pts/0    00:00:00 ps',
           contentByEnv: {
-            windows: 'PS> Get-Process node\nHandles  NPM(K)  PM(K)  WS(K) VM(M)   CPU(s)   Id ProcessName\n-------  ------  -----  ----- -----   ------   -- -----------\n     64       8   2048   4096    80    0.016 2048 node',
+            windows: 'PS> Get-Process node\n\n NPM(K)    PM(M)      WS(M)     CPU(s)      Id  SI ProcessName\n ------    -----      -----     ------      --  -- -----------\n      8     2.00       4.00       0.02    2048   1 node',
           },
           label: 'Plain ps',
           labelByEnv: {
@@ -40,7 +40,7 @@ export const PROCESSUS_EN: ModuleBody = {
           content:
             'PID = Process ID (unique identifier). TTY = associated terminal. %CPU and %MEM = resource usage. STAT = state of the process (S=sleeping, R=running).',
           contentByEnv: {
-            windows: 'Id = unique identifier of the process. CPU(s) = processor time used. WS(K) = memory in use, in kilobytes. ProcessName = name of the program, without `.exe`.',
+            windows: 'Id = unique identifier of the process. CPU(s) = processor time used. WS(M) = memory in use, in megabytes. ProcessName = name of the program, without `.exe`.',
           },
         },
       ],
@@ -69,7 +69,7 @@ export const PROCESSUS_EN: ModuleBody = {
           label: 'Stop a process (Linux/macOS)',
           contentByEnv: {
             windows:
-              'PS> Get-Process node\nHandles  NPM(K)  PM(K)  WS(K) VM(M)   CPU(s)   Id ProcessName\n-------  ------  -----  ----- -----   ------   -- -----------\n     64       8   2048   4096    80    0.016 2048 node\n\nPS> Stop-Process -Id 2048\n# No message: the process is stopped\n\n# By name:         Stop-Process -Name node\n# Forced stop:     Stop-Process -Name node -Force',
+              'PS> Get-Process node\n\n NPM(K)    PM(M)      WS(M)     CPU(s)      Id  SI ProcessName\n ------    -----      -----     ------      --  -- -----------\n      8     2.00       4.00       0.02    2048   1 node\n\nPS> Stop-Process -Id 2048\n# No message: the process is stopped\n\n# By name:         Stop-Process -Name node\n# Forced stop:     Stop-Process -Name node -Force',
           },
           labelByEnv: {
             windows: 'Stop-Process — stop a process (PowerShell)',

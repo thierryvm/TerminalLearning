@@ -37,7 +37,7 @@ const LS_PROJECT = names({ text: 'README.md' }, program('script.sh'), dir('site'
  * fresh start: `src/test/terminalSequences.test.ts` replays each session in the engine and
  * fails on any difference. The commands were also run in GNU bash and PowerShell 7.4.
  * Only commands where the engine and the real shell agree belong here: on Windows the
- * folder is read in the prompt, because the engine prints Get-Location without its table.
+ * folder is read in the prompt: Get-Location prints a whole table, too tall for the demo.
  */
 export const SEQUENCES: Record<SelectedEnvironment, Step[]> = {
   linux: [

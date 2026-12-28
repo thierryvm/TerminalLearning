@@ -6,7 +6,7 @@
  * prose keeps wrapping.
  */
 
-/** Two spaces or more between words (`Handles  NPM(K)`). */
+/** Two spaces or more between words (`NPM(K)    PM(M)`). */
 const SPACED = /\S {2,}\S/;
 /** A rule under a header: dashes, possibly in several runs (`-------  ------`). */
 const RULE = /^-{2,}(?: +-{2,})*$/;
@@ -64,7 +64,7 @@ export function segmentOutput<L extends LineLike>(lines: L[]): OutputSegment<L>[
   return segments;
 }
 
-/** A short name for a table, from its first row (`Handles NPM(K) PM(K)…`). */
+/** A short name for a table, from its first row (`NPM(K) PM(M) WS(M)…`). */
 export function tableLabel(firstRow: string): string {
   const words = firstRow.trim().replace(/\s+/g, ' ');
   return words.length > 60 ? `${words.slice(0, 60)}…` : words;

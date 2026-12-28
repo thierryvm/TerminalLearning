@@ -9,12 +9,13 @@ import { comparedRows, psObjectsOf } from './psObjects';
 import { computerInfo, uptimeRecord } from './machine';
 import { accountRecords } from './localAccounts';
 import { serviceRecords } from './services';
+import { processRecords } from './processes';
 import { startsValue, usesPsValues } from './psDetect';
 import { MEASURE, runPsPipeline, type PsPipelineHost } from './psPipeline';
 import { READS_CSV, importRecords } from './psRecords';
 import { hasColumns, showColumns } from './psTable';
 import { PsProblem, psSplit, readPsScript, type PsStatement } from './psSyntax';
-import { affordsList, PsError, PsNotSimulated, isPsItem, isPsMeasure, isPsOpaque, psList, psNumberOf, psText, psTruth, psUnlist, type PsItem, type PsMeasure, type PsValue } from './psValue';
+import { affordsList, PsError, PsNotSimulated, isPsItem, isPsMeasure, isPsOpaque, isPsRecord, psList, psNumberOf, psText, psTruth, psUnlist, type PsItem, type PsMeasure, type PsValue } from './psValue';
 import { psCompute } from './psOperators';
 
 /** Functions, loops and brackets one inside the other, past what the simulator follows. */
@@ -295,7 +296,7 @@ export class PsRun {
     if (to && stages.join('|').length < text.replace(/\s*\|\s*/g, '|').length) stages.push(to[3].toLowerCase() === '$null' ? 'Out-Null' : `Out-File ${to[2] === '>>' ? '-Append ' : ''}${to[3]}`);
     // `echo a, b > f`, `echo (gc f).Count > g`: one line for each value.
     if (to && stages.length === 2 && /^Out-File /.test(stages[1]) && psCmdlet(stages[0].split(/\s/)[0]) === 'write-output') {
-      this.host.filter(`Out-File ${to[2] === '>>' ? '-Append ' : ''}${to[3]}`, this.values(stages[0]).flatMap((v) => psList(v)).flatMap((v) => psText(v).split('\n')));
+      this.host.filter(`Out-File ${to[2] === '>>' ? '-Append ' : ''}${to[3]}`, this.values(stages[0]).flatMap((v) => psList(v)).flatMap((v) => (isPsRecord(v) && v.look?.head.length ? showColumns([v]) : psText(v).split('\n'))));
       return true;
     }
     // `New-Item f -Value x | Out-Null`, `… > $null`: done, and shown nowhere.
@@ -489,6 +490,10 @@ export class PsRun {
     if (cmdlet === 'get-uptime' && !words.length) { this.gathered.push(uptimeRecord(this.state)); return; }
     if (/^get-local(?:user|group|groupmember)$/.test(cmdlet)) {
       this.gathered.push(...accountRecords(this.state, cmdlet, out.lines.map((l) => l.text)));
+      return;
+    }
+    if (cmdlet === 'get-process') {
+      this.gathered.push(...processRecords(this.state, out.lines.map((l) => l.text)));
       return;
     }
     if (cmdlet === 'get-service') {

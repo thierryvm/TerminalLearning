@@ -90,7 +90,7 @@ export const NAVIGATION_EN: ModuleBody = {
           content: '$ pwd\n/home/user',
           contentByEnv: {
             macos: '$ pwd\n/Users/user',
-            windows: 'PS> cd projets\nPS> Get-Location\nC:\\Users\\user\\projets',
+            windows: 'PS> cd projets\nPS> Get-Location\n\nPath\n----\nC:\\Users\\user\\projets',
           },
           label: 'Example',
         },
@@ -99,7 +99,7 @@ export const NAVIGATION_EN: ModuleBody = {
             'The path always starts with `/` (the root of the system), followed by the nested directories separated by slashes. `/home/user` means: root → home → user.',
           contentByEnv: {
             macos: 'The path always starts with `/` (the root of the system), followed by the nested directories separated by slashes. `/Users/user` means: root → Users → user.',
-            windows: 'The path starts with the letter of the drive, followed by the nested directories separated by backslashes. `C:\\Users\\user` means: drive C: → Users → user.',
+            windows: 'The path starts with the letter of the drive, followed by the nested directories separated by backslashes. PowerShell puts it in a small table: `Path` is the title of the column. `C:\\Users\\user` means: drive C: → Users → user.',
           },
         },
         {
@@ -320,7 +320,7 @@ export const NAVIGATION_EN: ModuleBody = {
           content: '$ cd Downloads\n$ pwd\n/home/user/Downloads',
           contentByEnv: {
             macos: '$ cd Downloads\n$ pwd\n/Users/user/Downloads',
-            windows: 'PS> cd Downloads\nPS> Get-Location\nC:\\Users\\user\\Downloads',
+            windows: 'PS> cd Downloads\nPS> Get-Location\n\nPath\n----\nC:\\Users\\user\\Downloads',
           },
           label: 'Relative path',
         },
@@ -328,7 +328,7 @@ export const NAVIGATION_EN: ModuleBody = {
           content: '$ cd /home/user/projets\n$ pwd\n/home/user/projets',
           contentByEnv: {
             macos: '$ cd /Users/user/projets\n$ pwd\n/Users/user/projets',
-            windows: 'PS> cd C:\\Users\\user\\projets\nPS> Get-Location\nC:\\Users\\user\\projets',
+            windows: 'PS> cd C:\\Users\\user\\projets\nPS> Get-Location\n\nPath\n----\nC:\\Users\\user\\projets',
           },
           label: 'Absolute path',
         },
@@ -351,7 +351,7 @@ export const NAVIGATION_EN: ModuleBody = {
           content: '$ cd ..\n$ pwd\n/home\n\n$ cd ~\n$ pwd\n/home/user\n\n# cd - prints the folder it takes you back to\n$ cd -\n/home\n$ pwd\n/home',
           contentByEnv: {
             macos: '$ cd ..\n$ pwd\n/Users\n\n$ cd ~\n$ pwd\n/Users/user\n\n# cd - prints the folder it takes you back to\n$ cd -\n/Users\n$ pwd\n/Users',
-            windows: 'PS> cd ..\nPS> Get-Location\nC:\\Users\n\nPS> cd ~\nPS> Get-Location\nC:\\Users\\user\n\n# cd - goes back to the previous directory, without printing anything\nPS> cd -\nPS> Get-Location\nC:\\Users',
+            windows: 'PS> cd ..\nPS> Get-Location\n\nPath\n----\nC:\\Users\n\nPS> cd ~\nPS> Get-Location\n\nPath\n----\nC:\\Users\\user\n\n# cd - goes back to the previous directory, without printing anything\nPS> cd -\nPS> Get-Location\n\nPath\n----\nC:\\Users',
           },
           label: 'Useful shortcuts',
         },

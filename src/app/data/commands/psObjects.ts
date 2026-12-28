@@ -6,22 +6,20 @@ import type { PsRecord, PsValue } from './psValue';
  * Each keeps its own look, so that showing it again gives the cmdlet's display.
  */
 
-const PROCESS_HEAD = 2;
+/** How PowerShell heads the current folder (checked on 7.7). */
+const LOCATION_HEAD = ['', 'Path', '----'];
 
-function processes(shown: string[]): PsRecord[] | null {
-  const at = shown.findIndex((l) => /^Handles\s/.test(l));
-  if (at < 0) return shown.length ? null : [];
-  const head = shown.slice(at, at + PROCESS_HEAD);
-  return shown.slice(at + PROCESS_HEAD).filter(Boolean).map((line): PsRecord => {
-    const [handles, npm, pm, ws, vm, cpu, id] = line.trim().split(/\s+/).map(Number);
-    const name = line.trim().split(/\s+/).slice(7).join(' ');
-    const row: [string, PsValue][] = [
-      ['Name', name], ['Id', id], ['CPU', cpu], ['WorkingSet', ws * 1024], ['ProcessName', name], ['Handles', handles],
-      ['WS', ws * 1024], ['WorkingSet64', ws * 1024], ['PM', pm * 1024], ['NPM', npm * 1024], ['VM', vm * 1024 * 1024],
-    ];
-    return { row, look: { head, line, text: `System.Diagnostics.Process (${name})` } };
-  });
-}
+/** The table of `Get-Location`, and of `$PWD` typed alone. */
+export const locationTable = (path: string): string[] => [...LOCATION_HEAD, path, ''];
+
+/** `$PWD.Drive.Name`; in a text, the drive is its letter. */
+const driveRecord = (name: string): PsRecord => ({ row: [['Name', name], ['Root', `${name}:\\`]], look: { head: [], line: name, text: name } });
+
+/** The object behind it: `(Get-Location).Path`; in a text, it is the path. */
+export const locationRecord = (path: string): PsRecord => ({
+  row: [['Drive', driveRecord(path.split(':')[0])], ['Provider', 'Microsoft.PowerShell.Core\\FileSystem'], ['ProviderPath', path], ['Path', path]],
+  look: { head: LOCATION_HEAD, line: path, text: path },
+});
 
 /** `notes.txt:3:the line`; text that came through a pipe has neither file nor number. */
 function matches(shown: string[]): PsRecord[] {
@@ -46,10 +44,9 @@ export function comparedRows(shown: string[]): PsRecord[] {
 /** What the cmdlet sent out, as objects; null when it is not one of these, or shows something else (`Select-String -Quiet`). */
 export function psObjectsOf(cmdlet: string, shown: string[], words: string[]): PsRecord[] | null {
   switch (cmdlet) {
-    case 'get-process': return processes(shown);
     case 'select-string': return words.some((w) => /^-(?:q|r|co)/i.test(w)) ? null : matches(shown);
     case 'compare-object': return comparedRows(shown);
-    case 'get-location': return shown.length === 1 ? [{ row: [['Path', shown[0]], ['ProviderPath', shown[0]]], look: { head: [], line: shown[0], text: shown[0] } }] : null;
+    case 'get-location': return shown.length ? [locationRecord(shown[shown.length > 1 ? LOCATION_HEAD.length : 0])] : null;
     default: return null;
   }
 }
@@ -59,6 +56,7 @@ export const matchesOf = (lines: string[]): PsRecord[] => lines.map((line) => ({
 
 /** Commands whose output this file knows. */
 const PROCESSES = /^(?:get-process|gps|ps)(?=\s|$)/i;
+const LOCATION = /^(?:get-location|gl|pwd|\$pwd)$/i;
 const MATCHES = /^(?:select-string|sls)(?=\s)/i;
 const SERVICES = /^(?:get-service|gsv)(?=\s|$)/i;
 const ACCOUNTS = /^(?:get-local(?:user|group|groupmember)|gl(?:u|g|gm))(?=\s|$)/i;
@@ -78,10 +76,13 @@ const COUNTS = /^(?:measure-object|measure|group-object|group)\s+(?:-\w+\s+)*[a-
 /** Whether a pipeline reads the properties of such objects, which a text cannot carry. */
 export function readsObjects(first: string, rest: string[]): boolean {
   if (MACHINE.test(first)) return rest.some((s) => STAGE.test(s));
+  if (LOCATION.test(first)) return rest.some((s) => STAGE.test(s) && !MATCHES.test(s) && !/^(?:format-table|ft)$/i.test(s));
   if (SERVICES.test(first)) return rest.some((s) => STAGE.test(s) || SERVICE_STAGE.test(s));
   if (ACCOUNTS.test(first)) return rest.some((s) => STAGE.test(s) || ACCOUNT_STAGE.test(s));
   if (COMPARES.test(first)) return rest.some((s) => STAGE.test(s));
   if (PROCESSES.test(first) && rest.some((s) => /^(?:stop-process|spps|kill)\s[\s\S]*-w/i.test(s))) return true;
+  // `Sort-Object Handles`: a property the table does not show.
+  if (PROCESSES.test(first) && rest.some((s) => /^sort(?:-object)?\s[\s\S]*\b(?:handles|vm)\b/i.test(s))) return true;
   if (PROCESSES.test(first)) return rest.some((s) => (STAGE.test(s) && READS_PROPERTY.test(s)) || COUNTS.test(s));
   const at = MATCHES.test(first) ? 0 : rest.findIndex((s) => MATCHES.test(s)) + 1;
   if (!at && !MATCHES.test(first)) return false;

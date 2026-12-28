@@ -70,6 +70,7 @@ import { runTest } from './commands/testCommand';
 import { cdError, shellError } from './commands/shellErrors';
 import { runBlock, type Jump } from './commands/runBlocks';
 import { psColumns, psOfAccount, runPathName, runPidSearch, runTr } from './commands/smallTools';
+import { locationRecord, locationTable } from './commands/psObjects';
 import { PsRun, PsTooDeep, type PsEngine } from './commands/psRun';
 import { PsProblem, psSplit, readPsScript, type PsStatement } from './commands/psSyntax';
 import { psCmdlet } from './commands/psAliases';
@@ -871,6 +872,8 @@ function absolutePath(cwd: string[], env: TerminalEnv): string {
 }
 
 function cmdPwd(state: TerminalState, env: TerminalEnv = 'linux'): OutputLine[] {
+  // PowerShell shows a table, and hands the path alone to a pipe or a text.
+  if (env === 'windows' && stdoutIsFormatted) return outLines(locationTable(absolutePath(state.cwd, env)));
   return [{ text: absolutePath(state.cwd, env), type: 'output' }];
 }
 
@@ -2605,7 +2608,7 @@ function psEngine(env: TerminalEnv): PsEngine {
       return childItemTable(groups);
     },
     get: (s, name) => {
-      if (name === 'pwd') return displayPathForEnv(s.cwd, env);
+      if (name === 'pwd') return locationRecord(displayPathForEnv(s.cwd, env));
       if (name === 'home') return own(varsForEnv(s.envVars, 'windows'), 'USERPROFILE');
       if (name === 'lastexitcode') return s.psVars?.lastexitcode;
       const text = own(s.shellVars ?? {}, `$${name}`);
@@ -3563,7 +3566,7 @@ function scriptBlockNote(cmdlet: string, args: string[]): OutputLine[] | null {
 
 /** Properties of a process, and the column of Get-Process's table that shows each. */
 const PROCESS_COLUMNS: Record<string, string> = {
-  name: 'processname', cpu: 'cpu(s)', workingset: 'ws(k)', workingset64: 'ws(k)', ws: 'ws(k)', pm: 'pm(k)', npm: 'npm(k)', vm: 'vm(m)', handlecount: 'handles',
+  name: 'processname', cpu: 'cpu(s)', workingset: 'ws(m)', workingset64: 'ws(m)', ws: 'ws(m)', pm: 'pm(m)', npm: 'npm(k)',
 };
 
 /**
@@ -3586,10 +3589,11 @@ function psSortObject(args: string[], input: string[]): { lines: OutputLine[]; s
   if (!('switches' in parsed)) return { lines: [parsed], status: 1 };
   const columns = table.header[0].trim().split(/\s+/).map((h) => h.toLowerCase());
   const prop = parsed.values.Property?.toLowerCase();
-  // Get-Process heads its columns with a unit (`CPU(s)`, `WS(K)`): the property has its own name.
+  // Get-Process heads its columns with a unit (`CPU(s)`, `WS(M)`): the property has its own name.
   const wanted = prop !== undefined && !columns.includes(prop) && columns.includes('processname') ? PROCESS_COLUMNS[prop] ?? prop : prop;
   const column = wanted ? columns.indexOf(wanted) : -1;
-  const cell = (row: string) => (column >= 0 ? tableCell(row, columns, column) : row);
+  // `1,234.50`: the comma of the thousands is not part of the number.
+  const cell = (row: string) => (column < 0 ? row : wanted !== prop ? tableCell(row, columns, column).replace(/,/g, '') : tableCell(row, columns, column));
   const rows = table.rows.filter(Boolean);
   const numeric = rows.length > 0 && rows.every((r) => !Number.isNaN(parseFloat(cell(r))));
   const direction = parsed.switches.has('Descending') ? -1 : 1;
@@ -3879,8 +3883,8 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
       let next = state;
       const lines: OutputLine[] = [];
       for (const row of input) {
-        // A row of Get-Process (six figures, then Id and name) or a bare Id (`| Select-Object -ExpandProperty Id`).
-        const id = row.match(/^\s*(?:\d+\s+){5}[\d.]+\s+(\d+)\s+\S+\s*$/)?.[1] ?? row.match(/^\s*(\d+)\s*$/)?.[1];
+        // A row of Get-Process (four figures, Id, SI, then the name) or a bare Id (`| Select-Object -ExpandProperty Id`).
+        const id = row.match(/^\s*\d+(?:\s+[\d,]+\.\d\d){3}\s+(\d+)\s+\d+\s+\S+\s*$/)?.[1] ?? row.match(/^\s*(\d+)\s*$/)?.[1];
         if (!id) continue;
         const result = stopProcess(id, next, 'stop-process');
         next = result.newState;
@@ -6103,7 +6107,7 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
   const judged = newState.standardAccount ? env : undefined;
   const winDeps: WindowsCmdDeps = {
     patterns: (typed) => patternList(trimmed, typed),
-    cmdPwd, cmdCd, cmdLs: (s, a) => cmdLs(s, a, env), childItems: cmdChildItem, cmdCat,
+    cmdPwd, currentFolder: (s, e) => absolutePath(s.cwd, e), cmdCd, cmdLs: (s, a) => cmdLs(s, a, env), childItems: cmdChildItem, cmdCat,
     cmdMkdir: (s, a) => cmdMkdir(s, a, judged), cmdTouch: (s, a) => cmdTouch(s, a, judged),
     cmdCp: (s, a) => cmdCp(s, a, judged), cmdMv: (s, a) => cmdMv(s, a, judged), cmdRm: (s, a) => cmdRm(s, a, judged), cmdEcho, cmdGrep: (s, a) => cmdGrep(s, a, env, undefined, 'js').lines, cmdEnv,
     childCount: (s, p) => {

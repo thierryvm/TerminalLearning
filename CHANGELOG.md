@@ -15,6 +15,8 @@
 
 **L'impact :** un élève peut chercher lui-même comment trier par taille ou garder les plus gros fichiers. Essayer avec `-WhatIf` ne valide plus un exercice : dire n'est pas faire. Restent `git`, `tar`, `curl`, `ssh` et les autres, avec leur aide courte, et macOS, vérifié dans les pages d'Apple mais pas sur un vrai Mac.
 
+- Sous Windows, `pwd` et `Get-Location` montrent leur petit tableau (`Path`, un trait, puis le chemin), et `Get-Process` compte la mémoire en mégaoctets : exactement comme PowerShell 7. Les leçons montrent la même chose, et `$PWD.Path` donne le chemin seul.
+
 ## ⚡ 27 décembre 2026 — Le texte ne disparaît plus
 
 *Vitesse · téléphone et ordinateur · français et anglais*

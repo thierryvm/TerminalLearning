@@ -518,7 +518,7 @@ export const curriculum: Module[] = [
             content: '$ pwd\n/home/user',
             contentByEnv: {
               macos: '$ pwd\n/Users/user',
-              windows: 'PS> cd projets\nPS> Get-Location\nC:\\Users\\user\\projets',
+              windows: 'PS> cd projets\nPS> Get-Location\n\nPath\n----\nC:\\Users\\user\\projets',
             },
             label: 'Exemple',
           },
@@ -528,7 +528,7 @@ export const curriculum: Module[] = [
               'Le chemin commence toujours par `/` (la racine du système), suivi des répertoires imbriqués séparés par des slashes. `/home/user` signifie : racine → home → user.',
             contentByEnv: {
               macos: 'Le chemin commence toujours par `/` (la racine du système), suivi des répertoires imbriqués séparés par des slashes. `/Users/user` signifie : racine → Users → user.',
-              windows: 'Le chemin commence par la lettre du disque, suivie des répertoires imbriqués séparés par des barres inverses. `C:\\Users\\user` signifie : disque C: → Users → user.',
+              windows: 'Le chemin commence par la lettre du disque, suivie des répertoires imbriqués séparés par des barres inverses. PowerShell le range dans un petit tableau : `Path` (chemin) est le titre de la colonne. `C:\\Users\\user` signifie : disque C: → Users → user.',
             },
           },
           {
@@ -774,7 +774,7 @@ export const curriculum: Module[] = [
             content: '$ cd Downloads\n$ pwd\n/home/user/Downloads',
             contentByEnv: {
               macos: '$ cd Downloads\n$ pwd\n/Users/user/Downloads',
-              windows: 'PS> cd Downloads\nPS> Get-Location\nC:\\Users\\user\\Downloads',
+              windows: 'PS> cd Downloads\nPS> Get-Location\n\nPath\n----\nC:\\Users\\user\\Downloads',
             },
             label: 'Chemin relatif',
           },
@@ -783,7 +783,7 @@ export const curriculum: Module[] = [
             content: '$ cd /home/user/projets\n$ pwd\n/home/user/projets',
             contentByEnv: {
               macos: '$ cd /Users/user/projets\n$ pwd\n/Users/user/projets',
-              windows: 'PS> cd C:\\Users\\user\\projets\nPS> Get-Location\nC:\\Users\\user\\projets',
+              windows: 'PS> cd C:\\Users\\user\\projets\nPS> Get-Location\n\nPath\n----\nC:\\Users\\user\\projets',
             },
             label: 'Chemin absolu',
           },
@@ -809,7 +809,7 @@ export const curriculum: Module[] = [
             content: '$ cd ..\n$ pwd\n/home\n\n$ cd ~\n$ pwd\n/home/user\n\n# cd - affiche le dossier où il vous ramène\n$ cd -\n/home\n$ pwd\n/home',
             contentByEnv: {
               macos: '$ cd ..\n$ pwd\n/Users\n\n$ cd ~\n$ pwd\n/Users/user\n\n# cd - affiche le dossier où il vous ramène\n$ cd -\n/Users\n$ pwd\n/Users',
-              windows: 'PS> cd ..\nPS> Get-Location\nC:\\Users\n\nPS> cd ~\nPS> Get-Location\nC:\\Users\\user\n\n# cd - revient au répertoire précédent, sans rien afficher\nPS> cd -\nPS> Get-Location\nC:\\Users',
+              windows: 'PS> cd ..\nPS> Get-Location\n\nPath\n----\nC:\\Users\n\nPS> cd ~\nPS> Get-Location\n\nPath\n----\nC:\\Users\\user\n\n# cd - revient au répertoire précédent, sans rien afficher\nPS> cd -\nPS> Get-Location\n\nPath\n----\nC:\\Users',
             },
             label: 'Raccourcis utiles',
           },
@@ -2298,7 +2298,7 @@ export const curriculum: Module[] = [
             type: 'code',
             content: '$ ps\n  PID TTY          TIME CMD\n 1234 pts/0    00:00:00 bash\n 5678 pts/0    00:00:00 ps',
             contentByEnv: {
-              windows: 'PS> Get-Process node\nHandles  NPM(K)  PM(K)  WS(K) VM(M)   CPU(s)   Id ProcessName\n-------  ------  -----  ----- -----   ------   -- -----------\n     64       8   2048   4096    80    0.016 2048 node',
+              windows: 'PS> Get-Process node\n\n NPM(K)    PM(M)      WS(M)     CPU(s)      Id  SI ProcessName\n ------    -----      -----     ------      --  -- -----------\n      8     2.00       4.00       0.02    2048   1 node',
             },
             label: 'ps simple',
             labelByEnv: {
@@ -2321,7 +2321,7 @@ export const curriculum: Module[] = [
             content:
               'PID = Process ID (identifiant unique). TTY = terminal associé. %CPU et %MEM = utilisation des ressources. STAT = état du processus (S=sleeping, R=running).',
             contentByEnv: {
-              windows: 'Id = identifiant unique du processus. CPU(s) = temps de processeur consommé. WS(K) = mémoire occupée, en kilo-octets. ProcessName = nom du programme, sans `.exe`.',
+              windows: 'Id = identifiant unique du processus. CPU(s) = temps de processeur consommé. WS(M) = mémoire occupée, en mégaoctets. ProcessName = nom du programme, sans `.exe`.',
             },
           },
         ],
@@ -2353,7 +2353,7 @@ export const curriculum: Module[] = [
             content: '$ ps\n  PID TTY          TIME CMD\n 1234 pts/0    00:00:00 bash\n 2048 pts/0    00:00:02 node\n 3107 pts/0    00:00:00 python3\n 5678 pts/0    00:00:00 ps\n\n$ kill 2048\n# Aucun message : le signal est parti\n\n$ ps\n  PID TTY          TIME CMD\n 1234 pts/0    00:00:00 bash\n 3107 pts/0    00:00:00 python3\n 5678 pts/0    00:00:00 ps',
             label: 'Arrêter un processus (Linux/macOS)',
             contentByEnv: {
-              windows: 'PS> Get-Process node\nHandles  NPM(K)  PM(K)  WS(K) VM(M)   CPU(s)   Id ProcessName\n-------  ------  -----  ----- -----   ------   -- -----------\n     64       8   2048   4096    80    0.016 2048 node\n\nPS> Stop-Process -Id 2048\n# Aucun message : le processus est arrêté\n\n# Par nom :        Stop-Process -Name node\n# Arrêt forcé :    Stop-Process -Name node -Force',
+              windows: 'PS> Get-Process node\n\n NPM(K)    PM(M)      WS(M)     CPU(s)      Id  SI ProcessName\n ------    -----      -----     ------      --  -- -----------\n      8     2.00       4.00       0.02    2048   1 node\n\nPS> Stop-Process -Id 2048\n# Aucun message : le processus est arrêté\n\n# Par nom :        Stop-Process -Name node\n# Arrêt forcé :    Stop-Process -Name node -Force',
             },
             labelByEnv: {
               windows: 'Stop-Process — arrêter un processus (PowerShell)',

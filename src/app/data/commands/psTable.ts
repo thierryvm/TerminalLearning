@@ -48,9 +48,12 @@ export function showColumns(values: (PsRecord | PsGroup)[], asked?: { names: str
     return groupTable(values as PsGroup[]);
   }
   const [first] = values;
-  if (!asked && isPsRecord(first) && first.look) {
-    if (!values.every((v) => isPsRecord(v) && v.look)) throw new PsNotSimulated();
-    return [...first.look.head, ...values.flatMap((v) => (isPsRecord(v) && v.look ? [v.look.line] : []))];
+  // `Format-Table` alone keeps the table the cmdlet has; a property named, or `Format-List`, asks for another.
+  const own = !asked || (asked.as === 'table' && !asked.names.length && isPsRecord(first) && !!first.look?.head.length);
+  if (own && isPsRecord(first) && first.look) {
+    const { head } = first.look;
+    if (!values.every((v) => isPsRecord(v) && v.look?.head[1] === head[1])) throw new PsNotSimulated();
+    return [...first.look.head, ...values.flatMap((v) => (isPsRecord(v) && v.look ? [v.look.line] : [])), ...(first.look.head[0] === '' ? [''] : [])];
   }
   const names = asked?.names.length ? asked.names.map((n) => properName(first, n)) : isPsRecord(first) ? first.row.map(([name]) => name) : null;
   if (!names?.length) throw new PsNotSimulated();

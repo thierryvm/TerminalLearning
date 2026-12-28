@@ -15,6 +15,8 @@
 
 **The impact:** a student can look up how to sort by size or keep the biggest files. Trying with `-WhatIf` no longer passes an exercise: saying is not doing. Still to come are `git`, `tar`, `curl`, `ssh` and the others, with their short help, and macOS, checked in Apple's pages but not on a real Mac.
 
+- On Windows, `pwd` and `Get-Location` show their small table (`Path`, a line, then the path), and `Get-Process` counts memory in megabytes: exactly as PowerShell 7 does. The lessons show the same, and `$PWD.Path` gives the path alone.
+
 ## ⚡ 27 December 2026 — The text no longer disappears
 
 *Speed · phone and computer · French and English*
