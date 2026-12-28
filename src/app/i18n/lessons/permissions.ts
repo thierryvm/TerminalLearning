@@ -245,7 +245,7 @@ export const PERMISSIONS_EN: ModuleBody = {
           labelByEnv: { macos: 'sudo — common examples', windows: 'Open a program as administrator' },
           contentByEnv: {
             macos:
-              '$ sudo launchctl kickstart -k system/com.openssh.sshd\n[sudo] password for user: ****\n\n$ sudo -i          # open a root shell\n$ sudo dscacheutil -flushcache  # flush the DNS cache\n$ sudo -l          # list the commands you may run',
+              '$ sudo launchctl kickstart -k system/com.openssh.sshd\nPassword:\n\n$ sudo -i          # open a root shell\n$ sudo dscacheutil -flushcache  # flush the DNS cache\n$ sudo -l          # list the commands you may run',
             windows:
               'PS> Start-Process powershell -Verb RunAs\n# Opens a new administrator PowerShell window\n\nPS> Start-Process notepad -ArgumentList "C:\\Windows\\System32\\drivers\\etc\\hosts" -Verb RunAs\n# Open a system file with admin rights',
           },
@@ -284,7 +284,7 @@ export const PERMISSIONS_EN: ModuleBody = {
           label: 'sudo -l — what your account is allowed to do',
           contentByEnv: {
             macos:
-              '$ sudo -l\n[sudo] password for user: ****\n# A Mac shows other "Defaults"; the end reads the same way:\nUser user may run the following commands on terminal-lab:\n    (ALL : ALL) ALL',
+              '$ sudo -l\nPassword:\n# A Mac shows other "Defaults"; the end reads the same way:\nUser user may run the following commands on terminal-lab:\n    (ALL : ALL) ALL',
             windows:
               '# Windows has no sudo -l. To see what your account can do:\n#   whoami /groups   shows whether you are a member of Administrators\n#   whoami /priv     lists the privileges of your session',
           },

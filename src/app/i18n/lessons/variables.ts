@@ -148,7 +148,7 @@ export const VARIABLES_EN: ModuleBody = {
       exercise: {
         instruction: 'Display the contents of the configuration file of bash, your shell.',
         instructionByEnv: {
-          macos: 'Display the contents of the configuration file of zsh, your shell.',
+          macos: 'Display the contents of the file that zsh, your shell, reads each time a terminal opens: the one with your settings.',
           windows: 'Display the contents of your profile, the configuration file of PowerShell.',
         },
         hint: 'It is a hidden file in your home directory (`~`). You already know the command that displays a file.',
@@ -340,7 +340,7 @@ export const VARIABLES_EN: ModuleBody = {
             hintByEnv: { windows: 'The program that can read it first, then the file.' },
           },
           {
-            instruction: 'Now write a script: create `mon-script.sh`, which contains a single command, `date`.',
+            instruction: 'Now write a script: create `mon-script.sh`, which runs a single command, `date`. The `#!/bin/bash` line is not a command: you may put it first.',
             instructionByEnv: { windows: 'Now write a PowerShell script: create `mon-script.ps1`, which contains a single command, `Get-Date`.' },
             hint: 'Display the text `date`, but send it into the file instead of the screen.',
             hintByEnv: { windows: 'A verb (Set) and a noun (Content), joined by a hyphen, then the file, then the text between single quotes.' },

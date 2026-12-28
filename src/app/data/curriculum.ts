@@ -1838,7 +1838,7 @@ export const curriculum: Module[] = [
             label: 'sudo — exemples courants (Linux)',
             labelByEnv: { macos: 'sudo — exemples courants', windows: 'Ouvrir un programme en administrateur' },
             contentByEnv: {
-              macos: '$ sudo launchctl kickstart -k system/com.openssh.sshd\n[sudo] password for user: ****\n\n$ sudo -i          # ouvrir un shell root\n$ sudo dscacheutil -flushcache  # vider le cache DNS\n$ sudo -l          # lister les commandes autorisées',
+              macos: '$ sudo launchctl kickstart -k system/com.openssh.sshd\nPassword:\n\n$ sudo -i          # ouvrir un shell root\n$ sudo dscacheutil -flushcache  # vider le cache DNS\n$ sudo -l          # lister les commandes autorisées',
               windows: 'PS> Start-Process powershell -Verb RunAs\n# Ouvre une nouvelle fenêtre PowerShell administrateur\n\nPS> Start-Process notepad -ArgumentList "C:\\Windows\\System32\\drivers\\etc\\hosts" -Verb RunAs\n# Ouvrir un fichier système avec droits admin',
             },
           },
@@ -1878,7 +1878,7 @@ export const curriculum: Module[] = [
             content: '$ sudo -l\n[sudo] password for user: ****\nMatching Defaults entries for user on terminal-lab:\n    env_reset, mail_badpass,\n    secure_path=/usr/local/sbin\\:/usr/local/bin\\:/usr/sbin\\:/usr/bin\\:/sbin\\:/bin\\:/snap/bin,\n    use_pty\n\nUser user may run the following commands on terminal-lab:\n    (ALL : ALL) ALL',
             label: 'sudo -l — ce que votre compte a le droit de faire',
             contentByEnv: {
-              macos: '$ sudo -l\n[sudo] password for user: ****\n# Les « Defaults » affichés diffèrent sur un Mac ; la fin se lit pareil :\nUser user may run the following commands on terminal-lab:\n    (ALL : ALL) ALL',
+              macos: '$ sudo -l\nPassword:\n# Les « Defaults » affichés diffèrent sur un Mac ; la fin se lit pareil :\nUser user may run the following commands on terminal-lab:\n    (ALL : ALL) ALL',
               windows: '# Windows n\'a pas de sudo -l. Pour voir ce que votre compte peut faire :\n#   whoami /groups   montre si vous êtes membre de Administrators\n#   whoami /priv     liste les privilèges de votre session',
             },
             labelByEnv: {
@@ -2462,7 +2462,7 @@ export const curriculum: Module[] = [
             content:
               '`top` affiche une vue dynamique des processus actualisée en temps réel. Contrairement à `ps`, il se met à jour automatiquement et permet de voir qui consomme vos ressources. Pour une photo instantanée, `ps` sait aussi trier : `ps aux --sort=-%cpu | head -3` garde la ligne de titres et les deux processus qui utilisent le plus le processeur. Le moins devant `%cpu` met les plus gros en premier ; `%mem` trie par mémoire.',
             contentByEnv: {
-              macos: '`top` affiche une vue dynamique des processus actualisée en temps réel. Contrairement à `ps`, il se met à jour automatiquement et permet de voir qui consomme vos ressources. Pour une photo instantanée, triez la sortie de `ps` : `ps aux | sort -k4rn | head -3` garde les trois processus qui utilisent le plus de mémoire. `-k4` désigne la colonne 4 (la mémoire ; la 3 est le processeur), `r` met les plus gros en premier et `n` compare des nombres.',
+              macos: '`top` affiche une vue dynamique des processus actualisée en temps réel. Contrairement à `ps`, il se met à jour automatiquement et permet de voir qui consomme vos ressources. Pour une photo instantanée, triez la sortie de `ps` : `ps aux | sort -k4rn | head -3` garde les trois processus qui utilisent le plus de mémoire. `-k4` désigne la colonne 4 (la mémoire ; la 3 est le processeur), `r` met les plus gros en premier et `n` compare des nombres. La ligne de titres est triée avec les autres : elle se retrouve tout en bas.',
               windows:
                 '`Get-Process | Sort-Object CPU -Descending` prend une photo des programmes : les processus qui ont pris le plus de temps de processeur depuis leur lancement viennent en premier. La propriété `WorkingSet`, elle, donne la mémoire occupée. Pour une vue dynamique, utilisez le Gestionnaire des tâches (`taskmgr`).',
             },
@@ -2473,7 +2473,7 @@ export const curriculum: Module[] = [
             label: 'Sortie de top (Linux)',
             labelByEnv: { macos: 'Sortie de top', windows: 'Les dix qui ont pris le plus de temps de processeur' },
             contentByEnv: {
-              macos: '$ top\nProcesses: 250 total, 2 running\nLoad Avg: 1.45, 1.30, 1.20\nCPU usage: 8.33% user, 4.16% sys, 87.50% idle\nMemNet: 7.30G/8G used\n\n  PID COMMAND      %CPU TIME     #TH   #WQ  #POR MEM   PURG CMPR\n 2048 node         2.5  00:05.23 10    2    50   25M   0    0',
+              macos: '$ top\nProcesses: 250 total, 2 running\nLoad Avg: 1.45, 1.30, 1.20\nCPU usage: 8.33% user, 4.16% sys, 87.50% idle\nPhysMem: 7300M used (1500M wired), 892M unused.\n\n  PID COMMAND      %CPU TIME     #TH   #WQ  #POR MEM   PURG CMPR\n 2048 node         2.5  00:05.23 10    2    50   25M   0    0',
               windows: 'PS> Get-Process | Sort-Object CPU -Descending | Select-Object -First 10 Name,CPU,WorkingSet\nName          CPU WorkingSet\n----          --- ----------\nChrome     124.5  350000000\nVSCode      45.2   80000000\nnode        12.3   45000000\n...\n# Pour une vue dynamique : ouvrez le Gestionnaire des tâches\n# ou tapez "taskmgr" dans la barre de recherche',
             },
           },
@@ -3008,7 +3008,7 @@ export const curriculum: Module[] = [
         exercise: {
           instruction: 'Affichez le contenu du fichier de configuration de bash, votre shell.',
           instructionByEnv: {
-            macos: 'Affichez le contenu du fichier de configuration de zsh, votre shell.',
+            macos: 'Affichez le contenu du fichier que zsh, votre shell, lit à chaque terminal ouvert : celui de vos réglages.',
             windows: 'Affichez le contenu de votre profil, le fichier de configuration de PowerShell.',
           },
           hint: 'C\'est un fichier caché de votre répertoire personnel (`~`). La commande qui affiche un fichier, vous la connaissez déjà.',
@@ -3270,7 +3270,7 @@ export const curriculum: Module[] = [
                 : undefined),
             },
             {
-              instruction: 'À vous d\'écrire un script : créez `mon-script.sh`, qui contient une seule commande, `date`.',
+              instruction: 'À vous d\'écrire un script : créez `mon-script.sh`, qui lance une seule commande, `date`. La ligne `#!/bin/bash` n\'est pas une commande : vous pouvez la mettre devant.',
               instructionByEnv: { windows: 'À vous d\'écrire un script PowerShell : créez `mon-script.ps1`, qui contient une seule commande, `Get-Date`.' },
               hint: 'Affichez le texte `date`, mais envoyez-le dans le fichier au lieu de l\'écran.',
               hintByEnv: { windows: 'Un verbe (Set) et un nom (Content), reliés par un tiret, puis le fichier, puis le texte entre apostrophes.' },

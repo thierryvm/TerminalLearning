@@ -1050,6 +1050,8 @@ The sixth played the module on AI, the one that teaches to believe nothing witho
 
 The seventh had a backup, and lost it by doing exactly what we had just taught them. The theory warned that a second copy replaces the first; the exercise did not look, and praised them for having something to go back to. A warning that no exercise checks is a warning nobody has read.
 
+The eighth worked on a Mac, a simulated one, since we have none. Nothing blocked them. But at times the site spoke Linux to them: a Mac asks “Password:”, without naming the account. Imitating a system also means imitating its sentences.
+
 ### This story, in pictures (28 December 2026)
 
 This journal takes an hour and a half to read. Thierry wanted to turn it into a comic. My first attempt was turned down, and he was right: I started in the middle, and I had rewritten his sentences. We went back to the prologue, in order, with the words of this page. Another AI, Gemini, made the pictures.
