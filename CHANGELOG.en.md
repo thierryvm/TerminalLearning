@@ -13,7 +13,7 @@
 
 **The decision:** the exercise asks to keep that copy and says what to do when it is overwritten. `ping` without `-c` says that a real machine goes on until Ctrl+C, the `scp` lesson says the server is simulated, the network mission links the two addresses, and `HEAD`, “repository” and “branch” are explained where they appear.
 
-**The impact:** `git reset` is still shown but never practised, and the instruction now presents the upload into `/var/www` as allowed.
+**The impact:** `git reset` is still shown but never practised, and the coloured `PS1` line is still long to put together.
 
 ## 🤖 28 December 2026 — No more guessing in the AI lessons
 

@@ -2775,8 +2775,8 @@ const STEP_FEEDBACK: Entry[] = [
     'The copy no longer holds the old version: it was made too late. Click "Reset" to get it back.',
   ],
   [
-    '`site.conf.bak` ne contient plus la version d\'origine : une deuxième copie l\'a remplacée. Pour une deuxième modification, donnez un autre nom à la copie (avec `sed`, `-i.v2`). Cliquez sur « Réinitialiser » pour la retrouver.',
-    '`site.conf.bak` no longer holds the original version: a second copy replaced it. For a second change, give the copy another name (with `sed`, `-i.v2`). Click "Reset" to get it back.',
+    'La copie d\'origine `site.conf.bak` n\'est plus intacte : elle a été remplacée ou déplacée. Pour une nouvelle modification, laissez-la tranquille et sauvegardez sous un autre nom. Cliquez sur « Réinitialiser » pour la retrouver.',
+    'The original copy `site.conf.bak` is no longer intact: it was replaced or moved. For another change, leave it alone and save under another name. Click "Reset" to get it back.',
   ],
   [
     'La ligne du port est devenue `{0}` : le motif a pris trop, ou pas assez. Corrigez-la avec un autre remplacement.',

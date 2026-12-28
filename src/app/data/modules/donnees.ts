@@ -23,7 +23,7 @@ const secured = (lines: string[]): boolean => same(lines.filter((l) => !l.starts
 const anyNumber = (ctx: ExerciseCheckContext): boolean => !/8080/.test([...ctx.prevState.commandHistory, ctx.command].filter((c) => /443/.test(c)).pop() ?? '');
 
 const FIRST = 'La ligne `secours` contient deux adresses, et une seule a changé : par défaut, seul le premier de chaque ligne est remplacé.';
-const BACKUP_LOST = '`site.conf.bak` ne contient plus la version d\'origine : une deuxième copie l\'a remplacée. Pour une deuxième modification, donnez un autre nom à la copie (avec `sed`, `-i.v2`). Cliquez sur « Réinitialiser » pour la retrouver.';
+const BACKUP_LOST = 'La copie d\'origine `site.conf.bak` n\'est plus intacte : elle a été remplacée ou déplacée. Pour une nouvelle modification, laissez-la tranquille et sauvegardez sous un autre nom. Cliquez sur « Réinitialiser » pour la retrouver.';
 function confTrouble(ctx: ExerciseCheckContext): string | undefined {
   if (!inHomeDir(ctx.state, SHOP)) return 'Vous avez quitté le dossier de l\'exercice : revenez-y avec `cd ~/boutique`.';
   if (conf(ctx).length === 0 && copyOf(ctx.state, SITE, [])) return 'L\'ancienne version est à l\'abri dans une copie : recréez `site.conf` à partir d\'elle.';

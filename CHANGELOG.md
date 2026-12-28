@@ -13,7 +13,7 @@
 
 **La décision :** l'exercice demande de garder cette copie et dit quoi faire si elle est écrasée. `ping` sans `-c` prévient qu'une vraie machine continue jusqu'à Ctrl+C, la leçon `scp` dit que le serveur est simulé, la mission réseau relie les deux adresses, et `HEAD`, « dépôt » et « branche » sont expliqués là où ils apparaissent.
 
-**L'impact :** restent `git reset`, montré mais jamais pratiqué, et l'envoi dans `/var/www`, que la consigne présente désormais comme autorisé.
+**L'impact :** restent `git reset`, montré mais jamais pratiqué, et la ligne `PS1` en couleur, longue à assembler.
 
 ## 🤖 28 décembre 2026 — Des consignes sans devinette sur l'IA
 

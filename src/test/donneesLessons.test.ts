@@ -55,7 +55,7 @@ describe('remplacer', () => {
   it.each(UNIX)('does not praise the last step once a second -i.bak has replaced the original [%s]', (env) => {
     const again = play(ID, env, [SHOW, APPLY, "sed -i.bak 's/port=[0-9]*/port=443/' site.conf"]);
     expect(again.index).toBe(2);
-    expect(again.warn).toContain("version d'origine");
+    expect(again.warn).toContain("copie d'origine");
   });
 });
 
