@@ -2987,10 +2987,10 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ echo \'export EDITOR=nano\' >> ~/.bashrc\n# >> ajoute la ligne à la fin. Un seul > remplacerait tout le fichier.\n$ source ~/.bashrc\n$ echo $EDITOR\nnano',
+            content: '$ echo \'alias c="clear"\' >> ~/.bashrc\n# >> ajoute la ligne à la fin. Un seul > remplacerait tout le fichier.\n$ tail -n 1 ~/.bashrc\nalias c="clear"',
             contentByEnv: {
-              macos: '$ echo \'export EDITOR=nano\' >> ~/.zshrc\n# >> ajoute la ligne à la fin. Un seul > remplacerait tout le fichier.\n$ source ~/.zshrc\n$ echo $EDITOR\nnano',
-              windows: '# Sur un PC neuf, d\'abord, une seule fois : New-Item $PROFILE -Force crée le profil\n# (jamais s\'il existe : il le vide), et Set-ExecutionPolicy -Scope CurrentUser RemoteSigned\n# permet à PowerShell de le lire.\nPS> Add-Content $PROFILE \'$env:EDITOR = "code"\'\n# Add-Content ajoute la ligne à la fin. Set-Content remplacerait tout le fichier.\nPS> . $PROFILE\nPS> $env:EDITOR\ncode',
+              macos: '$ echo \'alias c="clear"\' >> ~/.zshrc\n# >> ajoute la ligne à la fin. Un seul > remplacerait tout le fichier.\n$ tail -n 1 ~/.zshrc\nalias c="clear"',
+              windows: '# Sur un PC neuf, d\'abord, une seule fois : New-Item $PROFILE -Force crée le profil\n# (jamais s\'il existe : il le vide), et Set-ExecutionPolicy -Scope CurrentUser RemoteSigned\n# permet à PowerShell de le lire.\nPS> Add-Content $PROFILE \'Set-Alias notes notepad\'\n# Add-Content ajoute la ligne à la fin. Set-Content remplacerait tout le fichier.\nPS> Get-Content $PROFILE -Tail 1\nSet-Alias notes notepad',
             },
             label: 'Ajouter une ligne à ce fichier',
           },
