@@ -5,6 +5,14 @@
 
 ---
 
+## 🔍 28 December 2026 — “Well done” on a broken program
+
+*Lessons · Linux, macOS and Windows · French and English*
+
+**The challenge:** a fourth student played fourteen lessons on Windows. None of them blocked them, but the Python mission told them the amount had become a number while their program could no longer be read, and the replacement the lesson advised did nothing, without a word.
+
+**The decision:** the message only appears when the conversion really wraps the amount, and the lesson says that square brackets need protecting. “Repository” and “commit” are defined in the first Git lesson, `ping` loses its jargon, `scp` announces the confirmation and the password of the first connection. Copying the `$` of an example gets an explanation, and an `Invoke-WebRequest -OutFile` download shows nothing any more, like the real one.
+
 ## ✍️ 28 December 2026 — Adding a line without erasing everything
 
 *Lessons · Linux, macOS and Windows · French and English*

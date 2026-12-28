@@ -10,7 +10,7 @@ export const RESEAU_EN: ModuleBody = {
       blocks: [
         {
           content:
-            '`ping` sends ICMP packets to a host to test whether it can be reached and to measure the response time (latency). It is the first thing to try when diagnosing a network problem.',
+            '`ping` sends small messages to a machine on the network (a “host”) and waits for its answer. It tells you whether it answers, and how fast (the “latency”, in milliseconds). It is the first thing to try when diagnosing a network problem.',
         },
         {
           content:
@@ -48,7 +48,7 @@ export const RESEAU_EN: ModuleBody = {
         },
         {
           content:
-            'If `ping` fails, test `ping 8.8.8.8` (Google DNS). If that works but `ping google.com` fails, it is a DNS problem, not a network one.',
+            'If `ping` fails, test `ping 8.8.8.8` (Google DNS). If that works but `ping google.com` fails, the service that turns names into addresses (DNS) is not answering, not the network.',
         },
       ],
       exercise: {
@@ -116,7 +116,7 @@ export const RESEAU_EN: ModuleBody = {
           },
           contentByEnv: {
             windows:
-              '# The native PowerShell command\nPS> Invoke-WebRequest -Uri https://example.com/archive.zip -OutFile archive.zip\n\n# Short alias\nPS> iwr https://example.com/archive.zip -OutFile archive.zip',
+              '# The native PowerShell command\n# When all goes well, nothing is shown: check with ls\nPS> Invoke-WebRequest -Uri https://example.com/archive.zip -OutFile archive.zip\n\n# Short alias\nPS> iwr https://example.com/archive.zip -OutFile archive.zip',
           },
         },
         {
@@ -246,7 +246,7 @@ export const RESEAU_EN: ModuleBody = {
       blocks: [
         {
           content:
-            '`scp` (Secure Copy Protocol) copies files between machines using the SSH protocol. It is the simplest way to transfer files to a remote server without a graphical interface.',
+            '`scp` (Secure Copy Protocol) copies files between machines using the SSH protocol. It is the simplest way to transfer files to a remote server without a graphical interface. The first time, it asks you to confirm the server (`yes`), then for your password, unless an SSH key replaces it. And it only writes where your account has the right to.',
         },
         {
           content:

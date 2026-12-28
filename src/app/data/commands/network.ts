@@ -410,13 +410,8 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
           if ('error' in saved) return { lines: [{ text: `Invoke-WebRequest: ${saved.error}`, type: 'error' }], newState, status: 1 };
           state = saved.state;
         }
-        return {
-          lines: [
-            { text: `Downloading ${url}...`, type: 'output' },
-            { text: `Content saved to '${outFile}'`, type: 'success' },
-          ],
-          newState: state,
-        };
+        // Like PowerShell 7, a download into a file prints nothing.
+        return { lines: [], newState: state };
       }
       return {
         lines: [

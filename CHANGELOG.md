@@ -5,6 +5,14 @@
 
 ---
 
+## 🔍 28 décembre 2026 — Un « bravo » sur un programme cassé
+
+*Leçons · Linux, macOS et Windows · français et anglais*
+
+**Le défi :** un quatrième élève a joué quatorze leçons sous Windows. Aucune ne l'a bloqué, mais la mission Python lui a annoncé que le montant était devenu un nombre alors que son programme ne se lisait plus, et le remplacement conseillé par la leçon ne faisait rien, sans un mot.
+
+**La décision :** le message n'apparaît plus que si la conversion entoure vraiment le montant, et la leçon dit que les crochets se protègent. On définit « dépôt » et « commit » à la première leçon Git, `ping` perd son jargon, `scp` annonce la confirmation et le mot de passe de la première connexion. Recopier le `$` d'un exemple reçoit une explication, et un téléchargement `Invoke-WebRequest -OutFile` n'affiche plus rien, comme le vrai.
+
 ## ✍️ 28 décembre 2026 — Ajouter une ligne sans tout effacer
 
 *Leçons · Linux, macOS et Windows · français et anglais*

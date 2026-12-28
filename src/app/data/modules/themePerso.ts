@@ -328,8 +328,8 @@ export const themePerso: Lesson = {
       {
         instruction: 'Donnez au dossier un fond sobre, gris ou bleu par exemple, et un texte qui se lit bien dessus.',
         instructionByEnv: {
-          macos: 'Portez votre thème, et gardez-le pour la prochaine ouverture du terminal.',
-          windows: 'Faites porter ce fichier par votre terminal, aujourd\'hui et à la prochaine ouverture.',
+          macos: 'Activez votre thème, et gardez-le pour la prochaine ouverture du terminal.',
+          windows: 'Faites utiliser ce thème par votre terminal, aujourd\'hui et à la prochaine ouverture.',
         },
         hint: 'La théorie le fait avec le nom. Le dossier est un autre module, et son réglage s\'appelle simplement `style`.',
         hintByEnv: {

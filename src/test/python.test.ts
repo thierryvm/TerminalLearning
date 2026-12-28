@@ -228,6 +228,16 @@ describe('the lesson — other answers', () => {
     expect(play(['python3 total.py', `sed -i 's/montant/Montant/' total.py`, SEP, 'python3 total.py']).said).toContain('lettre par lettre');
     expect(play(['python3 total.py', SEP, 'python3 total.py', `sed -i 's/total + ligne\\["montant"\\]/int(ligne["montant"])/' total.py`, 'python3 total.py']).said).toContain('quatre lignes');
   });
+  it('praises the conversion only when it wraps the amount itself', () => {
+    const misplaced = `sed -i 's/DictReader(source,/DictReader(source,int(/' total.py`;
+    expect(play(['python3 total.py', SEP, 'python3 total.py', misplaced]).said).not.toContain('devient un nombre');
+    expect(play(['python3 total.py', SEP, 'python3 total.py', INT]).said).toContain('devient un nombre');
+  });
+  it('the theory is right about brackets in PowerShell -replace', () => {
+    const replace = `(Get-Content total.py) -replace 'ligne\\["montant"\\]', 'int(ligne["montant"])' | Set-Content total.py`;
+    const sep = `(Get-Content total.py) -replace 'delimiter=","', 'delimiter=";"' | Set-Content total.py`;
+    expect(play(['python total.py', sep, 'python total.py', replace, 'python total.py'], 'windows').step).toBe(3);
+  });
   it('explains glued texts, a total inside the loop, an empty file', () => {
     expect(play(['python3 total.py', SEP, 'python3 total.py', `sed -i 's/^total = 0/total = ""/' total.py`, 'python3 total.py']).said).toContain('collé les textes');
     expect(play(['python3 total.py', SEP, 'python3 total.py', INT, `sed -i 's/^print/        print/' total.py`, 'python3 total.py'])).toMatchObject({ step: 2, said: expect.stringContaining('trop tôt') });
