@@ -5,6 +5,16 @@
 
 ---
 
+## 🎓 28 December 2026 — Everything has been played
+
+*Security, accounts, editors, Git, GitHub, AI · Linux, Windows and simulated macOS · French and English*
+
+**The challenge:** some lessons had never been played by a student. These passed too, but left things to guess: what `(LISTEN)` means, how to fix a typo in `nano`, what `git branch -D` destroys, what `Where-Object` keeps.
+
+**The decision:** the theory says so before the exercise. The lesson warns that `ours` and `theirs` swap during a rebase, shows a branch deletion that succeeds, sends Mac students to `man sort`, and shows Windows learners the five announced steps of the AI cycle too.
+
+**The impact:** every lesson on the three systems has now been played once by a student who knew only what the site told them. macOS stays simulated: we have no Mac. A Pull Request reviewed on screen and a conflict fixed by hand are still to be added.
+
 ## 🌐 December 28, 2026 — The words nobody had explained
 
 *Network, data, themes, reading, troubleshooting on simulated macOS · French and English*

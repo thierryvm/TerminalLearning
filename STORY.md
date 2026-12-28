@@ -1056,6 +1056,8 @@ Le neuvième, encore sur le Mac simulé, a tout réussi. Il lui arrivait pourtan
 
 Le dixième a trouvé une contradiction : la leçon disait qu'un tiret suivi d'un zéro n'est pas une panne, et l'exercice affichait exactement cela pour une imprimante en panne. Le simulateur et la théorie doivent raconter la même chose.
 
+Puis les dernières leçons, toutes réussies, sur les trois systèmes. Restait une chose jamais faite : réussir une épreuve avec un compte connecté, la faire rejouer par le serveur et recevoir son attestation. Je ne saisis pas de mot de passe sur le vrai site, même celui d'un compte de test. J'ai donc monté une copie complète du site, base de données comprise, avec un élève inventé. Il a réussi sous les trois systèmes. Le vrai site, lui, n'a pas été essayé ainsi.
+
 ### Cette histoire, en dessins (28 décembre 2026)
 
 Ce journal demande une heure et demie de lecture. Thierry voulait en faire une bande dessinée. Mon premier essai a été refusé, et il avait raison : je commençais au milieu, et j'avais réécrit ses phrases. On a repris au prologue, dans l'ordre, avec les mots de cette page. Une autre IA, Gemini, a créé les images.
