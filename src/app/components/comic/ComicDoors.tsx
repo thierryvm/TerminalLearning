@@ -34,15 +34,15 @@ export function ComicSection({ locale }: { locale: Locale }) {
   );
 }
 
-/** Top of « Notre histoire », under the title. */
-export function ComicStoryLink() {
+/** Top of « Notre histoire », under the title, and the page behind the link of the Instagram account. */
+export function ComicStoryLink({ title }: { title?: string }) {
   const locale = useLocale();
   const t = COMIC_COPY[locale].storyLink;
   return (
     <Link to={localizePath(COMIC_PATH, locale)} className="tl-card tl-card-link tl-module bd-door w-full flex items-center gap-4 rounded-xl p-3 pr-5 mb-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60">
       <img src={smallPlate(0, locale)} width={560} height={792} alt="" className="w-16 h-auto rounded-sm" />
       <span className="flex-1">
-        <span className="block font-semibold text-[var(--github-text-heading)]">{t.title}</span>
+        <span className="block font-semibold text-[var(--github-text-heading)]">{title ?? t.title}</span>
         <span className="block text-sm text-[var(--github-text-secondary)]">{t.text}</span>
       </span>
       <ArrowRight size={18} className="tl-module-arrow" aria-hidden="true" />

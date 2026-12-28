@@ -1,6 +1,6 @@
 /**
  * The words around the comic (/bd, /en/bd): the reader, the block of the home
- * page and the link at the top of « Notre histoire ». The words of the comic
+ * page and the link of « Notre histoire » and /reels. The words of the comic
  * itself are in components/comic/comic.*.json, apart, so that the home page
  * does not load the whole book.
  */
