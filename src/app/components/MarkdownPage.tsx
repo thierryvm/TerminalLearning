@@ -161,6 +161,8 @@ interface MarkdownPageProps {
    * paint). Leave it out to show everything.
    */
   recentSections?: number;
+  /** Shown between the title and the text. */
+  top?: ReactNode;
 }
 
 const WORDS_PER_MINUTE = 230;
@@ -195,7 +197,7 @@ export function readingTime(content: string, locale: Locale = 'fr'): string {
   return MARKDOWN_PAGE_COPY[locale].readingTime(Math.max(1, Math.round(words / WORDS_PER_MINUTE)));
 }
 
-export function MarkdownPage({ content, title, subtitle, seo, recentSections }: MarkdownPageProps) {
+export function MarkdownPage({ content, title, subtitle, seo, recentSections, top }: MarkdownPageProps) {
   const navigate = useNavigate();
   const locale = useLocale();
   const t = MARKDOWN_PAGE_COPY[locale];
@@ -264,6 +266,8 @@ export function MarkdownPage({ content, title, subtitle, seo, recentSections }: 
           {subtitle && <p className="text-[var(--github-text-secondary)] text-sm">{subtitle}</p>}
           <p className="text-[var(--github-text-secondary)] text-xs mt-2">{readingTime(content, locale)}</p>
         </div>
+
+        {top}
 
         {/* Markdown content */}
         <article>

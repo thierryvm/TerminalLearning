@@ -41,6 +41,8 @@ const SITEMAP_URLS = [
   { path: '/en/changelog',  changefreq: 'weekly',  priority: '0.6' },
   { path: '/story',         changefreq: 'weekly',  priority: '0.6' },
   { path: '/en/story',      changefreq: 'weekly',  priority: '0.6' },
+  { path: '/bd',            changefreq: 'monthly', priority: '0.7' },
+  { path: '/en/bd',         changefreq: 'monthly', priority: '0.7' },
   { path: '/privacy',       changefreq: 'yearly',  priority: '0.3' },
   { path: '/en/privacy',    changefreq: 'yearly',  priority: '0.3' },
   { path: '/mentions-legales', changefreq: 'yearly', priority: '0.3' },

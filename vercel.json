@@ -55,6 +55,8 @@
     { "source": "/en/changelog", "destination": "/en/changelog/index.html" },
     { "source": "/story", "destination": "/story/index.html" },
     { "source": "/en/story", "destination": "/en/story/index.html" },
+    { "source": "/bd", "destination": "/bd/index.html" },
+    { "source": "/en/bd", "destination": "/en/bd/index.html" },
     { "source": "/changelog", "destination": "/changelog/index.html" },
     { "source": "/privacy", "destination": "/privacy/index.html" },
     { "source": "/en/privacy", "destination": "/en/privacy/index.html" },
@@ -157,6 +159,12 @@
     {
       "source": "/assets/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800, immutable" }]
+    },
+    {
+      "source": "/bd/(.*\\.webp)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+      ]
     },
     {
       "source": "/python/(.*)",

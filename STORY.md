@@ -1048,6 +1048,14 @@ Le cinquième a eu le reproche inverse : il était sur `main`, et on lui disait 
 
 Le sixième a joué le module sur l'IA, celui qui apprend à ne rien croire sans vérifier. Notre « bravo » lui a assuré que l'IA avait juste pour deux villes sur trois. Il n'en avait compté qu'une. Nous étions pris à notre propre leçon, et le message ne dit plus que ce qui a été vérifié.
 
+### Cette histoire, en dessins (28 décembre 2026)
+
+Ce journal demande une heure et demie de lecture. Thierry voulait en faire une bande dessinée. Mon premier essai a été refusé, et il avait raison : je commençais au milieu, et j'avais réécrit ses phrases. On a repris au prologue, dans l'ordre, avec les mots de cette page. Une autre IA, Gemini, a créé les images.
+
+Une fois le livre fini, on l'a fait lire à cette même IA, dans une conversation neuve, comme un débutant qui tombe dessus. Elle a perdu le fil aux planches 11 à 15 : trop de mots que seuls les programmeurs connaissent. Thierry a choisi de ne changer que cela. On a dit le jargon en mots simples, et laissé le reste tel quel.
+
+Il avait aussi une remarque à lui : « celle qui me gêne, c'est celle où tu m'as dessiné, quasiment chauve ». Ce n'était pas lui, c'était un autre personnage. Mais s'il s'y est reconnu, un lecteur s'y serait trompé aussi. Le personnage est devenu une femme rousse.
+
 ---
 
 ## Épilogue ouvert

@@ -105,6 +105,13 @@ const ChangelogEn = lazyPage(() =>
 const Story = lazyPage(() =>
   import('./components/Story').then(({ Story }) => ({ default: Story }))
 );
+// The comic: about 60 KB of words per language, so one file per language here too.
+const ComicFr = lazyPage(() =>
+  import('./components/comic/ComicFr').then(({ ComicFr }) => ({ default: ComicFr }))
+);
+const ComicEn = lazyPage(() =>
+  import('./components/comic/ComicEn').then(({ ComicEn }) => ({ default: ComicEn }))
+);
 const LtiLinkPage = lazyPage(() =>
   import('./components/lti/LtiLinkPage').then(({ LtiLinkPage }) => ({ default: LtiLinkPage }))
 );
@@ -126,6 +133,7 @@ const routes: RouteObject[] = [
       { path: '/conditions', Component: TermsOfUse },
       { path: '/changelog', Component: Changelog },
       { path: '/story', Component: Story },
+      { path: '/bd', Component: ComicFr },
       { path: '/parcours', Component: CareerPathIndex },
       { path: '/parcours/:pathSlug', Component: CareerPathPage },
       { path: '/et-apres', Component: NextSteps },
@@ -147,6 +155,7 @@ const routes: RouteObject[] = [
           { path: 'mentions-legales', Component: LegalNotice },
           { path: 'conditions', Component: TermsOfUse },
           { path: 'story', Component: Story },
+          { path: 'bd', Component: ComicEn },
           { path: 'changelog', Component: ChangelogEn },
           { path: 'attestation/:certificateId', Component: CertificatePage },
           // The application in English: the pages listed in i18n/paths.ts. A

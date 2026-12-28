@@ -130,7 +130,7 @@ Full security policy and vulnerability reporting: [SECURITY.md](SECURITY.md). In
 | **Career path exams** | ✅ Done | Three levels for each of the 8 career paths, on random data, replayed by the server |
 | **Reference** | ✅ Done | Unified command reference (`/app/reference`) — single source of truth, per-OS variants + official documentation links |
 | **THI-29** | ✅ Done | Module 11 — AI as a dev tool (12 lessons, `ai-help` command) |
-| **THI-84** | ✅ Done | Public changelog ([terminallearning.dev/changelog](https://terminallearning.dev/changelog)) + project story ([terminallearning.dev/story](https://terminallearning.dev/story)) |
+| **THI-84** | ✅ Done | Public changelog ([terminallearning.dev/changelog](https://terminallearning.dev/changelog)) + project story ([terminallearning.dev/story](https://terminallearning.dev/story)), also told as a comic ([terminallearning.dev/bd](https://terminallearning.dev/bd), [in English](https://terminallearning.dev/en/bd)) |
 | **Security** | ✅ Done | Post-Phase 7 hardening — CSP, SHA-pinned CI, credential rotation, audit agents |
 | **Maintenance** | 🔄 Ongoing | Security audits (OWASP/CSP/RLS), Sentry monitoring, dependency updates |
 | **Phase 6** | 🔮 Planned | Terminal multi-session (tabs) |

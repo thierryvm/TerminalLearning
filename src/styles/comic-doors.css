@@ -1,0 +1,12 @@
+/* ── Doors to the comic: home page and « Notre histoire » ── */
+.bd-door { --tl-accent: #f2b45c; }
+.bd-read { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 8px; background: #f2b45c; color: #14171c; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.bd-read:focus-visible { outline: 2px solid #34d399; outline-offset: 2px; }
+.bd-fan { position: relative; aspect-ratio: 1.12; }
+.bd-fan img { position: absolute; top: 9%; left: 50%; width: 54%; height: auto; margin-left: -27%; border-radius: 3px; box-shadow: 0 18px 40px -12px rgb(0 0 0 / .85); transition: transform .4s ease; }
+.bd-fan img:nth-child(1) { transform: translateX(-34%) rotate(-9deg) scale(.88); }
+.bd-fan img:nth-child(2) { transform: translateX(34%) rotate(9deg) scale(.88); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .bd-door:hover .bd-fan img:nth-child(1) { transform: translateX(-39%) rotate(-12deg) scale(.88); }
+  .bd-door:hover .bd-fan img:nth-child(2) { transform: translateX(39%) rotate(12deg) scale(.88); }
+}

@@ -27,6 +27,7 @@
 /conditions              → LegalPage.tsx         (terms of use)
 /changelog               → Changelog.tsx         (public release notes)
 /story                   → Story.tsx             (public project story)
+/bd                      → comic/ComicFr.tsx     (the story as a comic; /en/bd → comic/ComicEn.tsx)
 /parcours[/:pathSlug]    → paths/CareerPathPage.tsx (career paths)
 /et-apres                → NextSteps.tsx         (moving to the real terminal)
 /guide-enseignant        → ClassGuide.tsx        (using the site with a class, for teachers)

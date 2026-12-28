@@ -5,6 +5,16 @@
 
 ---
 
+## 📖 28 December 2026 — Our story, as a comic
+
+*Public page · computer and phone · French and English*
+
+**The challenge:** our story takes an hour and a half to read. Few people will give it that time, beginners even less.
+
+**The decision:** to tell it in 69 pages, free to read and with no account, on the “Our story, the comic” page, from the home page. On a computer, you turn the pages. On a phone, the comic reads panel by panel, with the words written under each picture rather than shrunk inside it. A little glossary closes the book. The pictures are made with an AI, and the book says so.
+
+**The impact:** every picture has its description, for screen readers. The page remembers where you stopped, in the browser only. The full story stays online.
+
 ## 🤖 28 December 2026 — No more guessing in the AI lessons
 
 *Module “AI as a developer tool” · Linux, macOS and Windows · French and English*

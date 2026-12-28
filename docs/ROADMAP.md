@@ -460,6 +460,7 @@ Full module track for senior fullstack + network/server expert + security fundam
 
 - [x] Public changelog page `/changelog` — structured release notes with metrics (PR #101–102)
 - [x] Project story page `/story` — living narrative journal, human+AI collaboration (PR #101–102)
+- [x] The story as a comic, `/bd` and `/en/bd` — 69 plates, one plate at a time on a computer, panel by panel on a phone
 - [x] Trust badges on landing — A+ Security Rating, 876 tests CI green (PR #100)
 - [ ] Hall of Fame (opt-in contributors list)
 - [ ] School/university partnership program

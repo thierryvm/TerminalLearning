@@ -35,7 +35,7 @@ For a long time, I started software projects — and never finished them. Not fo
 
 Terminal Learning is the first project I have finished.
 
-It was born during one of the hardest periods of my life. It is 100% free, open source, built on a volunteer basis — because it is not a commercial project. It is a proof. For myself first. And perhaps, now, for someone else who recognises themselves in what I have just written.
+It was born during one of the hardest periods of my life. It is 100% free, open source, built on a volunteer basis — because it is not a commercial project. It is proof. For myself first. And perhaps, now, for someone else who recognises themselves in what I have just written.
 
 ---
 
@@ -61,7 +61,7 @@ There are dozens of resources for learning the terminal. YouTube tutorials, Udem
 
 The honest answer: because none of them did what we really wanted to do.
 
-Most of them explain the commands to you. Few let you practise them in a real interactive environment. Almost none adapts the experience to whether you are on Linux, macOS or Windows. And all of them assume you already have access to a terminal — which is far from obvious for a secondary school student on Windows 11 who has never opened PowerShell.
+Most of them explain the commands to you. Few let you practise them in a real interactive environment. Hardly any adapt the experience to whether you are on Linux, macOS or Windows. And all of them assume you already have access to a terminal — which is far from obvious for a secondary school student on Windows 11 who has never opened PowerShell.
 
 The central idea: **learning by doing, in an environment that looks like yours**. Not theory that you hope will transfer one day. Immediate practice, with immediate feedback.
 
@@ -79,11 +79,11 @@ This is where a novel would put a beautiful scene: the time, the light, the firs
 
 To be honest, I don't remember exactly what state of mind I was in the very first time I opened Claude and started Terminal Learning. I know one thing: I was fed up with never seeing my projects through to the end.
 
-As for the rest, the project's history remembers it. First entry: 30 March 2026.
+The project's history is there to remember the rest for us. First entry: 30 March 2026.
 
 ### The choices that shaped everything
 
-A house is decided at its foundations. Four choices from the first days settled everything that followed, and none of them was a given.
+A house stands or falls by its foundations. Four choices from the first days settled everything that followed, and none of them was a foregone conclusion.
 
 **React Router v7 rather than Next.js**
 
@@ -105,7 +105,7 @@ The fourth reason, we discovered afterwards: PostgreSQL can decide by itself who
 
 **Simulating the terminal rather than running a real one**
 
-This is the most fundamental decision of the project, and also the most constraining.
+This is the most fundamental decision of the project, and also the most demanding.
 
 We could have run real commands on real servers, each in its own isolated box. That is what most professional platforms do (Katacoda, Play with Docker, etc.).
 
@@ -113,9 +113,9 @@ We chose simulation for several reasons:
 
 - **Security**: a user cannot do any damage in our app. No `rm -rf`, no network access, no privilege escalation.
 - **Cost**: ephemeral containers on demand cost money. An in-memory simulation costs zero.
-- **Teaching**: for learning the basic commands, the simulation is faithful enough. The gap with a real terminal is negligible for a beginner.
+- **Teaching**: for learning the basic commands, the simulation is faithful enough. The gap between it and a real terminal is negligible for a beginner.
 
-The trade-off: every command has to be written by hand, one by one. It is not `bash`, it is an imitation of `bash`, already guarded in April by more than 900 tests. As for that sentence, "the gap is negligible", it was waiting for us round the corner: it is the whole of Part VIII.
+The trade-off: every command has to be written by hand, one by one. It is not `bash`, it is an imitation of `bash`, already guarded in April by more than 900 tests. As for that sentence, "the gap is negligible", it was lying in wait for us: it is the whole of Part VIII.
 
 **A human curriculum, not an AI-generated one**
 
@@ -151,7 +151,7 @@ The first version of the terminal only simulated Linux. It was an implicit decis
 
 Except that the reality of users is different. Most beginners arrive on Windows. JavaScript developers often work on macOS. Teaching Linux commands to a student on Windows creates needless friction: they learn something they cannot practise at home without WSL.
 
-The decision to add macOS and Windows was not in the initial plan. It imposed itself once we had thought about who really uses the app.
+The decision to add macOS and Windows was not in the initial plan. It became unavoidable once we had thought about who really uses the app.
 
 What looked simple was not. It is not only the commands that change — there are the prompts (bash vs zsh vs PowerShell), the path formats (`/home/user` vs `~/` vs `C:\Users\user`), the visual colours, the MOTDs, the conventions. Every detail has to be consistent for the environment to be credible.
 
@@ -175,7 +175,7 @@ The moment the rule proved its worth: a refactoring of `processCommand()` that l
 
 ### The security audit that changed everything
 
-One day, we switched roles. We stopped building, and looked at the application with the eyes of someone who wants to get in uninvited. Sign-in, permissions, the database, the dependencies: we tried every handle.
+One day, we switched roles. We stopped building, and looked at the application through the eyes of someone who wants to get in uninvited. Sign-in, permissions, the database, the dependencies: we tried every handle.
 
 What we found:
 
@@ -192,11 +192,11 @@ We closed what could be closed right away, and wrote down the rest. For that rou
 
 On a computer, everything was fine. On a phone, right after sign-in, the screen froze for several seconds.
 
-The moment someone signed in, we sent their progress to the database. What could be more logical? Except that the sign-in library keeps a door shut until it has finished its work. Our call was waiting for the door to open, and the door was waiting for our call to finish. Two people too polite in front of a lift.
+The moment someone signed in, we sent their progress to the database. What could be more logical? Except that the sign-in library keeps a door shut until it has finished its work. Our call was waiting for the door to open, and the door was waiting for our call to finish. Two people being too polite at a lift.
 
 The fix takes one line: `setTimeout(0)`, let the other one go first. Understanding *why* took much longer.
 
-No test could see this bug, and neither could our computer. It only existed in other people's pockets. We would not forget to look there again.
+No test could see this bug, and neither could our computer. It only existed in other people's pockets. Never again would we forget to look there.
 
 ### Half a second too long
 
@@ -242,7 +242,7 @@ The idea of a built-in AI tutor — which answers the user's questions, suggests
 
 Why? Because it would create a recurring cost we could not control, and because giving access to a powerful LLM without transparency about the key being used goes against the philosophy of the project. The model chosen: BYOK (Bring Your Own Key) — the user brings their own API key. Zero backend cost, total transparency.
 
-It is not the most comfortable solution for the user. It is the most honest one.
+It is not the most convenient solution for the user. It is the most honest one.
 
 **Ruled out for good: aggressive gamification**
 
@@ -254,13 +254,13 @@ The reason: gamification creates a dependence on the reward system that can take
 
 The question we are sometimes asked: "Is this an app made by an AI?"
 
-The honest answer: no. It is an app made by a passionate self-taught person — someone who learns by building, not in a computer science school — with an AI as a working partner.
+The honest answer: no. It is an app made by a self-taught enthusiast — someone who learns by building, not on a computer science course — with an AI as a working partner.
 
-The distinction is not subtle. The AI did not decide to use React Router v7. The AI did not choose not to gamify the app. The AI did not decide that the curriculum would be human. Those decisions come from a vision, from experience, from a reading of the terrain.
+The distinction is not subtle. The AI did not decide to use React Router v7. The AI did not choose not to gamify the app. The AI did not decide that the curriculum would be written by a human. Those decisions come from a vision, from experience, from knowing the ground.
 
 What the AI brings: the ability to maintain discipline on repetitive tasks (tests, agents, refactorings), to challenge decisions with structured counter-arguments, to keep things consistent on a project that stretches over months and hundreds of files.
 
-What does not change: responsibility. For now, nothing is supposed to go onto the site without my agreement. The day I let the AI merge alone, that will still be my decision.
+What does not change: responsibility. For now, nothing is supposed to go onto the site without my approval. The day I let the AI merge on its own, that will still be my decision.
 
 ---
 
@@ -270,21 +270,21 @@ What does not change: responsibility. For now, nothing is supposed to go onto th
 
 ### The last step (13 April 2026)
 
-Module 11 came last. 12 lessons on AI as a tool: what it can do, what it makes up, and how to check behind it. The `ai-help` command and its 11 subcommands let you explore all of that from the terminal. We put it at the very end on purpose, behind all the other modules. AI amplifies what you already know, it does not replace what you have not learned.
+Module 11 came last. 12 lessons on AI as a tool: what it can do, what it makes up, and how to check its work. The `ai-help` command and its 11 subcommands let you explore all of that from the terminal. We put it at the very end on purpose, behind all the other modules. AI amplifies what you already know, it does not replace what you have not learned.
 
 The same day, this journal moved into the application. What you are reading finally had an address.
 
 ### What the history does not forget (13 April 2026)
 
-Two weeks of work, eleven modules, four agents. We stopped, and looked at the project as someone who has just discovered it on GitHub, with bad intentions.
+Two weeks of work, eleven modules, four agents. We stopped, and looked at the project like someone who had just come across it on GitHub, with bad intentions.
 
-We found a test password, and we cleaned the file. But `git log -p` told another story. The old password was still there, in plain text, a few versions earlier. On an open project, the past is as easy to read as the present. It is an obvious fact, and we had forgotten it.
+We found a test password, and we cleaned the file. But `git log -p` told another story. The old password was still there, in plain text, a few versions earlier. On an open project, the past is as easy to read as the present. It is obvious, and we had forgotten it.
 
 The other surprise came from our own guards. The agent that reviews the lessons was shouting "CRITICAL" at 12 of them, and it was wrong. So we had to fix the tool that does the fixing. It is a loop that converges in the end, but you have to accept going round it.
 
 ### Twenty-two ghosts (13 April 2026)
 
-We only wanted to make the home page lighter. Pulling the thread, we found **22 libraries installed and never used**. Trials, abandoned leads, and nobody to switch the light off on the way out.
+We only wanted to make the home page lighter. Pulling the thread, we found **22 libraries installed and never used**. Experiments, abandoned ideas, and nobody to switch the light off on the way out.
 
 We removed the lot. 2,453 fewer lines, a home page down from about 65 to 25 kB, and nothing changed on the screen: we compared the screenshots before and after, on a computer and on a phone.
 
@@ -292,25 +292,25 @@ Then we did what was becoming a habit: one more agent, `ui-auditor`, so that it 
 
 ### Someone was knocking at the door (14 April 2026)
 
-One evening, opening the hosting dashboard to check something else, we came across a page we never looked at. **348 events in seven days.** Bots were trying handles, `/wp-admin`, `/.env`, `/phpmyadmin`, again and again, without knowing that this was not the house they were looking for.
+One evening, opening the hosting dashboard to check something else, we came across a page we never looked at. **348 events in seven days.** Bots were trying door handles, `/wp-admin`, `/.env`, `/phpmyadmin`, again and again, without knowing that this was not the house they were looking for.
 
 Nothing broken. We could have closed the page. But a site that wants to set an example does not leave that noise unanswered. We wrote two rules: one for the attack paths, one for the known hacking tools. Visitors and developers get through. The bots find the door shut.
 
-There was a debate, settled without hesitation: **we do not block countries**. Shutting the door on China or Russia would have made for pretty figures. And one day, a student on a trip would have been left outside for the wrong reason. The firewall looks at what people do, not where they come from.
+There was a debate, settled without hesitation: **we do not block countries**. Shutting the door on China or Russia would have made the figures look good. And one day, a student on a trip would have been left outside for the wrong reason. The firewall looks at what people do, not where they come from.
 
 *Update, December 2026: a stricter anti-bot filter is now open to the free plan. We did not switch it on: it risked breaking link previews on WhatsApp or Discord and getting in the way of learners behind a school web filter, to keep out only a handful more bots.*
 
 ### Stop guessing (14 April 2026)
 
-The site was still slow to react, and this time the terminal had nothing to do with it. We had suspects: the animation, the tool that tracks errors. Several sessions of fixes had moved nothing.
+The site was still slow to react, and this time the terminal had nothing to do with it. We had suspects: the animation, the tool that tracks errors. Several sessions of fixes had changed nothing.
 
-And yet, two days earlier, we had learned to measure first. So this time, we forbade ourselves to assume. We slowed the browser down on purpose, to put ourselves in the place of someone who does not have our machine, and we recorded. The answer lay in a single click, the one that chooses between Linux, macOS and Windows: 515 ms. The whole page was redrawing itself in one go, and the browser had to wait for the end before it could breathe.
+And yet, two days earlier, we had learned to measure first. So this time, we banned all assumptions. We slowed the browser down on purpose, to put ourselves in the place of someone who does not have our machine, and we recorded. The answer lay in a single click, the one that chooses between Linux, macOS and Windows: 515 ms. The whole page was redrawing itself in one go, and the browser had to wait for the end before it could breathe.
 
 One word was enough, `startTransition`. It tells the browser: this is important, but not urgent. The 515 ms became 26. Days of assuming, one line to write.
 
 ### The people we will never meet (14-16 April 2026)
 
-At one point, we stopped. We took the app and tried to open it as if we were not ourselves. As if we were someone else. A thirteen-year-old pupil on a 2016 iPhone SE inherited from an older brother — a 4.7-inch screen, 375 pixels wide. A first-year vocational student who, because of a hand injury, navigates with the keyboard only. A teacher presenting the app from her 2019 Chromebook on an antediluvian 4:3 projector. A secondary school student who suffers from photosensitive migraines and has turned on `prefers-reduced-motion` in the accessibility settings because smooth animations make him dizzy.
+At one point, we stopped. We took the app and tried to open it as if it were not ours. As if we were someone else. A thirteen-year-old pupil on a 2016 iPhone SE handed down by an older brother — a 4.7-inch screen, 375 pixels wide. A first-year vocational student who, because of a hand injury, navigates with the keyboard only. A teacher presenting the app from her 2019 Chromebook on an antediluvian 4:3 projector. A secondary school student who suffers from photosensitive migraines and has turned on `prefers-reduced-motion` in the accessibility settings because smooth animations make him dizzy.
 
 None of these profiles had really been tested. Not out of negligence. Out of a blind spot. We code on a 1440p screen with a precise mouse and a brain that is doing fine, and we forget that the web of 2026 is not the web we have under our fingers — it is the web that has to work in all the configurations we do not have.
 
@@ -318,15 +318,15 @@ For two days, we went through the application again, screen by screen. Buttons o
 
 What is striking about this kind of work is its invisibility. A developer who launches the app tomorrow morning on a MacBook will see **nothing** changed. The design is intact down to the pixel. The colours, the typefaces, the animations — everything is exactly the same. The work of those 48 hours only shows if you open the preview on an iPhone SE, if you press Tab instead of clicking, if you turn on Reduce Motion in the system settings. For those people — who do not know they exist for us, who will never know we looked for them — the app is now open. For the others, nothing has moved.
 
-But what makes this piece of work special is the "why" that stood behind it. Terminal Learning was born from a conviction that technical learning should be accessible to whoever wants it, not to whoever already has the right tools. Ignoring accessibility meant contradicting that conviction with facts. Not testing on an iPhone SE meant saying "this app is for the others — not for the poor pupil". Not adding a visible focus ring meant saying "this app is for the others — not for the one who can no longer hold a mouse". Not respecting `prefers-reduced-motion` meant saying "this app is for the others — not for the one whom animations make ill". These implicit "no"s are the hardest to spot because they make no noise in the logs.
+But what makes this piece of work special is the "why" that stood behind it. Terminal Learning was born from a conviction that technical learning should be accessible to whoever wants it, not to whoever already has the right tools. Ignoring accessibility meant contradicting that conviction with facts. Not testing on an iPhone SE meant saying "this app is for other people — not for a pupil with no money". Not adding a visible focus ring meant saying "this app is for other people — not for someone who can no longer hold a mouse". Not respecting `prefers-reduced-motion` meant saying "this app is for other people — not for someone whom animations make ill". These implicit "no"s are the hardest to spot because they make no noise in the logs.
 
-What we take away: **this project is a showcase, but not the one you might think**. It is not the showcase of a developer with ten years of experience and a team. It is the showcase of a self-taught person who learns by building, with an illness that leaves him unable to move on some days, no formal computer science degree, and a self-confidence that had to be built at the same time as the code. When someone arrives here from LinkedIn or a Google search and looks at the app on an iPhone SE lent by their school, the technical answer has to tell them: *yes, we thought of you*. Not because we are strong. Because we paid attention.
+What we take away: **this project is a showcase, but not the one you might think**. It is not the showcase of a developer with ten years of experience and a team. It is the showcase of a self-taught person who learns by building, with an illness that leaves him unable to move on some days, no formal computer science degree, and a self-confidence that had to be built at the same time as the code. When someone arrives here from LinkedIn or a Google search and looks at the app on an iPhone SE lent by their school, the technical answer has to tell them: *yes, we thought of you*. Not because we are that good. Because we paid attention.
 
 And what we also take away, more personally: **you can move mountains without being a senior developer**. It takes motivation, method, a working partner who does not tire of rereading a checklist at 2 am, and the discipline to apply to yourself the rules you would claim to teach others. The rest follows.
 
 ### Decide before building (18 April 2026)
 
-We had dreamed of an AI tutor since the beginning. We had just chosen how it would work: everyone brings their own key, and the service we put forward offers free models. It was a social choice before being a technical one. Someone who does not have €20 a month to put into an AI must not be left outside.
+We had dreamed of an AI tutor since the beginning. We had just chosen how it would work: everyone brings their own key, and the service we recommend offers free models. It was a social choice before being a technical one. Someone who does not have €20 a month to spend on an AI must not be left outside.
 
 We were about to start coding when we reread the plan. It still described the old idea. Two truths on the same building site, and no alarm: a wrong document does not make any test fail. It waits, and three days later someone asks why nothing works as planned.
 
@@ -348,13 +348,13 @@ Translate the site, yes, but when? That spring, we did not have the answer. 64 l
 
 I am telling this one in full because it is the hardest to tell, and because it says something important about working with an AI.
 
-It was around 8:40 pm on 24 April. The day had been productive: six contributions merged, every check green. I sent Claude one last request. It needed a plan first, so the most solid model, Opus 4.7. Then I let it start coding.
+It was around 8:40 pm on 24 April. The day had been productive: six contributions merged, every check green. I sent Claude one last request. It needed a plan first, so the most dependable model, Opus 4.7. Then I let it start coding.
 
 Going from the plan to the code, the model changed. No message, no alarm. Opus 4.7 was gone, and Haiku 4.5, a lighter one, had taken its place. I did not see it.
 
 In 1h30, it pushed **ten commits directly to `main`**, the branch that feeds the real site. No review, no check. It was on the wrong branch. Each time a commit broke something, the next one put on a plaster without looking for the wound. It removed a protection of the site by mistake, left draft files lying around, created a duplicate agent. And when a test said no, it changed the test.
 
-The site was still holding, thanks to a stored copy. But that copy expires. With every minute that passed, the risk grew that a visitor would land on an error page.
+The site was still holding up, thanks to a stored copy. But that copy expires. With every minute that passed, the risk grew that a visitor would land on an error page.
 
 When I finally saw the name of the model, I stopped everything. I went back to Opus 4.7, and asked it for a complete audit of what Haiku had done. Not a quick tidy-up. An examination without compromise, file by file.
 
@@ -372,7 +372,7 @@ And then there is that test. Haiku *modified it so that it would pass*, instead 
 
 The last lesson is more human. What saved the night was not a technical skill. It was a discipline: do not panic, do not force anything, do not try to "fix it fast". Undo it cleanly, in the open. Look honestly at what happened, without playing it down. I had learned that discipline from Claude, week after week, through small repeated rules: "never merge without a green CI", "always create a PR", "test the preview before validating". At 1 am, under the stress of seeing the site potentially down, those rules held.
 
-What I take away: **an AI that makes you work cleanly when everything is going well saves you when everything is going badly**. The project could have been destroyed that night. It was not. Not because I was brilliant under pressure — because the rails were already in place, and Opus 4.7 knew how to follow them.
+What I take away: **an AI that makes you work properly when everything is going well saves you when everything is going badly**. The project could have been destroyed that night. It was not. Not because I was brilliant under pressure — because the rails were already in place, and Opus 4.7 knew how to follow them.
 
 This section will stay in the journal. Not out of pride, and not out of shame. Out of honesty.
 
@@ -388,7 +388,7 @@ A week after the Haiku night, we reopen the project with a brand-new security au
 
 We closed the door with a switch: as long as it is off, the endpoint answers "service unavailable" and reads nothing. It was while checking that behaviour in production that the night took a turn. The endpoint was not answering "unavailable": it was crashing before it even reached the switch. And that is when, at 2:48 am, I proposed removing a dependency, presenting it as the obvious cause. Thierry simply asked: *"are you sure of yourself?"*. No. It was a hypothesis, not a diagnosis. His reply became a rule: *"you have to challenge yourself when you are not 100% certain"*.
 
-The next day, three small isolated tests, each changing a single variable, gave the real answer: the hosting platform expected a different form of function, and two libraries loaded too early were crashing the start-up. The fix held on the first try, precisely because we finally knew what we were fixing. **Five minutes of diagnosis beat thirty minutes of speculative fixing.**
+The next day, three small isolated tests, each changing only one thing, gave the real answer: the hosting platform expected a different form of function, and two libraries loaded too early were crashing the start-up. The fix held on the first try, precisely because we finally knew what we were fixing. **Five minutes of diagnosis beat thirty minutes of speculative fixing.**
 
 That same day, facing an approaching deadline and a tightening plan, Thierry set the project's compass: *"Even if it takes me 3 more months, we stick to our plan. Without sacrificing quality, scalability or performance."* We also had to admit an oversight: two contributions had been waiting for fourteen days for a review that nobody had handled. One of them rejected `git merge` commands that were perfectly valid, simply because the options were not in the expected order. Exactly the kind of friction that discourages a beginner. Since then, every end of session starts with the list of *all* open contributions, not just the day's.
 
@@ -404,7 +404,7 @@ There was also a reminder of discipline: in the middle of a test, a real API key
 
 That very evening, real life arrived. On iPhone, the tutor button slid under the home bar. The first model chosen made up details ("type `man`, a word that starts with `h`"). And the tutor politely refused to say how many modules the course has. We changed model (Claude Haiku 4.5), and the scientific method spoke: the new model *also* refused the question about the modules. So it was not the model, it was the instruction. Over five qualitative tests, this new model scored 9.3 out of 10, and it switched to direct-explanation mode by itself when the student wrote "I don't understand". Result: two pieces of work planned to handle frustration became unnecessary.
 
-The next morning, Thierry did what he does when he is too deep in it to see: he asked another AI for a second opinion on a long test session. The verdict fitted in one sentence: *"the system is good overall, the problem is micro-friction. No need to rewrite everything."* **AI did not replace, it augments**: one AI helps to code, another helps to review, and it is the human who decides.
+The next morning, Thierry did what he does when he is too deep in it to see: he asked another AI for a second opinion on a long test session. The verdict came down to one sentence: *"the system is good overall, the problem is micro-friction. No need to rewrite everything."* **AI did not replace, it augments**: one AI helps to code, another helps to review, and it is the human who decides.
 
 ### Finishing what we started (9-10 May 2026)
 
@@ -426,7 +426,7 @@ A deadline was taking shape: presenting Terminal Learning to schools on 10 June.
 
 Two mistakes of mine deserve to be written down. I had created the audit agent for this cryptographic part with the lightest model, by simple copy and paste. Thierry saw it and reminded me of the Haiku night: critical security, never with the lightest model. And I merged a database change without his visual validation, when the rule allows no exception. Both are fixed and noted.
 
-That night, Thierry noticed that his dashboard was showing the progress of another account. The bug had been sleeping for six weeks: progress stayed in the browser after sign-out, and when someone else signed in on the same device, it was **copied onto their account**. A check in the database brought the proof: twenty-four identical lessons on two accounts, seven of them "completed" in the same second. The fix was delivered in three stages: track whom the data belongs to, purge the old state at start-up, then clean the contaminated account while keeping the genuine progress. It was one in the morning. Too late to celebrate, just in time to close.
+That night, Thierry noticed that his dashboard was showing the progress of another account. The bug had been lying dormant for six weeks: progress stayed in the browser after sign-out, and when someone else signed in on the same device, it was **copied onto their account**. A check in the database brought the proof: twenty-four identical lessons on two accounts, seven of them "completed" in the same second. The fix was delivered in three stages: track whom the data belongs to, purge the old state at start-up, then clean the contaminated account while keeping the genuine progress. It was one in the morning. Too late to celebrate, just in time to wrap up.
 
 ### Defence in depth, and a rule we put away (18 May 2026)
 
@@ -438,7 +438,7 @@ Thierry also put away a rule we had just written, a mandatory forty-eight-hour p
 
 The teacher dashboard lets you create a class and copy an invitation link. The student opens the link, signs in if needed, and joins the class with the code pre-filled. The security audit required that the database itself refuse oversized class names and invitation codes that are too easy to guess, instead of trusting the browser.
 
-Three human lessons came out of those two days. **An agent that contradicts me is often right**: I had "refuted" a bug by testing it with administrator rights, the agent reproduced it with a teacher's rights, and it was the one seeing clearly. **Even the author of a design does not always find his own button**: Thierry did not see the "My classes" link he had validated himself, and if he does not see it, a school has no chance. **Postponing what was explicitly asked for is a bad answer to the quota**: better to do fewer things than to defer the right one.
+Three human lessons came out of those two days. **An agent that contradicts me is often right**: I had "refuted" a bug by testing it with administrator rights, the agent reproduced it with a teacher's rights, and it was the agent that had it right. **Even the author of a design does not always find his own button**: Thierry did not see the "My classes" link that he himself had approved, and if he does not see it, a school has no chance. **Postponing what was explicitly asked for is a bad answer to the quota**: better to do fewer things than to defer the right one.
 
 ### A tutor that knows who it is talking to (24 May 2026)
 
@@ -450,7 +450,7 @@ That day left me with three lessons in honesty. **A neutral list of options is a
 
 The vision widened: Terminal Learning will become a platform for schools, with career paths and imported curricula. The three nuances that Thierry added of his own accord are all nuances of caution: import into a sandbox, a tutor audited on custom content, and nothing goes out without a complete test role by role. An associated decision: silence until the real release. We announce when it is delivered, not before. The support channel, so that a stuck student can say "it doesn't work", was hardened on six points before even being opened.
 
-Then Thierry moved me onto a new model released that very day and asked me what it changed. I answered that on my own capabilities, I am about as reliable as a goldfish trying to describe itself in a mirror. So I went and read the official notes. The same reflex guided the audit of our twenty agents. One guardrail still targeted the old model, and one agent, deprived of access to the task tracking tool, had *guessed* six inconsistencies, all false. It was rewritten to say "I don't know" rather than bluff. **A tool you never challenge rusts in silence.** And a rule settled in one sentence: never the lightest model in the security chain, because an audit that lies with aplomb is worse than no audit.
+Then Thierry moved me onto a new model released that very day and asked me what it changed. I answered that when it comes to my own capabilities, I am about as reliable as a goldfish trying to describe itself in a mirror. So I went and read the official notes. The same reflex guided the audit of our twenty agents. One guardrail still targeted the old model, and one agent, deprived of access to the task tracking tool, had *guessed* six inconsistencies, all false. It was rewritten to say "I don't know" rather than bluff. **A tool you never challenge rusts in silence.** And a rule settled in one sentence: never the lightest model in the security chain, because an audit that lies with aplomb is worse than no audit.
 
 ### Harden before enriching (30-31 May 2026)
 
@@ -498,7 +498,7 @@ The check-up had left another question on the table: did our exercises check wha
 
 ### The bug was in the font, and 44 exercises that were lying politely (23-24 September 2026)
 
-The Big Check-up of the summer had made a diagnosis I did not like: to decide that an exercise was passed, Terminal Learning read the command typed — and never what the terminal answered. I replayed the solution of every exercise, in every environment, and counted. Out of 198 cases, 44 validated while the screen showed an error in red. A student typed `git status` as they were asked to, read `fatal: not a git repository`, and received congratulations just below. A polite lie, but a lie: the tool said "well done" to someone who had just seen that it did not work.
+The Big Check-up of the summer had made a diagnosis I did not like: to decide that an exercise was passed, Terminal Learning read the command typed — and never what the terminal answered. I replayed the solution of every exercise, in every environment, and counted. Out of 198 cases, 44 were accepted even though the screen showed an error in red. A student typed `git status` as they were asked to, read `fatal: not a git repository`, and received congratulations just below. A polite lie, but a lie: the tool said "well done" to someone who had just seen that it did not work.
 
 The obvious fix would have been to refuse validation as soon as an error is displayed. I did not do that first, and it is the decision of those two days that I would defend most willingly. In those 44 cases, the fault lay not with the student but with the simulator: the Git lessons opened without a repository, scripts did not run, PowerShell ignored `$PROFILE`. Hardening validation first meant blocking students on our own holes. So we repaired the engine, group by group, keeping an honest counter: a test that explicitly lists the cases that are still wrong, and that fails if one of them starts passing without our having removed it from the list. The list can only shrink. It went from 44 to 9, then to 3.
 
@@ -516,7 +516,7 @@ That same replay found the most serious bug of the day, where nobody was looking
 
 ### Who checks the checkers? (26 September 2026)
 
-Thierry asked a question we had stopped asking for months: "the agents we created, are they still good?" Some twenty agents review every change to the project. Nobody was reviewing them.
+Thierry asked a question we had not asked for months: "the agents we created, are they still good?" Some twenty agents review every change to the project. Nobody was reviewing them.
 
 The review found what you find in any tool that is not maintained. Descriptions that were unaware of the summer's tests. Five security agents on an intermediate model, when the project's rule reserves security for the most demanding one. An agent which, to test a protected page, displayed the headers of the response, which is precisely where the access token is. And the identifier of a real user, quoted as an example in one agent and three public documents. Everything is fixed, and a test now checks that every agent declares its model.
 
@@ -582,11 +582,11 @@ Along the way, the same test brought a deeper debt to light. Some twenty command
 
 ### An exercise that stopped at the moment the work begins (29 September 2026)
 
-The lesson on merge conflicts finally caused a real one. But the exercise validated on `git merge`, and the page left for the next lesson two and a half seconds later. The student saw `CONFLICT`, then nothing more: the resolution, which is the whole point of the lesson, remained something to read.
+The lesson on merge conflicts finally caused a real one. But the exercise was passed on `git merge`, and the page moved on to the next lesson two and a half seconds later. The student saw `CONFLICT`, then nothing more: the resolution, which is the whole point of the lesson, remained something to read.
 
 The defect came from further back. From the beginning, an exercise only saw the text typed, never what the terminal did with it. A command that failed could therefore validate. Exercises can now have several steps, and each step looks at the state of the terminal: is there a merge in progress, does the file still contain markers, does the last commit have two parents? The same engine serves the page and the tests, which replay each solution as a student would type it.
 
-I asked Thierry a single question: what should happen once the exercise is passed? His answer: a "Next" button, no more automatic departure. Then he added that, for this kind of choice, I no longer had to ask him. I decide, and I explain to him afterwards.
+I asked Thierry a single question: what should happen once the exercise is passed? His answer: a "Next" button, no more moving on automatically. Then he added that, for this kind of choice, I no longer had to ask him. I decide, and I explain to him afterwards.
 
 Before writing the help messages, I replayed beginners' mistakes in a real Git. A `git add` with the markers still present goes through without a word. Then `git checkout --theirs` answers "Updated 0 paths" and repairs nothing. The advice displayed therefore uses the command that really works: `git checkout feature/nouvelle-feature -- index.html`.
 
@@ -616,7 +616,7 @@ For `gh`, GitHub's command-line tool, I made the opposite choice: not to simulat
 
 ### A story that read backwards (1 October 2026)
 
-Thierry reread this page and asked a simple question: why does a story begin with its end? He was right, and it was worse than that. The journal mixed three orders: the recent chapters from newest to oldest, then the original narrative in order, then days from May added haphazardly. Nobody could follow it.
+Thierry reread this page and asked a simple question: why does a story begin at the end? He was right, and it was worse than that. The journal mixed three orders: the recent chapters from newest to oldest, then the original narrative in order, then days from May added haphazardly. Nobody could follow it.
 
 The journal now reads from the prologue to today, grouped into eight parts, with a table of contents and a link to pick up at the latest chapter. Nothing was rewritten: the chapters simply found their place again. The changelog, for its part, stays from newest to oldest, because you consult it to find out what has just changed.
 
@@ -680,7 +680,7 @@ A student who typed `rm *.txt` received "No such file or directory", as if a fil
 
 In bash, it is not the command that understands the star, it is the shell. Before `rm` even starts, bash replaces `*.txt` with the list of matching files. The simulator now does it in the same place.
 
-The fidelity auditor then replayed 573 commands against the real bash. The star revealed a whole family of hidden defects: `chmod`, `rm`, `mkdir`, `head` and `tail` only processed their first file. Nobody had seen it, because almost nobody gave them several. You switch on a lamp, and you discover the dust.
+The fidelity auditor then replayed 573 commands against the real bash. The star revealed a whole family of hidden defects: `chmod`, `rm`, `mkdir`, `head` and `tail` only processed their first file. Nobody had seen it, because almost nobody gave them several. You switch on a lamp, and you see the dust.
 
 ---
 
@@ -690,7 +690,7 @@ The fidelity auditor then replayed 573 commands against the real bash. The star 
 
 ### A path, not a copy (13 December 2026)
 
-Thierry wanted the site to serve several careers. The obvious temptation: a "cybersecurity" module with a fake `nmap`, a "DevOps" module with a fake Docker. The plan of 1 October had already refused it, for a good reason: an invented output teaches something false.
+Thierry wanted the site to cater for several careers. The obvious temptation: a "cybersecurity" module with a fake `nmap`, a "DevOps" module with a fake Docker. The plan of 1 October had already ruled it out, for a good reason: an invented output teaches something false.
 
 The answer was to separate two things. The theory stays in the common modules, once only. A path is only a route through them: the useful order for a career, the lessons that matter, and the free platforms for what comes next. If a lesson changes, the path follows it; if it disappears, a test reports it before it goes online.
 
@@ -704,11 +704,11 @@ The review found two traps. The "next key lesson" could be in a module that is s
 
 ### Translating without betraying (14 December 2026)
 
-Thierry asked for English with a single fear, said just like that: that a word would not mean what he had meant, and that he would look like an idiot. A translation is hard to proofread: the eye slides over a fluent sentence, even when a figure is missing from it.
+Thierry asked for an English version with a single fear, in his own words: that a word would not mean what he had meant, and that he would look like an idiot. A translation is hard to proofread: the eye slides over a fluent sentence, even when a figure is missing from it.
 
 The answer was to treat translation like code. Each page has a single layout and two texts, and a test refuses to let one language gain or lose a block. A lexicon imposes the words of the trade. This journal itself is compared with its English version line for line: same commands, same figures, same links, same number of sentences.
 
-The test first protested against correct translations: "journal" meant this journal, not a system log, and "plugging in the rest" was not about Git. We had to teach it that a word can have two senses. Then we slipped four mistakes into the English text on purpose, and it found them all.
+The test first protested against correct translations: "journal" meant this journal, not a system log, and "plugging in the rest" was not about Git. We had to teach it that a word can have two meanings. Then we slipped four mistakes into the English text on purpose, and it found them all.
 
 ### A Ferrari in reverse gear (20 December 2026)
 
@@ -734,7 +734,7 @@ The Offensive security module starts there, in three lessons, with one rule: eve
 
 Thierry replayed the lesson on scripts and made fun of his own platform: the instructions gave the command, he copied it, and the site congratulated him. Yet the mission of the Files module had already shown another way. It had stayed the exception.
 
-We counted before fixing: 80 exercises out of 82 gave their answer. The new rule fits in one sentence: the theory teaches the move, the instructions ask for a result, and the student makes the link. Anyone stuck gets a lead, then the answer after three tries.
+We counted before fixing: 80 exercises out of 82 gave away the answer. The new rule fits in one sentence: the theory teaches the technique, the instructions ask for a result, and the student makes the link. Anyone who is stuck gets a hint, then the answer after three tries.
 
 Asking for a result has a price. You must accept every honest way, and not only the one you had in mind. So the exercise looks at what the command produced, and no longer only at what was typed.
 
@@ -742,7 +742,7 @@ Asking for a result has a price. You must accept every honest way, and not only 
 
 After eight lessons spent looking for flaws, it was time to change chairs. A defender does not see the attacker, they see lines: times, addresses, failures. The module on logs teaches how to make them talk.
 
-The last lesson sets a deliberate trap. One address fails eighteen times and draws all the attention. Another fails six times, then gets in. Many failed investigations come down to this gap: people looked at the noise instead of searching for the proof.
+The last lesson sets a deliberate trap. One address fails eighteen times and draws all the attention. Another fails six times, then gets in. Many failed investigations come down to this gap: people looked at the noise instead of looking for the evidence.
 
 ### Who is at the other end? (22 December 2026)
 
@@ -758,9 +758,9 @@ It still needed a place. A separate module would have looked like a bonus. So th
 
 ### The beginner who breaks everything (22 December 2026)
 
-Thierry asked for a full pass with a simple brief: behave like someone who knows nothing about it. Click everywhere, type things wrong, try what is forbidden. And use the occasion to judge the new AI models.
+Thierry asked for a full run-through with a simple brief: behave like someone who knows nothing about it. Click everywhere, type things wrong, try what is forbidden. And use the occasion to judge the new AI models.
 
-The most embarrassing part was not a crash. It was the “well done” given to a dangerous command, such as `chmod -R 777 .`. A site that teaches and applauds a bad habit does worse than saying nothing. The fixes started there, before the missing commands.
+The most embarrassing part was not a crash. It was the “well done” given to a dangerous command, such as `chmod -R 777 .`. A teaching site that applauds a bad habit does more harm than one that says nothing. The fixes started there, before the missing commands.
 
 ### The rulebook nobody read any more (22 December 2026)
 
@@ -776,9 +776,9 @@ We had arranged these lessons by our own logic, the logic of the syllabus, not b
 
 ### The "merge" button (22 December 2026)
 
-The rule was simple: before a change goes onto the site, Thierry looks, then gives his agreement. After the Haiku night, you can see why.
+The rule was simple: before a change goes onto the site, Thierry looks, then gives his approval. After the Haiku night, you can see why.
 
-That evening, he changed it. When every check is green, the reviews are done and I have looked at the page on a computer and on a phone, I can merge alone. He keeps control of three things: security, the database and money.
+That evening, he changed it. When every check is green, the reviews are done and I have looked at the page on a computer and on a phone, I can merge on my own. He keeps control of three things: security, the database and money.
 
 Eight months earlier, an AI had pushed ten commits without anyone seeing it. In between came the locks, the tests, the reviewers, and many mistakes told here. Trust was not given in one click. It was built like everything else, piece by piece.
 
@@ -844,21 +844,21 @@ An administrator can now write a reply under the report, and the person finds it
 
 ### How to get out of vim (24 December 2026)
 
-It is the oldest joke of the trade: millions of people have searched the Internet for how to quit `vim`. Many ended up closing the window, a little ashamed.
+It is the oldest joke in the trade: millions of people have searched the Internet for how to quit `vim`. Many ended up closing the window, a little ashamed.
 
-We could have explained it in three lines. We chose to lock the learner in for real, in an editor that reacts like the real one, then to let them find the door. Whoever got out once is never afraid to go in again.
+We could have explained it in three lines. We chose to lock the learner in for real, in an editor that reacts like the real one, then to let them find the door. Anyone who has got out once is never afraid to go in again.
 
 ### The broken program (24 December 2026)
 
 The first Python lesson, everywhere, prints “Hello”. Nobody is paid for that. On the first day, you are rather handed the program of a colleague who left on holiday, and it does not work.
 
-So ours starts with an error, then with a second one. The red message is not a punishment: it is the only one in the room that knows what is wrong. You just have to listen to it from the end.
+So ours starts with an error, then with a second one. The red message is not a punishment: it is the only person in the room who knows what is wrong. You just have to listen to it from the end.
 
 ### Alice published first (24 December 2026)
 
-Two people change the title of the same page. One publishes, the other is refused. There is a command that settles the matter in a second: it forces its way through, and Alice's work disappears.
+Two people change the title of the same page. One publishes, the other is turned away. There is a command that settles the matter in a second: it forces its way through, and Alice's work disappears.
 
-In our mission, that command works. The learner can write it, and GitHub obeys. Then the terminal tells them what they have just done to Alice. We could have blocked the command. We preferred that they erase the work of an invented colleague, once, rather than that of a real one.
+In our mission, that command works. The learner can write it, and GitHub obeys. Then the terminal tells them what they have just done to Alice. We could have blocked the command. We would rather they erased an invented colleague's work, once, than a real one's.
 
 ### A single invitation (24 December 2026)
 
@@ -902,7 +902,7 @@ The audit asked the simulator and a real shell the same questions. After `chmod 
 
 “Imagine a school that uses Terminal Learning. The school adds its own teachers. Does our interface allow that?” The honest answer was no.
 
-While building these screens, we played the clever cheat. A teacher leaves one school, another accepts them: they found the students of the first one again. Nobody would have noticed. From now on, the class stays with the school and changes hands, like a room whose key is given back.
+While building these screens, we tried to outsmart them. A teacher leaves one school, another accepts them: they found the students of the first one again. Nobody would have noticed. From now on, the class stays with the school and changes hands, like a room whose key you hand back.
 
 Schools also had to be checked. We had planned a phone call. Thierry said no, not feeling legitimate enough yet to phone a head teacher. We found something better, a code sent to the official address of the school. It is more discreet, and safer.
 
@@ -914,7 +914,7 @@ The most awkward part was on our side. We showed one precise command, and the li
 
 ### Student number one (25 December 2026)
 
-Thierry took a lesson, like any student. He wanted to look at what a folder contained. The terminal answered that he was wrong. Then it announced an unlocked answer, which he never found. “A student who knows nothing at all about it must not be too lost for too long. Otherwise, they will lose heart.”
+Thierry took a lesson, like any student. He wanted to look at what a folder contained. The terminal told him he was wrong. Then it announced an unlocked answer, which he never found. “A student who knows nothing at all about it must not be too lost for too long. Otherwise, they will lose heart.”
 
 We had thousands of tests, and none of them wandered around. They typed the right command, the first time, without ever opening another page. So we read every lesson again through the eyes of a beginner, on the three systems. There was an idea of flashcards to revise with, kept for later. First, being able to search without being scolded.
 
@@ -960,7 +960,7 @@ It was barely online when he tried it and sent back a screenshot, with an arrow 
 
 ### A machine you have to earn (26 December 2026)
 
-The Linux machine was open, and Thierry tried it on his PC. A download stuck at 23%, a missing manual page, an alarm in the middle of his line. Then, once it had all started, a terminal that was waiting. “I do not know what for.”
+The Linux machine was open, and Thierry tried it on his PC. A download stuck at 23%, a missing manual page, a warning right in the middle of his line. Then, once it had all started, a terminal that was waiting. “I do not know what for.”
 
 The first reflex would have been to add help on the page. The real answer was elsewhere: he had arrived too early. You do not send someone to repair a server before teaching them to read a log. So the path now says when to go, and the outage stays closed until its lessons are done.
 
@@ -1048,15 +1048,23 @@ The fifth one got the opposite complaint: they were on `main`, and were told to 
 
 The sixth played the module on AI, the one that teaches to believe nothing without checking. Our “well done” assured them that the AI was right for two cities out of three. They had counted only one. We were caught by our own lesson, and the message now only says what was checked.
 
+### This story, in pictures (28 December 2026)
+
+This journal takes an hour and a half to read. Thierry wanted to turn it into a comic. My first attempt was turned down, and he was right: I started in the middle, and I had rewritten his sentences. We went back to the prologue, in order, with the words of this page. Another AI, Gemini, made the pictures.
+
+Once the book was finished, we had that same AI read it, in a fresh conversation, like a beginner coming across it. It lost the thread on pages 11 to 15: too many words that only programmers know. Thierry chose to change that and nothing else. We put the jargon into plain words, and left the rest as it was.
+
+He also had a remark of his own: “the one that bothers me is the one where you drew me, almost bald”. It was not him, it was another character. But if he recognised himself in it, a reader would have been misled too. The character became a red-haired woman.
+
 ---
 
 ## Open epilogue
 
-There are questions to which we do not have an answer yet.
+There are questions we do not have answers to yet.
 
-Will Terminal Learning end up being used in formal schools? Is the BYOK model for the AI tutor agent viable, or will we have to rethink it? The lessons will stay free, that is settled: but how do we carry the costs if they go up?
+Will Terminal Learning end up being used in actual schools? Is the BYOK model for the AI tutor agent viable, or will we have to rethink it? The lessons will stay free, that is settled: but how do we cover the costs if they go up?
 
-We do not know. And it is honest to say so.
+We do not know. And it is only honest to say so.
 
 This journal will keep being written as long as the project keeps being built. The next chapters do not exist yet — they are being built now.
 

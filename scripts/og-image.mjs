@@ -6,6 +6,7 @@
  * loaded explicitly, so the same card always gives the same picture.
  * The home page has a drawing of its own: scripts/og-hero.mjs.
  */
+import { readFileSync } from 'fs';
 import { Resvg } from '@resvg/resvg-js';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
@@ -13,7 +14,8 @@ import { fileURLToPath } from 'url';
 export const OG_WIDTH = 1200;
 export const OG_HEIGHT = 630;
 
-const fonts = resolve(dirname(fileURLToPath(import.meta.url)), 'fonts');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const fonts = resolve(root, 'scripts/fonts');
 const font = {
   loadSystemFonts: false,
   fontFiles: ['inter-700.ttf', 'inter-400.ttf', 'jetbrains-mono-400.ttf'].map((f) => resolve(fonts, f)),
@@ -95,13 +97,21 @@ function textLines({ lines, size }, x, y, lineHeight, { mono, weight }, fill) {
     .join('');
 }
 
+/** The cover of a book, slightly turned, over the right edge of the words. */
+function coverSvg(file) {
+  const data = readFileSync(resolve(root, file)).toString('base64');
+  return `<g transform="rotate(4 960 290)"><rect x="810" y="88" width="300" height="424" rx="4" fill="#000" opacity="0.5"/><image x="804" y="78" width="300" height="424" href="data:image/jpeg;base64,${data}"/></g>`;
+}
+
 /** The SVG of a card (see OgCard in scripts/og-cards.tsx). */
 export function ogSvg(card) {
-  const { eyebrow, title, subtitle, accent, icon, mono = false, code, footer } = card;
+  const { eyebrow, title, subtitle, accent, icon, mono = false, code, footer, cover } = card;
+  // A book shows its cover on the right: the words take the room that is left.
+  const width = cover ? WIDTH - 380 : WIDTH;
   const titleStyle = { mono, weight: mono ? 400 : 700 };
   const subStyle = { mono: false, weight: 400 };
-  const heading = fit(title, TITLE_SIZES[mono ? 'command' : 'page'], WIDTH, titleStyle);
-  const sub = fit(subtitle, [[32, 2], [29, 2], [26, 2]], WIDTH, subStyle);
+  const heading = fit(title, TITLE_SIZES[mono ? 'command' : 'page'], width, titleStyle);
+  const sub = fit(subtitle, cover ? [[29, 4]] : [[32, 2], [29, 2], [26, 2]], width, subStyle);
   const codeSize = 28;
   // The syntax strip is a bonus: a syntax too long for it is left out, never cut.
   const strip = code && code.length * MONO_EM * codeSize <= WIDTH - 56 ? code : undefined;
@@ -150,6 +160,7 @@ export function ogSvg(card) {
   </g>
   <text x="${MARGIN + 68}" y="91" font-family="${MONO}" font-size="25" fill="#e6edf3">Terminal Learning</text>
   ${parts.join('\n  ')}
+  ${cover ? coverSvg(cover) : ''}
   <text x="${MARGIN}" y="574" font-family="${MONO}" font-size="22" fill="#8b949e">${esc(footer)}</text>
   <text x="${OG_WIDTH - MARGIN}" y="574" font-family="${MONO}" font-size="22" fill="#34d399" text-anchor="end">terminallearning.dev</text>
 </svg>`;

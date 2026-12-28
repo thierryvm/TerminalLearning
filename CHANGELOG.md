@@ -5,6 +5,16 @@
 
 ---
 
+## 📖 28 décembre 2026 — Notre histoire, en bande dessinée
+
+*Page publique · ordinateur et téléphone · français et anglais*
+
+**Le défi :** notre histoire se lit en une heure et demie. Peu de gens lui donneront ce temps, et ceux qui débutent encore moins.
+
+**La décision :** la raconter en 69 planches, à lire gratuitement et sans compte sur la page « Notre histoire en BD », depuis l'accueil. Sur un ordinateur, on tourne les planches. Sur un téléphone, la BD se lit case par case, avec le texte écrit sous chaque dessin plutôt que rétréci dedans. Un petit lexique ferme le livre. Les dessins sont créés avec une IA, et c'est écrit dans le livre.
+
+**L'impact :** chaque image a sa description, pour les lecteurs d'écran. La page retient la planche où on s'est arrêté, dans le navigateur seulement. Le récit complet reste en ligne.
+
 ## 🤖 28 décembre 2026 — Des consignes sans devinette sur l'IA
 
 *Module « L'IA comme outil dev » · Linux, macOS et Windows · français et anglais*
