@@ -1072,6 +1072,14 @@ Une fois le livre fini, on l'a fait lire à cette même IA, dans une conversatio
 
 Il avait aussi une remarque à lui : « celle qui me gêne, c'est celle où tu m'as dessiné, quasiment chauve ». Ce n'était pas lui, c'était un autre personnage. Mais s'il s'y est reconnu, un lecteur s'y serait trompé aussi. Le personnage est devenu une femme rousse.
 
+### La question que personne ne posait (28 décembre 2026)
+
+Thierry a demandé une chose simple : prendre toutes les commandes qui existent, et regarder ce qui nous manque. J'attendais des raretés. Le plus gros trou était tout bête : nous n'avions jamais appris à lire un long fichier.
+
+Le terminal connaissait pourtant `less`. Il recopiait le texte d'un bloc, comme `cat`, et aucun élève ne s'en était plaint. Comment l'auraient-ils su ? Un débutant ne signale pas ce qu'il ignore.
+
+La leçon se passe dans un carnet de voyage à vélo. Il y a une panne, une seule, quelque part dans presque cent lignes. On cherche le mot, on trouve la ville, on referme. La liste de Thierry contient encore beaucoup de commandes. On les ajoutera par petits lots, et seulement celles qui servent.
+
 ---
 
 ## Épilogue ouvert

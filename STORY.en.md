@@ -1072,6 +1072,14 @@ Once the book was finished, we had that same AI read it, in a fresh conversation
 
 He also had a remark of his own: “the one that bothers me is the one where you drew me, almost bald”. It was not him, it was another character. But if he recognised himself in it, a reader would have been misled too. The character became a red-haired woman.
 
+### The question nobody was asking (28 December 2026)
+
+Thierry asked for something simple: take every command that exists, and see what we are missing. I expected rarities. The biggest gap was a plain one: we had never taught how to read a long file.
+
+The terminal did know `less`. It copied the text in one block, like `cat`, and no student had complained. How would they have known? A beginner does not report what they have never heard of.
+
+The lesson takes place in a cycling diary. There is one breakdown, only one, somewhere in almost a hundred lines. You look for the word, you find the town, you close the file. Thierry's list still holds many commands. We will add them in small batches, and only those that are useful.
+
 ---
 
 ## Open epilogue

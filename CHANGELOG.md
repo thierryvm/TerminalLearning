@@ -5,6 +5,16 @@
 
 ---
 
+## 📖 28 décembre 2026 — Lire un fichier trop long pour l'écran
+
+*Lecture, navigation, données · `less`, `more`, `tr`, `jq`, touche Tab · français et anglais*
+
+**Le défi :** en comparant le site aux commandes qui existent, un trou sautait aux yeux : aucune leçon n'apprenait à lire un long fichier. `less` recopiait tout d'un coup, et `jq` rendait son texte sans le lire.
+
+**La décision :** une nouvelle leçon fait chercher une panne de vélo dans un carnet de voyage de 97 lignes, avec `less` sous Linux et macOS, et `more` sous Windows. `jq` lit vraiment le JSON, avec les mêmes réponses que le vrai programme sur 31 essais. La leçon sur `cd` présente la touche Tab, et `tr` a sa fiche. Un texte ou un JSON démesuré est refusé avant de figer la page.
+
+**L'impact :** le site compte 139 leçons et la référence 111 commandes. Une IA dans le rôle du débutant a réussi les quatre leçons touchées sans indice, et relevé quatre phrases imprécises, corrigées depuis.
+
 ## 🌿 28 décembre 2026 — Git explique enfin ses options
 
 *Aide du terminal · Git, tar, curl, ssh, pipes et redirections · français et anglais*
