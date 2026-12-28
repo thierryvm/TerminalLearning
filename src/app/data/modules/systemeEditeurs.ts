@@ -6,6 +6,7 @@ import { doubledKey, inEditor, lostSetting, settingsAre } from './systemeChecks'
 
 const WITH_EDITOR = 'Le fichier est juste, mais cette leçon est celle de l\'éditeur. Ouvrez-le avec, regardez le résultat, puis quittez.';
 const UNSAVED = 'Le fichier n\'a pas changé. Avez-vous enregistré avant de quitter ?';
+const FULL_STOP = 'Il y a un point en trop au bout de votre ligne : celui de la consigne termine la phrase, il ne fait pas partie du texte. Effacez-le.';
 
 const EARLY = { ouverture: '08:30' };
 const REAL = { ...EARLY, mode: undefined };
@@ -21,6 +22,7 @@ const kioskAdvice = (ctx: ExerciseCheckContext, wanted: Record<string, string | 
   const twice = doubledKey(ctx.state, KIOSK_FILE);
   if (twice) return `Le réglage \`${twice}\` est écrit deux fois dans \`${KIOSK_FILE}\` : l'ancienne ligne est toujours là. N'en gardez qu'une.`;
   if (!inEditor(ctx)) return undefined;
+  if (/^affichage\s*=\s*grand\.\s*$/m.test(homeFileContent(ctx.state, KIOSK_FILE) ?? '')) return FULL_STOP;
   const lost = lostSetting(ctx.state, KIOSK_FILE, KIOSK, ['ouverture', 'mode']);
   if (lost) return `Une autre ligne a changé en route : \`${lost}\` doit être là, telle quelle.`;
   return now(ctx, before) ? UNSAVED : 'Presque : comparez ce que vous avez écrit avec la consigne, à la lettre près.';
@@ -39,7 +41,7 @@ export const editeurNano: Lesson = {
         macos:
           'Un serveur n\'a ni souris ni fenêtres. Pour changer un réglage, on ouvre un **éditeur** dans le terminal lui-même. Le plus simple s\'appelle `nano` : on écrit, on enregistre, on sort. Sur un Mac récent, ce nom ouvre en fait `pico`, son grand frère : mêmes gestes, mêmes touches, à un détail près. `brew install nano` donne le vrai.',
         windows:
-          'Un serveur n\'a pas toujours de fenêtres, et une connexion SSH n\'en a jamais. Pour changer un réglage, on ouvre un **éditeur** dans le terminal lui-même. Sous Windows 11, il s\'appelle `edit` : on écrit, on enregistre, on sort. Sous Linux, vous retrouverez les mêmes gestes avec `nano`.',
+          'Un serveur n\'a pas toujours de fenêtres, et une connexion SSH n\'en a jamais. Pour changer un réglage, on ouvre un **éditeur** dans le terminal lui-même. Sous Windows 11, il s\'appelle `edit` : on écrit, on enregistre, on sort. Sous Linux, l\'éditeur le plus simple s\'appelle `nano` : même idée, mais d\'autres touches.',
       },
     },
     {
@@ -136,6 +138,7 @@ const noticeAdvice = (ctx: ExerciseCheckContext, wanted: string[], before: strin
   if (homeFileContent(ctx.state, NOTICE_FILE) === undefined) return `Le fichier \`${NOTICE_FILE}\` a disparu. Cliquez sur « Réinitialiser » pour le retrouver.`;
   if (is(ctx, wanted)) return WITH_EDITOR;
   if (!inEditor(ctx)) return undefined;
+  if (lines(ctx).includes('Café offert.')) return FULL_STOP;
   return same(ctx, before) ? UNSAVED : 'Le fichier a changé, mais pas comme demandé. Rouvrez-le : `u` annule dans la même séance ; sinon, corrigez la ligne à la main.';
 };
 

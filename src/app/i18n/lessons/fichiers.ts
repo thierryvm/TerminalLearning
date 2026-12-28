@@ -169,7 +169,7 @@ export const FICHIERS_EN: ModuleBody = {
         },
         {
           content:
-            '`mv` moves without copying: the original file no longer exists at its original location. Unlike `cp`, there is no need for `-r` with directories.',
+            '`mv` moves without copying: the original file no longer exists at its original location. Unlike `cp`, there is no need for `-r` with directories.\n\nIf the destination is a folder that exists, the file is put inside it under the same name. Otherwise it takes that name: it is renamed. From a sibling folder, `..` goes up one level: `../Documents` is the `Documents` next door.',
         },
         {
           content:
@@ -301,8 +301,8 @@ export const FICHIERS_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Prepare a backup: create `archives/2026`, copy the whole `Documents` folder into it, then delete the empty `Downloads` folder.',
-        instructionByEnv: { windows: 'Prepare a backup: create `archives\\2026`, copy the whole `Documents` folder into it, then delete the empty `Downloads` folder.' },
+        instruction: 'Prepare a backup: create `archives/2026`, copy the whole `Documents` folder into it, then delete the empty `temporaire` folder.',
+        instructionByEnv: { windows: 'Prepare a backup: create `archives\\2026`, copy the whole `Documents` folder into it, then delete the empty `temporaire` folder.' },
         hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
         successMessage: 'You know how to organise a tree: create in one go, copy a whole folder and carefully delete the empty folders.',
         steps: [
@@ -318,7 +318,7 @@ export const FICHIERS_EN: ModuleBody = {
             hint: 'For a folder, the copy needs an option. Then what you copy, then where to put it.',
           },
           {
-            instruction: 'The `Downloads` folder is empty: delete it.',
+            instruction: 'The `temporaire` folder is empty: delete it.',
             hint: 'One command only deletes empty folders: it is the safest one here.',
             hintByEnv: { windows: 'The command that deletes a file also deletes an empty folder, without an option.' },
           },

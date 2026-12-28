@@ -45,8 +45,8 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
   },
   'fichiers/rm': { all: ['rm Documents/notes.txt'], windows: ['Remove-Item Documents/notes.txt'] },
   'fichiers/arborescence': {
-    all: ['mkdir -p archives/2026', 'cp -r Documents archives/2026', 'rmdir Downloads'],
-    windows: ['mkdir archives\\2026', 'Copy-Item -Recurse Documents archives\\2026', 'Remove-Item Downloads'],
+    all: ['mkdir -p archives/2026', 'cp -r Documents archives/2026', 'rmdir temporaire'],
+    windows: ['mkdir archives\\2026', 'Copy-Item -Recurse Documents archives\\2026', 'Remove-Item temporaire'],
   },
   'fichiers/espace-disque': {
     all: ['df -h .', 'du -sh Downloads/*', 'rm Downloads/installateurs/jeu-demo.iso', 'df -h .'],

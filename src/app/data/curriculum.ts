@@ -9,7 +9,7 @@ import {
   validatePing, validateCurl, validateWget, validateDns, validateSsh, validateScp,
 } from './validators';
 import {
-  gitRepoEmpty, gitRepoWithChange, gitRepoWithCommit, gitRepoWithBranch, gitRepoWithConflict, gitRepoBehindRemote, gitRepoPushed, gitRepoWithWorkflow, powershellProfile, sshDirectoryOpenKey, rootOwnedReport, messyDownloads, colleagueFolder, suidAudit, scriptNotExecutable, stuckServer, STUCK_SERVER, exposedShellHistory, SHELL_HISTORY_FILE,
+  gitRepoEmpty, gitRepoWithChange, gitRepoWithCommit, gitRepoWithBranch, gitRepoWithConflict, gitRepoBehindRemote, gitRepoPushed, gitRepoWithWorkflow, powershellProfile, sshDirectoryOpenKey, rootOwnedReport, messyDownloads, MESSY_FILES, emptyFolder, colleagueFolder, suidAudit, scriptNotExecutable, stuckServer, STUCK_SERVER, exposedShellHistory, SHELL_HISTORY_FILE,
   type LessonSetup,
 } from './lessonSetup';
 import type { FSNode, OutputLine, TerminalState } from './commands/types';
@@ -257,12 +257,31 @@ const copiedInto = (state: TerminalState, dir: string): boolean => {
 
 const MISSION_COPIED = 'Les originaux sont encore à la racine de `Downloads` : vous avez copié au lieu de déplacer. Supprimez les originaux, ou déplacez-les la prochaine fois.';
 
+/** Where under ~ a file holding exactly `content` is, as a path from ~. */
+function homePathOf(state: TerminalState, content: string): string | undefined {
+  const walk = (node: FSNode | null | undefined, path: string[]): string | undefined => {
+    if (node?.type !== 'directory') return undefined;
+    for (const [name, child] of Object.entries(node.children)) {
+      if (child.type === 'file' && child.content === content) return [...path, name].join('/');
+      const below = walk(child, [...path, name]);
+      if (below) return below;
+    }
+    return undefined;
+  };
+  return walk(nodeAt(state.root, ['home', 'user']), []);
+}
+
 /**
- * A file of the mission is gone: deleted, or renamed by `mv x.pdf factures`
- * before the folder existed. No command brings it back.
+ * A file of the mission is missing under its name. Renamed (`mv x.pdf factures`
+ * before the folder existed, `mv notes Documents` from Downloads), it can be
+ * renamed back; deleted or overwritten, no command brings it back.
  */
 function missionLost(state: TerminalState): string | undefined {
   const gone = [...Object.keys(MISSION_SORT), 'notes-reunion.txt'].find((name) => !homeHolds(state, name));
+  const renamed = gone ? homePathOf(state, MESSY_FILES[gone]) : undefined;
+  if (renamed) {
+    return `\`${gone}\` n\'est pas perdu : il s\'appelle maintenant \`${renamed}\`. \`mv\` renomme quand la destination n\'est pas un dossier qui existe à cet endroit. Redonnez-lui son nom avec la même commande, puis visez le bon dossier : \`..\` remonte d\'un niveau.`;
+  }
   return gone
     ? `\`${gone}\` a disparu (supprimé, ou renommé en déplaçant vers un dossier qui n'existait pas encore). Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.`
     : undefined;
@@ -500,9 +519,9 @@ export const curriculum: Module[] = [
           {
             type: 'text',
             content:
-              'La commande `pwd` (Print Working Directory) affiche le chemin absolu du répertoire dans lequel vous vous trouvez. C\'est votre boussole dans le terminal.',
+              'La commande `pwd` (Print Working Directory) affiche le chemin absolu (l\'adresse complète) du répertoire dans lequel vous vous trouvez. C\'est votre boussole dans le terminal.',
             contentByEnv: {
-              windows: 'La commande `pwd` (Print Working Directory) affiche le chemin absolu du répertoire dans lequel vous vous trouvez. C\'est votre boussole dans le terminal. Sous PowerShell, son vrai nom est `Get-Location` ; `pwd` et `gl` en sont des raccourcis.',
+              windows: 'La commande `pwd` (Print Working Directory) affiche le chemin absolu (l\'adresse complète) du répertoire dans lequel vous vous trouvez. C\'est votre boussole dans le terminal. Sous PowerShell, son vrai nom est `Get-Location` ; `pwd` et `gl` en sont des raccourcis.',
             },
           },
           {
@@ -566,7 +585,7 @@ export const curriculum: Module[] = [
           },
           {
             type: 'text',
-            content: 'Vous pouvez aussi lister le contenu d\'un répertoire en passant son chemin en argument :',
+            content: 'Vous pouvez aussi lister le contenu d\'un autre répertoire en écrivant son chemin après la commande (on appelle cela un argument) :',
           },
           {
             type: 'code',
@@ -638,9 +657,9 @@ export const curriculum: Module[] = [
           {
             type: 'text',
             content:
-              'Les fichiers commençant par un `.` sont cachés. Vous pouvez combiner les flags : `ls -la` ou `ls -al` — les deux sont équivalents.',
+              'Les fichiers commençant par un `.` sont cachés. Vous pouvez combiner les flags : `ls -la` ou `ls -al` — les deux sont équivalents. Un dossier se nomme après les options : `ls -l Documents`.',
             contentByEnv: {
-              windows: 'Sous Windows, un nom qui commence par un `.` n\'est pas caché : `.gitconfig` ou `.env` apparaissent sans `-Force`. Est caché ce qui porte l\'attribut « caché » (le `h` de la colonne Mode), comme le dossier `.git` que Git crée.',
+              windows: 'Sous Windows, un nom qui commence par un `.` n\'est pas caché : `.gitconfig` ou `.env` apparaissent sans `-Force`. Est caché ce qui porte l\'attribut « caché » (le `h` de la colonne Mode), comme le dossier `.git` que Git crée. Un dossier se nomme avant ou après le paramètre : `Get-ChildItem Documents -Force`.',
             },
           },
           {
@@ -695,7 +714,7 @@ export const curriculum: Module[] = [
           {
             type: 'text',
             content:
-              'Combiner les options courtes : `-la` est un raccourci pour `-l -a`. L\'ordre n\'a pas d\'importance — `-la` et `-al` sont identiques. La majuscule, elle, compte : avec `ls`, `-s` affiche la place occupée sur le disque, alors que `-S` classe du plus gros au plus petit.',
+              'Combiner les options courtes : `-la` est un raccourci pour `-l -a`. L\'ordre n\'a pas d\'importance — `-la` et `-al` sont identiques. La majuscule, elle, compte : avec `ls`, `-s` affiche la place occupée sur le disque, alors que `-S` classe du plus gros au plus petit (ajoutez `-l` pour voir les tailles).',
             contentByEnv: {
               windows: 'En PowerShell, on ne combine pas les paramètres en une seule lettre : on les liste séparément, par ex. `Get-ChildItem -Force -Recurse`.',
             },
@@ -726,7 +745,7 @@ export const curriculum: Module[] = [
           {
             type: 'info',
             content:
-              'Note de pro — le séparateur `--`. Tout ce qui suit `--` est traité comme un argument, et non plus comme une option. Pratique pour agir sur un fichier dont le nom commence par un tiret : `rm -- -rf` supprime le fichier nommé `-rf` au lieu d\'interpréter `-rf` comme des options.',
+              'Note de pro — le séparateur `--`. Tout ce qui suit `--` est traité comme un argument, et non plus comme une option. Pratique pour un nom qui commence par un tiret : `ls -- -photos` liste le dossier nommé `-photos` au lieu de lire `-photos` comme des options.',
             contentByEnv: {
               windows: 'Note de pro — un fichier dont le nom commence par un tiret serait pris pour un paramètre. Écrivez `.\\` devant : `Remove-Item .\\-brouillon.txt` supprime le fichier nommé `-brouillon.txt`.',
             },
@@ -1039,7 +1058,7 @@ export const curriculum: Module[] = [
           {
             type: 'info',
             content:
-              '`mv` déplace sans copier : le fichier original n\'existe plus à son emplacement d\'origine. Contrairement à `cp`, pas besoin de `-r` pour les répertoires.',
+              '`mv` déplace sans copier : le fichier original n\'existe plus à son emplacement d\'origine. Contrairement à `cp`, pas besoin de `-r` pour les répertoires.\n\nSi la destination est un dossier qui existe, le fichier y est rangé sous le même nom. Sinon, il prend ce nom : il est renommé. Depuis un dossier voisin, `..` remonte d\'un niveau : `../Documents` désigne le `Documents` d\'à côté.',
           },
           {
             type: 'warning',
@@ -1191,9 +1210,10 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Préparez une sauvegarde : créez `archives/2026`, copiez-y tout le dossier `Documents`, puis supprimez le dossier vide `Downloads`.',
-          instructionByEnv: { windows: 'Préparez une sauvegarde : créez `archives\\2026`, copiez-y tout le dossier `Documents`, puis supprimez le dossier vide `Downloads`.' },
+          instruction: 'Préparez une sauvegarde : créez `archives/2026`, copiez-y tout le dossier `Documents`, puis supprimez le dossier vide `temporaire`.',
+          instructionByEnv: { windows: 'Préparez une sauvegarde : créez `archives\\2026`, copiez-y tout le dossier `Documents`, puis supprimez le dossier vide `temporaire`.' },
           hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
+          setup: emptyFolder,
           steps: [
             {
               instruction: 'Créez `archives/2026` en une seule commande. Attention : `archives` n\'existe pas encore.',
@@ -1216,10 +1236,10 @@ export const curriculum: Module[] = [
               },
             },
             {
-              instruction: 'Le dossier `Downloads` est vide : supprimez-le.',
+              instruction: 'Le dossier `temporaire` est vide : supprimez-le.',
               hint: 'Une commande ne supprime que les dossiers vides : c\'est la plus sûre ici.',
               hintByEnv: { windows: 'La commande qui supprime un fichier supprime aussi un dossier vide, sans option.' },
-              check: ({ state }) => !homeDirExists(state, 'Downloads') && homeFileContent(state, 'Documents', 'notes.txt') !== undefined,
+              check: ({ state }) => !homeDirExists(state, 'temporaire') && homeFileContent(state, 'Documents', 'notes.txt') !== undefined,
               warn: ({ state }) => (homeFileContent(state, 'Documents', 'notes.txt') === undefined ? DOCUMENTS_GONE : undefined),
             },
           ],

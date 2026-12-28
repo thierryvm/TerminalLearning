@@ -5,6 +5,16 @@
 
 ---
 
+## 🧒 28 décembre 2026 — Ce que deux débutants ont raté
+
+*Leçons · Linux, macOS et Windows · français et anglais*
+
+**Le défi :** deux élèves (des IA qui n'avaient que le texte de l'écran) ont joué vingt-huit leçons sous macOS et sous Windows. Aucune ne les a bloqués, mais plusieurs phrases les ont trompés.
+
+**La décision :** un fichier renommé par mégarde n'est plus déclaré perdu : la mission dit sous quel nom il se trouve et comment réparer. Un point recopié à la fin d'une ligne dans `nano` ou `vim` est nommé. La leçon sur les dossiers ne demande plus de supprimer `Downloads`, mais un dossier vide `temporaire`. Et quelques phrases disent enfin vrai : ce que `mv` fait selon la destination, des touches de `nano` qui ne sont pas celles d'`edit`, un compte Windows qui n'ouvre pas de session sans le groupe `Users`.
+
+**L'impact :** les 138 leçons ont aussi été résolues en largeur téléphone sur les trois systèmes, sans débordement ni erreur. macOS reste simulé : aucun vrai Mac.
+
 ## 📚 27 décembre 2026 — Vingt-cinq manuels de plus
 
 *Terminal · débutants · Linux, macOS et Windows · français et anglais*

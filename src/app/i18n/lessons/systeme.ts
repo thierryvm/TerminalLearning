@@ -92,7 +92,7 @@ export const SYSTEME_EN: ModuleBody = {
             macos:
               '**Create.** `sudo sysadminctl -addUser pmartin -fullName "Paul Martin" -password -` creates the account and its home folder. The dash after `-password` means "ask me for the password", so it is never written in the command.\n\n**Check.** `id pmartin` shows its number and its groups. `dscl . -list /Users` lists all the accounts; those that start with `_` belong to the system.\n\n**Close.** `sudo sysadminctl -deleteUser pmartin -keepHome` removes the account and **keeps its folder**. Without `-keepHome`, their work leaves with it.',
             windows:
-              '**Create.** `New-LocalUser pmartin -FullName "Paul Martin"` creates the account and asks for a password. So it is never written in the command.\n\n**Check.** `Get-LocalUser pmartin` shows its record. The `Enabled` column says whether it is active.\n\n**Lock.** `Disable-LocalUser pmartin` closes the account without erasing anything. `Enable-LocalUser` opens it again.\n\n**Delete.** `Remove-LocalUser pmartin` removes it for good. You only do it weeks later, once the work has been recovered.\n\nAll this requires a PowerShell opened **as administrator**: that is the case here.',
+              '**Create.** `New-LocalUser pmartin -FullName "Paul Martin"` creates the account and asks for a password. So it is never written in the command. The prompt reads `Password:`.\n\n**Check.** `Get-LocalUser pmartin` shows its record. The `Enabled` column says whether it is active.\n\n**Lock.** `Disable-LocalUser pmartin` closes the account without erasing anything. `Enable-LocalUser` opens it again.\n\n**Delete.** `Remove-LocalUser pmartin` removes it for good. You only do it weeks later, once the work has been recovered.\n\nAll this requires a PowerShell opened **as administrator**: that is the case here.',
           },
         },
         {
@@ -131,6 +131,7 @@ export const SYSTEME_EN: ModuleBody = {
         steps: [
           {
             instruction: 'Create the account of Inès Bernard, `ibernard`, with its home folder.',
+            instructionByEnv: { windows: 'Create the account of Inès Bernard, `ibernard`.' },
             hint: 'The first paragraph of the theory shows the same thing for Paul Martin.',
           },
           {
@@ -145,10 +146,11 @@ export const SYSTEME_EN: ModuleBody = {
           },
         ],
         successMessage: 'Inès can work, Marc can no longer come in, and the 2027 budget is still there. An arrival and a departure done well fit in three commands.',
+        successMessageByEnv: { windows: 'Inès has her account, Marc can no longer come in, and the 2027 budget is still there. For Inès to open a session on this computer, she would still need to be added to the `Users` group, as the warning says.' },
       },
     },
     groupes: {
-      description: 'Share a folder with a team, and with that team alone: the group, its members, its rights, then the proof',
+      description: 'Share a folder with a team: the group, its members, its rights, then the proof',
       blocks: [
         {
           content:

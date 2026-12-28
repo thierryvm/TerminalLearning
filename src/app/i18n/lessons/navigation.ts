@@ -74,9 +74,9 @@ export const NAVIGATION_EN: ModuleBody = {
       blocks: [
         {
           content:
-            'The `pwd` command (Print Working Directory) displays the absolute path of the directory you are in. It is your compass in the terminal.',
+            'The `pwd` command (Print Working Directory) displays the absolute path (the full address) of the directory you are in. It is your compass in the terminal.',
           contentByEnv: {
-            windows: 'The `pwd` command (Print Working Directory) displays the absolute path of the directory you are in. It is your compass in the terminal. In PowerShell, its real name is `Get-Location`; `pwd` and `gl` are shortcuts for it.',
+            windows: 'The `pwd` command (Print Working Directory) displays the absolute path (the full address) of the directory you are in. It is your compass in the terminal. In PowerShell, its real name is `Get-Location`; `pwd` and `gl` are shortcuts for it.',
           },
         },
         {
@@ -130,7 +130,7 @@ export const NAVIGATION_EN: ModuleBody = {
           labelByEnv: { windows: 'Get-ChildItem (aliases: ls, dir)' },
         },
         {
-          content: 'You can also list the contents of a directory by passing its path as an argument:',
+          content: 'You can also list the contents of another directory by writing its path after the command (this is called an argument):',
         },
         {
           content: '$ ls Documents\nnotes.txt  rapport.md',
@@ -198,10 +198,10 @@ export const NAVIGATION_EN: ModuleBody = {
         },
         {
           content:
-            'Files whose name starts with a `.` are hidden. You can combine the flags: `ls -la` or `ls -al` — both are equivalent.',
+            'Files whose name starts with a `.` are hidden. You can combine the flags: `ls -la` or `ls -al` — both are equivalent. A folder is named after the options: `ls -l Documents`.',
           contentByEnv: {
             windows:
-              'On Windows, a name that starts with a `.` is not hidden: `.gitconfig` or `.env` appear without `-Force`. What is hidden is whatever carries the "hidden" attribute (the `h` of the Mode column), like the `.git` folder that Git creates.',
+              'On Windows, a name that starts with a `.` is not hidden: `.gitconfig` or `.env` appear without `-Force`. What is hidden is whatever carries the "hidden" attribute (the `h` of the Mode column), like the `.git` folder that Git creates. A folder is named before or after the parameter: `Get-ChildItem Documents -Force`.',
           },
         },
         {
@@ -249,7 +249,7 @@ export const NAVIGATION_EN: ModuleBody = {
         },
         {
           content:
-            'Combining short options: `-la` is a shortcut for `-l -a`. The order does not matter — `-la` and `-al` are identical. The case matters: with `ls`, `-s` shows the space used on disk, while `-S` sorts from the largest to the smallest.',
+            'Combining short options: `-la` is a shortcut for `-l -a`. The order does not matter — `-la` and `-al` are identical. The case matters: with `ls`, `-s` shows the space used on disk, while `-S` sorts from the largest to the smallest (add `-l` to see the sizes).',
           contentByEnv: {
             windows:
               'In PowerShell, parameters cannot be bundled as single letters: you list them separately, e.g. `Get-ChildItem -Force -Recurse`.',
@@ -278,7 +278,7 @@ export const NAVIGATION_EN: ModuleBody = {
         },
         {
           content:
-            'Pro tip — the `--` separator. Everything after `--` is treated as an argument, no longer as an option. Handy for acting on a file whose name starts with a dash: `rm -- -rf` deletes the file named `-rf` instead of reading `-rf` as options.',
+            'Pro tip — the `--` separator. Everything after `--` is treated as an argument, no longer as an option. Handy for a name that starts with a dash: `ls -- -photos` lists the folder named `-photos` instead of reading `-photos` as options.',
           contentByEnv: {
             windows: 'Pro tip — a file whose name starts with a dash would be read as a parameter. Put `.\\` in front of it: `Remove-Item .\\-brouillon.txt` deletes the file named `-brouillon.txt`.',
           },

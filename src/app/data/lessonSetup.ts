@@ -412,23 +412,38 @@ export const suidAudit: LessonSetup = {
  * Two invoices, two photos and meeting notes in a heap, plus an empty folder
  * `ancien` left behind. Fake files: a short line of text each.
  */
+/** The loose files of mission-fichiers and what each one holds: a renamed one is told apart by it. */
+export const MESSY_FILES: Record<string, string> = {
+  'facture-janvier.pdf': 'Facture de janvier (simulée)',
+  'facture-fevrier.pdf': 'Facture de février (simulée)',
+  'photo-plage.jpg': 'Photo de plage (simulée)',
+  'photo-chat.jpg': 'Photo du chat (simulée)',
+  'notes-reunion.txt': 'Réunion du lundi : préparer le planning',
+};
+
 export const messyDownloads: LessonSetup = {
   apply: (s) => {
     let root = s.root;
-    const put = (name: string, content: string) => {
+    for (const [name, content] of Object.entries(MESSY_FILES)) {
       root = withNode(root, ['home', 'user', 'Downloads', name], file(content, '-rw-r--r--'));
-    };
-    put('facture-janvier.pdf', 'Facture de janvier (simulée)');
-    put('facture-fevrier.pdf', 'Facture de février (simulée)');
-    put('photo-plage.jpg', 'Photo de plage (simulée)');
-    put('photo-chat.jpg', 'Photo du chat (simulée)');
-    put('notes-reunion.txt', 'Réunion du lundi : préparer le planning');
+    }
     root = withNode(root, ['home', 'user', 'Downloads', 'ancien'], {
       type: 'directory', permissions: 'drwxr-xr-x', owner: 'user', group: 'user', children: {},
     });
     return { ...s, root };
   },
   note: 'Le dossier Downloads est en désordre : factures, photos et notes mélangées.',
+};
+
+/** arborescence: a folder that is safe to delete. A system folder such as Downloads is not one. */
+export const emptyFolder: LessonSetup = {
+  apply: (s) => ({
+    ...s,
+    root: withNode(s.root, ['home', 'user', 'temporaire'], {
+      type: 'directory', permissions: 'drwxr-xr-x', owner: 'user', group: 'user', children: {},
+    }),
+  }),
+  note: 'Un dossier vide, temporaire, attend dans votre dossier personnel.',
 };
 
 /** shell-history: where each shell keeps the history it saved on disk. */
