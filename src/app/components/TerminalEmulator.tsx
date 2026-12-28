@@ -4,6 +4,7 @@ import type { Question, Turn } from '../data/keygenDialog';
 import { shellDialog } from '../data/shellDialog';
 import { TerminalState, OutputLine, type CommandOutput, processCommand, getPrompt, customPrompt, keptPrompt, getTabCompletions, createInitialState } from '../data/terminalEngine';
 import { accountOf } from '../data/commands/account';
+import { CTRL_C, CTRL_Z, foregroundOf, hasJobs } from '../data/commands/jobs';
 import { drawKept } from '../lib/terminalLook';
 import type { TerminalLook } from '../data/commands/lookShape';
 import type { SelectedEnvironment } from '../context/EnvironmentContext';
@@ -30,6 +31,9 @@ const MAX_INPUT_LENGTH = 500;
 // Cap output history to prevent O(n) layout thrashing on long sessions.
 // 300 lines ≈ ~30 commands with multi-line output — well above practical usage.
 const MAX_LINES = 300;
+// Enter alone moves the background tasks on, and the server replays it: a key held
+// down must not fill the transcript.
+const MAX_EMPTY_ENTERS = 20;
 
 /** Append new lines and enforce the MAX_LINES cap in one place. */
 function appendLines(prev: TerminalLine[], ...next: TerminalLine[]): TerminalLine[] {
@@ -107,7 +111,10 @@ export interface CommandDetail {
 interface TerminalEmulatorProps {
   /** Called after each command. The lines it returns (exercise feedback) print after the command's output. */
   onCommand?: (command: string, state: TerminalState, detail: CommandDetail) => OutputLine[] | void;
-  /** Called with every non-empty command before it runs, `clear` included (onCommand skips those). */
+  /**
+   * Called with every command before it runs, `clear` included (onCommand skips those).
+   * Enter alone counts while a background task is alive: it can end one.
+   */
   onTyped?: (command: string) => void;
   welcomeMessage?: string[];
   /** The screen the learner left, instead of the welcome message. Read once, on mount, like its state in `initialState`. */
@@ -192,6 +199,9 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
   const [dialog, setDialog] = useState<{ line: string; ask: Question } | null>(null);
   // The answer to a question can be a password: it is never part of the screen.
   const draft = dialog ? '' : input;
+  // `sleep 600` holds the terminal: no prompt until Ctrl+C or Ctrl+Z.
+  const held = foregroundOf(termState) !== undefined;
+  const emptyEnters = useRef(0);
   useEffect(() => {
     onScreen?.({ state: termState, lines, draft });
   }, [onScreen, termState, lines, draft]);
@@ -266,15 +276,18 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
   );
 
   // Shows what a line printed, lets the exercise judge it and keeps the state it left.
+  const print = useCallback(
+    (printed: OutputLine[], typed: string): TerminalLine[] => printed.map((l) => ({
+      id: nextId(),
+      type: l.type === 'error' || l.type === 'success' || l.type === 'removed' ? l.type : 'output' as const,
+      text: localize ? localize(l.text, typed) : l.text,
+      parts: l.parts,
+    })),
+    [localize]
+  );
   const commit = useCallback(
     (trimmed: string, result: CommandOutput, echo: TerminalLine[]) => {
-      const shown = (text: string) => (localize ? localize(text, trimmed) : text);
-      const printed = result.lines.map((l: OutputLine) => ({
-        id: nextId(),
-        type: l.type === 'error' || l.type === 'success' || l.type === 'removed' ? l.type : 'output' as const,
-        text: shown(l.text),
-        parts: l.parts,
-      }));
+      const printed = print(result.lines, trimmed);
 
       if (result.clear) {
         // A script can clear the screen and then print: keep what came after.
@@ -292,7 +305,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
       });
       setTermState(result.newState);
     },
-    [activeState, onCommand, localize]
+    [activeState, onCommand, print]
   );
 
   const { loading: manualLoading, page: manual, withManuals, cancel: cancelManual, read, close: closeManual } = useManual(environment, locale);
@@ -331,6 +344,14 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
     [localize]
   );
 
+  // Ctrl+C or Ctrl+Z while a command holds the terminal, or a line typed for nothing:
+  // the engine answers, the exercise and the server see it like any other line.
+  const sendHeld = useCallback((typed: string, echo: TerminalLine[] = []) => {
+    setInput('');
+    setHistoryIndex(-1);
+    finish(typed, processCommand(activeState, typed, environment), echo, [typed]);
+  }, [activeState, environment, finish]);
+
   const handleSubmit = useCallback(
     (e: React.FormEvent) => {
       e.preventDefault();
@@ -359,10 +380,27 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
       // Sanitise before any processing — terminal is simulated, defence in depth
       const trimmed = sanitiseInput(input.trim());
 
-      if (!trimmed) {
-        setLines((prev) => appendLines(prev, { id: nextId(), type: 'prompt', text: '', prompt }));
+      if (held && trimmed) {
+        emptyEnters.current = 0;
+        // The two characters `^C` typed one by one are not the key: any other line stands for them.
+        sendHeld(trimmed === CTRL_C || trimmed === CTRL_Z ? '^' : trimmed, [{ id: nextId(), type: 'output', text: trimmed }]);
         return;
       }
+
+      if (!trimmed) {
+        const empty: TerminalLine = held ? { id: nextId(), type: 'output', text: '' } : { id: nextId(), type: 'prompt', text: '', prompt };
+        if (!hasJobs(activeState) || emptyEnters.current >= MAX_EMPTY_ENTERS) {
+          setLines((prev) => appendLines(prev, empty));
+          return;
+        }
+        emptyEnters.current += 1;
+        const result = processCommand(activeState, '', environment);
+        onTyped?.('');
+        setLines((prev) => appendLines(result.clear ? [] : [...prev, empty], ...print(result.lines, '')));
+        setTermState(result.newState);
+        return;
+      }
+      emptyEnters.current = 0;
 
       // A leading space keeps the line out of the shell history (HISTCONTROL=ignorespace):
       // the engine and the transcript replayed by the server both get it.
@@ -399,31 +437,31 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
         setLines((prev) => appendLines(prev, ...now));
       });
     },
-    [input, dialog, activeState, prompt, finish, said, environment, startEditor, startPython, pythonBusy, manualLoading, withManuals]
+    [input, dialog, activeState, prompt, finish, said, environment, startEditor, startPython, pythonBusy, manualLoading, withManuals, held, sendHeld, onTyped, print]
   );
 
   // Recall the previous command (history ↑). Shared by the keyboard handler
   // and the mobile key bar.
   const historyPrev = useCallback(() => {
     const history = activeState.commandHistory;
-    if (dialog || history.length === 0) return;
+    if (dialog || held || history.length === 0) return;
     const newIndex = Math.min(historyIndex + 1, history.length - 1);
     setHistoryIndex(newIndex);
     setInput(history[history.length - 1 - newIndex] ?? '');
-  }, [activeState, historyIndex, dialog]);
+  }, [activeState, historyIndex, dialog, held]);
 
   // Recall the next command (history ↓), back to an empty line at the bottom.
   const historyNext = useCallback(() => {
-    if (dialog) return;
+    if (dialog || held) return;
     const history = activeState.commandHistory;
     const newIndex = Math.max(historyIndex - 1, -1);
     setHistoryIndex(newIndex);
     setInput(newIndex === -1 ? '' : history[history.length - 1 - newIndex] ?? '');
-  }, [activeState, historyIndex, dialog]);
+  }, [activeState, historyIndex, dialog, held]);
 
   // Tab autocompletion. Shared by the keyboard handler and the mobile key bar.
   const triggerTabCompletion = useCallback(() => {
-    if (dialog) return;
+    if (dialog || held) return;
     const completions = getTabCompletions(input, activeState, environment);
     if (completions.length === 1) {
       setInput(completions[0]);
@@ -434,7 +472,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
         { id: nextId(), type: 'output', text: completions.join('  ') },
       ));
     }
-  }, [input, activeState, prompt, environment, dialog]);
+  }, [input, activeState, prompt, environment, dialog, held]);
 
   // Insert text at the caret (mobile key bar). Replaces any selection, then
   // restores focus + caret after React commits the controlled value so the
@@ -475,17 +513,21 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
       return;
     } else if (e.key === 'Tab') {
       setKeyboardHint(true);
-      const leave = tabReleasedRef.current || e.shiftKey || input.trim() === '' || dialog !== null;
+      const leave = tabReleasedRef.current || e.shiftKey || input.trim() === '' || dialog !== null || held;
       tabReleasedRef.current = false;
       if (leave) return; // the browser moves the focus on
       e.preventDefault();
       triggerTabCompletion();
       return;
-    } else if (e.key === 'c' && e.ctrlKey) {
+    } else if (e.key.toLowerCase() === 'c' && e.ctrlKey && !e.shiftKey) {
       if (manualLoading) cancelManual();
       e.preventDefault();
       if (pythonBusy) {
         stopPython();
+        return;
+      }
+      if (held) {
+        sendHeld(CTRL_C);
         return;
       }
       // Ctrl+C during a question gives the command up: nothing was written.
@@ -498,6 +540,10 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
       setDialog(null);
       setInput('');
       setHistoryIndex(-1);
+    } else if (held && environment !== 'windows' && e.key.toLowerCase() === 'z' && e.ctrlKey) {
+      // Only while a command holds the terminal: at the prompt, Ctrl+Z undoes the typing.
+      e.preventDefault();
+      sendHeld(CTRL_Z);
     } else if (e.key === 'l' && e.ctrlKey) {
       e.preventDefault();
       setLines([]);
@@ -508,7 +554,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
       const caret = e.key === 'a' ? 0 : e.currentTarget.value.length;
       e.currentTarget.setSelectionRange(caret, caret);
     }
-  }, [historyPrev, historyNext, triggerTabCompletion, input, prompt, dialog, pythonBusy, stopPython, manualLoading, cancelManual, environment]);
+  }, [historyPrev, historyNext, triggerTabCompletion, input, prompt, dialog, pythonBusy, stopPython, manualLoading, cancelManual, environment, held, sendHeld]);
 
   // The editor took the focus with it: the command line gets it back.
   const editorOpen = editor !== null || manual !== null;
@@ -603,7 +649,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
             <span role="status" className="basis-full font-mono text-sm text-[#58a6ff]">{pythonBusy ? termCopy.python[pythonBusy] : termCopy.manual.loading}</span>
           ) : dialog ? (
             <span className="font-mono text-base md:pointer-fine:text-sm whitespace-pre-wrap break-all mr-1">{dialog.ask.text}</span>
-          ) : (
+          ) : held ? null : (
             <PromptText prompt={prompt} systemColor={promptColor} className="font-mono text-base md:pointer-fine:text-sm" />
           )}
           <input
@@ -641,6 +687,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
           onTab={triggerTabCompletion}
           onHistoryPrev={historyPrev}
           onHistoryNext={historyNext}
+          onControl={held ? (key) => sendHeld(key === 'C' ? CTRL_C : CTRL_Z) : undefined}
           reserveEnd={reserveKeyBarEnd}
           environment={environment}
         />

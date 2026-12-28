@@ -8,8 +8,9 @@
  * terminal session of LessonPage + TerminalEmulator: createInitialState, then
  * the exercise's `setup` (the shell runs as the lesson account `user`, as on
  * the page since the learner's name moved to the title bar); each command
- * sanitised and trimmed like the terminal input, empty lines skipped, run by
- * the real engine (processCommand); a command that clears the screen is not
+ * sanitised and trimmed like the terminal input, run by the real engine
+ * (processCommand); an empty line is never judged and only counts while a
+ * background task is alive, since Enter lets it move on; a command that clears the screen is not
  * judged; the others are judged without their comment (stripComment), by
  * progressExercise, the function LessonPage calls. The exercise is passed only
  * if that replay completes it.
@@ -45,6 +46,7 @@
 import { curriculum, type EnvId, type Exercise } from '@/app/data/curriculum';
 import { progressExercise } from '@/app/data/exerciseSteps';
 import { withAccount } from '@/app/data/commands/account';
+import { hasJobs } from '@/app/data/commands/jobs';
 import { stripComment } from '@/app/data/commands/shellSyntax';
 import { splitKeys } from '@/app/data/editor/keys';
 import { createInitialState, processCommand, type TerminalState } from '@/app/data/terminalEngine';
@@ -75,6 +77,10 @@ export type ReplayResult =
 
 /** The terminal input sanitiser (TerminalEmulator): no control characters but tab. */
 const sanitise = (raw: string) => raw.replace(/[\x00-\x08\x0A-\x1F\x7F]/g, '');
+
+/** As in the page: Enter alone gives the background tasks their time, and judges nothing. */
+export const pressEnter = (state: TerminalState, env: EnvId): TerminalState =>
+  hasJobs(state) ? processCommand(state, '', env).newState : state;
 
 const fail = (reason: ReplayFailure, commandsRun = 0): ReplayResult => ({ ok: false, reason, commandsRun });
 
@@ -114,7 +120,12 @@ export function replayExercise(
 
   for (let i = 0; i < commands.length; i++) {
     const typed = sanitise(commands[i].trim());
-    if (!typed) continue;
+    if (!typed) {
+      state = pressEnter(state, env);
+      // The tasks can write too: Enter is held to the same size.
+      if (JSON.stringify(state).length > REPLAY_LIMITS.maxStateChars) return fail('too-large', i + 1);
+      continue;
+    }
     // A leading space keeps the line out of the shell history, as in the page.
     const out = processCommand(state, /^\s/.test(commands[i]) ? ` ${typed}` : typed, env);
     if (JSON.stringify(out.newState).length > REPLAY_LIMITS.maxStateChars) {

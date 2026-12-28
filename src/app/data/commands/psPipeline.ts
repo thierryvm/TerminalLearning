@@ -5,7 +5,7 @@ import { wrongName } from './psNames';
 import { psClosing } from './psSyntax';
 import { needsValueStage, valueStage, type PsStagesHost } from './psStages';
 import { READS_CSV, importRecords, recordStage } from './psRecords';
-import { matchesOf, readsObjects, ACCOUNT_STAGE, SERVICE_STAGE } from './psObjects';
+import { matchesOf, readsObjects, ACCOUNT_STAGE, JOB_STAGE, SERVICE_STAGE } from './psObjects';
 import { hasColumns } from './psTable';
 import { affordsList, PsError, PsNotSimulated, isPsItem, isPsOpaque, isPsRecord, psProperty, psText, psTruth, psUnlist, type PsItem, type PsValue } from './psValue';
 
@@ -121,6 +121,10 @@ function stage(text: string, input: PsValue[], host: PsPipelineHost): PsValue[] 
   }
   // `Get-Process node | Stop-Process`: each one by its number.
   if (/^(?:stop-process|spps|kill)(?=\s|$)/i.test(text) && input.every((v) => isPsRecord(v) && psProperty(v, 'Id') !== null)) {
+    return input.flatMap((v) => host.command(`${text} -Id ${psText(psProperty(v, 'Id'))}`));
+  }
+  // `Get-Job | Where-Object State -eq Completed | Remove-Job`: each one by its number.
+  if (JOB_STAGE.test(text) && input.every((v) => isPsRecord(v) && psProperty(v, 'PSJobTypeName') !== null)) {
     return input.flatMap((v) => host.command(`${text} -Id ${psText(psProperty(v, 'Id'))}`));
   }
   // `Get-Service Spooler | Start-Service`: each one by its name.

@@ -189,51 +189,105 @@ export const PROCESSUS_EN: ModuleBody = {
       },
     },
     background: {
-      description: 'Manage several tasks at once with bg, fg and &',
+      description: 'Start a long command without losing the prompt, find it again, stop it',
       blocks: [
         {
           content:
-            'Unix lets you launch processes in the background so that you can keep using the terminal while they run. It is essential for long tasks (compiling, downloads, dev servers).',
+            'A long command holds the terminal: until it is over, the prompt does not come back and what you type gets no answer. It happens with a big download, a copy or a development server. `Ctrl+C` stops the command and gives you the prompt back. Here, `sleep` is the example: it waits for the number of seconds given, then ends.',
           contentByEnv: {
             windows:
-              'PowerShell offers **jobs** for running in the background: `Start-Job`, `Get-Job`, `Receive-Job`. It is more powerful than the Unix `&`, but the syntax is different.',
+              'A long command holds the terminal: until it is over, the prompt does not come back and what you type gets no answer. It happens with a big download, a copy or a development server. `Ctrl+C` stops the command and gives you the prompt back. Here, `Start-Sleep` is the example: it waits for the number of seconds given, then ends.',
+          },
+        },
+        {
+          content: '$ sleep 300\n^C\n# Ctrl+C shows as ^C on screen: the pause is stopped, the prompt comes back',
+          label: 'Get the prompt back',
+          contentByEnv: {
+            windows: 'PS> Start-Sleep 300\n^C\n# Ctrl+C shows as ^C on screen: the pause is stopped, the prompt comes back',
           },
         },
         {
           content:
-            '$ long-task &            # launch in the background\n[1] 1234               # [number] PID\n\n$ jobs                  # list the jobs\n[1]+  Running    long-task &\n\n$ fg %1                 # bring back to the foreground\n$ bg %1                 # resume in the background\n\n# Ctrl+Z: suspend the current process\n# Ctrl+C: stop the current process',
-          label: 'Managing processes (Linux/macOS)',
+            'To keep the prompt from the start, run the command **in the background**: a space, then `&` at the end of the line. The terminal answers with two numbers: the number of the **task** in square brackets, then the one of the process (PID), the same as in `ps`. `jobs` lists the tasks of this terminal. To stop one, give `kill` the `%` sign stuck to the number of the task.',
           contentByEnv: {
             windows:
-              'PS> $job = Start-Job -ScriptBlock { Start-Sleep 30; "Done!" }\nPS> Get-Job\nId Name    State\n-- ----    -----\n 1 Job1    Running\n\nPS> Receive-Job -Id 1    # read the output\nPS> Stop-Job -Id 1       # stop the job\nPS> Remove-Job -Id 1     # clean up',
+              'To keep the prompt from the start, hand the command to a **job**, a task in the background: `Start-Job`, then the command between braces. `Get-Job` lists these tasks and their state: Running, Completed (it is over) or Stopped. `Stop-Job` stops one, by its number (Id). The numbers go up two by two: each job creates a second one, hidden, that does the work.',
           },
-          labelByEnv: {
-            windows: 'PowerShell jobs (Start-Job / Get-Job)',
+        },
+        {
+          content: '$ sleep 300 &\n[1] 4101\n$ sleep 400 &\n[2] 4108\n\n$ jobs\n[1]-  Running                 sleep 300 &\n[2]+  Running                 sleep 400 &\n\n$ kill %2\n$ jobs\n[1]-  Running                 sleep 300 &\n[2]+  Terminated              sleep 400\n\n# +: the task fg and bg take when you give no number',
+          label: 'Start, find, stop',
+          contentByEnv: {
+            macos: '$ sleep 300 &\n[1] 4101\n$ sleep 400 &\n[2] 4108\n\n$ jobs\n[1]  - running    sleep 300\n[2]  + running    sleep 400\n\n$ kill %2\n[2]  + terminated  sleep 400\n\n# +: the task fg and bg take when you give no number',
+            windows: 'PS> Start-Job { Start-Sleep 300 }\n\nId     Name            PSJobTypeName   State         HasMoreData     Location             Command\n--     ----            -------------   -----         -----------     --------             -------\n1      Job1            BackgroundJob   Running       True            localhost             Start-Sleep 300\n\nPS> Start-Job { "ok" }\n\nId     Name            PSJobTypeName   State         HasMoreData     Location             Command\n--     ----            -------------   -----         -----------     --------             -------\n3      Job3            BackgroundJob   Running       True            localhost             "ok"\n\nPS> Get-Job\n\nId     Name            PSJobTypeName   State         HasMoreData     Location             Command\n--     ----            -------------   -----         -----------     --------             -------\n1      Job1            BackgroundJob   Running       True            localhost             Start-Sleep 300\n3      Job3            BackgroundJob   Completed     True            localhost             "ok"\n\nPS> Receive-Job -Id 3    # read what the task wrote\nok\nPS> Stop-Job -Id 3       # stop a task (no effect: it is over)\nPS> Remove-Job -Id 3     # take it off the list',
+          },
+        },
+        {
+          content: '$ sleep 200\n^Z\n[1]+  Stopped                 sleep 200\n$ bg %1\n[1]+ sleep 200 &\n$ fg %1\nsleep 200\n^C\n\n# Ctrl+Z (^Z): suspend, without stopping\n# bg: the task starts again in the background\n# fg: the task comes back to the foreground',
+          label: 'Forgot the &? Suspend, then start again',
+          labelByEnv: { windows: 'Wait for the end of a task' },
+          contentByEnv: {
+            macos: '$ sleep 200\n^Z\nzsh: suspended  sleep 200\n$ bg %1\n[1]  + continued  sleep 200\n$ fg %1\n[1]  + running    sleep 200\n^C\n\n# Ctrl+Z (^Z): suspend, without stopping\n# bg: the task starts again in the background\n# fg: the task comes back to the foreground',
+            windows: '# -Wait holds the terminal until the task is over,\n# then shows what it wrote\nPS> $j = Start-Job { Start-Sleep 5; "ok" }\nPS> Receive-Job $j -Wait\nok\n\n# No Start-Job at the start? PowerShell cannot suspend a command\n# and start it again in the background: Ctrl+C, then start over.',
           },
         },
         {
           content:
-            '# Practical example: a dev server in the background\n$ npm run dev &\n[1] 5678\n$ # You can keep working here\n$ echo "Server started!"\nServer started!\n$ jobs\n[1]+  Running    npm run dev &\n# To stop it: kill %1   (or kill $(lsof -t -i:3000))',
-          label: 'Development server in the background',
+            'A suspended task no longer moves on, but it still exists and keeps its memory: start it again with `bg`, or stop it. `Ctrl+C` only reaches the command in the foreground, never a task in the background. And a task keeps writing on screen, even in the middle of what you type: send what it writes to a file with `>`, which the next module explains.',
           contentByEnv: {
             windows:
-              'PS> $devServer = Start-Job -ScriptBlock { npm run dev }\nPS> # Keep working in this terminal\nPS> Get-Job\nPS> Stop-Job $devServer\n\n# Alternative: open a second PowerShell terminal\n# (Windows Terminal with tabs is ideal for that)',
-          },
-          labelByEnv: {
-            windows: 'Dev server in the background (PowerShell)',
+              '`Ctrl+C` only reaches the command in the foreground, never a job. A job writes nothing on screen: what it produces waits for you to ask with `Receive-Job`, which gives it only once. And a job lives with its terminal: close the window, it stops.',
           },
         },
         {
           content:
-            'In day-to-day development, it is clearer to use several terminal tabs (Windows Terminal, iTerm2, tmux) rather than `&`. Background jobs can be forgotten and consume resources.',
+            'In this practice terminal, each line sent lets 5 seconds go by, and so does the Enter key alone while a task exists. When a task is over, the terminal says so right after the next line, as on a real machine.',
+          contentByEnv: {
+            windows:
+              'In this practice terminal, each line sent lets 5 seconds go by, and so does the Enter key alone while a task exists. PowerShell does not announce the end of a job: `Get-Job` shows it.',
+            macos:
+              'In this practice terminal, each line sent lets 5 seconds go by, and so does the Enter key alone while a task exists. When a task is over, the terminal announces it by itself, as on a real Mac.',
+          },
+        },
+        {
+          content:
+            'For a development server, a second terminal tab is often clearer: you read its messages there, and you do not forget that it is running. Closing the terminal usually stops its tasks. On a server, two tools keep them alive: `nohup` and `tmux`.',
+          contentByEnv: {
+            windows:
+              'For a development server, a second Windows Terminal tab is often clearer: you read its messages there, and you do not forget that it is running.',
+          },
         },
       ],
       exercise: {
-        instruction: 'Did you leave a task running in the background? Display the list. It will probably be empty here, and that is normal.',
-        instructionByEnv: { windows: 'Did you leave a PowerShell task running in the background? Display the list. It will probably be empty here, and that is normal.' },
-        hint: 'Four letters, no option: an English word in the plural, which the theory uses after starting a task with `&`.',
-        hintByEnv: { windows: 'The verb Get and the name of the PowerShell tasks, in the singular, joined by a hyphen.' },
-        successMessage: 'Good! You now know the mechanisms for managing background processes.',
+        instruction: 'A long command blocks your terminal. Get the prompt back, then start it again without getting stuck, find it and stop it.',
+        hint: 'Each step says the result to reach. The theory shows the move with another duration.',
+        steps: [
+          {
+            instruction: 'Ask the terminal to wait for 600 seconds, and watch what becomes of the prompt.',
+            hint: 'The theory waits for 300 seconds: change the number, and add nothing at the end.',
+            hintByEnv: { windows: 'The theory waits for 300 seconds: change the number, without braces or a job.' },
+          },
+          {
+            instruction: 'The terminal is stuck for ten minutes. Get the prompt back.',
+            hint: 'Two keys at once: Ctrl and a letter. On a phone, they are at the start of the key bar.',
+          },
+          {
+            instruction: 'Start the same 600-second pause again, but keep the prompt this time.',
+            hint: 'The same line, with one more sign at the end. The theory shows it right after “To keep the prompt”.',
+            hintByEnv: { windows: 'The same command, between braces, handed to the one that starts a job.' },
+          },
+          {
+            instruction: 'Display the list of the tasks of this terminal, and spot the number of yours.',
+            hint: 'Another English word for “tasks”, in four letters.',
+            hintByEnv: { windows: 'The verb Get, a hyphen, and the name of the PowerShell tasks, in the singular.' },
+          },
+          {
+            instruction: 'Stop this task before its ten minutes are over.',
+            hint: 'The command that stops a process also takes the number of a task, with the percent sign in front.',
+            hintByEnv: { windows: 'The verb Stop and the name of the PowerShell tasks, then the number read in the Id column.' },
+          },
+        ],
+        successMessage: 'Well done! You know how to get the prompt back, start a long command in the background, find it again and stop it.',
       },
     },
     ...MISSION_PROCESSUS_EN,

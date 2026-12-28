@@ -42,7 +42,8 @@ export type ParseResult = { ok: true; list: ListItem[] } | { ok: false; error: s
 
 type Token =
   | { t: 'word'; raw: string }
-  | { t: 'op'; op: '|' | '||' | '&&' | ';' }
+  /** `at`: where the operator stands in the line. */
+  | { t: 'op'; op: '|' | '||' | '&&' | ';' | '&'; at?: number }
   | { t: 'redir'; fd: Fd | 'both'; append: boolean; dupTo?: Fd; inFile?: boolean; inText?: boolean };
 
 const OPERATOR_CHARS = new Set(['|', ';', '&', '<', '>']);
@@ -150,13 +151,19 @@ function tokenize(line: string, env: TerminalEnv): { tokens: Token[] } | { error
       continue;
     }
 
-    if (ch === '|' || ch === ';' || (ch === '&' && next === '&')) {
+    // PowerShell: `&` calls what follows (`& "C:\outil.exe"`), or ends a job (psJobs.ts reads it).
+    if (ch === '&' && next !== '&' && env === 'windows') {
+      word += ch;
+      continue;
+    }
+    if (ch === '|' || ch === ';' || ch === '&') {
       flush();
-      if (ch === '|' && next === '|') { tokens.push({ t: 'op', op: '||' }); i++; }
+      const at = i;
+      if (ch === '|' && next === '|') { tokens.push({ t: 'op', op: '||', at }); i++; }
       // `a |& b` is `a 2>&1 | b`.
       else if (ch === '|' && next === '&' && env !== 'windows') { tokens.push({ t: 'redir', fd: 2, append: false, dupTo: 1 }, { t: 'op', op: '|' }); i++; }
-      else if (ch === '&') { tokens.push({ t: 'op', op: '&&' }); i++; }
-      else tokens.push({ t: 'op', op: ch as '|' | ';' });
+      else if (ch === '&' && next === '&') { tokens.push({ t: 'op', op: '&&', at }); i++; }
+      else tokens.push({ t: 'op', op: ch, at });
       continue;
     }
     word += ch;
@@ -164,6 +171,42 @@ function tokenize(line: string, env: TerminalEnv): { tokens: Token[] } | { error
   if (quote) return { error: `unexpected EOF while looking for matching \`${quote}'` };
   flush();
   return { tokens };
+}
+
+/** A piece of a line, as typed, and the operator before it. */
+export interface ListPart { op: ';' | '&&' | '||' | '&' | null; text: string }
+
+/** The line cut at `;`, `&&`, `||` and `&`, each piece as it was typed; null when it cannot be read. */
+export function splitList(line: string, env: TerminalEnv): ListPart[] | null {
+  const tok = tokenize(line, env);
+  if ('error' in tok) return null;
+  const parts: ListPart[] = [];
+  let from = 0;
+  let op: ListPart['op'] = null;
+  for (const token of tok.tokens) {
+    if (token.t !== 'op' || token.op === '|' || token.at === undefined) continue;
+    parts.push({ op, text: line.slice(from, token.at).trim() });
+    op = token.op;
+    from = token.at + token.op.length;
+  }
+  return [...parts, { op, text: line.slice(from).trim() }];
+}
+
+/** `a && b & c`: what goes to the background and what stays; null when the line has no `&`. */
+export function splitBackground(line: string, env: TerminalEnv): { text: string; background: boolean }[] | { near: string } | null {
+  const parts = line.includes('&') ? splitList(line, env) : null;
+  if (!parts?.some((p) => p.op === '&')) return null;
+  const groups: { text: string; background: boolean }[] = [];
+  let text = '';
+  for (const [i, part] of parts.entries()) {
+    const next = parts[i + 1]?.op;
+    if (!part.text && (next || part.op !== '&')) return { near: next ?? 'newline' };
+    text = text ? `${text} ${part.op} ${part.text}` : part.text;
+    if (next !== '&' && !(next === ';' && parts.slice(i + 1).some((p) => p.op === '&')) && next) continue;
+    if (text) groups.push({ text, background: next === '&' });
+    text = '';
+  }
+  return groups;
 }
 
 export function parseCommandLine(line: string, env: TerminalEnv): ParseResult {
@@ -219,7 +262,8 @@ export function parseCommandLine(line: string, env: TerminalEnv): ParseResult {
       if (err) return { ok: false, error: err };
       list.push({ op: pendingOp, stages });
       stages = [];
-      pendingOp = tk.op;
+      // Where nothing goes to the background (a script, a `$(…)`), `a & b` runs one after the other.
+      pendingOp = tk.op === '&' ? ';' : tk.op;
     }
   }
   if (words.length === 0 && (redirects.length === 0 || env === 'windows')) {

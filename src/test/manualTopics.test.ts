@@ -32,8 +32,8 @@ const tables: Array<[page: string, env: TerminalEnv, lines: Record<string, [line
 
 /** At the keyboard, zsh takes `#` for a word: the row says so. */
 const NOT_THERE: Record<string, string[]> = { zsh: ['# note'] };
-/** These speak of the session itself: tried in the tests of the terminal. */
-const SESSION = ['history', 'alias, unalias'];
+/** These speak of the session itself: tried in the tests of the terminal (tasks: backgroundJobs.test.ts). */
+const SESSION = ['history', 'alias, unalias', 'a &', 'jobs, fg, bg, kill, wait'];
 
 describe.each(tables)('%s', (name, env, lines) => {
   const page = topics.find((p) => p.name === name)!;
