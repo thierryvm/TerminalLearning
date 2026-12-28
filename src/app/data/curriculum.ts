@@ -3424,7 +3424,7 @@ export const curriculum: Module[] = [
           {
             type: 'text',
             content:
-              '`ping` envoie des paquets ICMP à un hôte pour tester s\'il est accessible et mesurer le temps de réponse (latence). C\'est le premier réflexe pour diagnostiquer un problème réseau.',
+              '`ping` envoie de petits messages à une machine du réseau (un « hôte ») et attend sa réponse. Il dit si elle répond, et en combien de temps (la « latence », en millisecondes). C\'est le premier réflexe pour diagnostiquer un problème réseau.',
           },
           {
             type: 'code',
@@ -3460,7 +3460,7 @@ export const curriculum: Module[] = [
           },
           {
             type: 'tip',
-            content: 'Si `ping` échoue, testez `ping 8.8.8.8` (DNS Google). Si ça marche mais que `ping google.com` échoue, c\'est un problème DNS, pas réseau.',
+            content: 'Si `ping` échoue, testez `ping 8.8.8.8` (DNS Google). Si ça marche mais que `ping google.com` échoue, c\'est le service qui traduit les noms en adresses (le DNS) qui ne répond pas, pas le réseau.',
           },
         ],
         exercise: {
@@ -3482,13 +3482,13 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Requête GET simple\n$ curl https://example.com\n\n# Afficher les headers HTTP\n$ curl -I https://example.com\n\n# Envoyer du JSON (POST)\n$ curl -X POST https://api.example.com/data \\\n  -H "Content-Type: application/json" \\\n  -d \'{"key": "value"}\'',
+            content: '# Requête GET simple\n$ curl https://example.com\n\n# Afficher les en-têtes (headers) HTTP\n$ curl -I https://example.com\n\n# Envoyer du JSON (POST)\n$ curl -X POST https://api.example.com/data \\\n  -H "Content-Type: application/json" \\\n  -d \'{"key": "value"}\'',
             label: 'Usages courants (Linux/macOS)',
             labelByEnv: {
               windows: 'Usages courants (Windows)',
             },
             contentByEnv: {
-              windows: '# curl.exe est livré avec Windows 10+ (curl.exe marche dans les deux PowerShell)\nPS> curl.exe https://example.com\n\n# Afficher les headers HTTP\nPS> curl.exe -I https://example.com\n\n# Alternative PowerShell native\nPS> Invoke-WebRequest -Uri https://example.com',
+              windows: '# curl.exe est livré avec Windows 10+ (curl.exe marche dans les deux PowerShell)\nPS> curl.exe https://example.com\n\n# Afficher les en-têtes (headers) HTTP\nPS> curl.exe -I https://example.com\n\n# Alternative PowerShell native\nPS> Invoke-WebRequest -Uri https://example.com',
             },
           },
           {
@@ -3534,7 +3534,7 @@ export const curriculum: Module[] = [
               windows: 'Usages courants (Windows)',
             },
             contentByEnv: {
-              windows: '# La commande native de PowerShell\nPS> Invoke-WebRequest -Uri https://example.com/archive.zip -OutFile archive.zip\n\n# Alias court\nPS> iwr https://example.com/archive.zip -OutFile archive.zip',
+              windows: '# La commande native de PowerShell\n# Quand tout va bien, rien ne s\'affiche : vérifiez avec ls\nPS> Invoke-WebRequest -Uri https://example.com/archive.zip -OutFile archive.zip\n\n# Alias court\nPS> iwr https://example.com/archive.zip -OutFile archive.zip',
             },
           },
           {
@@ -3674,7 +3674,7 @@ export const curriculum: Module[] = [
           {
             type: 'text',
             content:
-              '`scp` (Secure Copy Protocol) copie des fichiers entre machines en utilisant le protocole SSH. C\'est la méthode la plus simple pour transférer des fichiers vers un serveur distant sans interface graphique.',
+              '`scp` (Secure Copy Protocol) copie des fichiers entre machines en utilisant le protocole SSH. C\'est la méthode la plus simple pour transférer des fichiers vers un serveur distant sans interface graphique. La première fois, il vous demande de confirmer le serveur (`yes`), puis votre mot de passe, sauf si une clé SSH le remplace. Et il n\'écrit que là où votre compte en a le droit.',
           },
           {
             type: 'code',
@@ -3733,7 +3733,7 @@ export const curriculum: Module[] = [
           {
             type: 'text',
             content:
-              'Git est un système de contrôle de version distribué. Chaque développeur possède une copie complète de l\'historique du projet. C\'est l\'outil #1 dans tous les environnements professionnels — maîtriser Git est non-négociable.',
+              'Git garde l\'historique d\'un projet. Le dossier qu\'il suit s\'appelle un **dépôt**, et chaque version enregistrée un **commit** : une photo de vos fichiers à un moment donné. Chaque développeur possède une copie complète de cet historique. C\'est l\'outil #1 dans tous les environnements professionnels — maîtriser Git est non-négociable.',
           },
           {
             type: 'code',

@@ -1042,6 +1042,8 @@ The simulator was right, our message was wrong. It now says where the file went,
 
 The third learner passed all fourteen lessons, and stalled on one step of a mission: "add this line to your settings". Nobody had shown them how. They dug through the help and found `>>`. Someone else would have typed `>` and wiped the file. What we ask for has to be shown first.
 
+The fourth one did better: they managed to be congratulated with a program in pieces. Our message looked for “an `int(` somewhere”, and they had put one anywhere. Praise that does not look at the work is worth nothing, and a beginner believes it.
+
 ---
 
 ## Open epilogue

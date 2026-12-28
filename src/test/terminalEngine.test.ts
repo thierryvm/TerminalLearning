@@ -1475,9 +1475,10 @@ describe('invoke-webrequest / iwr', () => {
 
   it('saves to file when -OutFile is specified', () => {
     const result = processCommand(makeState(), 'Invoke-WebRequest -Uri https://example.com/file.zip -OutFile file.zip', 'windows');
-    const text = result.lines.map((l) => l.text).join('\n');
-    expect(text).toContain('file.zip');
-    expect(result.lines[result.lines.length - 1].type).toBe('success');
+    // PowerShell 7 prints nothing here: the file is what tells.
+    expect(result.lines).toEqual([]);
+    const listed = processCommand(result.newState, 'Test-Path file.zip', 'windows');
+    expect(listed.lines.map((l) => l.text).join('\n')).toContain('True');
   });
 
   it('iwr alias works identically', () => {

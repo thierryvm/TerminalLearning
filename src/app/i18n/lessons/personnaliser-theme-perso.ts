@@ -119,7 +119,7 @@ export const THEME_PERSO_EN: ModuleBody['lessons'] = {
           instruction: 'Give the folder a quiet background, grey or blue for example, and a text that is easy to read on it.',
           instructionByEnv: {
             macos: 'Put your theme on, and keep it for the next time the terminal opens.',
-            windows: 'Make your terminal wear this file, today and the next time it opens.',
+            windows: 'Make your terminal use this theme, today and the next time it opens.',
           },
           hint: 'The theory does it with the name. The folder is another module, and its setting is simply called `style`.',
           hintByEnv: {

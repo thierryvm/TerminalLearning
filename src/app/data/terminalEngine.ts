@@ -5636,7 +5636,10 @@ const PIPE_EXAMPLE: Record<string, string> = {
 const withState = ({ state, ...result }: TextToolResult & { state: TerminalState }): CommandOutput => ({ ...result, newState: state });
 
 function commandNotFound(typed: string, state: TerminalState): CommandOutput {
-  return { lines: [{ text: `${typed}: commande introuvable. Tapez 'help' pour la liste des commandes.`, type: 'error' }], newState: state, status: 127 };
+  const lines: OutputLine[] = [{ text: `${typed}: commande introuvable. Tapez 'help' pour la liste des commandes.`, type: 'error' }];
+  // Copied from an example together with its prompt: `$ git config --list`.
+  if (typed === '$') lines.push({ text: 'Le `$` du début est l\'invite de l\'exemple : ne le recopiez pas, tapez seulement la commande.', type: 'info' });
+  return { lines, newState: state, status: 127 };
 }
 
 const DOUBLE_BRACKET_NOTE: OutputLine = { text: "Cette écriture de [[ … ]] n'est pas simulée dans ce terminal d'entraînement. Il connaît ==, !=, -eq, -f et les autres tests simples, reliés par && ou ||.", type: 'info' };

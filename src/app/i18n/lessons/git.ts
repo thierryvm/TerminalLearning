@@ -25,7 +25,7 @@ export const GIT_EN: ModuleBody = {
       blocks: [
         {
           content:
-            'Git is a distributed version control system. Every developer has a complete copy of the history of the project. It is the #1 tool in every professional environment — mastering Git is non-negotiable.',
+            'Git keeps the history of a project. The folder it follows is called a **repository**, and each saved version a **commit**: a photo of your files at a given moment. Every developer has a complete copy of this history. It is the #1 tool in every professional environment — mastering Git is non-negotiable.',
         },
         {
           content:

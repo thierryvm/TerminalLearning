@@ -61,3 +61,11 @@ Leçons sous Linux, Windows et macOS (celles dont le texte diffère de Linux), p
 - Corrigés : `>>` et `Add-Content` montrés, rôle d'`export`, mot de passe `sudo` (rien à l'écran, ou des étoiles sur les Ubuntu récents avec `sudo-rs`), ligne `#!`, `exit 0`, jargon de `tee`, `paie.csv`, identifiant de `node` entre `top` et `ps`, temps processeur de la mission « La machine qui rame ».
 - Écarté : expliquer `>` à nouveau dans la leçon sur les scripts au-delà d'un commentaire. Le module « Redirection » est un prérequis.
 - Reste : faire pratiquer l'arrière-plan (`&`, `jobs`, `kill %1`), que le moteur ne joue pas. `top` reste une image fixe, et la leçon le dit.
+
+## Lot 5 (28 décembre) : Windows (personnaliser, réseau, données, Git)
+
+14 leçons jamais jouées : 12 réussies seul, 1 avec une aide, 1 avec l'indice (`donnees/python`), aucune bloquée.
+
+- Corrigés : le message « Le montant devient un nombre » affiché sur un programme cassé, les crochets dans `-replace` et `sed`, « dépôt » et « commit », le jargon de `ping`, la première connexion de `scp`, « en-têtes », le `$` recopié d'un exemple, la sortie inventée d'`Invoke-WebRequest -OutFile`.
+- Laissés : `. $PROFILE` annonce « loaded » alors qu'un vrai shell se tait. C'est un retour voulu du simulateur, qui n'a sinon rien à montrer. La leçon Git « annuler » demande de fabriquer l'erreur exprès.
+- À vérifier sur un vrai Windows PowerShell 5.1 : relire et réécrire un fichier accentué avec `Get-Content` / `Set-Content`.
