@@ -7,6 +7,11 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { TerminalEmulator } from '@/app/components/TerminalEmulator';
 import { readerAction } from '@/app/components/manual/readerKeys';
+import { findMatches } from '@/app/components/manual/manualSearch';
+import { nodeAt } from '@/app/data/commands/gitTree';
+import { runJq } from '@/app/data/commands/jq';
+import { runPager } from '@/app/data/commands/pager';
+import type { DirectoryNode } from '@/app/data/commands/types';
 import { curriculum, type EnvId } from '@/app/data/curriculum';
 import { progressExercise } from '@/app/data/exerciseSteps';
 import { BREAKDOWN, DIARY_LINES, longTexts, OTHER_STOPS } from '@/app/data/longTexts';
@@ -81,6 +86,17 @@ describe('less and more in the engine', () => {
   });
 });
 
+describe('a text too long for the page', () => {
+  const lines = '\n'.repeat(200_000);
+  it('is refused on screen, and goes through a pipe', () => {
+    expect(runPager('less', ['big'], undefined, () => ({ content: lines }), 'linux', true)).toMatchObject({ status: 1, lines: [{ type: 'info' }] });
+    expect(runPager('less', [], lines, () => ({ error: 'missing' }), 'linux', false).status).toBe(0);
+  });
+  it('stops looking for a word after some thousands of places', () => {
+    expect(findMatches([{ kind: 'line', text: 'a'.repeat(20_000) }], 'a', true)).toHaveLength(5000);
+  });
+});
+
 describe('jq', () => {
   const JSON_LINE = '{"nom":"Léa","ville":{"nom":"Mons","cp":7000},"tags":["a","b"],"ok":true,"rien":null,"mot clé":"x"}';
   const jq = (filter: string) => run('linux', 'sudo apt update', 'sudo apt install jq', `echo '${JSON_LINE}' > in.json`, `jq ${filter}`);
@@ -106,6 +122,17 @@ describe('jq', () => {
 
   it('says so when a filter is not simulated, instead of copying its input', () => {
     for (const filter of ["'map(.x)' in.json", "'.tags | join(\",\")' in.json", '-S . in.json']) expect(jq(filter), filter).toMatchObject({ status: 1, lines: [{ type: 'info' }] });
+  });
+
+  it('answers for a JSON too deep, and counts what its indentation writes', () => {
+    const nested = (levels: number) => ({ content: '['.repeat(levels) + ']'.repeat(levels) });
+    expect(runJq(['.', 'in.json'], undefined, () => nested(200_000))).toMatchObject({ status: 1, lines: [{ type: 'info' }] });
+    const state = prepared('linux');
+    const { children } = nodeAt(state.root, ['home', 'user']) as DirectoryNode;
+    children['in.json'] = { type: 'file', permissions: '-rw-r--r--', owner: 'user', group: 'user', size: 4000, ...nested(2000) };
+    const ready = processCommand(processCommand(state, 'sudo apt update', 'linux').newState, 'sudo apt install jq', 'linux').newState;
+    expect(processCommand(ready, 'jq -c . in.json', 'linux').lines).toHaveLength(1);
+    expect(processCommand(ready, 'jq . in.json', 'linux').lines.map((l) => l.text).join()).toMatch(/trop de texte/);
   });
 
   it('must be installed first, and does not exist on Windows', () => {
@@ -137,7 +164,7 @@ describe('the reader of a file', () => {
       fireEvent.submit(screen.getByLabelText('Mot à chercher, puis Entrée'));
       return screen.getByRole('status').textContent;
     };
-    expect(look('PANNE')).not.toMatch(/ sur /);
+    expect(look('PANNE')).toBe('« PANNE » n’est nulle part dans ce fichier.');
     expect(look('panne')).toBe('1 sur 1 : « panne »');
     fireEvent.keyDown(page, { key: 'q' });
     await waitFor(() => expect(onCommand).toHaveBeenCalled());
@@ -179,7 +206,7 @@ describe('the lesson less', () => {
     ['linux', [`less ${DIARY}`, 'mkdir Spa']],
     ['linux', ['cd Documents', 'less -N carnet-velo.txt', 'mkdir spa']],
     ['linux', [`cat ${DIARY} | less`, 'mkdir Documents/Spa']],
-    ['linux', [`more ${DIARY}`, `grep panne ${DIARY}`, 'touch Spa']],
+    ['linux', [`more ${DIARY}`, `grep panne ${DIARY}`, 'touch Spa', 'rm Spa', 'mkdir Spa']],
     ['macos', [`less ${DIARY}`, 'mkdir -p ~/Spa']],
     ['windows', ['more Documents\\carnet-velo.txt', 'New-Item -ItemType Directory Spa']],
     ['windows', ['Get-Content Documents\\carnet-velo.txt | more', 'md Documents\\Spa']],
@@ -193,6 +220,7 @@ describe('the lesson less', () => {
     ['linux', [`rm ${DIARY}`], /Réinitialiser/],
     ['linux', ['ls Documents'], /^$/],
     ['linux', [`less ${DIARY}`, 'mkdir Durbuy'], /À Durbuy/],
+    ['linux', [`less ${DIARY}`, 'touch Spa'], /créé un fichier/],
     ['linux', [`less ${DIARY}`, 'ls'], /^$/],
   ] as [EnvId, string[], RegExp][])('%s: %j does not', (env, commands, advice) => {
     const { index, said } = play(env, commands);

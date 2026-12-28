@@ -3227,6 +3227,13 @@ function readerFor(state: TerminalState, env: TerminalEnv): ReadText {
   };
 }
 
+/** Nested JSON is indented again at each level: what jq writes counts, like a dump. */
+function jqResult(args: string[], stdin: string | undefined, state: TerminalState, env: TerminalEnv): TextToolResult {
+  const result = runJq(args, stdin, readerFor(state, env));
+  for (const line of result.lines) charge(line.text);
+  return result;
+}
+
 function runTextTool(state: TerminalState, cmd: 'sort' | 'uniq' | 'cut' | 'wc' | 'base64' | 'sha256sum' | 'shasum' | 'strings' | 'xxd', args: string[], stdin: string | undefined, env: TerminalEnv): CommandOutput {
   const read = readerFor(state, env);
   const vars = varsForEnv(state.envVars, env);
@@ -3971,7 +3978,7 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
     case 'jq':
       // Absent, or not installed yet: the shell says so.
       if (env === 'windows' || missingPackage(cmd, state, env)) return runSimple(state, text, env);
-      return { ...runJq(args, stdin, readerFor(state, env)), newState: state };
+      return { ...jqResult(args, stdin, state, env), newState: state };
 
     case 'format-table':
     case 'ft':
@@ -6657,7 +6664,7 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
     case 'jq':
       // Not a program of Windows: it comes from winget, which has no jq here.
       if (env === 'windows') return commandNotFound(parts[0], newState);
-      return { ...runJq(args, undefined, readerFor(newState, env)), newState };
+      return { ...jqResult(args, undefined, newState, env), newState };
 
     case 'tr':
       if (env === 'windows') return commandNotFound(parts[0], newState);

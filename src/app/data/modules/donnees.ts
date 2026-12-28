@@ -175,7 +175,7 @@ const remplacer: Lesson = {
       },
     ],
     setup: replaceText,
-    successMessage: 'Quatre adresses et un port corrigés, avec une copie pour revenir en arrière. Sur quarante fichiers, une boucle ferait le reste.',
+    successMessage: 'Quatre adresses et un port corrigés, avec une copie pour revenir en arrière. Sur quarante fichiers, une boucle, la répétition automatique d\'une commande, ferait le reste.',
   },
 };
 

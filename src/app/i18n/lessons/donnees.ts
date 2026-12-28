@@ -110,7 +110,7 @@ export const DONNEES_EN: ModuleBody = {
             hint: 'The theory looks for a number, whatever it is, before the word euros. Here, it comes after `port=`.',
           },
         ],
-        successMessage: 'Four addresses and one port corrected, with a copy to go back to. On forty files, a loop would do the rest.',
+        successMessage: 'Four addresses and one port corrected, with a copy to go back to. On forty files, a loop, a command repeated by itself, would do the rest.',
       },
     },
     colonnes: {

@@ -43,7 +43,8 @@ export function ManualReader({ page, kind, wanted = '', coarse, reserveEnd = fal
     const found = findMatches(page.blocks, wanted, exact);
     return found.length ? { word: wanted, at: bestMatch(page.blocks, found, wanted) } : { word: '', at: 0 };
   });
-  const [message, setMessage] = useState(wanted && !look.word ? t.missing(wanted) : '');
+  const missing = page.file ? t.missingInFile : t.missing;
+  const [message, setMessage] = useState(wanted && !look.word ? missing(wanted) : '');
   const [place, setPlace] = useState(0);
   const matches = useMemo(() => findMatches(page.blocks, look.word, exact), [page, look.word, exact]);
 
@@ -69,13 +70,13 @@ export function ManualReader({ page, kind, wanted = '', coarse, reserveEnd = fal
   /** The first place from what is on screen on, as less does; the top again after the last one. */
   const search = useCallback((word: string) => {
     const found = findMatches(page.blocks, word, exact);
-    if (!found.length) { setLook({ word: '', at: 0 }); setMessage(t.missing(word)); return; }
+    if (!found.length) { setLook({ word: '', at: 0 }); setMessage(missing(word)); return; }
     const el = box.current;
     const top = el?.getBoundingClientRect().top ?? 0;
     const rows = [...(el?.querySelectorAll<HTMLElement>('[data-block]') ?? [])];
     const first = rows.findIndex((r) => r.getBoundingClientRect().bottom > top);
     goTo(word, Math.max(0, found.findIndex((m) => m.block >= first)));
-  }, [page, exact, goTo, t]);
+  }, [page, exact, goTo, missing]);
 
   // The place found comes to the middle of the window, without moving the page around it.
   useEffect(() => {
@@ -134,8 +135,18 @@ export function ManualReader({ page, kind, wanted = '', coarse, reserveEnd = fal
   };
   useEffect(() => { if (asking) field.current?.focus(); }, [asking]);
 
-  const marksOf = (block: number, name: 'term' | 'text'): Marked[] =>
-    matches.flatMap((m, id) => (m.block === block && m.field === name ? [{ from: m.from, to: m.to, id, current: id === look.at }] : []));
+  /** The places found, block by block: read once, not once for each line. */
+  const marks = useMemo(() => {
+    const byBlock = new Map<string, Marked[]>();
+    matches.forEach((m, id) => {
+      const key = `${m.block} ${m.field}`;
+      const list = byBlock.get(key) ?? [];
+      list.push({ from: m.from, to: m.to, id, current: id === look.at });
+      byBlock.set(key, list);
+    });
+    return byBlock;
+  }, [matches, look.at]);
+  const marksOf = (block: number, name: 'term' | 'text'): Marked[] => marks.get(`${block} ${name}`) ?? [];
 
   const keys = kind === 'nano' ? { down: '^V', up: '^Y', search: '/', close: '^X' } : kind === 'vim' ? { down: '^F', up: '^B', search: '/', close: ':q' } : { down: coarse ? 'f' : t.space, up: 'b', search: '/', close: 'q' };
   const buttons: Array<[ReaderAction, string, string]> = [

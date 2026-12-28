@@ -16,6 +16,8 @@ export type PagerName = 'less' | 'more';
 
 /** A screen of 24 lines, the last one for the pager. `more` and `less -F` do not stop for a text that fits. */
 const SCREEN = 23;
+/** Beyond, drawing every line would hold the page. */
+const MAX_SHOWN = 5000;
 
 const out = (text: string): OutputLine => ({ text, type: 'output' });
 const error = (text: string): OutputLine => ({ text, type: 'error' });
@@ -74,16 +76,17 @@ export function runPager(cmd: PagerName, args: string[], stdin: string | undefin
     return cmd === 'less' || env === 'macos' ? fail('Missing filename ("less --help" for help)') : fail('more: bad usage', "Try 'more --help' for more information.");
   }
   if (files.length > 1 && onScreen) return note(`Ce terminal d'entraînement ouvre un seul fichier à la fois avec ${cmd}. Ouvrez-les l'un après l'autre.`);
-  const texts: string[] = [];
+  let texts: string[] = [];
   for (const name of files) {
     const file = name === '-' ? { content: stdin ?? '' } : read(name);
     if ('error' in file) return refused(cmd, name, file.error, env);
-    texts.push(...textLines(file.content));
+    texts = texts.concat(textLines(file.content));
   }
-  if (!files.length) texts.push(...textLines(stdin ?? ''));
+  if (!files.length) texts = textLines(stdin ?? '').slice();
   // An empty last line is the end of the line before it (textLines).
   if (texts.length > 1 && texts[texts.length - 1] === '') texts.pop();
   if (!onScreen) return { lines: texts.map(out), status: 0 };
+  if (texts.length > MAX_SHOWN) return note(`Ce texte est trop long pour s'ouvrir dans ce terminal d'entraînement (${MAX_SHOWN} lignes au plus). Un vrai ${cmd} n'a pas cette limite.`);
   const shown = letters.has('N') ? texts.map((t, i) => `${String(i + 1).padStart(7)} ${t}`) : texts;
   if (texts.length <= SCREEN && (cmd === 'more' || letters.has('F'))) return { lines: shown.map(out), status: 0 };
   const page: ManualPage = {

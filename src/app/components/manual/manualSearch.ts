@@ -8,6 +8,9 @@ const plain = (text: string): string => [...text].map((c) => (c.length > 1 ? c :
 
 export const withoutQuotes = (text: string): string => text.replace(/`([^`]+)`/g, '$1');
 
+/** A text of one letter repeated would hold the page. */
+const MAX_MATCHES = 5000;
+
 /** `exact`: capital letters and accents count, as in `less` without -i. */
 export function findMatches(blocks: readonly Block[], wanted: string, exact = false): Match[] {
   const read = exact ? (text: string) => text : plain;
@@ -16,7 +19,7 @@ export function findMatches(blocks: readonly Block[], wanted: string, exact = fa
   const found: Match[] = [];
   const look = (block: number, field: Match['field'], text: string) => {
     const inside = read(text);
-    for (let at = inside.indexOf(word); at >= 0; at = inside.indexOf(word, at + word.length)) found.push({ block, field, from: at, to: at + word.length });
+    for (let at = inside.indexOf(word); at >= 0 && found.length < MAX_MATCHES; at = inside.indexOf(word, at + word.length)) found.push({ block, field, from: at, to: at + word.length });
   };
   blocks.forEach((b, i) => {
     if (b.kind === 'row') look(i, 'term', b.term);

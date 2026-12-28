@@ -73,6 +73,8 @@ const note = (text: string): TextToolResult => ({ lines: [{ text, type: 'info' }
 const fail = (text: string, status: number): TextToolResult => ({ lines: [{ text, type: 'error' }], status });
 /** Beyond, JSON.parse and the display would hold the page. */
 const MAX_LINES = 5000;
+const TOO_LONG = 'Ce résultat est trop long pour ce terminal d\'entraînement.';
+const TOO_DEEP = "Ce JSON a trop de niveaux l'un dans l'autre pour ce terminal d'entraînement.";
 
 export function runJq(args: string[], stdin: string | undefined, read: ReadText): TextToolResult {
   let [raw, compact] = [false, false];
@@ -100,7 +102,8 @@ export function runJq(args: string[], stdin: string | undefined, read: ReadText)
   let values: Json[];
   try {
     values = [JSON.parse(source.content) as Json];
-  } catch {
+  } catch (e) {
+    if (e instanceof RangeError) return note(TOO_DEEP);
     return note("jq n'a pas pu lire ce texte : ce n'est pas du JSON valide. Un vrai jq répond « parse error », avec la ligne et la colonne.");
   }
   const lines: OutputLine[] = [];
@@ -111,9 +114,15 @@ export function runJq(args: string[], stdin: string | undefined, read: ReadText)
     return fail(`jq: error (at ${file ?? '<stdin>'}:1): ${e.message}`, e.status);
   }
   for (const v of values) {
-    const text = raw && typeof v === 'string' ? v : JSON.stringify(v, null, compact ? undefined : 2);
+    let text: string;
+    try {
+      text = raw && typeof v === 'string' ? v : JSON.stringify(v, null, compact ? undefined : 2);
+    } catch (e) {
+      if (e instanceof RangeError) return note(TOO_DEEP);
+      throw e;
+    }
     for (const line of text.split('\n')) lines.push({ text: line, type: 'output' });
-    if (lines.length > MAX_LINES) return note('Ce résultat est trop long pour ce terminal d\'entraînement.');
+    if (lines.length > MAX_LINES) return note(TOO_LONG);
   }
   return { lines, status: 0 };
 }

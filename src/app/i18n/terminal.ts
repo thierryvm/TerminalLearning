@@ -646,6 +646,8 @@ const ENGINE: Entry[] = [
   ["Ce terminal d'entraînement donne un seul fichier à la fois à jq.", "This training terminal gives jq a single file at a time."],
   ["jq attend du JSON : donnez-lui un fichier (jq . data.json) ou la sortie d'une autre commande (curl -s … | jq .).", "jq expects JSON: give it a file (jq . data.json) or the output of another command (curl -s … | jq .)."],
   ["jq n'a pas pu lire ce texte : ce n'est pas du JSON valide. Un vrai jq répond « parse error », avec la ligne et la colonne.", "jq could not read this text: it is not valid JSON. A real jq answers \"parse error\", with the line and the column."],
+  ["Ce JSON a trop de niveaux l'un dans l'autre pour ce terminal d'entraînement.", "This JSON has too many levels inside one another for this training terminal."],
+  ["Ce texte est trop long pour s'ouvrir dans ce terminal d'entraînement ({0} lignes au plus). Un vrai {1} n'a pas cette limite.", "This text is too long to open in this training terminal ({0} lines at most). A real {1} has no such limit."],
   ["Ce résultat est trop long pour ce terminal d'entraînement.", "This result is too long for this training terminal."],
   ["Cette écriture de tr n'est pas simulée dans ce terminal d'entraînement.", 'This form of tr is not simulated in this training terminal.'],
   ["New-Item: les liens (-ItemType {0}) ne sont pas simulés dans ce terminal d'entraînement.", 'New-Item: links (-ItemType {0}) are not simulated in this training terminal.'],
@@ -2070,6 +2072,10 @@ const EXERCISE: Entry[] = [
   [
     'Vous savez ouvrir un texte page par page. Il reste à le faire avec le bon fichier : le carnet, `Documents/carnet-velo.txt`.',
     'You can open a text page by page. Now do it with the right file: the diary, `Documents/carnet-velo.txt`.',
+  ],
+  [
+    'La ville est la bonne, mais vous avez créé un fichier. Supprimez-le, puis créez un dossier du même nom.',
+    'The town is the right one, but you created a file. Delete it, then create a folder with the same name.',
   ],
   [
     'À {0}, le vélo roulait encore. Rouvrez le carnet et cherchez la ligne qui parle de la panne.',

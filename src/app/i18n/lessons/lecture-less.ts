@@ -19,9 +19,9 @@ export const LECTURE_LESS_EN: ModuleBody['lessons'] = {
       },
       {
         content:
-          'Once the file is open, one key is enough, without pressing Enter:\n• **Space**: the next screen.\n• `b`: the screen before (back).\n• `G`: the end of the file. `g`: the beginning.\n• `q`: quit.\nThe arrow keys work too. Here, the buttons below the text do the same.',
+          'Once the file is open, one key is enough, without pressing Enter:\n• **Space**: the next screen.\n• `b`: the screen before (back).\n• `G`: the end of the file. `g`: the beginning.\n• `q`: quit.\nThe arrow keys work too. Here, buttons below the text stand for the most useful keys.',
         contentByEnv: {
-          windows: 'Once the file is open, one key is enough:\n• **Space**: the next screen.\n• **Enter**: one more line.\n• `q`: quit.\n`more` only goes down: to read the beginning again, quit and open the file once more. After the last screen, it closes by itself. Here, the buttons below the text do the same.',
+          windows: 'Once the file is open, one key is enough:\n• **Space**: the next screen.\n• **Enter**: one more line.\n• `q`: quit.\n`more` only goes down: to read the beginning again, quit and open the file once more. After the last screen, it closes by itself. Here, buttons below the text stand for the most useful keys.',
         },
       },
       {

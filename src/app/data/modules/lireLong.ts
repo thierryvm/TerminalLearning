@@ -24,12 +24,15 @@ function notByPage(ctx: ExerciseCheckContext): string | undefined {
   return ctx.lines.some((l) => l.paged) ? 'Vous savez ouvrir un texte page par page. Il reste à le faire avec le bon fichier : le carnet, `Documents/carnet-velo.txt`.' : undefined;
 }
 
-/** Every name under the personal folder, in lower case: the learner may be in any folder. */
-function namesAtHome(state: TerminalState): Set<string> {
+/** Every folder under the personal folder, in lower case: the learner may be in any folder. */
+function namesAtHome(state: TerminalState, kind: FSNode['type'] = 'directory'): Set<string> {
   const names = new Set<string>();
   const walk = (node: FSNode | null | undefined): void => {
     if (node?.type !== 'directory') return;
-    for (const [name, child] of Object.entries(node.children)) { names.add(name.toLowerCase()); walk(child); }
+    for (const [name, child] of Object.entries(node.children)) {
+      if (child.type === kind) names.add(name.toLowerCase());
+      walk(child);
+    }
   };
   walk(nodeAt(state.root, ['home', 'user']));
   return names;
@@ -58,9 +61,9 @@ export const lireLong: Lesson = {
     {
       type: 'info',
       content:
-        'Une fois le fichier ouvert, une touche suffit, sans valider avec Entrée :\n• **Espace** : l\'écran suivant.\n• `b` : l\'écran d\'avant (back, en arrière).\n• `G` : la fin du fichier. `g` : le début.\n• `q` : quitter (quit).\nLes flèches marchent aussi. Ici, les boutons sous le texte font la même chose.',
+        'Une fois le fichier ouvert, une touche suffit, sans valider avec Entrée :\n• **Espace** : l\'écran suivant.\n• `b` : l\'écran d\'avant (back, en arrière).\n• `G` : la fin du fichier. `g` : le début.\n• `q` : quitter (quit).\nLes flèches marchent aussi. Ici, des boutons sous le texte remplacent les touches les plus utiles.',
       contentByEnv: {
-        windows: 'Une fois le fichier ouvert, une touche suffit :\n• **Espace** : l\'écran suivant.\n• **Entrée** : une ligne de plus.\n• `q` : quitter (quit).\n`more` ne sait que descendre : pour relire le début, quittez et rouvrez le fichier. Après le dernier écran, il se ferme tout seul. Ici, les boutons sous le texte font la même chose.',
+        windows: 'Une fois le fichier ouvert, une touche suffit :\n• **Espace** : l\'écran suivant.\n• **Entrée** : une ligne de plus.\n• `q` : quitter (quit).\n`more` ne sait que descendre : pour relire le début, quittez et rouvrez le fichier. Après le dernier écran, il se ferme tout seul. Ici, des boutons sous le texte remplacent les touches les plus utiles.',
       },
     },
     {
@@ -98,6 +101,7 @@ export const lireLong: Lesson = {
         check: ({ state }) => namesAtHome(state).has(BREAKDOWN.toLowerCase()),
         warn: (ctx) => {
           const [now, before] = [namesAtHome(ctx.state), namesAtHome(ctx.prevState)];
+          if (namesAtHome(ctx.state, 'file').has(BREAKDOWN.toLowerCase())) return 'La ville est la bonne, mais vous avez créé un fichier. Supprimez-le, puis créez un dossier du même nom.';
           const other = OTHER_STOPS.find((town) => now.has(town.toLowerCase()) && !before.has(town.toLowerCase()));
           return other ? `À ${other}, le vélo roulait encore. Rouvrez le carnet et cherchez la ligne qui parle de la panne.` : lost(ctx);
         },
