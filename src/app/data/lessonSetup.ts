@@ -176,6 +176,23 @@ export function gitRepoWithBranch(branch: string): LessonSetup {
   };
 }
 
+/** The same branch, and `main` has moved on too: the two histories part, and `git log --graph` draws it. */
+export function gitRepoSplit(branch: string): LessonSetup {
+  return {
+    apply: (s, env = 'linux') => {
+      const state = gitRepoWithBranch(branch).apply(s, env);
+      const readme = state.git!.objects![INITIAL_HASH].tree!['README.md'];
+      return commitOn(state, 'main', {
+        hash: MAIN_HASH,
+        message: 'docs: ajoute les horaires au README',
+        time: T0 + 2 * DAY + 2 * 3600,
+        files: { 'README.md': `${readme}\nHoraires : du mardi au samedi.\n` },
+      });
+    },
+    note: `Dépôt Git prêt dans ~/projets (vous êtes sur main ; main et ${branch} ont chacune un commit de leur côté).`,
+  };
+}
+
 /**
  * `main` and `branch` both changed the `<title>` of index.html since they
  * split: merging `branch` stops on a real conflict.
@@ -245,6 +262,19 @@ export const gitRepoBehindRemote: LessonSetup = {
     };
   },
   note: 'Dépôt Git prêt dans ~/projets (main envoyée sur GitHub et suivie ; depuis, une collègue a poussé un commit).',
+};
+
+/** Your commit, made without knowing that a colleague had just pushed hers. */
+export const MY_HASH = '5c8d0b7e4a2f9163d7e0c5b8a1f4d6923e7b0c5a';
+/** You committed a page, a colleague pushed first: GitHub is going to refuse yours. */
+export const gitRepoBothMoved: LessonSetup = {
+  apply: (s, env = 'linux') => commitOn(gitRepoBehindRemote.apply(s, env), 'main', {
+    hash: MY_HASH,
+    message: 'feat: ajoute la page contact',
+    time: T0 + 2 * DAY + 2 * 3600,
+    files: { 'contact.html': '<h1>Contact</h1>\n' },
+  }),
+  note: 'Dépôt Git prêt dans ~/projets, relié à GitHub. Vous avez un commit pas encore envoyé : la page contact.',
 };
 
 /**

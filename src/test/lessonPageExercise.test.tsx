@@ -117,7 +117,7 @@ describe('LessonPage — a multi-step exercise', () => {
     expect(within(steps).getAllByRole('listitem')[1]).toHaveAttribute('aria-current', 'step');
     expect(screen.getByRole('button', { name: 'Afficher un indice' })).toBeInTheDocument();
 
-    for (const cmd of ['cat index.html', 'git checkout --theirs index.html', 'git add index.html']) type(cmd);
+    for (const cmd of ['cat index.html', 'git checkout --theirs index.html', "sed -i 's/ Mon App</ Mon App v2</' index.html", 'git add index.html']) type(cmd);
     expect(completeLesson).not.toHaveBeenCalled();
     type('git commit --no-edit');
     expect(completeLesson).toHaveBeenCalledTimes(1);

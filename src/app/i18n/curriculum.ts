@@ -189,6 +189,8 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
       'git-remote': { title: 'git remote — Connect to the remote repository' },
       'git-push-pull': { title: 'git push & pull — Sync with GitHub' },
       'git-fetch-clone': { title: 'git fetch & clone — Fetch and clone' },
+      'cloner-projet': { title: 'Join a project — Clone, explore, begin' },
+      'envoi-refuse': { title: 'Push refused — When a colleague was faster' },
       'pull-requests': { title: 'Pull Requests — Code Review & Collaboration' },
       'merge-strategies': { title: 'Merge strategies — Merge commit, Squash, Rebase' },
       conflicts: { title: 'Merge conflicts — Resolve them like a pro' },

@@ -5,6 +5,16 @@
 
 ---
 
+## 🤝 28 décembre 2026 — Git et GitHub, comme dans une vraie équipe
+
+*GitHub & Collaboration · deux leçons · 140 leçons · français et anglais*
+
+**Le défi :** les leçons de Git montraient les commandes, pas les moments où l'on en a besoin. On n'y clonait aucun projet, on n'y vivait aucun refus, et un conflit se réglait en gardant une version entière. Trois textes s'excusaient de ne pas savoir dessiner les branches.
+
+**La décision :** le terminal dessine maintenant les branches comme le vrai Git. Une leçon fait rejoindre un projet qui a déjà un passé et deux auteurs. Une autre provoque un envoi refusé, et apprend à en sortir sans rien effacer. Le conflit se corrige à la main, dans l'éditeur, en gardant un peu des deux versions.
+
+**L'impact :** le dessin a été comparé 1 440 fois à celui du vrai Git, sur des historiques tirés au hasard, sans une différence. Deux limites restent, et le terminal les dit : un conflit pendant un `git rebase`, et un clone partiel avec `--depth`. La suite : ouvrir et relire une Pull Request.
+
 ## 🌿 28 décembre 2026 — Git explique enfin ses options
 
 *Aide du terminal · Git, tar, curl, ssh, pipes et redirections · français et anglais*

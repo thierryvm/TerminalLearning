@@ -33,6 +33,8 @@ import {
   type IgnoreRule,
   type Tree,
 } from './gitTree';
+import { GitGraph, topoOrder } from './gitGraph';
+import { projectAt } from './gitProjects';
 import { gitCommandList, gitHelpElsewhere } from './gitHelp';
 import { readGitGlobals, readGitOptions } from './gitOptions';
 import { activateRepo, keepBoth } from './gitRepos';
@@ -1765,7 +1767,9 @@ export function handleGit(
         const differs = (other: Tree) => rels.some((r) => [...new Set([...under(mine, r), ...under(other, r)])].some((p) => mine[p] !== other[p]));
         return c.parents?.length ? c.parents.every((p) => differs(objects[p]?.tree ?? {})) : differs({});
       };
-      const walked = logOrder(objects, [...new Set(include)]).filter((c) => !hiddenSet.has(c.hash));
+      const graph = o.long.has('graph');
+      const reachable = logOrder(objects, [...new Set(include)]).filter((c) => !hiddenSet.has(c.hash));
+      const walked = graph ? topoOrder(reachable) : reachable;
       const selected = walked
         .filter((c) => matches(authors, ident(c.author)))
         .filter((c) => matches(greps, c.message))
@@ -1774,11 +1778,17 @@ export function handleGit(
       const picked = selected.slice(0, limit);
       if (o.long.has('reverse')) picked.reverse();
 
-      const graph = o.long.has('graph');
+      let drawing: GitGraph | null = null;
+      let drawn = picked;
       if (graph) {
-        // Only a straight history is drawn: each commit walked has one parent, the next one walked.
+        const filtered = selected.length < walked.length;
+        // Each commit walked has one parent, the next one walked.
         const linear = walked.every((c, i) => (c.parents?.length ?? 0) < 2 && (i === walked.length - 1 || c.parents?.[0] === walked[i + 1].hash));
-        if (!linear) return notSimulated('Le dessin de git log --graph pour un historique qui se sépare en branches', newState);
+        if (filtered && !linear) return notSimulated('Le dessin de git log --graph d\'une partie seulement d\'un historique qui se sépare en branches', newState);
+        // Git draws the commits left as if each followed the next one.
+        if (filtered) drawn = picked.map((c, i) => ({ ...c, parents: selected[i + 1] ? [selected[i + 1].hash] : [] }));
+        const shown = new Set(selected.map((c) => c.hash));
+        drawing = new GitGraph((hash) => shown.has(hash));
       }
       const decorate = !o.long.has('no-decorate') && text(o.long.get('decorate')) !== 'no';
       // `--oneline` abbreviates the hash, `--pretty=oneline` does not; both give way to --(no-)abbrev-commit.
@@ -1791,9 +1801,10 @@ export function handleGit(
       const blank: OutputLine = { text: '', type: 'output' };
       const lines: OutputLine[] = [];
       picked.forEach((c, i) => {
-        const entry: OutputLine[] = [];
-        if (oneline) entry.push({ text: `${abbrev ? short(c.hash) : c.hash}${decorate ? decorations(g, c.hash) : ''} ${subject(c)}`, type: 'output' });
-        else entry.push(...commitHeader(g, c, decorate, abbrev));
+        const header: OutputLine[] = oneline
+          ? [{ text: `${abbrev ? short(c.hash) : c.hash}${decorate ? decorations(g, c.hash) : ''} ${subject(c)}`, type: 'output' }]
+          : commitHeader(g, c, decorate, abbrev);
+        const details: OutputLine[] = [];
         // Git shows no diff for a merge commit in a log.
         if ((c.parents?.length ?? 0) < 2) {
           const before = limited(c.parents?.[0] ? objects[c.parents[0]].tree ?? {} : {});
@@ -1803,22 +1814,25 @@ export function handleGit(
           // A full entry puts a blank line before its details, or `---` when it has both.
           // Between the stat and the patch comes a blank line.
           if (stat.length || patch.length) {
-            if (!oneline) entry.push(stat.length && patch.length ? { text: '---', type: 'output' } : blank);
-            entry.push(...stat, ...(stat.length && patch.length ? [blank] : []), ...patch);
+            if (!oneline) details.push(stat.length && patch.length ? { text: '---', type: 'output' } : blank);
+            details.push(...stat, ...(stat.length && patch.length ? [blank] : []), ...patch);
           }
         }
         // A blank line separates full entries; `--oneline` entries follow each other.
-        if (i && !oneline) entry.unshift(blank);
-        if (!graph) { lines.push(...entry); return; }
-        // A straight history: `*` on the commit's line, `|` down to the next commit
-        // (the separating blank line included). Below the last commit shown, `|` goes on
-        // only when more commits would follow without the limit (`-1`).
-        const continues = i < picked.length - 1 || selected.length > picked.length;
-        const at = i && !oneline ? 1 : 0;
-        entry.forEach((l, j) => {
-          const lead = j === at ? '* ' : j < at || continues ? '| ' : '  ';
-          lines.push({ ...l, text: `${lead}${l.text}` });
-        });
+        const apart = i > 0 && !oneline;
+        if (!drawing) {
+          lines.push(...(apart ? [blank] : []), ...header, ...details);
+          return;
+        }
+        const art = drawing;
+        const only = (text: string): OutputLine => ({ text, type: 'output' });
+        art.start(drawn[i]);
+        if (apart) lines.push(only(art.padding()));
+        const upTo = art.commitLines();
+        lines.push(...upTo.slice(0, -1).map(only), { ...header[0], text: `${upTo[upTo.length - 1]}${header[0].text}` });
+        lines.push(...header.slice(1).map((l) => ({ ...l, text: `${art.line()}${l.text}` })));
+        while (!art.finished) lines.push(only(art.line()));
+        lines.push(...details.map((l) => ({ ...l, text: `${art.padding()}${l.text}` })));
       });
       return { lines, newState };
     }
@@ -2582,7 +2596,10 @@ export function handleGit(
           const merged = handleGit(newState, ['merge', '-m', message, ref], env, resolve);
           return { ...merged, lines: [...fromLines, ...merged.lines] };
         }
-        if (rebase) return notSimulated('git pull --rebase sur des branches divergentes', newState);
+        if (rebase) {
+          const replayed = handleGit(newState, ['rebase', ref], env, resolve);
+          return { ...replayed, lines: [...fromLines, ...replayed.lines] };
+        }
         return { lines: [...fromLines, ...PULL_DIVERGENT.map(err)], newState, status: 128 };
       }
       const merged = handleGit(newState, ['merge', '--ff-only', ref], env, resolve);
@@ -2618,7 +2635,6 @@ export function handleGit(
 
     // ── git clone ─────────────────────────────────────────────────────────────
     case 'clone': {
-      // The simulated remote holds one commit: `--depth 1` copies it all.
       const o = parseOptions(args.slice(1), 'b', '', ['branch', 'depth']);
       const branch = o.values.get('b') ?? text(o.long.get('branch')) ?? 'main';
       const quiet = o.short.has('q') || o.long.has('quiet');
@@ -2632,13 +2648,26 @@ export function handleGit(
       }
       const cut = gitTrouble(newState, url, env);
       if (cut) return fail(128, `Cloning into '${dirName}'...`, ...cut);
-      // The simulated remote holds one commit with a README, placed in its own directory as git does.
-      const readme = `# ${dirName}\n`;
-      const tree: Tree = { 'README.md': readme };
+      const cloning: OutputLine[] = quiet ? [] : [{ text: `Cloning into '${dirName}'...`, type: 'output' }];
+      const project = projectAt(url);
+      // Any other address holds one commit: `--depth 1` copies it all.
+      if (project && o.long.has('depth')) return notSimulated('git clone --depth sur un projet qui a un historique', newState);
+      const readme: Tree = { 'README.md': `# ${dirName}\n` };
+      const modes = Object.fromEntries(Object.values(project?.objects ?? {}).flatMap((c) => Object.keys(c.tree ?? {})).concat('README.md').map((p) => [p, '100644']));
+      const only = project ? null : makeCommit({ modes } as GitState, committer(newState), readme, [], 'Initial commit');
+      const objects = project?.objects ?? { [only!.hash]: only! };
+      const server: Record<string, string> = project?.branches ?? { main: only!.hash, develop: only!.hash };
+      if (!Object.prototype.hasOwnProperty.call(server, branch)) {
+        return { ...fail(128, `fatal: Remote branch ${branch} not found in upstream origin`), lines: [...cloning, err(`fatal: Remote branch ${branch} not found in upstream origin`)] };
+      }
+      const tree = objects[server[branch]].tree ?? {};
       let root = placeDir(newState.root, target, { type: 'directory', children: {}, permissions: 'drwxr-xr-x', owner: currentAccount(), group: currentAccount() });
-      root = placeDir(root, [...target, '.git'], dotGit(env));
-      root = writeFile(root, [...target, 'README.md'], readme);
-      const cloned: GitState = {
+      root = placeDir(root, [...target, '.git'], dotGit(env, branch));
+      for (const [path, content] of Object.entries(tree)) root = writeFile(root, [...target, ...path.split('/')], content);
+      // The cloned branch tracks its remote one, and origin/HEAD names the remote's default branch.
+      const single = o.long.has('single-branch');
+      const before = newState.git;
+      setGit({
         initialized: true,
         branch,
         branches: [branch],
@@ -2648,22 +2677,15 @@ export function handleGit(
         repoPath: target,
         head: tree,
         index: tree,
-        modes: { 'README.md': '100644' },
-        objects: {},
-        refs: {},
-      };
-      const first = makeCommit(cloned, committer(newState), tree, [], 'Initial commit');
-      // The cloned branch tracks its remote one, and origin/HEAD names the remote's default branch.
-      const before = newState.git;
-      setGit({
-        ...advance(cloned, first),
-        remoteRefs: { [`origin/${branch}`]: first.hash },
+        modes,
+        objects,
+        refs: { [branch]: server[branch] },
+        remoteRefs: Object.fromEntries(Object.entries(server).filter(([name]) => !single || name === branch).map(([name, hash]) => [`origin/${name}`, hash])),
         upstream: { [branch]: `origin/${branch}` },
-        remoteHead: { origin: branch },
+        ...(single && branch !== 'main' ? {} : { remoteHead: { origin: 'main' } }),
       }, root);
       newState = keepBoth(newState, before, newState.git!, isInside(newState.cwd, target));
-      // Without a terminal git prints no progress: only this line.
-      return { lines: quiet ? [] : [{ text: `Cloning into '${dirName}'...`, type: 'output' }], newState };
+      return { lines: cloning, newState };
     }
 
     // ── git stash ─────────────────────────────────────────────────────────────
@@ -3295,7 +3317,13 @@ export function handleGit(
         for (const c of replay) {
           const parent = c.parents?.[0] ? commitOf(c.parents[0]).tree ?? {} : {};
           const result = threeWay(parent, current, c.tree ?? {}, `${short(c.hash)} (${subject(c)})`);
-          if (Object.keys(result.conflicts).length) return notSimulated('Un conflit pendant git rebase', newState);
+          if (Object.keys(result.conflicts).length) {
+            return {
+              lines: [{ text: 'Vos commits et ceux qui arrivent ont changé les mêmes lignes. Un conflit pendant git rebase n\'est pas simulé dans ce terminal d\'entraînement : rien n\'a bougé. Fusionnez plutôt, avec git merge ou git pull --no-rebase.', type: 'info' }],
+              newState,
+              status: 1,
+            };
+          }
           // A change the upstream already has is dropped.
           if (!changes(current, result.tree).length) continue;
           const commit = makeCommit(state, committer(newState), result.tree, [state.refs![branch]], c.message, c);

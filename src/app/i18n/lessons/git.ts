@@ -488,9 +488,9 @@ export const GIT_EN: ModuleBody = {
             'Git\'s history answers three questions: what changed, when, and why. `git log` lists the commits, `git show` opens one, and `git tag` puts a lasting label on a version (`v1.0`). Knowing how to read the history also means knowing how to find what you thought was lost.',
         },
         {
-          content: '# Every branch, one line per commit, with the branches drawn\n$ git log --oneline --graph --all\n* b7e2d45 (feature/contact) feat(contact): ajoute la page contact.html\n* a3f8c12 (HEAD -> main) feat: premier commit du projet\n\n# Open a commit by its number: its author, date, message, then the lines added and removed\n$ git show a3f8c12\ncommit a3f8c129e4b7d60c1f25a8e3b9d47f0c6a1e582d (HEAD -> main)\nAuthor: user <user@terminal-lab.local>\nDate:   Thu Jan 15 10:00:00 2026 +0100\n\n    feat: premier commit du projet\n# (then the lines of each file)',
+          content: '# Every branch, one line per commit, with the branches drawn\n$ git log --oneline --graph --all\n* c9f1e34 (HEAD -> main) docs: ajoute les horaires au README\n| * b7e2d45 (feature/contact) feat(contact): ajoute la page contact.html\n|/  \n* a3f8c12 feat: premier commit du projet\n\n# From bottom to top: a common commit, then two paths. Each * is a commit,\n# |/ is the place where the paths part.\n\n# Open a commit by its number: its author, date, message, then the lines added and removed\n$ git show a3f8c12\ncommit a3f8c129e4b7d60c1f25a8e3b9d47f0c6a1e582d\nAuthor: user <user@terminal-lab.local>\nDate:   Thu Jan 15 10:00:00 2026 +0100\n\n    feat: premier commit du projet\n# (then the lines of each file)',
           label: 'git log --graph and git show',
-          contentByEnv: { windows: '# Every branch, one line per commit, with the branches drawn\nPS> git log --oneline --graph --all\n* b7e2d45 (feature/contact) feat(contact): ajoute la page contact.html\n* a3f8c12 (HEAD -> main) feat: premier commit du projet\n\n# Open a commit by its number: its author, date, message, then the lines added and removed\nPS> git show a3f8c12\ncommit a3f8c129e4b7d60c1f25a8e3b9d47f0c6a1e582d (HEAD -> main)\nAuthor: user <user@terminal-lab.local>\nDate:   Thu Jan 15 10:00:00 2026 +0100\n\n    feat: premier commit du projet\n# (then the lines of each file)' },
+          contentByEnv: { windows: '# Every branch, one line per commit, with the branches drawn\nPS> git log --oneline --graph --all\n* c9f1e34 (HEAD -> main) docs: ajoute les horaires au README\n| * b7e2d45 (feature/contact) feat(contact): ajoute la page contact.html\n|/  \n* a3f8c12 feat: premier commit du projet\n\n# From bottom to top: a common commit, then two paths. Each * is a commit,\n# |/ is the place where the paths part.\n\n# Open a commit by its number: its author, date, message, then the lines added and removed\nPS> git show a3f8c12\ncommit a3f8c129e4b7d60c1f25a8e3b9d47f0c6a1e582d\nAuthor: user <user@terminal-lab.local>\nDate:   Thu Jan 15 10:00:00 2026 +0100\n\n    feat: premier commit du projet\n# (then the lines of each file)' },
         },
         {
           content: HISTORY_SEARCH,
@@ -498,9 +498,9 @@ export const GIT_EN: ModuleBody = {
           contentByEnv: { windows: ps(HISTORY_SEARCH) },
         },
         {
-          content: '# Mark the current commit as version 0.9\n$ git tag v0.9\n$ git tag\nv0.9\n$ git log --oneline -1\na3f8c12 (HEAD -> main, tag: v0.9) feat: premier commit du projet\n\n# An annotated tag keeps a message, an author and a date\n$ git tag -a v0.9.1 -m "Version 0.9.1"',
+          content: '# Mark the current commit as version 0.9\n$ git tag v0.9\n$ git tag\nv0.9\n$ git log --oneline -1\nc9f1e34 (HEAD -> main, tag: v0.9) docs: ajoute les horaires au README\n\n# An annotated tag keeps a message, an author and a date\n$ git tag -a v0.9.1 -m "Version 0.9.1"',
           label: 'git tag — mark a version',
-          contentByEnv: { windows: '# Mark the current commit as version 0.9\nPS> git tag v0.9\nPS> git tag\nv0.9\nPS> git log --oneline -1\na3f8c12 (HEAD -> main, tag: v0.9) feat: premier commit du projet\n\n# An annotated tag keeps a message, an author and a date\nPS> git tag -a v0.9.1 -m "Version 0.9.1"' },
+          contentByEnv: { windows: '# Mark the current commit as version 0.9\nPS> git tag v0.9\nPS> git tag\nv0.9\nPS> git log --oneline -1\nc9f1e34 (HEAD -> main, tag: v0.9) docs: ajoute les horaires au README\n\n# An annotated tag keeps a message, an author and a date\nPS> git tag -a v0.9.1 -m "Version 0.9.1"' },
         },
         {
           content:

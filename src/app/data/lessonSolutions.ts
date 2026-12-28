@@ -594,14 +594,16 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
     windows: ['git pull', 'Set-Content horaires.html "Horaires"', 'git add horaires.html', 'git commit -m "feat: ajoute la page horaires"', 'git push'],
   },
   'github-collaboration/git-fetch-clone': { all: ['git fetch', 'git log HEAD..origin/main --oneline', 'git merge origin/main'] },
+  'github-collaboration/cloner-projet': { all: ['git clone https://github.com/org/bibliotheque.git', 'cd bibliotheque', 'git log --oneline --graph --all', 'git switch feature/agenda', 'git switch main && git switch -c feature/contact'] },
+  'github-collaboration/envoi-refuse': { all: ['git push', 'git fetch', 'git log --oneline --graph --all', 'git merge origin/main', 'git push'] },
   'github-collaboration/pull-requests': {
     all: ['git switch -c feature/tarifs', 'echo "Tarifs" > tarifs.html', 'git add tarifs.html', 'git commit -m "feat: ajoute la page tarifs"', 'git push -u origin feature/tarifs'],
     windows: ['git switch -c feature/tarifs', 'Set-Content tarifs.html "Tarifs"', 'git add tarifs.html', 'git commit -m "feat: ajoute la page tarifs"', 'git push -u origin feature/tarifs'],
   },
   'github-collaboration/merge-strategies': { all: ['git merge --no-ff --no-edit feature/ma-feature', 'git branch -d feature/ma-feature'] },
   'github-collaboration/conflicts': {
-    all: ['git merge feature/nouvelle-feature', 'cat index.html', 'git checkout --theirs index.html', 'git add index.html', 'git commit --no-edit'],
-    windows: ['git merge feature/nouvelle-feature', 'Get-Content index.html', 'git checkout --theirs index.html', 'git add index.html', 'git commit --no-edit'],
+    all: ['git merge feature/nouvelle-feature', 'cat index.html', 'nano index.html ⌨<Down*3><^K*3><End><Left*8> v2<Down><^K><^O><CR><^X>', 'git add index.html', 'git commit --no-edit'],
+    windows: ['git merge feature/nouvelle-feature', 'Get-Content index.html', 'edit index.html ⌨<Down*3><^X*3><End><Left*8> v2<Down><^X><^S><^Q>', 'git add index.html', 'git commit --no-edit'],
   },
   'github-collaboration/github-actions': {
     all: ['mkdir -p .github/workflows', 'mv ci.yml .github/workflows/', 'git add .github', 'git commit -m "ci: ajoute le workflow de vérification"', 'git push'],

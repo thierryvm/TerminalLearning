@@ -324,7 +324,7 @@ export const REFERENTIALS: readonly CareerReferential[] = [
         id: 'synchroniser-avec-l-equipe',
         level: 'operationnel',
         statement: 'Relier son dépôt à un dépôt distant, récupérer le travail des autres et publier le sien.',
-        lessons: ['github-collaboration/git-remote', 'github-collaboration/git-push-pull', 'github-collaboration/git-fetch-clone'],
+        lessons: ['github-collaboration/git-remote', 'github-collaboration/git-push-pull', 'github-collaboration/git-fetch-clone', 'github-collaboration/cloner-projet', 'github-collaboration/envoi-refuse'],
         commands: ['git_clone', 'git_remote', 'git_push', 'git_pull', 'git_fetch'],
         objectives: [],
         practice: 'Le code d’une équipe vit sur un serveur partagé, pas sur un seul ordinateur.',

@@ -78,6 +78,11 @@ const PROJECT_LINES = [
   'b2e9d01 chore: initialisation du projet',
   'Bienvenue dans mon répertoire de projets Git.',
   'ibernard : ibernard users accueil photo', // `accueil` is the name of a group
+  '* c9f1e34 (HEAD -> main) docs: ajoute les horaires au README',
+  'c9f1e34 (HEAD -> main, tag: v0.9) docs: ajoute les horaires au README',
+  '* 9d1c4e7 (HEAD -> main, origin/main) fix: corrige le menu',
+  '| * 4b8a2f0 (origin/develop) feat: ajoute les photos',
+  '* 2e6f9a3 feat: première version',
   '<title>Mon App</title>',
   '<title>Login — Mon App</title>',
 ];
