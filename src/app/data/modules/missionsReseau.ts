@@ -59,7 +59,7 @@ export const missionReseau: Lesson = {
           : homeFileContent(state, 'adresse.txt') !== undefined ? 'Le fichier existe, mais l\'adresse du serveur n\'y est pas.' : undefined),
       },
       {
-        instruction: 'La page `https://example.com` répond-elle bien ? Affichez son code de réponse, sans télécharger la page.',
+        instruction: 'Ce serveur héberge aussi le site `https://example.com`. Répond-il bien ? Affichez son code de réponse, sans télécharger la page.',
         hint: 'Demandez seulement les en-têtes : une option d\'une lettre, en majuscule.',
         hintByEnv: { windows: 'Demandez seulement les en-têtes : la méthode s\'appelle Head. `curl.exe` a aussi une option pour cela.' },
         check: ({ command, lines }) => /example\.com/.test(command) && !typedByHand(command) && !printedError(lines) && /^HTTP\/[\d.]+ 200|StatusCode\s*:\s*200|^\s*200\s*$/m.test(printed(lines)),
@@ -73,7 +73,7 @@ export const missionReseau: Lesson = {
           : homeFileContent(ctx.state, SITE, 'logo.png') !== undefined ? 'Il y a bien un `logo.png`, mais ce n\'est pas celui du serveur. Relisez l\'adresse du téléchargement.' : undefined),
       },
       {
-        instruction: 'Tout est prêt. Envoyez le dossier `site-club` entier sur le serveur, dans `/var/www`. Votre compte là-bas s\'appelle `user`.',
+        instruction: 'Tout est prêt. Envoyez le dossier `site-club` entier sur le serveur, dans `/var/www`. Votre compte là-bas s\'appelle `user`, et il a le droit d\'écrire dans ce dossier.',
         hint: 'La copie passe par SSH : la source, puis le compte, l\'arobase, le serveur, deux points et le dossier d\'arrivée. Pour un dossier entier, il faut une option.',
         check: (ctx) => !siteLost(ctx) && siteSent(ctx),
         warn: (ctx) => siteLost(ctx) ?? (/is not a regular file/.test(printed(ctx.lines)) ? 'Un dossier ne part pas comme un fichier : demandez une copie de tout ce qu\'il contient.'

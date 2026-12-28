@@ -153,7 +153,7 @@ export const PERSONNALISER_INVITE_EN: ModuleBody['lessons'] = {
       },
       {
         content:
-          'Always try a prompt in the terminal before you write it to the file. Did it go wrong? Close the window: the next one starts from your configuration, intact.',
+          'Always try a prompt in the terminal before you write it to the file, and keep a copy of that file, as in the shortcuts lesson. Did it go wrong? Close the window: the next one starts from your configuration, intact.',
       },
       {
         content:

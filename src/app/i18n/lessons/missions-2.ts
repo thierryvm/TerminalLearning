@@ -95,7 +95,7 @@ export const MISSION_RESEAU_EN: Lessons = {
           hint: 'A command asks the directory of names. Its output can go into a file, or you can write the address there yourself.',
         },
         {
-          instruction: 'Does the page `https://example.com` answer properly? Display its response code, without downloading the page.',
+          instruction: 'This server also hosts the site `https://example.com`. Does it answer properly? Display its response code, without downloading the page.',
           hint: 'Ask only for the headers: a one-letter option, in upper case.',
           hintByEnv: { windows: 'Ask only for the headers: the method is called Head. `curl.exe` also has an option for this.' },
         },
@@ -105,7 +105,7 @@ export const MISSION_RESEAU_EN: Lessons = {
           hintByEnv: { windows: 'The OutFile parameter takes the path of the file to write.' },
         },
         {
-          instruction: 'Everything is ready. Send the whole `site-club` folder to the server, into `/var/www`. Your account there is called `user`.',
+          instruction: 'Everything is ready. Send the whole `site-club` folder to the server, into `/var/www`. Your account there is called `user`, and it is allowed to write in that folder.',
           hint: 'The copy goes through SSH: the source, then the account, the at sign, the server, a colon and the target folder. For a whole folder, you need an option.',
         },
       ],

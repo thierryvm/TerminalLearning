@@ -195,6 +195,8 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
         lines: [
           { text: mac ? `PING ${host} (${ip}): 56 data bytes` : `PING ${host} (${ip}) 56(84) bytes of data.`, type: 'output' },
           ...replies.map((time, i) => ({ text: `64 bytes from ${source}: icmp_seq=${mac ? i : i + 1} ttl=54 time=${time} ms`, type: 'output' as const })),
+          // Where a real run would still be sending: the statistics only come with Ctrl+C.
+          ...(asked === undefined ? [note('(simulation : sur une vraie machine, sans -c, ping continue jusqu\'à Ctrl+C)')] : []),
           ...(mac ? [] : [{ text: '', type: 'output' as const }]),
           { text: `--- ${host} ping statistics ---`, type: 'output' },
           { text: `${count} packets transmitted, ${count} received, 0% packet loss${mac ? '' : `, time ${(count - 1) * 1001}ms`}`, type: 'success' },

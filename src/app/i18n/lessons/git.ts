@@ -76,7 +76,7 @@ export const GIT_EN: ModuleBody = {
       blocks: [
         {
           content:
-            'Before you start committing, Git needs to know who you are. This identity is attached to every commit — it is visible in the history and on GitHub.',
+            'Before you start committing, Git needs to know who you are. This identity is attached to every commit — it is visible in the history and on GitHub. In this terminal, `git config --list` also shows settings already made; on a new computer, the list may be shorter.',
         },
         {
           content:
@@ -295,7 +295,7 @@ export const GIT_EN: ModuleBody = {
         },
         {
           content:
-            '`HEAD~1` means "the commit just before HEAD". The three modes of `git reset` all move the branch; they differ in what they do with your changes: `--soft` keeps them staged, `--mixed` keeps them in the files, `--hard` erases them.',
+            '`HEAD` is the commit you are on, the last one of your branch. `HEAD~1` means "the commit just before". The three modes of `git reset` all move the branch; they differ in what they do with your changes: `--soft` keeps them staged, `--mixed` keeps them in the files, `--hard` erases them.',
         },
         {
           content:

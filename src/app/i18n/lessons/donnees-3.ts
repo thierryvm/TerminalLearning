@@ -42,7 +42,7 @@ export const DONNEES_3_EN: ModuleBody['lessons'] = {
       },
       {
         content:
-          '**To correct a file**, open it in an editor: `nano pieces.py`. The arrows move the cursor. `Ctrl+O` then `Enter` saves, `Ctrl+X` closes. To change a single word, `sed -i.bak` does the job too, with a copy of the old file. In that case, square brackets have a special meaning: to search for `[` or `]` as they are, write `\\[` and `\\]`.',
+          '**To correct a file**, open it in an editor: `nano pieces.py`. The arrows move the cursor. `Ctrl+O` then `Enter` saves, `Ctrl+X` closes. To change a single word, `sed -i.bak` does the job too, with a copy of the old file. The second time, take another ending, such as `-i.v2`, or that copy is replaced. In that case, square brackets have a special meaning: to search for `[` or `]` as they are, write `\\[` and `\\]`.',
         contentByEnv: {
           windows:
             '**To correct a file**, open it in an editor: `edit pieces.py`. The arrows move the cursor. `Ctrl+S` saves, `Ctrl+Q` closes. To change a single word, `-replace` followed by `Set-Content` does the job too. In that case, square brackets have a special meaning: to search for `[` or `]` as they are, write `\\[` and `\\]`.',

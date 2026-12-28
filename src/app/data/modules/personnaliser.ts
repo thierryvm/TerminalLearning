@@ -325,7 +325,7 @@ export const invite: Lesson = {
     {
       type: 'warning',
       content:
-        'Essayez toujours une invite dans le terminal avant de l\'écrire dans le fichier. Elle est ratée ? Fermez la fenêtre : la suivante repart de votre configuration, intacte.',
+        'Essayez toujours une invite dans le terminal avant de l\'écrire dans le fichier, et gardez une copie de ce fichier, comme à la leçon des raccourcis. Elle est ratée ? Fermez la fenêtre : la suivante repart de votre configuration, intacte.',
     },
     {
       type: 'text',
