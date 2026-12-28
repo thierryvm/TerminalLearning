@@ -2,14 +2,14 @@
 
 A complete copy of Terminal Learning in Docker: the site, its own Supabase (database, sign-in, files, emails) and one test account per role. It starts from nothing in a few minutes, by the same steps each time, and never reaches production: no key, no password and no data of the real site. The only outside request is a script of Vercel Analytics, which in development writes to the console and sends nothing.
 
-Needed: Docker (Docker Desktop on Windows and macOS) and Node 22 or later. No `npm install`.
+Needed: Docker Engine 28 or later (Docker Desktop on Windows and macOS; before 28, a neighbour on the network could reach a port meant for this computer only) and Node 22 or later. No `npm install`.
 
 ```bash
 node docker/stack.mjs up        # create or update, then print the address and the accounts
 node docker/stack.mjs test      # run the *.integration.test.ts files on it
 node docker/stack.mjs accounts  # print the address and the accounts again
 node docker/stack.mjs status    # its containers and their ports
-node docker/stack.mjs stop      # stop, keep the data
+node docker/stack.mjs stop      # stop, keep the data (not the emails received)
 node docker/stack.mjs reset     # erase the data and start again from nothing
 node docker/stack.mjs remove    # erase its containers, its data and the image of the site
 ```

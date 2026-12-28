@@ -56,9 +56,11 @@ services:
       GOTRUE_JWT_ADMIN_ROLES: service_role
       GOTRUE_DISABLE_SIGNUP: 'false'
       GOTRUE_EXTERNAL_EMAIL_ENABLED: 'true'
+      GOTRUE_EXTERNAL_EMAIL_MAGIC_LINK_ENABLED: 'false'
       GOTRUE_EXTERNAL_PHONE_ENABLED: 'false'
       GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: 'false'
       GOTRUE_SECURITY_MANUAL_LINKING_ENABLED: 'false'
+      GOTRUE_MFA_TOTP_ENROLL_ENABLED: 'false'
       GOTRUE_SECURITY_REFRESH_TOKEN_ROTATION_ENABLED: 'true'
       GOTRUE_SECURITY_REFRESH_TOKEN_REUSE_INTERVAL: 10
       GOTRUE_PASSWORD_MIN_LENGTH: 16
@@ -128,6 +130,9 @@ services:
     image: axllent/mailpit:v1.31.3
     restart: unless-stopped
     ports: ['127.0.0.1:15324:8025']
+    environment:
+      # A web page open in the same browser must not read the emails through its own domain name.
+      MP_ALLOWED_HOSTS: localhost,127.0.0.1
 
 volumes:
   db:

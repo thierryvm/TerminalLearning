@@ -115,7 +115,7 @@ function migrate() {
       // All or nothing, as when sent to production; later files open their own transaction.
       sql(runnable, { once: !/^begin;/im.test(text) });
     } catch (error) {
-      throw new Error(`migration ${name} failed (once corrected: node docker/stack.mjs reset)\n${error.stderr ?? error}`);
+      throw new Error(`migration ${name} failed, nothing of it was kept (once corrected: node docker/stack.mjs up)\n${error.stderr ?? error}`);
     }
     count++;
   }
@@ -153,7 +153,12 @@ async function up() {
   // The other services sign in to the database with the password of this computer.
   sql(['postgres', 'authenticator', 'supabase_auth_admin', 'supabase_storage_admin']
     .map((role) => `alter role ${role} with password '${settings.STACK_DB_PASSWORD}';`).join('\n'), { user: 'supabase_admin' });
-  compose(['up', '-d', '--wait', '--remove-orphans']);
+  try {
+    compose(['up', '-d', '--wait', '--remove-orphans']);
+  } catch {
+    // For instance a first start cut while the database was being created.
+    throw new Error('a service did not start. If a second `up` fails too: node docker/stack.mjs reset (erases the data of the stack)');
+  }
   removePrevious();
   step('Migrations');
   migrate();
@@ -183,8 +188,13 @@ if (!command) {
   console.log(`node docker/stack.mjs ${Object.keys(commands).join(' | ')}`);
   process.exit(1);
 }
-if (dockerQuiet('info').status !== 0) {
+const engine = dockerQuiet('version', '-f', '{{.Server.Version}}');
+if (engine.status !== 0) {
   console.error('Docker does not answer: start Docker Desktop first.');
+  process.exit(1);
+}
+if (Number.parseInt(engine.stdout, 10) < 28) {
+  console.error(`Docker ${engine.stdout.trim()} is too old: before 28, the network around the computer can reach the stack.`);
   process.exit(1);
 }
 try {
