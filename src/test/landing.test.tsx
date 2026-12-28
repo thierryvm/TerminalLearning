@@ -214,7 +214,7 @@ describe('Landing — lights of the Modules and Career paths sections', () => {
   it('gives every module card its own colour', async () => {
     const { getLandingContent: content } = await import('../app/i18n/landing');
     const { container } = renderLanding();
-    const cards = Array.from(container.querySelectorAll<HTMLElement>('section:not(#soutenir) .tl-module'));
+    const cards = Array.from(container.querySelectorAll<HTMLElement>('section:not(#soutenir) .tl-module:not(.bd-door)'));
     const modules = content('fr').MODULE_PREVIEWS;
     expect(cards).toHaveLength(modules.length);
     cards.forEach((card, i) => expect(card.style.getPropertyValue('--tl-accent')).toBe(modules[i].color));

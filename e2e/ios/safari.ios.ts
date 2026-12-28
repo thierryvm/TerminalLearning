@@ -10,6 +10,7 @@ import { openSafari, Phone } from './device.ts';
 const PAGES = [
   '/', '/en', '/parcours', '/et-apres', '/app', '/app/reference', '/app/settings',
   '/app/learn/navigation/pwd', '/en/app/learn/navigation/pwd',
+  '/bd', '/en/bd',
 ];
 const LESSON = '/app/learn/navigation/ls-la';
 const SHOW_TERMINAL = 'Afficher le terminal interactif';
@@ -220,6 +221,44 @@ describe('Safari on the iPhone simulator', () => {
     await phone.read(() => [...document.querySelectorAll('button')].find((b) => b.textContent === 'Vérifier la réparation')?.click());
     await phone.until('the machine answers', () => phone.read(() => document.body.textContent?.includes('Le service nginx ne tourne toujours pas.') ?? false), 60_000);
     await phone.photo('machine-linux');
+  });
+
+  check('an enlarged picture of the comic closes, by its button and by a tap on it', 'bd-zoom', async () => {
+    await phone.open('/bd');
+    const zoomed = () => phone.read(() => document.querySelector<HTMLDialogElement>('.bd-zoom')?.open ?? false);
+    const name = await phone.read(() => {
+      const picture = document.querySelector<HTMLElement>('.bd-zoomable');
+      picture?.scrollIntoView({ block: 'center' });
+      return picture?.getAttribute('aria-label') ?? '';
+    });
+    const place = await phone.read(() => scrollY);
+    await phone.tap(name);
+    await phone.until('the picture opens', zoomed);
+    await phone.photo('bd-zoom');
+    await phone.tap('Réduire');
+    await phone.until('the button closes it', async () => !(await zoomed()));
+    assert.ok(Math.abs(await phone.read(() => scrollY) - place) < 5, 'the page moved behind the picture');
+
+    await phone.tap(name);
+    await phone.until('the picture opens again', zoomed);
+    // Away from the button: the picture itself, in the upper half of the screen.
+    const middle = await phone.read(() => ({ x: innerWidth / 2, y: innerHeight / 3 }));
+    await phone.onScreen(() => phone.browser.execute('mobile: tap', middle));
+    await phone.until('a tap on it closes it', async () => !(await zoomed()));
+  });
+
+  check('the comic resumes at the plate where the reader stopped', 'bd-reprise', async () => {
+    await phone.read(() => localStorage.setItem('tl-comic-plate', '40'));
+    await phone.open('/bd');
+    await phone.tap('Reprendre à la planche 40');
+    const place = () => phone.read(() => ({
+      plate: Math.round(document.getElementById('planche-40')?.getBoundingClientRect().top ?? -1),
+      bar: Math.round(document.querySelector('.bd-sticky')?.getBoundingClientRect().bottom ?? -1),
+    }));
+    await phone.until('plate 40 is on screen', async () => Math.abs((await place()).plate) < 200);
+    await phone.photo('bd-reprise');
+    const { plate, bar } = await place();
+    assert.ok(plate >= bar - 1, `plate at ${plate}, bar down to ${bar}`);
   });
 
   check('the completion key finishes a folder name', 'completion', async () => {

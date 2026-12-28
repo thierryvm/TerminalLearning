@@ -16,6 +16,7 @@ import { useLandingAlternates } from '../hooks/useLandingAlternates';
 import { TerminalPreview } from './landing/TerminalPreview';
 import { RoadmapBoard } from './landing/RoadmapBoard';
 import { SupportSection } from './landing/SupportSection';
+import { ComicSection } from './comic/ComicDoors';
 import { ENV_GLOW } from './landing/envGlow';
 import { usePointerSpotlight } from './landing/usePointerSpotlight';
 import { useAuth } from '../context/AuthContext';
@@ -754,6 +755,8 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
           </div>
         </section>
       )}
+
+      <ComicSection locale={locale} />
 
       <SupportSection copy={t.support} />
 

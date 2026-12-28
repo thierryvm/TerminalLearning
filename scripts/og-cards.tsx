@@ -22,6 +22,7 @@ import { EXAM_COPY } from '../src/app/i18n/exams';
 import { JOIN_COPY } from '../src/app/i18n/joinClass';
 import { LANDING_COPY } from '../src/app/i18n/landing';
 import { localizeLesson } from '../src/app/i18n/lessons';
+import { COMIC_COPY, PLATES } from '../src/app/i18n/comic';
 import { CLASS_GUIDE_COPY } from '../src/app/i18n/classGuide';
 import { LEGAL_NOTICE_COPY } from '../src/app/i18n/legalNotice';
 import type { Locale } from '../src/app/i18n/locale';
@@ -44,6 +45,8 @@ export interface OgCard {
   mono?: boolean;
   /** Syntax shown under the summary of a command. */
   code?: string;
+  /** Picture of a cover (JPEG, from the root of the repository), drawn on the right. */
+  cover?: string;
 }
 
 export interface HeroTerminal {
@@ -88,6 +91,7 @@ const LABELS = {
     pathsText: 'Les modules à suivre, dans l’ordre, avec les leçons qui comptent pour toi.',
     path: 'Parcours métier',
     story: 'Humain et IA',
+    comicText: `Un vibecoder, une IA, des doutes et des erreurs, en ${PLATES} planches.`,
     changelog: 'Projet open source',
     privacy: 'Tes données',
     privacyText: 'Ce que le site collecte, ce qu’il ne collecte pas, et tes droits.',
@@ -120,6 +124,7 @@ const LABELS = {
     pathsText: 'The modules to take, in order, with the lessons that matter to you.',
     path: 'Career path',
     story: 'A human and an AI',
+    comicText: `A vibecoder, an AI, doubts and mistakes, in ${PLATES} pages.`,
     changelog: 'Open source project',
     privacy: 'Your data',
     privacyText: 'What the site collects, what it does not collect, and your rights.',
@@ -233,6 +238,14 @@ export function lessonCard(mod: Module, source: Lesson, locale: Locale): OgCard 
 
 export const storyCard = (locale: Locale) =>
   card(locale, Users, EMERALD, { eyebrow: LABELS[locale].story, title: STORY_COPY[locale].title, subtitle: STORY_COPY[locale].subtitle });
+
+export const comicCard = (locale: Locale): OgCard => {
+  const { title } = COMIC_COPY[locale].door;
+  return {
+    ...card(locale, BookOpen, AMBER, { eyebrow: LABELS[locale].story, title, subtitle: LABELS[locale].comicText }),
+    cover: `scripts/covers/${locale}.jpg`,
+  };
+};
 
 export const changelogCard = (locale: Locale) =>
   card(locale, History, EMERALD, { eyebrow: LABELS[locale].changelog, title: CHANGELOG_COPY[locale].title, subtitle: CHANGELOG_COPY[locale].subtitle });

@@ -10,6 +10,9 @@ import { AuthProvider } from '../src/app/context/AuthContext';
 import { EnvironmentProvider } from '../src/app/context/EnvironmentContext';
 import { ProgressProvider } from '../src/app/context/ProgressContext';
 import { Story } from '../src/app/components/Story';
+import { ComicEn } from '../src/app/components/comic/ComicEn';
+import { ComicFr } from '../src/app/components/comic/ComicFr';
+import { COMIC_COPY, COMIC_PATH } from '../src/app/i18n/comic';
 import { Changelog } from '../src/app/components/Changelog';
 import { ChangelogEn } from '../src/app/components/ChangelogEn';
 import { PrivacyPolicy } from '../src/app/components/PrivacyPolicy';
@@ -50,6 +53,7 @@ import { LANDING_COPY } from '../src/app/i18n/landing';
 
 const PAGES: Record<string, { seo: PageSeo; Component: ComponentType; card: cards.OgCard }> = {
   story: { seo: PAGE_SEO.story, Component: Story, card: cards.storyCard('fr') },
+  comic: { seo: COMIC_COPY.fr.seo, Component: ComicFr, card: cards.comicCard('fr') },
   changelog: { seo: PAGE_SEO.changelog, Component: Changelog, card: cards.changelogCard('fr') },
   privacy: { seo: PAGE_SEO.privacy, Component: PrivacyPolicy, card: cards.privacyCard('fr') },
 };
@@ -169,6 +173,13 @@ export function renderPages(): RenderedPage[] {
     body: render('/en/story', <LocaleProvider locale="en"><Story /></LocaleProvider>),
     card: cards.storyCard('en'),
     alternates: '/story',
+  });
+  // The comic in English, with its own book.
+  pages.push({
+    seo: COMIC_COPY.en.seo,
+    body: render('/en/bd', <LocaleProvider locale="en"><ComicEn /></LocaleProvider>),
+    card: cards.comicCard('en'),
+    alternates: COMIC_PATH,
   });
   // The changelog in English: CHANGELOG.en.md through the same component.
   pages.push({

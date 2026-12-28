@@ -33,7 +33,7 @@ const LINKS = {
 
 const fr = {
   title: 'Politique de confidentialité',
-  updated: 'Dernière mise à jour : 27 décembre 2026',
+  updated: 'Dernière mise à jour : 28 décembre 2026',
   s1: {
     title: '1. Responsable du traitement',
     body: (
@@ -307,7 +307,7 @@ const fr = {
       <>
         Terminal Learning n'utilise pas de cookies de tracking ou publicitaires.
         Ton navigateur garde ce qui fait fonctionner le site. Dans le <C>localStorage</C> :
-        ta progression, tes réglages (dont le refus de la mesure d'audience et le look gardé pour ton terminal), ta session de connexion et le numéro de ton compte si tu es connecté, la date de fin
+        ta progression, tes réglages (dont le refus de la mesure d'audience et le look gardé pour ton terminal), la planche où tu en es dans la bande dessinée, ta session de connexion et le numéro de ton compte si tu es connecté, la date de fin
         d'un refus à l'écran d'âge, l'épreuve de parcours en cours (tes commandes et ton nom dans le terminal, pour la reprendre
         pendant 30 jours) et, si tu utilises le tuteur IA, ton consentement, le fournisseur et le modèle choisis, et ta clé
         en mode par défaut. Dans le <C>sessionStorage</C>, effacé à la fermeture de l'onglet :
@@ -401,7 +401,7 @@ export type PrivacyCopy = typeof fr;
 const en: PrivacyCopy = {
   title: 'Privacy policy',
   // The French page is the reference text: say so where a reader looks for the date.
-  updated: 'Last updated: 27 December 2026. Translated from the French version, which prevails.',
+  updated: 'Last updated: 28 December 2026. Translated from the French version, which prevails.',
   s1: {
     title: '1. Data controller',
     body: (
@@ -675,7 +675,7 @@ const en: PrivacyCopy = {
       <>
         Terminal Learning does not use tracking or advertising cookies.
         Your browser keeps what makes the site work. In <C>localStorage</C>:
-        your progress, your settings (including opting out of the audience measurement and the look you kept for your terminal), your sign-in session and your account number if you are signed in, the end date
+        your progress, your settings (including opting out of the audience measurement and the look you kept for your terminal), the page you reached in the comic, your sign-in session and your account number if you are signed in, the end date
         of a refusal at the age screen, the path exam in progress (your commands and your name in the terminal, so you can resume it
         for 30 days) and, if you use the AI tutor, your consent, the provider and model you chose, and your key
         in the default mode. In <C>sessionStorage</C>, erased when the tab is closed:
