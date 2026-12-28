@@ -5,6 +5,16 @@
 
 ---
 
+## 🧪 28 décembre 2026 — Un double du site pour tout essayer
+
+*Outil de développement · Docker · Windows, macOS et Linux*
+
+**Le défi :** essayer le site avec un compte d'élève, d'enseignant ou d'école se faisait sur le vrai site, avec des mots de passe rangés sur un seul ordinateur.
+
+**La décision :** une commande, `node docker/stack.mjs up`, crée sur l'ordinateur une copie complète : le site, sa propre base, une boîte où tombent les e-mails et un compte par rôle. Un premier essai laissait la base de test visible depuis le réseau de la maison. La copie n'est plus joignable que depuis l'ordinateur qui la fait tourner.
+
+**L'impact :** on peut la casser, l'effacer et la recréer sans toucher aux élèves. La connexion avec GitHub ou Google et Moodle n'y sont pas : ils se vérifient ailleurs.
+
 ## 🌐 28 décembre 2026 — Les mots que personne n'avait expliqués
 
 *Réseau, données, thèmes, lecture, dépannage en macOS simulé · français et anglais*
