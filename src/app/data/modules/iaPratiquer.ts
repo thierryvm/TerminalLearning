@@ -250,7 +250,7 @@ const posture: Exercise = {
     },
   ],
   setup: branchFromAi,
-  successMessage: 'Bravo ! Le code marchait, et vous l\'avez refusé pour une bonne raison, écrite noir sur blanc. C\'est ça, la posture senior.',
+  successMessage: 'Bravo ! Même s\'il marche, ce code est à refuser, et vous avez écrit pourquoi. C\'est ça, la posture senior.',
 };
 
 const FEATURE = 'feature/contact';
@@ -270,7 +270,7 @@ const pageWarn = (state: TerminalState): string | undefined => {
 };
 
 const workflow: Exercise = {
-  instruction: 'Mission finale : publiez une page préparée par une IA, de la branche à la fusion, en la relisant au passage.',
+  instruction: 'Mission finale : faites entrer dans `main` une page préparée par une IA, de la branche à la fusion, en la relisant au passage.',
   hint: HINT,
   steps: [
     {
@@ -312,12 +312,12 @@ const workflow: Exercise = {
           : /^git\s+commit\b/.test(command.trim()) && NOTHING_RECORDED.test(printed(lines)) ? 'Rien n\'est enregistré : préparez d\'abord la page, puis refaites le commit.' : undefined),
     },
     {
-      instruction: 'La page est prête. Pour la publier, revenez d\'abord sur `main` : c\'est elle qui va la recevoir.',
+      instruction: 'La page est prête. Elle doit maintenant rejoindre `main` : revenez d\'abord sur cette branche.',
       hint: 'La commande de l\'étape 1, sans l\'option qui crée une branche.',
       check: ({ state }) => state.git?.branch === 'main',
     },
     {
-      instruction: 'La page a disparu du dossier ? C\'est normal, `main` ne l\'a pas encore. Fusionnez votre branche.',
+      instruction: 'Sur `main`, la page n\'existe pas encore : elle est dans votre branche. Fusionnez-la.',
       hint: 'La commande de Git qui fusionne, suivie du nom de la branche à recevoir.',
       check: ({ state }) => cleanPage(committed(state, 'contact.html')) && branchContains(state, 'main', state.git?.refs?.[FEATURE] ?? state.git?.refs?.main) && !keyCommitted(state),
       warn: ({ command, state }) =>

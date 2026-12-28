@@ -5,6 +5,16 @@
 
 ---
 
+## 🤖 28 December 2026 — No more guessing in the AI lessons
+
+*Module “AI as a developer tool” · Linux, macOS and Windows · French and English*
+
+**The challenge:** a student played the twelve lessons on AI. They passed them all, but by guessing: the folder to write before a file name, the language they had to announce, and which commands of the examples are typed or only read. Two success messages stated what nobody had checked.
+
+**The decision:** the examples show a folder before the name, those you cannot type say so, the instructions give the language and the function to keep, `.env`, `rm -rf` and `$HOME` are explained, and the success messages only promise what was done.
+
+**The impact:** the acronyms of the advanced examples remain, marked as not to be remembered, and there is still no request template for an office job.
+
 ## 🌿 28 December 2026 — Going back to your branch
 
 *Git and GitHub lessons · Linux, macOS and Windows · French and English*

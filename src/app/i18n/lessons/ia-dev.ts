@@ -22,7 +22,7 @@ export const IA_DEV_EN: ModuleBody = {
         },
         {
           content:
-            'The `ai-help` command is your companion throughout this module. Type `ai-help` to see the list of the guides. To open one, add its name after a space, for example `ai-help prompts`.',
+            'The `ai-help` command is your companion throughout this module: it belongs to Terminal Learning, and does not exist on a real computer. Type `ai-help` to see the list of the guides. To open one, add its name after a space, for example `ai-help prompts`.',
         },
       ],
       exercise: IA_EXERCISES_EN.intro,
@@ -36,7 +36,7 @@ export const IA_DEV_EN: ModuleBody = {
         },
         {
           content:
-            '# Tasks where AI excels\n# Generating code from a description\n"Create a TypeScript function that validates an email with a regex"\n# Explaining existing code\n"Explain what this function does line by line"\n# Debugging with the context provided\n"TypeError: Cannot read properties of null — here is my code"\n# Writing unit tests\n"Generate the Vitest tests for this validateUser function"\n# Guided refactoring\n"Refactor to follow the Strategy pattern"',
+            '# Tasks where AI excels\n# The sentences in quotes are requests to an AI, not commands\n# Generating code from a description\n"Create a TypeScript function that validates an email with a regex"\n# Explaining existing code\n"Explain what this function does line by line"\n# Debugging with the context provided\n"TypeError: Cannot read properties of null — here is my code"\n# Writing unit tests\n"Generate the Vitest tests for this validateUser function"\n# Guided refactoring\n"Refactor to follow the Strategy pattern"',
           label: 'High-value use cases',
         },
         {
@@ -53,10 +53,10 @@ export const IA_DEV_EN: ModuleBody = {
         },
         {
           content:
-            '# Count the lines that contain a word\ngrep -c Lina equipe.csv\n\n# Write the real result in a file\necho "Lina: 7" > note.txt',
+            '# The folder is written before the name: bureau/equipe.csv\n# Count the lines that contain a word\ngrep -c Lina bureau/equipe.csv\n\n# Write the real result in a file\necho "Lina: 7" > bureau/note.txt',
           contentByEnv: {
             windows:
-              '# Count the lines that contain a word\nSelect-String -Path equipe.csv -Pattern Lina | Measure-Object -Line\n\n# Write the real result in a file\necho "Lina: 7" > note.txt',
+              '# The folder is written before the name: bureau\\equipe.csv\n# Count the lines that contain a word\nSelect-String -Path bureau\\equipe.csv -Pattern Lina | Measure-Object -Line\n\n# Write the real result in a file\necho "Lina: 7" > bureau\\note.txt',
           },
           label: 'Checking a number',
         },
@@ -85,10 +85,10 @@ export const IA_DEV_EN: ModuleBody = {
         },
         {
           content:
-            '# The manual of the command lists its real options\nsort --help\n\n# Sort in reverse: from Z to A, or from the recent date to the old one\nsort -r prenoms.txt',
+            '# The manual of the command lists its real options\nsort --help\n\n# Sort in reverse: from Z to A. If each line starts with its date, the most recent comes first\nsort -r liste/prenoms.txt',
           contentByEnv: {
             windows:
-              '# Sort in reverse: from Z to A, or from the recent date to the old one\nGet-Content prenoms.txt | Sort-Object -Descending',
+              '# Sort in reverse: from Z to A. If each line starts with its date, the most recent comes first\nGet-Content liste\\prenoms.txt | Sort-Object -Descending',
           },
           label: 'An option must be checked',
         },
@@ -118,10 +118,10 @@ export const IA_DEV_EN: ModuleBody = {
         },
         {
           content:
-            '# The first line creates the file\necho "Python 3.12, Django 5" > question.txt\n\n# Add another file after it, without deleting anything\ncat message.txt >> question.txt',
+            '# The first line creates the file\necho "Python 3.12, Django 5" > aide/question.txt\n\n# Two chevrons add a line after it, without deleting anything\necho "views.py" >> aide/question.txt\n\n# The same with the content of another file\ncat aide/message.txt >> aide/question.txt',
           contentByEnv: {
             windows:
-              '# The first line creates the file\necho "Python 3.12, Django 5" > question.txt\n\n# Add another file after it, without deleting anything\nGet-Content message.txt >> question.txt',
+              '# The first line creates the file\necho "Python 3.12, Django 5" > aide\\question.txt\n\n# Two chevrons add a line after it, without deleting anything\necho "views.py" >> aide\\question.txt\n\n# The same with the content of another file\nGet-Content aide\\message.txt >> aide\\question.txt',
           },
           label: 'Writing the request in a file',
         },
@@ -137,7 +137,7 @@ export const IA_DEV_EN: ModuleBody = {
         },
         {
           content:
-            '# Complete architecture prompt\n"I am working on a React 18 + strict TypeScript app\n+ Supabase (PostgreSQL + RLS). I have to implement\nan RBAC system with 4 roles: student, teacher,\ninstitution_admin, super_admin.\nConstraint: the RLS policies must avoid\nrecursion on the profiles table.\nPropose the SQL architecture + the RLS policies."',
+            '# Complete architecture prompt\n# An advanced project: no need to remember the acronyms here\n"I am working on a React 18 + strict TypeScript app\n+ Supabase (PostgreSQL + RLS). I have to implement\nan RBAC system with 4 roles: student, teacher,\ninstitution_admin, super_admin.\nConstraint: the RLS policies must avoid\nrecursion on the profiles table.\nPropose the SQL architecture + the RLS policies."',
           label: 'Architecture prompt (real example)',
         },
         {
@@ -151,10 +151,10 @@ export const IA_DEV_EN: ModuleBody = {
         },
         {
           content:
-            '# Every file of a project, at every level, in one file\nfind blog > resume.txt\n\n# Add the content of a useful file, never the one of .env\ncat blog/tsconfig.json >> resume.txt',
+            '# Every file of a project, at every level, in one file\nfind web/blog > web/resume.txt\n\n# .env: the file where a project keeps its passwords and keys\n# Add the content of a useful file, never the one of .env\ncat web/blog/tsconfig.json >> web/resume.txt',
           contentByEnv: {
             windows:
-              '# Every file of a project, at every level, in one file\nGet-ChildItem -Recurse blog > resume.txt\n\n# Add the content of a useful file, never the one of .env\nGet-Content blog\\tsconfig.json >> resume.txt',
+              '# Every file of a project, at every level, in one file\nGet-ChildItem -Recurse web\\blog > web\\resume.txt\n\n# .env: the file where a project keeps its passwords and keys\n# Add the content of a useful file, never the one of .env\nGet-Content web\\blog\\tsconfig.json >> web\\resume.txt',
           },
           label: 'Gathering the context of a project',
         },
@@ -170,7 +170,7 @@ export const IA_DEV_EN: ModuleBody = {
         },
         {
           content:
-            'Real case: a developer pastes AI code into production. The code works. Six months later, a dependency has a critical CVE. The audit reveals that the code was never reviewed. The result: a security incident, data exposed.',
+            'Real case: a developer pastes AI code into production. The code works. Six months later, a dependency has a critical CVE (a known security flaw, with its number). The audit reveals that the code was never reviewed. The result: a security incident, data exposed.',
         },
         {
           content:
@@ -183,10 +183,10 @@ export const IA_DEV_EN: ModuleBody = {
         },
         {
           content:
-            '# Find a word, with the number of each line\ngrep -n curl installer.sh\n\n# Keep everything, except the lines that contain this word\ngrep -v curl installer.sh > installer-sur.sh',
+            '# A .sh script is a list of commands, run one after the other\n# rm -rf deletes a folder with everything in it, without asking\n# $HOME stands for your home folder\n\n# Find a word, with the number of each line\ngrep -n curl outils/installer.sh\n\n# Keep everything, except the lines that contain this word\ngrep -v curl outils/installer.sh > outils/installer-sur.sh',
           contentByEnv: {
             windows:
-              '# Find a word: the line number follows the name of the file\nSelect-String -Path installer.ps1 -Pattern Invoke\n\n# Keep everything, except the lines that contain this word\nGet-Content installer.ps1 | Where-Object { $_ -notmatch "Invoke" } > installer-sur.ps1',
+              '# A .ps1 script is a list of commands, run one after the other\n# Remove-Item -Recurse -Force deletes a folder with everything in it, without asking\n# C:\\Users\\user is your home folder in this terminal\n\n# Find a word: the line number follows the name of the file\nSelect-String -Path outils\\installer.ps1 -Pattern Invoke\n\n# Keep everything, except the lines that contain this word\nGet-Content outils\\installer.ps1 | Where-Object { $_ -notmatch "Invoke" } > outils\\installer-sur.ps1',
           },
           label: 'Reviewing a script, then removing a line',
         },
@@ -202,11 +202,11 @@ export const IA_DEV_EN: ModuleBody = {
         },
         {
           content:
-            '# Assisted debugging workflow\n# 1. Isolate the problem\ngit stash          # go back to a stable state\ngit bisect start   # find which commit introduced the bug\n# 2. Reproduce it minimally\n# Create the smallest example that reproduces the bug\n# 3. Collect the context\ncat package.json | grep -E "react|typescript|vite"\n# 4. Paste it to the AI\n"Full stack trace + minimal code + versions + context"',
+            '# Assisted debugging workflow\n# An example to read: git bisect is not played in this terminal\n# 1. Isolate the problem\ngit stash          # go back to a stable state\ngit bisect start   # find which commit introduced the bug\n# 2. Reproduce it minimally\n# Create the smallest example that reproduces the bug\n# 3. Collect the context\ncat package.json | grep -E "react|typescript|vite"\n# 4. Paste it to the AI\n"Full stack trace + minimal code + versions + context"',
           label: 'Preparing the debugging context',
           contentByEnv: {
             windows:
-              '# Debugging workflow — PowerShell\ngit stash\ngit bisect start\nGet-Content package.json | Select-String "react|typescript|vite"',
+              '# Debugging workflow — PowerShell\n# An example to read: git bisect is not played in this terminal\ngit stash\ngit bisect start\nGet-Content package.json | Select-String "react|typescript|vite"',
           },
         },
         {
@@ -220,10 +220,10 @@ export const IA_DEV_EN: ModuleBody = {
         },
         {
           content:
-            '# Only the lines that contain a word, in a file\ngrep WARN serveur.log > alerte.txt\n\n# Add the version of a tool, read in the dependencies\ngrep vite package.json >> alerte.txt',
+            '# Only the lines that contain a word, in a file\ngrep WARN logs/serveur.log > logs/alerte.txt\n\n# Add the version of a tool, read in the dependencies\ngrep vite site/package.json >> logs/alerte.txt',
           contentByEnv: {
             windows:
-              '# Only the lines that contain a word, in a file\nSelect-String -Path serveur.log -Pattern WARN > alerte.txt\n\n# Add the version of a tool, read in the dependencies\nSelect-String -Path package.json -Pattern vite >> alerte.txt',
+              '# Only the lines that contain a word, in a file\nSelect-String -Path logs\\serveur.log -Pattern WARN > logs\\alerte.txt\n\n# Add the version of a tool, read in the dependencies\nSelect-String -Path site\\package.json -Pattern vite >> logs\\alerte.txt',
           },
           label: 'Keeping the useful part of a log',
         },
@@ -239,7 +239,7 @@ export const IA_DEV_EN: ModuleBody = {
         },
         {
           content:
-            'Data you must not send to a cloud AI: API keys, tokens, passwords, .env files, customer personal data (GDPR), proprietary source code under NDA, production data (logs with IPs, DB exports).',
+            'Data you must not send to a cloud AI: API keys, tokens, passwords, .env files (where a project keeps them), customer personal data (protected by the GDPR, the European law), proprietary source code under NDA (a non-disclosure agreement), production data (logs with IPs, DB exports).',
         },
         {
           content:
@@ -256,10 +256,10 @@ export const IA_DEV_EN: ModuleBody = {
         },
         {
           content:
-            '# Look for two words at once: -E, and a bar between the words\ngrep -E "iban|phone" clients.txt\n\n# Keep all the other lines, in a copy\ngrep -vE "iban|phone" clients.txt > clients-propre.txt',
+            '# First read the file, to know which words to look for\ncat ventes/clients.txt\n\n# Look for two words at once: -E, and a bar between the words\ngrep -E "iban|phone" ventes/clients.txt\n\n# Keep all the other lines, in a copy\ngrep -vE "iban|phone" ventes/clients.txt > ventes/clients-propre.txt',
           contentByEnv: {
             windows:
-              '# Look for two words at once: a bar between the words\nSelect-String -Path clients.txt -Pattern "iban|phone"\n\n# Keep all the other lines, in a copy\nGet-Content clients.txt | Where-Object { $_ -notmatch "iban|phone" } > clients-propre.txt',
+              '# First read the file, to know which words to look for\nGet-Content ventes\\clients.txt\n\n# Look for two words at once: a bar between the words\nSelect-String -Path ventes\\clients.txt -Pattern "iban|phone"\n\n# Keep all the other lines, in a copy\nGet-Content ventes\\clients.txt | Where-Object { $_ -notmatch "iban|phone" } > ventes\\clients-propre.txt',
           },
           label: 'Cleaning a file before sending it',
         },
@@ -275,18 +275,18 @@ export const IA_DEV_EN: ModuleBody = {
         },
         {
           content:
-            '# Installation\nnpm install -g @anthropic-ai/claude-code\n\n# Interactive session\nclaude\n\n# Direct question\nclaude "What does this file do?"\n\n# Non-interactive mode (scripts, CI)\nclaude --print "Generate a README for this project"\n\n# Combine with Unix\ngit diff HEAD~1 | claude -p "Code review"\ncat error.log | claude -p "Analyse these errors"',
+            '# An example to read: claude and npm do not run in this terminal\n# Install with npm (the documentation also offers its own installer)\nnpm install -g @anthropic-ai/claude-code\n\n# Interactive session\nclaude\n\n# Direct question\nclaude "What does this file do?"\n\n# Non-interactive mode (scripts, CI)\nclaude --print "Generate a README for this project"\n\n# Combine with Unix\ngit diff HEAD~1 | claude -p "Code review"\ncat error.log | claude -p "Analyse these errors"',
           label: 'Essential Claude Code commands',
           contentByEnv: {
             windows:
-              '# Installation (PowerShell)\nnpm install -g @anthropic-ai/claude-code\nclaude\ngit diff HEAD~1 | claude -p "Code review"\nGet-Content error.log | claude -p "Analyse these errors"',
+              '# An example to read: claude and npm do not run in this terminal\n# Install with npm (the documentation also offers its own installer)\nnpm install -g @anthropic-ai/claude-code\nclaude\ngit diff HEAD~1 | claude -p "Code review"\nGet-Content error.log | claude -p "Analyse these errors"',
           },
         },
         {
           content:
-            '# Powerful workflows\ngrep -r "TypeError" src/ | claude -p "Identify the patterns"\nclaude "Generate the Vitest tests for src/auth.ts"\nclaude "Explain the architecture of this project"\nclaude "Migrate this component from class to function component"',
+            '# Powerful workflows, to try on your computer, not in this terminal\ngrep -r "TypeError" src/ | claude -p "Identify the patterns"\nclaude "Generate the Vitest tests for src/auth.ts"\nclaude "Explain the architecture of this project"\nclaude "Migrate this component from class to function component"',
           contentByEnv: {
-            windows: '# Powerful workflows\nGet-ChildItem src -Recurse -File | Select-String "TypeError" | claude -p "Identify the patterns"\nclaude "Generate the Vitest tests for src/auth.ts"\nclaude "Explain the architecture of this project"\nclaude "Migrate this component from class to function component"',
+            windows: '# Powerful workflows, to try on your computer, not in this terminal\nGet-ChildItem src -Recurse -File | Select-String "TypeError" | claude -p "Identify the patterns"\nclaude "Generate the Vitest tests for src/auth.ts"\nclaude "Explain the architecture of this project"\nclaude "Migrate this component from class to function component"',
           },
           label: 'Advanced workflows',
         },
@@ -296,7 +296,7 @@ export const IA_DEV_EN: ModuleBody = {
         },
         {
           content:
-            '# Which files changed, then which lines\ngit status\ngit diff\n\n# Put a single file back as it was\ngit restore style.css\n\n# Record the rest: -a prepares the files already tracked\ngit commit -am "feat: menu"',
+            '# Git marks a changed file with the word modified\n# On a real computer, a long comparison scrolls page by page: q to leave\n# Which files changed, then which lines\ngit status\ngit diff\n\n# Put a single file back as it was\ngit restore style.css\n\n# Record the rest: -a prepares the files already tracked\ngit commit -am "feat: menu"',
           label: 'Checking the work of an agent',
         },
       ],
@@ -312,11 +312,11 @@ export const IA_DEV_EN: ModuleBody = {
         },
         {
           content:
-            '# DevOps / SRE\nclaude "Generate an optimised Dockerfile for Node.js 20 + non-root user"\ncat alert.log | claude -p "Identify the root cause and propose a runbook"\nclaude "Write a bash script to clean up orphaned Docker images"\nclaude "Identify the vulnerabilities in this GitHub Actions workflow"',
+            '# DevOps / SRE (examples to read: claude does not run in this terminal)\nclaude "Generate an optimised Dockerfile for Node.js 20 + non-root user"\ncat alert.log | claude -p "Identify the root cause and propose a runbook"\nclaude "Write a bash script to clean up orphaned Docker images"\nclaude "Identify the vulnerabilities in this GitHub Actions workflow"',
           label: 'DevOps — use cases',
           contentByEnv: {
             windows:
-              '# DevOps / SRE — PowerShell\nclaude "Generate an optimised Dockerfile for Node.js 20"\nGet-Content alert.log | claude -p "Identify the root cause"\nclaude "Write a PowerShell script to clean up Docker images"',
+              '# DevOps / SRE — PowerShell (examples to read: claude does not run in this terminal)\nclaude "Generate an optimised Dockerfile for Node.js 20"\nGet-Content alert.log | claude -p "Identify the root cause"\nclaude "Write a PowerShell script to clean up Docker images"',
           },
         },
         {
@@ -334,10 +334,10 @@ export const IA_DEV_EN: ModuleBody = {
         },
         {
           content:
-            '# Copy a template under another name, then complete it\ncp modeles/lettre.txt ma-lettre.txt\necho "Signature: Nora" >> ma-lettre.txt',
+            '# See the files of a folder\nls modeles\n\n# Copy a template under another name, then complete it\ncp modeles/lettre.txt ma-lettre.txt\necho "Signature: Nora" >> ma-lettre.txt',
           contentByEnv: {
             windows:
-              '# Copy a template under another name, then complete it\nCopy-Item modeles\\lettre.txt ma-lettre.txt\necho "Signature: Nora" >> ma-lettre.txt',
+              '# See the files of a folder\nGet-ChildItem modeles\n\n# Copy a template under another name, then complete it\nCopy-Item modeles\\lettre.txt ma-lettre.txt\necho "Signature: Nora" >> ma-lettre.txt',
           },
           label: 'Starting from a template',
         },
@@ -349,16 +349,16 @@ export const IA_DEV_EN: ModuleBody = {
       blocks: [
         {
           content:
-            'There is a dangerous illusion: the idea that, with AI, you no longer need to learn the fundamentals. That is false. A junior developer who uses AI produces code faster — code they do not understand. The technical debt piles up until an incident hits.',
+            'There is a dangerous illusion: the idea that, with AI, you no longer need to learn the fundamentals. That is false. A junior developer who uses AI produces code faster — code they do not understand. The technical debt (the shortcuts to be paid for later) piles up until an incident hits.',
         },
         {
           content:
-            '# The difference is not in the tool\n# Junior with AI:\n"Generate an auth system for me"\n→ Pastes without reading → works in dev → CVE in prod\n\n# Senior with AI:\n"Generate the auth with PKCE, JWT rotation 15min,\nRedis blacklist, rate limiting 5 attempts/min.\nExplain each security choice."\n→ Reviews every line → understands the trade-offs\n→ Adapts to the context → peer review before merge',
+            '# The difference is not in the tool\n# The acronyms below protect a sign-in: no need to know them here\n# Junior with AI:\n"Generate an auth system for me"\n→ Pastes without reading → works in dev → CVE in prod\n\n# Senior with AI:\n"Generate the auth with PKCE, JWT rotation 15min,\nRedis blacklist, rate limiting 5 attempts/min.\nExplain each security choice."\n→ Reviews every line → understands the trade-offs\n→ Adapts to the context → peer review before merge',
           label: 'Junior vs Senior with AI',
         },
         {
           content:
-            '# What AI cannot learn for you\n✗ Reading and understanding an unfamiliar codebase of 50k lines\n✗ Anticipating scalability problems at 1M users\n✗ Weighing technical trade-offs under constraints\n✗ Communicating a technical decision to a non-technical client\n✗ Doing code reviews that train juniors\n✗ Taking responsibility for an architecture over 5 years\n# These skills come from practice and from mistakes\n# — and from the modules you have just finished.',
+            '# What AI cannot learn for you\n✗ Reading and understanding an unfamiliar project of 50k lines\n✗ Anticipating scalability problems at 1M users\n✗ Weighing technical trade-offs under constraints\n✗ Communicating a technical decision to a non-technical client\n✗ Doing code reviews that train juniors\n✗ Taking responsibility for an architecture over 5 years\n# These skills come from practice and from mistakes\n# — and from the modules you have just finished.',
           label: 'Skills that cannot be delegated to AI',
         },
         {
@@ -382,11 +382,11 @@ export const IA_DEV_EN: ModuleBody = {
         },
         {
           content:
-            '# Complete cycle of a project with AI\n# 1. BRIEF\nclaude "Ask me the questions needed to clarify the specs."\n# 2. ARCHITECTURE\nclaude "Propose an architecture for [description]. Stack: [stack]."\n# 3. IMPLEMENTATION\n# AI generates → you review → you test → you commit\ngit add -p  # always review before staging\n# 4. REVIEW\ngit diff main | claude -p "Review: security, perf, readability"\n# 5. TESTS\nclaude "Generate the tests for [file] with edge cases."',
+            '# Complete cycle of a project with AI (to read: claude does not run here)\n# 1. BRIEF\nclaude "Ask me the questions needed to clarify the specs."\n# 2. ARCHITECTURE\nclaude "Propose an architecture for [description]. Stack: [stack]."\n# 3. IMPLEMENTATION\n# AI generates → you review → you test → you commit\ngit add -p  # always review before staging\n# 4. REVIEW\ngit diff main | claude -p "Review: security, perf, readability"\n# 5. TESTS\nclaude "Generate the tests for [file] with edge cases."',
           label: 'Steps 1–5: brief to tests',
           contentByEnv: {
             windows:
-              '# Same workflow in PowerShell\ngit diff main | claude -p "Review: security, perf, readability"\ngit add -p  # works identically in Git Bash or PowerShell',
+              '# Same workflow in PowerShell (to read: claude does not run here)\ngit diff main | claude -p "Review: security, perf, readability"\ngit add -p  # works identically in Git Bash or PowerShell',
           },
         },
         {

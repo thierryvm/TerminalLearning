@@ -32,7 +32,7 @@ export const IA_EXERCISES_EN = {
         hint: 'The command that displays a text, the text in quotes, then the chevron and the name of the file.',
       },
     ],
-    successMessage: 'Well done! The AI was right for two cities out of three, and nothing gave the mistake away. A figure is always checked at its source.',
+    successMessage: 'Well done! The AI was wrong about Mons, and nothing gave the mistake away. The other figures are checked the same way, at the source.',
   },
   limites: {
     instruction: 'You wanted to sort versions, the most recent first. An AI answered with confidence. Check its command, then find the right one.',
@@ -53,7 +53,7 @@ export const IA_EXERCISES_EN = {
     steps: [
       { instruction: 'Read the error to pass on: `erreur.txt`, in the folder `ia`.', hint: READ },
       {
-        instruction: 'Create `demande.txt`, in `ia`. Its first line starts with the word Context, then says which language you use, with its version.',
+        instruction: 'Create `demande.txt`, in `ia`. Its first line starts with the word Context, then gives the language of the project and its version: here, TypeScript 5.',
         hint: 'The command that displays a text, your sentence in quotes, then the chevron and the name of the file.',
       },
       {
@@ -61,7 +61,7 @@ export const IA_EXERCISES_EN = {
         hint: 'Display the file of the error, but send the result to the end of your request, with two chevrons.',
       },
       {
-        instruction: 'Finish with a limit: a line that starts with the word Constraint, then says what the AI must not touch.',
+        instruction: 'Finish with a limit: a line that starts with the word Constraint, then says what the AI must not change: here, the name of the function `fetchUser`.',
         hint: 'Like the first line, but with the two chevrons that add without erasing.',
       },
     ],
@@ -86,7 +86,7 @@ export const IA_EXERCISES_EN = {
         hint: 'The command that displays a file, then the path of your summary.',
       },
     ],
-    successMessage: 'Well done! The AI now knows the shape of the project and its versions, and your password stayed at home.',
+    successMessage: 'Well done! The AI now knows the shape of the project and its versions, and the password kept in `.env` did not leave with them.',
   },
   valider: {
     instruction: 'You asked an AI for a script that empties the logs. Review it before running it: one line does something else entirely.',
@@ -203,10 +203,10 @@ export const IA_EXERCISES_EN = {
         hint: 'Git refuses to delete work that was never merged, unless you insist: the same option, in upper case.',
       },
     ],
-    successMessage: 'Well done! The code worked, and you refused it for a good reason, set down in writing. That is the senior stance.',
+    successMessage: 'Well done! Even if it works, this code must be refused, and you wrote down why. That is the senior stance.',
   },
   workflow: {
-    instruction: 'Final mission: publish a page prepared by an AI, from the branch to the merge, and review it on the way.',
+    instruction: 'Final mission: bring into `main` a page prepared by an AI, from the branch to the merge, and review it on the way.',
     hint: HINT,
     steps: [
       {
@@ -225,11 +225,11 @@ export const IA_EXERCISES_EN = {
       { instruction: 'Git does not know this new file yet. Prepare it for the next commit.', hint: 'The Git command that adds, then the name of the file.' },
       { instruction: 'Record the page in a commit, on your branch.', hint: 'The Git command that records, with a message in quotes that says what changes.' },
       {
-        instruction: 'The page is ready. To publish it, go back to `main` first: it is the one that will receive it.',
+        instruction: 'The page is ready. It must now join `main`: go back to that branch first.',
         hint: 'The command of step 1, without the option that creates a branch.',
       },
       {
-        instruction: 'The page is gone from the folder? That is normal, `main` does not have it yet. Merge your branch.',
+        instruction: 'On `main`, the page does not exist yet: it is in your branch. Merge it.',
         hint: 'The Git command that merges, followed by the name of the branch to receive.',
       },
     ],

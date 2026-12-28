@@ -76,3 +76,11 @@ Leçons sous Linux, Windows et macOS (celles dont le texte diffère de Linux), p
 
 - Corrigés : revenir sur une branche (`git switch main`, leçon et aide), message « placez-vous sur main » quand on y est, essais comptés à tort sur une étape à plusieurs commandes, compte et dépôt GitHub à créer, vocabulaire de GitHub Actions, `HEAD` dans un conflit, `code index.html` (absent), « Ouvrez index.html » qui poussait vers `open`, et des astérisques affichés tels quels dans quatre leçons.
 - Reste, plus gros : la leçon Pull Request s'arrête au push (aucune PR ouverte, relue ou fusionnée) ; `git log --graph` n'est pas dessiné pour un historique qui se sépare ; la mission des conflits ne force jamais à corriger le fichier à la main.
+
+## Lot 7 (28 décembre) : Linux (« L'IA comme outil dev »)
+
+12 leçons jamais jouées : 12 réussies seul. « Réussi seul » surestime un débutant, qui doit transposer chaque exemple.
+
+- Corrigés : dossier devant le nom dans les exemples, `>>` avec `echo`, consignes des demandes (langage, fonction à garder), exemples à lire signalés, `.env`, `rm -rf`, `$HOME`, `ls` avant de choisir un modèle, « publier » remplacé par « entrer dans `main` », deux messages de réussite, `ai-help` annoncé comme propre au site, installation de Claude Code (npm fonctionne toujours, la documentation propose aussi son installateur).
+- Laissés : les sigles des exemples avancés (signalés), les messages de Git en anglais (comme le vrai), l'absence de modèle « bureautique » (contenu à ajouter, pas une correction).
+

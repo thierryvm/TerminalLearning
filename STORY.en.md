@@ -1046,6 +1046,8 @@ The fourth one did better: they managed to be congratulated with a program in pi
 
 The fifth one got the opposite complaint: they were on `main`, and were told to go there. They read three times what they had just typed. A message must look at where the learner is before showing them the way.
 
+The sixth played the module on AI, the one that teaches to believe nothing without checking. Our “well done” assured them that the AI was right for two cities out of three. They had counted only one. We were caught by our own lesson, and the message now only says what was checked.
+
 ---
 
 ## Open epilogue
@@ -1061,4 +1063,4 @@ This journal will keep being written as long as the project keeps being built. T
 ---
 
 *Terminal Learning is an open source project, built by volunteers in Belgium.*
-*Last updated: 27 December 2026.*
+*Last updated: 28 December 2026.*
