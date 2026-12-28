@@ -56,7 +56,7 @@ export const redirections = (more: Section['rows']): Section => ({
     ['a &>> fichier', 'Les deux, à la fin du fichier.', 'Both, at the end of the file.', true],
     ['a 2> /dev/null', 'Jette les erreurs : `/dev/null` avale tout ce qu\'on y écrit.', 'Throws the errors away: `/dev/null` swallows everything written there.', true],
     ['a >&2', 'Envoie le résultat vers les erreurs : pour les messages d\'un script.', 'Sends the result to the errors: for the messages of a script.', true],
-    ['> fichier', 'Crée un fichier vide, ou vide celui qui existe.', 'Creates an empty file, or empties the existing one.', true],
+    ['> fichier', 'Crée un fichier vide, ou vide celui qui existe. Dans un vrai zsh, écrivez `: > fichier` : seul, `> fichier` attend que vous tapiez du texte (Ctrl+D pour finir).', 'Creates an empty file, or empties the existing one. In a real zsh, write `: > file`: alone, `> file` waits for you to type some text (Ctrl+D to end).', true],
     ['a >| fichier', 'Écrit même si le réglage `noclobber` protège les fichiers.', 'Writes even if the `noclobber` setting protects files.', true],
     ['a << FIN', 'Fait lire à la commande les lignes suivantes, jusqu\'à une ligne `FIN`. Avec `<<-`, les tabulations du début sont retirées.', 'Makes the command read the next lines, up to a line `FIN`. With `<<-`, the tabs at the start are removed.'],
     ['a <<< "texte"', 'Lui fait lire ce texte.', 'Makes it read this text.', true],

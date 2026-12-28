@@ -71,8 +71,9 @@ function curlHelp(args: string[], env: TerminalEnv, onScreen: boolean): ManualAn
   const at = args.findIndex((a) => /^(?:--help|-h|--manual|-M)$/.test(a));
   if (at < 0) return null;
   const page = pageOf('curl', env);
-  if (!page) return null;
   const language = manualLanguage();
+  // Help was asked for: without the page (offline, server), the rest of the line must not run all the same.
+  if (!page) return { lines: said([HEADINGS[language].usageOnly('curl', manualCommand('curl', env))], 'info'), status: 0 };
   if (/^(?:--manual|-M)$/.test(args[at])) return answer(unixPage(page, env, language), onScreen);
   const about = args[at + 1];
   const h = HEADINGS[language];

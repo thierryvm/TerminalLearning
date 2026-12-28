@@ -35,7 +35,13 @@ export function patternList(line: string, joined: string): string[] | undefined 
   return undefined;
 }
 
+/** The names of `Get-Item a.txt, b.txt`; `"x, y.txt"` in quotes is a single one. */
+export const listedNames = (line: string, joined: string): string[] =>
+  patternList(line, joined) ?? (/['"]/.test(line) && joined ? [joined] : psList(joined));
+
 export interface WindowsCmdDeps {
+  /** The names of a list of files, from the words after the command. */
+  names: (typed: string) => string[];
   /** The words of the list a pattern was typed as, or undefined when it is one text. */
   patterns: (typed: string) => string[] | undefined;
   /** Compress-Archive and Expand-Archive, with the files they leave on disk. */
@@ -357,12 +363,12 @@ export function handleWindows(
     case 'gi': {
       if (env !== 'windows') return null;
       // `Get-Item a.txt, b.txt`: each one its turn.
-      const list = args.filter((a) => !a.startsWith('-')).join(' ');
-      if (/,/.test(list)) {
-        const each = psList(list).map((name) => handleWindows(cmd, [name], newState, env, deps));
+      const names = deps.names(args.filter((a) => !a.startsWith('-')).join(' '));
+      if (names.length > 1) {
+        const each = names.map((name) => handleWindows(cmd, [name], newState, env, deps));
         return { lines: each.flatMap((r) => r?.lines ?? []), newState };
       }
-      const target = psPath(args);
+      const target = names[0] ?? psPath(args);
       if (!target) return { lines: [{ text: 'Get-Item: indiquez un chemin, par exemple Get-Item Documents', type: 'error' }], newState };
       if (deps.cmdLs(newState, [target]).some((l) => l.type === 'error')) {
         const cwd = deps.currentFolder(newState, env);

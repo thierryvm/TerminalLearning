@@ -8,9 +8,9 @@ export default gitPage('git-restore', {
     'With no option, puts a file back as in the index: what you typed in it since is lost, with no way back. With `--staged`, only removes the file from the index: it is no longer prepared, but its content does not change.',
   ],
   examples: [
-    ['git restore .', 'annule tous les changements non préparés, dans ce dossier', 'undoes every unprepared change, in this folder'],
+    ['git restore .', 'annule tous les changements non préparés, dans ce dossier, sans retour possible', 'undoes every unprepared change, in this folder, with no way back'],
     ['git restore -s HEAD~2 menu.html', 'reprend un fichier comme il était deux commits plus tôt', 'takes a file back as it was two commits earlier'],
-    ['git restore -SW menu.html', 'efface tout : dans l\'index et dans le fichier', 'erases everything: in the index and in the file'],
+    ['git restore -SW menu.html', 'remet le fichier comme au dernier commit : vos changements sont perdus', 'puts the file back as in the last commit: your changes are lost'],
   ],
   usage: [
     'git restore [<options>] [--source=<tree>] [--staged] [--worktree] [--] <pathspec>...',
@@ -22,7 +22,7 @@ export default gitPage('git-restore', {
     opt('-s <tree>, --source=<tree>', 'Reprend la version de ce commit, de cette branche ou de cette étiquette.', 'Takes the version of this commit, branch or tag.'),
     opt('-p, --patch', 'Choisit morceau par morceau ce qui est annulé.', 'Chooses piece by piece what is undone.'),
     ...HUNKS,
-    opt('--ours, --theirs', 'Après un conflit, prend la version de la branche actuelle, ou celle de la branche fusionnée.', 'After a conflict, takes the version of the current branch, or that of the merged branch.'),
+    opt('--ours, --theirs', 'Après un conflit de fusion, prend la version de la branche actuelle, ou celle de la branche fusionnée. Pendant un `rebase`, c\'est l\'inverse : votre travail est `--theirs`.', 'After a merge conflict, takes the version of the current branch, or that of the merged branch. During a `rebase` it is the reverse: your work is `--theirs`.'),
     opt('-m, --merge', 'Refait le conflit d\'origine dans le fichier.', 'Makes the original conflict in the file again.'),
     CONFLICT,
     opt('--ignore-unmerged', 'Saute les fichiers en conflit au lieu de s\'arrêter.', 'Skips files in conflict instead of stopping.'),

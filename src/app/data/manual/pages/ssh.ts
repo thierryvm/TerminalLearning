@@ -16,9 +16,9 @@ export default {
     'Connects you to a server through an encrypted tunnel: `ssh account@machine`. What you type runs over there, until `exit`. To connect with a key, make it first with `ssh-keygen`. The first time, ssh shows the fingerprint of the server: compare it with the one you were given before answering `yes`.',
   ],
   examples: [
-    ['ssh lea@atelier.exemple.be', 'se connecte au compte lea', 'connects to the lea account'],
-    ['ssh lea@atelier.exemple.be uptime', 'lance une seule commande là-bas, puis revient', 'runs a single command over there, then comes back'],
-    ['ssh -p 2222 -i ~/.ssh/atelier lea@atelier.exemple.be', 'un autre port et une clé précise', 'another port and a given key'],
+    ['ssh lea@atelier.example.com', 'se connecte au compte lea', 'connects to the lea account'],
+    ['ssh lea@atelier.example.com uptime', 'lance une seule commande là-bas, puis revient', 'runs a single command over there, then comes back'],
+    ['ssh -p 2222 -i ~/.ssh/atelier lea@atelier.example.com', 'un autre port et une clé précise', 'another port and a given key'],
   ],
   usage: { linux: LINUX_USAGE, macos: LINUX_USAGE },
   options: [
@@ -40,7 +40,7 @@ export default {
     opt('-g', 'Laisse d\'autres machines utiliser les ports ouverts ici.', 'Lets other machines use the ports opened here.'),
     opt('-N', 'Ne lance aucune commande : utile quand seuls les ports comptent.', 'Runs no command: useful when only the ports matter.'),
     opt('-f', 'Passe à l\'arrière-plan une fois connecté.', 'Goes to the background once connected.'),
-    opt('-n', 'Ne lit pas le clavier : nécessaire avec `-f`.', 'Does not read the keyboard: needed with `-f`.'),
+    opt('-n', 'Ne lit pas le clavier. `-f` le fait déjà.', 'Does not read the keyboard. `-f` already does this.'),
     opt('-t', 'Demande un vrai terminal, pour lancer un programme en plein écran.', 'Asks for a real terminal, to run a full-screen program.'),
     opt('-T', 'N\'en demande pas.', 'Does not ask for one.'),
     opt('-C', 'Compresse les données : utile sur une ligne lente.', 'Compresses the data: useful on a slow line.'),
@@ -71,6 +71,12 @@ export default {
     {
       title: ['DANS CE TERMINAL', 'IN THIS TERMINAL'],
       text: [['La connexion est imitée : personne ne répond vraiment. Essayez-la, votre machine ne risque rien.', 'The connection is imitated: nobody really answers. Try it, your machine runs no risk.']],
+    },
+    {
+      title: ['ÇA NE MARCHE PAS ?', 'IT DOES NOT WORK?'],
+      text: [
+        ['`Permission denied` : le compte, le mot de passe ou la clé n\'est pas le bon. `Connection refused` : rien n\'écoute sur ce port. `Could not resolve hostname` : le nom de la machine est mal écrit. Ajoutez `-v` pour voir où ça bloque.', '`Permission denied`: the account, the password or the key is not the right one. `Connection refused`: nothing listens on that port. `Could not resolve hostname`: the name of the machine is misspelt. Add `-v` to see where it stops.'],
+      ],
     },
     {
       title: ['SORTIR D\'UNE CONNEXION BLOQUÉE', 'LEAVING A FROZEN CONNECTION'],

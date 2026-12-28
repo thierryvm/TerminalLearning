@@ -6,8 +6,8 @@ export default {
   name: 'bash',
   title: ['le shell de Linux : pipes, redirections, variables, scripts', 'the shell of Linux: pipes, redirections, variables, scripts'],
   brief: [
-    'bash lit la ligne que vous tapez, la découpe, remplace les jokers et les variables, branche les pipes et les redirections, puis lance les programmes. Cette page explique tous ces signes : `|`, `>`, `2>`, `&&`, `$X`. Lancé avec un fichier, bash en exécute les lignes : c\'est un script.',
-    'bash reads the line you type, cuts it, replaces wildcards and variables, connects pipes and redirections, then runs the programs. This page explains all these signs: `|`, `>`, `2>`, `&&`, `$X`. Run with a file, bash runs its lines: this is a script.',
+    'bash lit la ligne que vous tapez, la découpe, remplace les jokers et les variables, branche les pipes et les redirections, puis lance les programmes. Cette page explique tous ces signes : `|`, `>`, `2>`, `&&`, `$X`. Lancé avec un fichier, bash en exécute les lignes : c\'est un script. Bloqué ? Ctrl+C arrête la commande. Une invite `>` seule attend souvent un guillemet qui manque : Ctrl+C aussi.',
+    'bash reads the line you type, cuts it, replaces wildcards and variables, connects pipes and redirections, then runs the programs. This page explains all these signs: `|`, `>`, `2>`, `&&`, `$X`. Run with a file, bash runs its lines: this is a script. Stuck? Ctrl+C stops the command. A `>` prompt alone often waits for a missing quote: Ctrl+C too.',
   ],
   examples: [
     ['ls photos > liste.txt 2> soucis.txt', 'le résultat d\'un côté, les erreurs de l\'autre', 'the result on one side, the errors on the other'],

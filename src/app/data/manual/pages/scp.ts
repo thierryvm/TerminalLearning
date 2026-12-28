@@ -13,9 +13,9 @@ export default {
     'Like `cp`, through an ssh connection. The file on the other machine is written `account@machine:path`. The colon is essential: without it, scp makes a copy here, in a file with that name.',
   ],
   examples: [
-    ['scp menu.txt lea@atelier.exemple.be:', 'envoie un fichier dans le dossier personnel de lea', 'sends a file to the home folder of lea'],
-    ['scp lea@atelier.exemple.be:notes/idees.txt .', 'le rapporte ici', 'brings it back here'],
-    ['scp -r photos lea@atelier.exemple.be:albums/', 'envoie un dossier entier', 'sends a whole folder'],
+    ['scp menu.txt lea@atelier.example.com:', 'envoie un fichier dans le dossier personnel de lea', 'sends a file to the home folder of lea'],
+    ['scp lea@atelier.example.com:notes/idees.txt .', 'le rapporte ici', 'brings it back here'],
+    ['scp -r photos lea@atelier.example.com:albums/', 'envoie un dossier entier', 'sends a whole folder'],
   ],
   usage: { linux: USAGE, macos: USAGE },
   options: [

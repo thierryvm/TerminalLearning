@@ -4,8 +4,8 @@ import { CLEANUP, END, GPG_SIGN, HUNKS, opt, PATHSPEC_FILE, PATHSPEC_NUL } from 
 export default gitPage('git-commit', {
   title: ['enregistre une étape dans l\'historique', 'records a step in the history'],
   brief: [
-    'Range dans l\'historique tout ce que `git add` a préparé, avec un message, votre nom et la date. Le message dit ce que le changement fait. Sans `-m`, git ouvre un éditeur pour l\'écrire ; un message vide annule le commit.',
-    'Stores in the history everything `git add` got ready, with a message, your name and the date. The message says what the change does. Without `-m`, git opens an editor to write it; an empty message cancels the commit.',
+    'Range dans l\'historique tout ce que `git add` a préparé, avec un message, votre nom et la date. Le message dit ce que le changement fait. Sans `-m`, git ouvre un éditeur pour l\'écrire. Dans nano : Ctrl+O, Entrée, Ctrl+X. Dans vim : `i`, le message, Échap, puis `:wq`. Un message vide annule le commit.',
+    'Stores in the history everything `git add` got ready, with a message, your name and the date. The message says what the change does. Without `-m`, git opens an editor to write it. In nano: Ctrl+O, Enter, Ctrl+X. In vim: `i`, the message, Esc, then `:wq`. An empty message cancels the commit.',
   ],
   examples: [
     ['git commit -m "Corrige le menu sur téléphone"', 'enregistre avec un message court', 'records with a short message'],
@@ -30,7 +30,7 @@ export default gitPage('git-commit', {
     opt('-t <file>, --template=<file>', 'Ouvre l\'éditeur sur ce modèle de message.', 'Opens the editor on this message template.'),
     opt('-C <commit>, --reuse-message=<commit>', 'Reprend le message, l\'auteur et la date d\'un autre commit.', 'Takes the message, the author and the date of another commit.'),
     opt('-c <commit>, --reedit-message=<commit>', 'La même chose, en ouvrant l\'éditeur.', 'The same, opening the editor.'),
-    opt('--fixup=[(amend|reword):]<commit>', 'Enregistre une correction d\'un ancien commit. Plus tard, `git rebase --autosquash` réunira les deux.', 'Stores a correction of an older commit. Later, `git rebase --autosquash` will join the two.'),
+    opt('--fixup=[(amend|reword):]<commit>', 'Enregistre une correction d\'un ancien commit. Plus tard, `git rebase -i --autosquash` réunira les deux.', 'Stores a correction of an older commit. Later, `git rebase -i --autosquash` will join the two.'),
     opt('--squash=<commit>', 'Comme `--fixup`, en gardant aussi le nouveau message.', 'Like `--fixup`, also keeping the new message.'),
     opt('--author=<author>', 'Enregistre au nom de quelqu\'un d\'autre : `"Nom <adresse>"`.', 'Records in the name of someone else: `"Name <address>"`.'),
     opt('--date=<date>', 'Change la date d\'écriture du commit.', 'Changes the date when the commit was written.'),

@@ -4,8 +4,8 @@ import { DRY_RUN, LOUD_PROGRESS, opt, QUIET, VERBOSE } from '../git/rows';
 export default gitPage('git-push', {
   title: ['envoie vos commits au dépôt distant', 'sends your commits to the remote repository'],
   brief: [
-    'Envoie la branche actuelle à GitHub ou ailleurs. La première fois, il faut dire où et relier les deux branches avec `-u` ; ensuite `git push` suffit. Si le dépôt distant contient des commits que vous n\'avez pas, git refuse : faites d\'abord `git pull`.',
-    'Sends the current branch to GitHub or elsewhere. The first time, you must say where and link the two branches with `-u`; after that `git push` is enough. If the remote repository holds commits you do not have, git refuses: do `git pull` first.',
+    'Envoie la branche actuelle à GitHub ou ailleurs. La première fois, il faut dire où, et relier les deux branches avec `-u` : `git push -u origin nom-de-la-branche`. Ensuite `git push` suffit. Si le dépôt distant contient des commits que vous n\'avez pas, git refuse : faites d\'abord `git pull`.',
+    'Sends the current branch to GitHub or elsewhere. The first time, you must say where, and link the two branches with `-u`: `git push -u origin name-of-the-branch`. After that `git push` is enough. If the remote repository holds commits you do not have, git refuses: do `git pull` first.',
   ],
   examples: [
     ['git push -n', 'montre ce qui partirait, sans rien envoyer', 'shows what would go, without sending anything'],

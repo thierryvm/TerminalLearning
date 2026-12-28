@@ -618,7 +618,7 @@ const ENGINE: Entry[] = [
   ['trop de fonctions imbriquées (limite du simulateur)', 'too many nested functions (simulator limit)'],
   ["Ce terminal d'entraînement s'arrête là : la commande produit trop de texte.", 'This practice terminal stops here: the command produces too much text.'],
   ['{0}{1}: script interrompu après {2} lignes exécutées (limite du simulateur)', '{0}{1}: script stopped after {2} lines run (simulator limit)'],
-  ['ssh-keygen -{0} n\'est pas simulé dans ce terminal : essayez-le dans le terminal de votre ordinateur.', 'ssh-keygen -{0} is not simulated in this terminal: try it in the terminal of your computer.'],
+  ['Entre guillemets, seul le nom : & "{0}" puis ses options, hors des guillemets.', 'In quotes, only the name: & "{0}", then its options outside the quotes.'],
   ['{0}: commande introuvable.', '{0}: command not found.'],
   ['Le `$` du début est l\'invite de l\'exemple : ne le recopiez pas, tapez seulement la commande.', 'The leading `$` is the prompt of the example: do not copy it, type only the command.'],
   ['{0} est une commande de Windows (PowerShell), absente de ce shell.', '{0} is a Windows (PowerShell) command; this shell does not have it.'],

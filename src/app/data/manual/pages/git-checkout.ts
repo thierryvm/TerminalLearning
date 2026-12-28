@@ -9,7 +9,7 @@ export default gitPage('git-checkout', {
   ],
   examples: [
     ['git checkout v1.0', 'regarde le projet tel qu\'il était à cette étiquette', 'looks at the project as it was at this tag'],
-    ['git checkout HEAD~1 -- menu.html', 'reprend un fichier dans le commit d\'avant', 'takes a file back from the previous commit'],
+    ['git checkout HEAD~1 -- menu.html', 'reprend un fichier dans le commit d\'avant ; vos changements dans ce fichier sont perdus', 'takes a file back from the previous commit; your changes in that file are lost'],
   ],
   usage: [
     'git checkout [-q] [-f] [-m] [<branch>]',
@@ -24,7 +24,7 @@ export default gitPage('git-checkout', {
     opt('-B <new-branch>', 'La même chose ; si elle existe déjà, la replace ici.', 'The same; if it already exists, moves it here.'),
     opt('-d, --detach', 'Va sur un commit précis, sans branche.', 'Goes to a given commit, without a branch.'),
     opt('-f, --force', 'Continue même s\'il faut perdre vos changements non enregistrés. Sans retour.', 'Goes on even if your unrecorded changes must be lost. No way back.'),
-    opt('--ours, --theirs', 'Après un conflit, prend la version de la branche actuelle, ou celle de la branche fusionnée.', 'After a conflict, takes the version of the current branch, or that of the merged branch.'),
+    opt('--ours, --theirs', 'Après un conflit de fusion, prend la version de la branche actuelle, ou celle de la branche fusionnée. Pendant un `rebase`, c\'est l\'inverse : votre travail est `--theirs`.', 'After a merge conflict, takes the version of the current branch, or that of the merged branch. During a `rebase` it is the reverse: your work is `--theirs`.'),
     opt('-m, --merge', 'Emporte vos changements en les fusionnant ; avec un fichier, refait le conflit d\'origine.', 'Takes your changes along by merging them; with a file, makes the original conflict again.'),
     CONFLICT,
     opt('-t, --track[=(direct|inherit)], --no-track', 'À la création, relie, ou non, la branche à celle d\'où elle part.', 'At creation, links, or not, the branch to the one it starts from.'),

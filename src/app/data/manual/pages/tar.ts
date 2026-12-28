@@ -13,13 +13,13 @@ export default {
   name: 'tar',
   title: ['réunit des fichiers dans une archive, ou les en sort', 'gathers files into an archive, or takes them out'],
   brief: [
-    'Une archive est un seul fichier qui en contient beaucoup : pratique pour envoyer ou sauvegarder un dossier. Les lettres se collent, avec `f` en dernier car le nom de l\'archive la suit : `c` crée, `x` sort, `t` liste, `z` compresse, `v` montre. Regardez le contenu avec `t` avant de sortir une archive reçue.',
-    'An archive is a single file that holds many: handy to send or back up a folder. The letters are joined, with `f` last because the name of the archive follows it: `c` creates, `x` takes out, `t` lists, `z` compresses, `v` shows. Look at the content with `t` before taking out an archive you received.',
+    'Une archive est un seul fichier qui en contient beaucoup : pratique pour envoyer ou sauvegarder un dossier. Les lettres se collent : `c` crée, `x` extrait, `t` liste, `z` compresse, `v` montre. `f` vient en dernier, car le nom de l\'archive la suit : avec `-cfz`, elle s\'appellerait `z`. Extraire remplace sans prévenir les fichiers du même nom : regardez d\'abord avec `t`, ou extrayez dans un dossier vide.',
+    'An archive is a single file that holds many: handy to send or back up a folder. The letters are joined: `c` creates, `x` extracts, `t` lists, `z` compresses, `v` shows. `f` comes last, because the name of the archive follows it: with `-cfz`, it would be called `z`. Extracting replaces files of the same name without a warning: look with `t` first, or extract into an empty folder.',
   ],
   examples: [
     ['tar -czf photos.tar.gz photos/', 'range le dossier photos dans une archive compressée', 'puts the photos folder in a compressed archive'],
     ['tar -tvf photos.tar.gz', 'montre ce qu\'elle contient, avec tailles et dates', 'shows what it holds, with sizes and dates'],
-    ['tar -xf photos.tar.gz -C copie', 'la sort dans le dossier copie, qui doit exister', 'takes it out into the copie folder, which must exist'],
+    ['tar -xf photos.tar.gz -C copie', 'l\'extrait dans le dossier copie, qui doit exister', 'extracts it into the copie folder, which must exist'],
   ],
   usage: {
     linux: ['tar [OPTION...] [FILE]...'],

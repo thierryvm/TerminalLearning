@@ -31,14 +31,14 @@ export default {
   name: 'ssh-keygen',
   title: ['crée des clés pour ssh, et s\'en occupe', 'makes keys for ssh, and looks after them'],
   brief: [
-    'Fabrique deux fichiers qui vont ensemble : une clé privée, qui reste chez vous et ne se donne à personne, et une clé publique (`.pub`), à déposer sur les serveurs. Vous vous connectez ensuite sans le mot de passe du serveur. ssh-keygen demande où ranger la clé (Entrée accepte l\'endroit proposé), puis une phrase de passe qui la protège.',
-    'Makes two files that go together: a private key, which stays with you and is given to nobody, and a public key (`.pub`), to put on the servers. You then connect without the password of the server. ssh-keygen asks where to store the key (Enter accepts the place it offers), then a passphrase that protects it.',
+    'Fabrique deux fichiers qui vont ensemble : une clé privée, qui reste chez vous et ne se donne à personne, et une clé publique (`.pub`), à déposer sur les serveurs. Sans option, il fait une clé ed25519, le bon choix. Vous vous connectez ensuite sans le mot de passe du serveur. ssh-keygen demande où ranger la clé (Entrée accepte l\'endroit proposé), puis une phrase de passe qui la protège.',
+    'Makes two files that go together: a private key, which stays with you and is given to nobody, and a public key (`.pub`), to put on the servers. With no option, it makes an ed25519 key, the right choice. You then connect without the password of the server. ssh-keygen asks where to store the key (Enter accepts the place it offers), then a passphrase that protects it.',
   ],
   examples: [
-    ['ssh-keygen -t rsa -b 4096', 'une clé RSA, pour un vieux serveur qui ne connaît pas ed25519', 'an RSA key, for an old server that does not know ed25519'],
     ['ssh-keygen -f ~/.ssh/atelier -C "portable de Léa"', 'une clé à part, avec un nom et un commentaire', 'a separate key, with a name and a comment'],
     ['ssh-keygen -p -f ~/.ssh/atelier', 'change sa phrase de passe', 'changes its passphrase'],
-    ['ssh-keygen -R atelier.exemple.be', 'oublie l\'empreinte d\'un serveur réinstallé', 'forgets the fingerprint of a reinstalled server'],
+    ['ssh-keygen -R atelier.example.com', 'oublie l\'empreinte d\'un serveur réinstallé', 'forgets the fingerprint of a reinstalled server'],
+    ['ssh-keygen -t rsa -b 4096', 'une clé RSA, pour un vieux serveur qui ne connaît pas ed25519', 'an RSA key, for an old server that does not know ed25519'],
   ],
   usage: { linux: USAGE, macos: USAGE },
   options: [
@@ -88,7 +88,7 @@ export default {
   notes: [
     {
       title: ['APRÈS', 'AFTERWARDS'],
-      text: [['Déposez la clé publique sur le serveur : `ssh-copy-id lea@atelier.exemple.be` sous Linux et macOS. Sur un site comme GitHub, collez le contenu du fichier `.pub` dans vos réglages. Le fichier sans `.pub` ne s\'envoie jamais.', 'Put the public key on the server: `ssh-copy-id lea@atelier.exemple.be` on Linux and macOS. On a site such as GitHub, paste the content of the `.pub` file in your settings. The file without `.pub` is never sent.']],
+      text: [['Déposez la clé publique sur le serveur : `ssh-copy-id lea@atelier.example.com` sous Linux et macOS. Sur un site comme GitHub, collez le contenu du fichier `.pub` dans vos réglages. Le fichier sans `.pub` ne s\'envoie jamais.', 'Put the public key on the server: `ssh-copy-id lea@atelier.example.com` on Linux and macOS. On a site such as GitHub, paste the content of the `.pub` file in your settings. The file without `.pub` is never sent.']],
     },
     {
       title: ['UNE CLÉ EXISTE DÉJÀ ?', 'A KEY ALREADY EXISTS?'],

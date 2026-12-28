@@ -4,8 +4,8 @@ import { GPG_SIGN, newer, opt, QUIET, RERERE, STRATEGY, STRATEGY_OPTION, VERBOSE
 export default gitPage('git-rebase', {
   title: ['replace vos commits à la suite d\'une autre branche', 'moves your commits after another branch'],
   brief: [
-    'Reprend les commits de votre branche un par un et les refait à la suite d\'une autre : l\'historique devient une ligne droite. Les commits changent d\'identifiant : ne le faites pas sur une branche que d\'autres utilisent.',
-    'Takes the commits of your branch one by one and makes them again after another: the history becomes a straight line. The commits change identifier: do not do it on a branch others use.',
+    'Reprend les commits de votre branche un par un et les refait à la suite d\'une autre : l\'historique devient une ligne droite. En cas de conflit : corrigez, `git add`, puis `git rebase --continue` ; ou `git rebase --abort` pour tout annuler. Les commits changent d\'identifiant : ne le faites pas sur une branche que d\'autres utilisent.',
+    'Takes the commits of your branch one by one and makes them again after another: the history becomes a straight line. On a conflict: fix it, `git add`, then `git rebase --continue`; or `git rebase --abort` to cancel everything. The commits change identifier: do not do it on a branch others use.',
   ],
   examples: [
     ['git rebase main', 'replace la branche actuelle à la suite de main', 'moves the current branch after main'],

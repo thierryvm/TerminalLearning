@@ -20,10 +20,10 @@ import { fingerprintLines, keygenOptions, keygenType, sshKeygen } from './comman
 import { handleAiHelp } from './commands/ai';
 import { cmdEnv, handleEnv } from './commands/env';
 import { nodeAt } from './commands/gitTree';
-import { fileAccess, handleWindows, patternList, whatIf } from './commands/windows';
+import { fileAccess, handleWindows, listedNames, patternList, whatIf } from './commands/windows';
 import { STAR, starSource } from './commands/starPattern';
 import { LISTING, writtenBy } from './commands/psPipeline';
-import { GET_CHILD_ITEM, JOIN_PATH, parsePsArgs, psList as psNames, psNotSimulated } from './commands/psParams';
+import { GET_CHILD_ITEM, JOIN_PATH, parsePsArgs, psNotSimulated } from './commands/psParams';
 import type { PsCmdlet } from './commands/psParams';
 import { GET_UNIQUE, GROUP_OBJECT, SORT_OBJECT, helpNote, psGetUnique, psGroupLines, psSortLines, runCut, runDiff, runSort, runUniq, runWc, notSimulated, teeTargets } from './commands/textTools';
 import { compareLines, compareTable, psWhereObject } from './commands/psFilters';
@@ -695,6 +695,8 @@ function powershellExpansion(input: string, i: number, expand: Expansion, inQuot
   const pid = /^\$(?:pid\b|\{pid\})(?!:)/i.exec(rest);
   if (pid) return { value: PWSH_PID, length: pid[0].length };
   if (/^\$\?/.test(rest)) return { value: expand.vars['?'] === '0' ? 'True' : 'False', length: 2 };
+  const nothing = inQuote ? /^\$null\b(?!:)/i.exec(rest) : null;
+  if (nothing) return { value: '', length: nothing[0].length };
   const exitCode = /^\$(?:lastexitcode\b|\{lastexitcode\})(?!:)/i.exec(rest);
   if (exitCode) return { value: own(expand.vars, '$lastexitcode') ?? '', length: exitCode[0].length };
   const v = /^\$(?:([A-Za-z_]\w*)|\{([A-Za-z_]\w*)\})(?!:)/.exec(rest);
@@ -2583,7 +2585,7 @@ function psEngine(env: TerminalEnv): PsEngine {
       const [cmd, ...args] = parseArgs(asked?.line ?? typed, expansionVars(s, env));
       const refused = (lines: OutputLine[]) => (asked?.silent ? withoutErrors(lines) : lines);
       if (/^(?:get-item|gi)$/i.test(cmd)) {
-        const asked = psNames(args.filter((a) => !a.startsWith('-')).join(' '));
+        const asked = listedNames(typed, args.filter((a) => !a.startsWith('-')).join(' '));
         return (asked.length ? asked : ['']).flatMap((name): Array<PsItem | OutputLine> => {
           const at = resolvePath(s, name);
           const node = getNode(s.root, at);
@@ -3117,13 +3119,14 @@ function cmdSshKeygen(state: TerminalState, args: string[], env: TerminalEnv): C
       node = getNode(state.root, [...path.slice(0, -1), `${path[path.length - 1]}.pub`]);
     }
     if (!node) return { lines: [{ text: `ssh-keygen: ${typed}: No such file or directory`, type: 'error' }], newState: state, status: 255 };
-    const found = node.type === 'file' ? fingerprintLines(node.content, opts.v !== undefined) : null;
+    const found = node.type === 'file' ? fingerprintLines(charge(node.content), opts.v !== undefined) : null;
+    if (found) charge(found.join('\n'));
     return found
       ? { lines: found.map((text) => ({ text, type: 'output' as const })), newState: state }
       : { lines: [{ text: `${typed} is not a public key file.`, type: 'error' }], newState: state, status: 255 };
   }
   if (otherMode) {
-    return { lines: [{ text: `ssh-keygen -${otherMode} n'est pas simulé dans ce terminal : essayez-le dans le terminal de votre ordinateur.`, type: 'info' }], newState: state };
+    return { lines: [{ text: `L'option -${otherMode} de ssh-keygen n'est pas simulée dans ce terminal d'entraînement.`, type: 'info' }], newState: state, status: 1 };
   }
 
   const wanted = fileArg !== undefined ? resolvePath(state, fileArg) : [...sshDir, `id_${keygenType(opts)}`];
@@ -4151,7 +4154,7 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
       }
     }
 
-    if (!openError && stage.stdinText !== undefined) stdin = charge(`${parseArgs(stage.stdinText, expansionVars(start, env)).join(' ')}`);
+    if (!openError && stage.stdinText !== undefined) stdin = charge(parseArgs(stage.stdinText, { ...expansionVars(start, env), glob: undefined }).join(' '));
 
     const openEnded = pipedOpen && stage.stdinFile === undefined && stage.stdinText === undefined;
     piped = '';
@@ -5554,7 +5557,7 @@ function processLine(state: TerminalState, input: string, env: TerminalEnv): Com
   // A trailing `;` ends the list with nothing after it (`echo c;`, `echo c;# note`); `\;` stays (find -exec).
   const stripped = stripComment(trimmed, env).replace(env === 'windows' ? /(?<!`);\s*$/ : /(?<!\\);\s*$/, '').trimEnd();
   // `(Get-PSReadLineOption).HistorySavePath`: where PSReadLine keeps its history file. `Get-Date -?` opens its help.
-  const code = env === 'windows' ? stripped.replace(/'[^']*'|\$psitem\b/gi, (m) => (m[0] === '$' ? '$_' : m)).replace(/\(\s*get-psreadlineoption\s*\)\.historysavepath\b/gi, psReadLineHistory()).replace(/^([\w-]+)\s+-\?$/, 'Get-Help $1').replace(/^([\w-]+)\s[^|;&'"`]*(?<=\s)-\?(?=\s|$)[^|;&'"`]*$/, (line, name: string) => (manualId(name, env) ? `Get-Help ${name}` : line)) : stripped;
+  const code = env === 'windows' ? stripped.replace(/'[^']*'|\$psitem\b/gi, (m) => (m[0] !== '$' ? m : stripped.includes('{') ? '$_' : '')).replace(/\(\s*get-psreadlineoption\s*\)\.historysavepath\b/gi, psReadLineHistory()).replace(/^([\w-]+)\s+-\?$/, 'Get-Help $1').replace(/^([\w-]+)\s[^|;&'"`]*(?<=\s)-\?(?=\s|$)[^|;&'"`]*$/, (line, name: string) => (manualId(name, env) ? `Get-Help ${name}` : line)) : stripped;
   if (!code) return { lines: expandedFrom ? [expandedFrom] : [], newState };
   const wasWindows = windowsPaths;
   windowsPaths = env === 'windows';
@@ -6126,14 +6129,16 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
   if (env !== 'windows' && /^-./.test(args[0] ?? '') && ['bash', 'sh', 'zsh'].includes(parts[0])) {
     return { lines: [{ text: `L'option ${args[0]} de ${parts[0]} n'est pas simulée dans ce terminal d'entraînement.`, type: 'info' }], newState, status: 1 };
   }
-  // `& "Get-Date"`: runs the command whose name follows.
+  // `& "Get-Date"`: runs the command whose name follows. In quotes, its options would be part of the name.
+  const named = env === 'windows' && parts[0] === '&' ? /^&\s*(["'])([^"']*\s[^"']*)\1/.exec(trimmed)?.[2] : undefined;
+  if (named && /^[\w-]+\s/.test(named)) return { lines: [{ text: `${named}: The term '${named}' is not recognized as a name of a cmdlet, function, script file, or executable program.`, type: 'error' }, { text: `Entre guillemets, seul le nom : & "${named.split(/\s/)[0]}" puis ses options, hors des guillemets.`, type: 'info' }], newState, status: 1 };
   if (env === 'windows' && parts[0] === '&' && /^[A-Za-z]/.test(args[0] ?? '')) return runSimpleLine(newState, trimmed.replace(/^&\s*(?:(["'])([^"']*)\1)?/, '$2'), env);
 
   // Dependencies for Windows/macOS alias handler
   // The rights of the files are checked for an ordinary account only: the other lessons run as administrator.
   const judged = newState.standardAccount ? env : undefined;
   const winDeps: WindowsCmdDeps = {
-    patterns: (typed) => patternList(trimmed, typed),
+    patterns: (typed) => patternList(trimmed, typed), names: (typed) => listedNames(trimmed, typed),
     cmdPwd, currentFolder: (s, e) => absolutePath(s.cwd, e), cmdCd, cmdLs: (s, a) => cmdLs(s, a, env), childItems: cmdChildItem, cmdCat,
     cmdMkdir: (s, a) => cmdMkdir(s, a, judged), cmdTouch: (s, a) => cmdTouch(s, a, judged),
     cmdCp: (s, a) => cmdCp(s, a, judged), cmdMv: (s, a) => cmdMv(s, a, judged), cmdRm: (s, a) => cmdRm(s, a, judged), cmdEcho, cmdGrep: (s, a) => cmdGrep(s, a, env, undefined, 'js').lines, cmdEnv,

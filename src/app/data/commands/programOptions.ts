@@ -87,6 +87,11 @@ export function readCurlOptions(args: readonly string[]): { args: string[] } | {
 }
 
 const TAR = { gnu: new Set(LISTS.gnuTar.split(' ')), bsd: new Set(LISTS.bsdTar.split(' ')) };
+/** What only one of the two tars has, among the names this terminal plays. */
+const GNU_ONLY = new Set(['get', 'gunzip', 'ungzip']);
+/** Every long name of this tar: `played`, then the others. */
+export const tarNames = (gnu: boolean, played: string[]): ReadonlySet<string> =>
+  new Set([...played.filter((n) => (gnu ? n !== 'cd' : !GNU_ONLY.has(n))), ...[...TAR[gnu ? 'gnu' : 'bsd']].filter((n) => n.length > 1)]);
 /** An option of the real tar that is not played here. */
 export const tarHas = (name: string, gnu: boolean): boolean => TAR[gnu ? 'gnu' : 'bsd'].has(name);
 

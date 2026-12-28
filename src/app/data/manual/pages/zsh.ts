@@ -6,8 +6,8 @@ export default {
   name: 'zsh',
   title: ['le shell du Mac : pipes, redirections, variables, scripts', 'the shell of the Mac: pipes, redirections, variables, scripts'],
   brief: [
-    'zsh lit la ligne que vous tapez, la découpe, remplace les jokers et les variables, branche les pipes et les redirections, puis lance les programmes. Cette page explique tous ces signes : `|`, `>`, `2>`, `&&`, `$X`. Il ressemble beaucoup à bash, le shell de Linux ; les différences sont à la fin.',
-    'zsh reads the line you type, cuts it, replaces wildcards and variables, connects pipes and redirections, then runs the programs. This page explains all these signs: `|`, `>`, `2>`, `&&`, `$X`. It looks a lot like bash, the shell of Linux; the differences are at the end.',
+    'zsh lit la ligne que vous tapez, la découpe, remplace les jokers et les variables, branche les pipes et les redirections, puis lance les programmes. Cette page explique tous ces signes : `|`, `>`, `2>`, `&&`, `$X`. Il ressemble beaucoup à bash, le shell de Linux ; les différences sont à la fin. Bloqué ? Ctrl+C arrête la commande. Une invite `quote>` ou `dquote>` attend un guillemet qui manque : Ctrl+C aussi.',
+    'zsh reads the line you type, cuts it, replaces wildcards and variables, connects pipes and redirections, then runs the programs. This page explains all these signs: `|`, `>`, `2>`, `&&`, `$X`. It looks a lot like bash, the shell of Linux; the differences are at the end. Stuck? Ctrl+C stops the command. A `quote>` or `dquote>` prompt waits for a missing quote: Ctrl+C too.',
   ],
   examples: [
     ['ls photos > liste.txt 2> soucis.txt', 'le résultat d\'un côté, les erreurs de l\'autre', 'the result on one side, the errors on the other'],

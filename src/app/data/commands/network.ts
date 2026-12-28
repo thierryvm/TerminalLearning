@@ -213,7 +213,8 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
       if ('lines' in read) return { ...read, newState };
       args = read.args;
       const url = operands('curl', args)[0] ?? '';
-      if (!url) return { lines: [{ text: "curl: try 'curl --help' or 'curl --manual' for more information", type: 'error' }], newState, status: 2 };
+      // Alone, curl has nothing to say; with options, it says what is missing.
+      if (!url) return { lines: [...(args.length ? [{ text: 'curl: (2) no URL specified', type: 'error' as const }] : []), { text: "curl: try 'curl --help' or 'curl --manual' for more information", type: 'error' }], newState, status: 2 };
       // `-s` keeps quiet about errors, unless `-S` asks for them back.
       const failed = (status: number, text: string): CommandOutput => ({
         lines: (args.includes('-s') || args.includes('--silent')) && !args.includes('-S') && !args.includes('--show-error')
