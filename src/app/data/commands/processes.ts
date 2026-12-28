@@ -268,8 +268,9 @@ const PS_DETAILS: Record<number, { time: string; aux: string }> = {
 const MACHINE_MIB = 7900;
 const residentKb = (state: TerminalState, p: SimProcess): number => Math.round(((p.load?.mem ?? 0) / 100) * (state.activity?.memory?.total ?? MACHINE_MIB) * 1024);
 /** Processor time used so far: a program that takes the whole processor has been at it for hours. */
-const cpuSeconds = (p: SimProcess): number => Math.round((p.load?.cpu ?? 0) * 137);
-const minutesSeconds = (s: number): string => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+// These programs started two minutes ago: a processor share of 100 % cannot add up to more than 120 s.
+const cpuSeconds = (p: SimProcess): number => Math.round((p.load?.cpu ?? 0) * 12) / 10;
+const minutesSeconds = (s: number): string => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 /** The end of a `ps aux` row, for a process whose consumption is set. */
 const loadedAux = (state: TerminalState, p: SimProcess, load: { cpu: number; mem: number }): string =>
