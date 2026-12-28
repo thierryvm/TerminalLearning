@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { printedError } from '@/app/data/exerciseSteps';
+import { manualsWanted } from '@/app/data/manual/index';
 import { createInitialState, processCommand, type TerminalEnv } from '@/app/data/terminalEngine';
 
 /**
@@ -65,5 +66,42 @@ describe('what beginners type wrong', () => {
   it('curl says that the address is missing', () => {
     expect(play(['curl -S']).text[0]).toBe('curl: (2) no URL specified');
     expect(play(['curl']).text).toHaveLength(1);
+  });
+  it('curl reads a letter glued to its value, or to a digit', () => {
+    for (const line of ["-s -o/dev/null -w '%{http_code}'", '-m5', '-d"nom=Lea"', '-4s', '-sSL', '--'])
+      expect(play([`curl ${line} https://example.com`]).text.join('\n'), line).not.toMatch(/unknown|ambiguous|simulée/);
+  });
+  it('ssh leaves the words behind the machine to the machine', () => {
+    expect(play(['ssh serveur.example.com ls -l /var/www']).text.join('\n')).not.toContain('/var/www@');
+    expect(play(['ssh -l lea serveur.example.com']).text.join('\n')).toContain('lea@');
+  });
+  it('git knows --recursive and the options of stash show', () => {
+    expect(play(['git clone --recursive https://github.com/lea/site.git']).text.join('\n')).not.toContain('unknown option');
+    expect(play(['git init', 'git stash show --name-only']).text.join('\n')).toMatch(/--name-only de git stash n'est pas simulée/);
+  });
+  it('bsdtar shows its syntax for a wrong letter', () => {
+    const wrong = play(['echo a > a.txt', 'tar -cQf x.tar a.txt'], 'macos');
+    expect([wrong.text[0], wrong.status, printedError(wrong.lines)]).toEqual(['Usage:', 1, true]);
+  });
+  it('keeps the spaces of a variable in a here-string', () => {
+    expect(play(["X='a   b'", 'cat <<< $X']).text).toEqual(['a   b']);
+  });
+  it('PowerShell keeps files as files behind 2>&1', () => {
+    const files = ["Set-Content a.txt 'aaa'", "Set-Content b.txt 'b'"];
+    expect(play([...files, "Get-ChildItem *.txt 2>&1 | Where-Object { $_.Length -gt 1 } | ForEach-Object { $_.Name }"], 'windows').text).toEqual(['a.txt']);
+    expect(play(['(Get-Item absent 2>&1 | Select-String absent).Count'], 'windows').text).toEqual(['1']);
+  });
+  it('Get-Item takes one path, or a list', () => {
+    expect(play(['mkdir "Mon dossier"', 'Get-Item Mon dossier'], 'windows').text.join('')).toContain("A positional parameter cannot be found that accepts argument 'dossier'");
+    expect(play(["Set-Content 'x, y.txt' 'a'", "Set-Content a.txt 'a'", "Get-Item 'x, y.txt', a.txt"], 'windows').lines.some((l) => l.type === 'error')).toBe(false);
+  });
+});
+
+describe('the manuals are fetched for help only', () => {
+  it.each(['git commit -m "ajout du log"', 'git branch -m neuf', 'curl -H "Accept: text/html" https://example.com', 'curl -m 5 https://example.com'])('%s', (line) => {
+    expect(manualsWanted(line, 'linux')).toEqual([]);
+  });
+  it.each([['curl -M', 'curl'], ['git commit -h', 'git-commit'], ['tar --help', 'tar'], ['MAN ls', 'ls']])('%s', (line, page) => {
+    expect(manualsWanted(line, 'linux')).toContain(page);
   });
 });

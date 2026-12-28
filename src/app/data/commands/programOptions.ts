@@ -65,10 +65,17 @@ export const CURL_VALUED: ReadonlySet<string> = new Set([...CURL_ALL].filter(([,
 
 const note = (option: string, cmd: string): OutputLine[] => [{ text: `L'option ${option} de ${cmd} n'est pas simulée dans ce terminal d'entraînement.`, type: 'info' }];
 
-/** The words of curl with short names in full (`--loc`), or what stops the line. `args`: letters already apart. */
-export function readCurlOptions(args: readonly string[]): { args: string[] } | { lines: OutputLine[]; status: number } {
+/** The words of curl, letters apart and short names in full (`--loc`), or what stops the line. */
+export function readCurlOptions(typedArgs: readonly string[]): { args: string[] } | { lines: OutputLine[]; status: number } {
+  const args = [...typedArgs];
   const out: string[] = [];
   for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--') return { args: [...out, ...args.slice(i + 1)] };
+    // `-m5`, `-o/dev/null`, `-4s`: a letter, then its value or the next letter.
+    if (/^-[^-]./.test(args[i])) {
+      const [, letter, rest] = /^-(.)(.*)$/s.exec(args[i])!;
+      args.splice(i, 1, `-${letter}`, CURL_ALL.get(letter) ? rest : `-${rest}`);
+    }
     const arg = args[i];
     if (!/^-./.test(arg)) { out.push(arg); continue; }
     const typed = arg.replace(/^--?/, '');

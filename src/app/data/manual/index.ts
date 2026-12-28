@@ -44,7 +44,9 @@ export function manualId(name: string, env: TerminalEnv): string | undefined {
   return topics.length === 1 ? topics[0] : undefined;
 }
 
-const ASKS = /(?:^|[\s;|&({`])(?:man|help|get-help|--?help|-\?|-h|--manual|-M)(?=$|[\s;|&)}<>`])/i;
+const ASKS = /(?:^|[\s;|&({`])(?:man|help|get-help|--?help|-\?)(?=$|[\s;|&)}<>`])/i;
+/** Letters: `-H` and `-m` are ordinary options, typed far more often. `-M` is curl's manual only. */
+const ASKS_SHORT = /\s-h(?=$|[\s;|&)}<>`])|\bcurl(?:\.exe)?\s(?:[^;|&]*\s)?(?:--manual|-M)(?=$|[\s;|&)}<>`])/;
 /** The editors a line can open: their help must be there before Ctrl+G. */
 const EDITORS = /(?:^|[\s;|&({`])(nano|pico|vim?)(?=$|\s)/gi;
 
@@ -54,7 +56,7 @@ const BARE = /(?:^|[\s;|&({`])(sed|awk|ssh|scp|git)\s*(?=$|[;|&)`])/g;
 /** The pages to fetch before this line runs. Too many is harmless: what matters is that none is missing. */
 export function manualsWanted(line: string, env: TerminalEnv): string[] {
   const wanted = new Set<string>();
-  if (ASKS.test(line)) {
+  if (ASKS.test(line) || ASKS_SHORT.test(line)) {
     const words = line.split(/[\s;|&(){}<>`"']+/);
     // `git commit --help`, `git help commit`, `man git commit`: the page of git-commit.
     const git = words.some((word) => /^git(?:\.exe)?$/i.test(word));

@@ -87,8 +87,11 @@ export class PsRun {
     variable: (name) => this.engine.get(this.state, name),
     env: (name) => this.engine.env(this.state, name),
     command: (text) => this.values(text),
-    items: (text) => {
+    items: (typed) => {
+      // `Get-ChildItem absent, a 2>&1 | …`: the errors go into the pipe, in their place.
+      const text = typed.replace(/\s2>&1$/, '');
       const found = this.engine.items(this.state, /[$(]/.test(text) ? this.withWords(text) : text);
+      if (text !== typed) return found.map((f) => ('type' in f ? f.text : f));
       // `Get-Item absent, a.txt`: the error, and the file all the same.
       const errors = found.filter((f): f is OutputLine => 'type' in f);
       if (errors.length) { this.print(errors); this.status = 1; }

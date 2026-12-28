@@ -63,7 +63,7 @@ const OPTIONS: Record<string, { here: string; real: string }> = {
   },
   clone: {
     here: 'b= branch= depth= single-branch q quiet progress v verbose',
-    real: 'no-single-branch o= origin= recurse-submodules? shallow-submodules no-shallow-submodules remote-submodules no-remote-submodules n no-checkout no-tags ' +
+    real: 'no-single-branch o= origin= recurse-submodules? recursive? shallow-submodules no-shallow-submodules remote-submodules no-remote-submodules n no-checkout no-tags ' +
       'tags revision= shallow-since= shallow-exclude= reject-shallow no-reject-shallow filter= also-filter-submodules sparse c= config= j= jobs= bare mirror ' +
       'l local no-hardlinks s shared reference= reference-if-able= dissociate separate-git-dir= ref-format= template= server-option= u= upload-pack= bundle-' +
       'uri=',
@@ -90,7 +90,9 @@ const OPTIONS: Record<string, { here: string; real: string }> = {
 
 /** `m= quiet U?`: each name, and whether a value goes with it. */
 export const parseOptionList = (list: string) => new Map(list.split(' ').map((o) => [o.replace(/[=?]$/, ''), /[=?]$/.exec(o)?.[0] ?? '']));
-const TABLES = Object.fromEntries(Object.entries(OPTIONS).map(([command, { here, real }]) => [command, { here: parseOptionList(here), all: parseOptionList(`${here} ${real}`) }]));
+/** `git stash show` takes the options of `git diff`. */
+const ALL_OPTIONS = { ...OPTIONS, 'stash show': { here: 'u include-untracked p patch stat', real: `only-untracked no-include-untracked ${OPTIONS.diff.here} ${OPTIONS.diff.real}` } };
+const TABLES = Object.fromEntries(Object.entries(ALL_OPTIONS).map(([command, { here, real }]) => [command, { here: parseOptionList(here), all: parseOptionList(`${here} ${real}`) }]));
 
 /** The option a word stands for: itself, or the only one it is the beginning of. Two names: git cannot tell. */
 export function longName(typed: string, all: ReadonlyMap<string, string>, shortened: boolean): string | [string, string] | undefined {
@@ -104,7 +106,7 @@ export type GitOptions = { args: string[] } | { lines: OutputLine[]; status: num
 /** The words after `git status`, with abbreviated names in full (`--sho`), or what stops the line. */
 export function readGitOptions(command: string, args: string[]): GitOptions {
   if (!Object.prototype.hasOwnProperty.call(TABLES, command) || (command === 'stash' && args[0] === 'list')) return { args };
-  const { here, all } = TABLES[command];
+  const { here, all } = TABLES[command === 'stash' && args[0] === 'show' ? 'stash show' : command];
   const unplayed = (option: string): GitOptions => ({ lines: [{ text: `L'option ${option} de git ${command} n'est pas simulée dans ce terminal d'entraînement.`, type: 'info' }], status: 1 });
   // `git reset` has its own answer, with the whole usage of git.
   const wrong = (said: string): GitOptions => (command === 'reset' ? { args } : {

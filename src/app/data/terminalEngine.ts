@@ -20,7 +20,7 @@ import { fingerprintLines, keygenOptions, keygenType, sshKeygen } from './comman
 import { handleAiHelp } from './commands/ai';
 import { cmdEnv, handleEnv } from './commands/env';
 import { nodeAt } from './commands/gitTree';
-import { fileAccess, handleWindows, listedNames, patternList, whatIf } from './commands/windows';
+import { fileAccess, handleWindows, itemPaths, patternList, whatIf } from './commands/windows';
 import { STAR, starSource } from './commands/starPattern';
 import { LISTING, writtenBy } from './commands/psPipeline';
 import { GET_CHILD_ITEM, JOIN_PATH, parsePsArgs, psNotSimulated } from './commands/psParams';
@@ -2585,8 +2585,9 @@ function psEngine(env: TerminalEnv): PsEngine {
       const [cmd, ...args] = parseArgs(asked?.line ?? typed, expansionVars(s, env));
       const refused = (lines: OutputLine[]) => (asked?.silent ? withoutErrors(lines) : lines);
       if (/^(?:get-item|gi)$/i.test(cmd)) {
-        const asked = listedNames(typed, args.filter((a) => !a.startsWith('-')).join(' '));
-        return (asked.length ? asked : ['']).flatMap((name): Array<PsItem | OutputLine> => {
+        const asked = itemPaths(typed, args);
+        if ('lines' in asked) return refused(asked.lines);
+        return (asked.names.length ? asked.names : ['']).flatMap((name): Array<PsItem | OutputLine> => {
           const at = resolvePath(s, name);
           const node = getNode(s.root, at);
           if (!node) return refused([{ text: `Get-Item: Cannot find path '${displayPathForEnv(at, 'windows')}' because it does not exist.`, type: 'error' }]);
@@ -4154,7 +4155,7 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
       }
     }
 
-    if (!openError && stage.stdinText !== undefined) stdin = charge(parseArgs(stage.stdinText, { ...expansionVars(start, env), glob: undefined }).join(' '));
+    if (!openError && stage.stdinText !== undefined) stdin = charge(parseArgs(stage.stdinText, { ...expansionVars(start, env), glob: undefined, oneWord: true }).join(' '));
 
     const openEnded = pipedOpen && stage.stdinFile === undefined && stage.stdinText === undefined;
     piped = '';
@@ -6138,7 +6139,7 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
   // The rights of the files are checked for an ordinary account only: the other lessons run as administrator.
   const judged = newState.standardAccount ? env : undefined;
   const winDeps: WindowsCmdDeps = {
-    patterns: (typed) => patternList(trimmed, typed), names: (typed) => listedNames(trimmed, typed),
+    patterns: (typed) => patternList(trimmed, typed), itemPaths: (words) => itemPaths(trimmed, words),
     cmdPwd, currentFolder: (s, e) => absolutePath(s.cwd, e), cmdCd, cmdLs: (s, a) => cmdLs(s, a, env), childItems: cmdChildItem, cmdCat,
     cmdMkdir: (s, a) => cmdMkdir(s, a, judged), cmdTouch: (s, a) => cmdTouch(s, a, judged),
     cmdCp: (s, a) => cmdCp(s, a, judged), cmdMv: (s, a) => cmdMv(s, a, judged), cmdRm: (s, a) => cmdRm(s, a, judged), cmdEcho, cmdGrep: (s, a) => cmdGrep(s, a, env, undefined, 'js').lines, cmdEnv,

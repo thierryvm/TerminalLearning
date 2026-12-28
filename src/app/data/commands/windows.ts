@@ -19,9 +19,12 @@ import { runNetTcp, runNetstat } from './sockets';
 import { runGetFileHash, type HashFiles } from './psCrypto';
 import type { TerminalState, TerminalEnv, CommandOutput, OutputLine, DirectoryNode } from './types';
 import { dotnetDateFormat, psDefaultDate, strftime } from './dateFormat';
-import { COPY_ITEM, MOVE_ITEM, REMOVE_ITEM, RENAME_ITEM, parsePsArgs, psList, psNotSimulated } from './psParams';
+import { COPY_ITEM, GET_ITEM, MOVE_ITEM, REMOVE_ITEM, RENAME_ITEM, parsePsArgs, psList, psNotSimulated } from './psParams';
 import type { PsArgs } from './psParams';
 import { getProcessRows, processSelector, stopProcesses, whatStops, tasklistRows } from './processes';
+
+/** A list without the spaces around its commas. */
+const tight = (list: string): string => list.replace(/\s*,\s*/g, ',');
 
 /**
  * `Select-String user,pass`: the words of a list, which the shell joined in
@@ -30,18 +33,26 @@ import { getProcessRows, processSelector, stopProcesses, whatStops, tasklistRows
 export function patternList(line: string, joined: string): string[] | undefined {
   for (const [list] of line.matchAll(/(?:'[^']*'|"[^"]*"|[^\s,'"|]+)(?:\s*,\s*(?:'[^']*'|"[^"]*"|[^\s,'"|]+))*/g)) {
     const items = [...list.matchAll(/'([^']*)'|"([^"]*)"|[^\s,'"]+/g)].map((m) => m[1] ?? m[2] ?? m[0]);
-    if (items.length > 1 && items.join(',') === joined.replace(/\s*,\s*/g, ',')) return items;
+    if (items.length > 1 && tight(items.join(',')) === tight(joined)) return items;
   }
   return undefined;
 }
 
-/** The names of `Get-Item a.txt, b.txt`; `"x, y.txt"` in quotes is a single one. */
-export const listedNames = (line: string, joined: string): string[] =>
-  patternList(line, joined) ?? (/['"]/.test(line) && joined ? [joined] : psList(joined));
+/** The files `Get-Item a.txt, b.txt` names, or what stops it. `"x, y.txt"` in quotes is a single one. */
+export function itemPaths(line: string, args: string[]): { names: string[] } | { lines: OutputLine[] } {
+  const parsed = parsePsArgs(GET_ITEM, args);
+  if (!('switches' in parsed)) return { lines: [parsed] };
+  const unplayed = psNotSimulated(GET_ITEM, parsed, ['Filter', 'Include', 'Exclude', 'Stream', 'Credential']);
+  if (unplayed) return { lines: unplayed };
+  const typed = parsed.values.LiteralPath ?? parsed.values.Path;
+  if (typed === undefined) return { names: [] };
+  const commaInQuotes = [...line.matchAll(/'[^']*'|"[^"]*"/g)].some(([text]) => text.includes(','));
+  return { names: patternList(line, typed) ?? (commaInQuotes ? [typed] : psList(typed)) };
+}
 
 export interface WindowsCmdDeps {
-  /** The names of a list of files, from the words after the command. */
-  names: (typed: string) => string[];
+  /** The files Get-Item names, from the words after it. */
+  itemPaths: (args: string[]) => { names: string[] } | { lines: OutputLine[] };
   /** The words of the list a pattern was typed as, or undefined when it is one text. */
   patterns: (typed: string) => string[] | undefined;
   /** Compress-Archive and Expand-Archive, with the files they leave on disk. */
@@ -363,19 +374,16 @@ export function handleWindows(
     case 'gi': {
       if (env !== 'windows') return null;
       // `Get-Item a.txt, b.txt`: each one its turn.
-      const names = deps.names(args.filter((a) => !a.startsWith('-')).join(' '));
-      if (names.length > 1) {
-        const each = names.map((name) => handleWindows(cmd, [name], newState, env, deps));
-        return { lines: each.flatMap((r) => r?.lines ?? []), newState };
-      }
-      const target = names[0] ?? psPath(args);
-      if (!target) return { lines: [{ text: 'Get-Item: indiquez un chemin, par exemple Get-Item Documents', type: 'error' }], newState };
-      if (deps.cmdLs(newState, [target]).some((l) => l.type === 'error')) {
-        const cwd = deps.currentFolder(newState, env);
+      const asked = deps.itemPaths(args);
+      if ('lines' in asked) return { lines: asked.lines, newState, status: 1 };
+      if (!asked.names.length) return { lines: [{ text: 'Get-Item: indiquez un chemin, par exemple Get-Item Documents', type: 'error' }], newState };
+      const cwd = deps.currentFolder(newState, env);
+      const lines = asked.names.map((target): OutputLine => {
+        if (!deps.cmdLs(newState, [target]).some((l) => l.type === 'error')) return { text: target, type: 'output' };
         const full = /^([a-z]:|[\\/~])/i.test(target) ? target : `${cwd}\\${target.replace(/\//g, '\\')}`;
-        return { lines: [{ text: `Get-Item: Cannot find path '${full}' because it does not exist.`, type: 'error' }], newState };
-      }
-      return { lines: [{ text: target, type: 'output' }], newState };
+        return { text: `Get-Item: Cannot find path '${full}' because it does not exist.`, type: 'error' };
+      });
+      return { lines, newState };
     }
 
     // ── Start-Process: opens a program in a new window (nothing to show here) ──

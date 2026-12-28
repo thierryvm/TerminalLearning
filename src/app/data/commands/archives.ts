@@ -53,12 +53,15 @@ const TAR_LONG: Record<string, string> = {
 };
 const TAR_VALUED = new Set(['f', 'C', 'exclude']);
 
+/** What bsdtar says after an option it cannot read; alone for a wrong letter. */
+const BSD_USAGE = ['Usage:', '  List:    tar -tf <archive-filename>', '  Extract: tar -xf <archive-filename>', '  Create:  tar -cf <archive-filename> [filenames...]', '  Help:    tar --help'];
+
 /** `-czf a.tgz docs`, `czf a.tgz docs`, `-c -z -f a.tgz docs`, `--create --file=a.tgz docs`. */
 function tarOptions(typed: string[], gnu: boolean, fail: (...texts: string[]) => TextToolResult): TarRequest | TextToolResult {
   const request: TarRequest = { gzip: false, verbose: false, keep: false, exclude: [], lateExclude: [], operands: [] };
   const args = [...typed];
   /** GNU tar ends with 64 for an option it cannot read. */
-  const misspelt = (...texts: string[]): TextToolResult => ({ ...fail(...texts), status: gnu ? 64 : 1 });
+  const misspelt = (...texts: string[]): TextToolResult => (gnu ? { ...fail(...texts), status: 64 } : { lines: [...fail(...texts).lines, ...BSD_USAGE.map(err)], status: 1 });
   const set = (key: string, value?: string): TextToolResult | undefined => {
     if (key === 'c' || key === 'x' || key === 't') {
       if (request.mode && request.mode !== key) return fail("You may not specify more than one '-Acdtrux', '--delete' or  '--test-label' option");

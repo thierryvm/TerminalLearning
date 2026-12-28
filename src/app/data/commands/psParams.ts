@@ -55,6 +55,13 @@ export const GET_CHILD_ITEM: PsCmdlet = {
   positions: ['Path', 'Filter'],
 };
 
+export const GET_ITEM: PsCmdlet = {
+  name: 'Get-Item',
+  own: [...PATH_PARAMS, ...FILTER_PARAMS, { name: 'Force' }, CREDENTIAL],
+  fileSystem: [{ name: 'Stream', type: STRING_ARRAY }],
+  positions: ['Path'],
+};
+
 export const JOIN_PATH: PsCmdlet = {
   name: 'Join-Path',
   own: [

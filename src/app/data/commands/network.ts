@@ -65,6 +65,18 @@ function splitShortOptions(cmd: string, args: string[]): string[] {
   });
 }
 
+/** The words ssh keeps for itself: the options on both sides of the machine. `ssh machine ls -l`: `ls -l` is for the machine. */
+function beforeRemoteCommand(args: string[]): string[] {
+  const valued = valuedLetters('ssh');
+  let machine = false;
+  for (let i = 0; i < args.length; i++) {
+    if (/^-./.test(args[i])) { if (valued.has(args[i])) i++; }
+    else if (machine) return args.slice(0, i);
+    else machine = true;
+  }
+  return args;
+}
+
 /** The value of an option (`-o fichier.json`, `--output fichier.json`, `--output=fichier.json`). */
 function optionValue(args: string[], ...names: string[]): string | undefined {
   for (let i = 0; i < args.length; i++) {
@@ -440,7 +452,7 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
       if (stopped) return { ...stopped, newState };
       const machine = operands('ssh', args)[0] ?? '';
       // `ssh -l lea machine` is `ssh lea@machine`.
-      const account = optionValue(splitShortOptions('ssh', args), '-l');
+      const account = optionValue(splitShortOptions('ssh', beforeRemoteCommand(args)), '-l');
       const target = account && machine && !machine.includes('@') ? `${account}@${machine}` : machine;
       if (!target) return { lines: [{ text: 'Usage: ssh user@hostname', type: 'error' }], newState };
       const host = target.slice(target.indexOf('@') + 1);
