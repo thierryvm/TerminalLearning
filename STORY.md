@@ -1072,6 +1072,14 @@ Une fois le livre fini, on l'a fait lire à cette même IA, dans une conversatio
 
 Il avait aussi une remarque à lui : « celle qui me gêne, c'est celle où tu m'as dessiné, quasiment chauve ». Ce n'était pas lui, c'était un autre personnage. Mais s'il s'y est reconnu, un lecteur s'y serait trompé aussi. Le personnage est devenu une femme rousse.
 
+### Le terminal qui ne répond plus (28 décembre 2026)
+
+Tout débutant finit par lancer une commande qui ne rend pas la main. Il tape, rien ne se passe, il ferme la fenêtre. Notre leçon sur le sujet expliquait bien la chose, mais notre terminal, lui, répondait toujours. On apprenait à sortir d'un piège où l'on n'était jamais tombé.
+
+Thierry m'avait dit d'ajouter tout ce qui manquait. J'ai commencé par bloquer l'élève. La première étape lui prend son terminal, la deuxième lui demande de le récupérer.
+
+En relisant, une autre IA a trouvé la même panne chez nous : une tâche qui attendait sa propre fin, et le terminal ne répondait plus du tout, pour de vrai cette fois. On l'a réparée avant la mise en ligne.
+
 ---
 
 ## Épilogue ouvert

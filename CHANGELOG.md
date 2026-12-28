@@ -5,6 +5,16 @@
 
 ---
 
+## ⏳ 28 décembre 2026 — Le terminal sait faire deux choses à la fois
+
+*Terminal · leçon « Processus en arrière-plan » · Linux, macOS et Windows · français et anglais*
+
+**Le défi :** la leçon montrait `&`, `jobs` et `fg`, mais le terminal ne les jouait pas. L'exercice demandait d'afficher une liste vide.
+
+**La décision :** une commande longue garde maintenant le terminal, comme dans la réalité. L'élève reprend la main avec Ctrl+C, relance la commande en arrière-plan, la retrouve et l'arrête. Sous Windows, il fait de même avec `Start-Job`, `Get-Job` et `Stop-Job`. Sur téléphone, Ctrl+C et Ctrl+Z apparaissent dans la barre de touches. Les réponses ont été lues dans de vrais bash, zsh et PowerShell.
+
+**L'impact :** une IA dans le rôle de l'élève a réussi l'exercice seule, sous Linux puis sous Windows. La relecture a trouvé une tâche qui s'attendait elle-même et figeait le terminal. C'est corrigé, et un test y veille.
+
 ## 🌿 28 décembre 2026 — Git explique enfin ses options
 
 *Aide du terminal · Git, tar, curl, ssh, pipes et redirections · français et anglais*
