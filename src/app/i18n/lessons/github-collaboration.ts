@@ -80,7 +80,7 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
         },
         {
           content:
-            'The difference between `pull` and `fetch`: `fetch` downloads the changes without integrating them (safe), `pull` = `fetch` + `merge` (integrates automatically). In an active team, `fetch` first, then analyse, then `merge` or `rebase`.',
+            'The difference between `pull` and `fetch`: `fetch` downloads the changes without integrating them (safe), `pull` = `fetch` + `merge`: it integrates straight away, except when both histories moved on separately (it then asks what to do). In an active team, `fetch` first, then analyse, then `merge` or `rebase`.',
           contentByEnv: {
             windows:
               'All these commands work identically on Windows. If you use GitHub Desktop or Fork (GUI), these apps run the same git commands in the background.',
@@ -138,7 +138,7 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
         },
         {
           content:
-            '# Fetch: download without integrating (here, a colleague has pushed a commit)\n$ git fetch origin\nFrom https://github.com/user/mon-projet\n   a3f8c12..e5d1a8c  main       -> origin/main\n\n# See the commits that have arrived on origin/main, not yet in your branch\n$ git log HEAD..origin/main --oneline\ne5d1a8c (origin/main, origin/HEAD) docs: ajoute la section Installation au README\n\n# Compare your branch with GitHub\'s copy\n$ git diff main origin/main\ndiff --git a/README.md b/README.md\n...\n+## Installation\n+npm install\n\n# Integrate when you are ready\n$ git merge origin/main\nUpdating a3f8c12..e5d1a8c\nFast-forward\n README.md | 4 ++++\n 1 file changed, 4 insertions(+)\n\n# Fetch all the remotes in one go (nothing new here: no output)\n$ git fetch --all',
+            '# Fetch: download without integrating (here, a colleague has pushed a commit)\n$ git fetch origin\nFrom https://github.com/user/mon-projet\n   a3f8c12..e5d1a8c  main       -> origin/main\n\n# See the commits that have arrived on origin/main, not yet in your branch\n# (A..B: what B has that A does not; HEAD: the commit you are on)\n$ git log HEAD..origin/main --oneline\ne5d1a8c (origin/main, origin/HEAD) docs: ajoute la section Installation au README\n\n# Compare your branch with GitHub\'s copy\n$ git diff main origin/main\ndiff --git a/README.md b/README.md\n...\n+## Installation\n+npm install\n\n# Integrate when you are ready\n$ git merge origin/main\nUpdating a3f8c12..e5d1a8c\nFast-forward\n README.md | 4 ++++\n 1 file changed, 4 insertions(+)\n\n# Fetch all the remotes in one go (nothing new here: no output)\n$ git fetch --all',
           label: 'git fetch',
         },
         {
@@ -250,7 +250,7 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
         },
         {
           content:
-            "# Strategy 2: Squash merge (--squash)\n# Condenses the whole branch into ONE SINGLE commit on main\n\n$ git merge --squash feature/ma-feature\nUpdating a3f8c12..b7e2d45\nFast-forward\nSquash commit -- not updating HEAD\n ma-feature.html | 1 +\n 1 file changed, 1 insertion(+)\n create mode 100644 ma-feature.html\n$ git commit -q -m \"feat: ajoute la page ma-feature (#42)\"\n\n# The commits of the branch are not in main: git branch -d refuses\n$ git branch -d feature/ma-feature\nerror: the branch 'feature/ma-feature' is not fully merged\nhint: If you are sure you want to delete it, run 'git branch -D feature/ma-feature'\nhint: Disable this message with \"git config set advice.forceDeleteBranch false\"\n$ git branch -D feature/ma-feature\nDeleted branch feature/ma-feature (was b7e2d45).\n\n# Equivalent via GitHub CLI (not simulated in this terminal):\n$ gh pr merge 42 --squash --delete-branch",
+            "# Strategy 2: Squash merge (--squash)\n# Condenses the whole branch into ONE SINGLE commit on main\n\n$ git merge --squash feature/ma-feature\nUpdating a3f8c12..b7e2d45\nFast-forward\nSquash commit -- not updating HEAD\n ma-feature.html | 1 +\n 1 file changed, 1 insertion(+)\n create mode 100644 ma-feature.html\n$ git commit -q -m \"feat: ajoute la page ma-feature (#42)\"\n\n# The commits of the branch are not in main: git branch -d refuses\n$ git branch -d feature/ma-feature\nerror: the branch 'feature/ma-feature' is not fully merged\nhint: If you are sure you want to delete it, run 'git branch -D feature/ma-feature'\nhint: Disable this message with \"git config set advice.forceDeleteBranch false\"\n# -D forces the deletion, even of work that was never merged: check first\n# that the squash is really in main.\n$ git branch -D feature/ma-feature\nDeleted branch feature/ma-feature (was b7e2d45).\n\n# Equivalent via GitHub CLI (not simulated in this terminal):\n$ gh pr merge 42 --squash --delete-branch",
           label: '2️⃣ Squash merge (--squash)',
         },
         {
@@ -307,7 +307,7 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
         },
         {
           content:
-            '# Graphical tools for conflicts\n\n# Built into VS Code (recommended for beginners)\n$ git mergetool\n\n# Keep one of the two versions whole, without an editor:\n#   git checkout --ours style.css     the version of your branch\n#   git checkout --theirs style.css   the version of the incoming branch\n# Then mark the conflict as resolved, and finish with the proposed message:\n#   git add style.css        resolved\n#   git commit --no-edit     keeps the message\n\n# Rewrite the conflicted file with the 3 versions (base, local, remote)\n$ git checkout --conflict=diff3 index.html\n\n# Abandon the merge\n$ git merge --abort\n\n# Prevent conflicts: merge frequently\n$ git pull --rebase origin main  # instead of merge\n\n# Rebase strategy for a linear history\n$ git rebase main',
+            '# Graphical tools for conflicts\n\n# Built into VS Code (recommended for beginners)\n$ git mergetool\n\n# Keep one of the two versions whole, without an editor:\n#   git checkout --ours style.css     the version of your branch\n#   git checkout --theirs style.css   the version of the incoming branch\n#   During a rebase (git pull --rebase too), it is the other way round: ours is the\n#   branch you replay onto, theirs your own commits.\n# Then mark the conflict as resolved, and finish with the proposed message:\n#   git add style.css        resolved\n#   git commit --no-edit     keeps the message\n\n# Rewrite the conflicted file with the 3 versions (base, local, remote)\n$ git checkout --conflict=diff3 index.html\n\n# Abandon the merge\n$ git merge --abort\n\n# Prevent conflicts: merge frequently\n$ git pull --rebase origin main  # instead of merge\n\n# Rebase strategy for a linear history\n$ git rebase main',
           label: 'Advanced tools and strategies',
         },
         {

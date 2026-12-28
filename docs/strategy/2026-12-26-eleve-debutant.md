@@ -136,3 +136,10 @@ Leçons sous Linux, Windows et macOS (celles dont le texte diffère de Linux), p
 
 - Corrigés : les demandes de mot de passe de la création d'un compte sont dites ; les comptes système sans `_` sont cités ; le retour arrière dans nano et les flèches dans vim ; le refus d'accès après « Prouvez-le » est annoncé.
 - Écartés : « Café offert. » avec le point (le message du terminal l'explique) ; des prénoms différents entre la leçon des comptes et la mission.
+
+## Lot 15 (28 décembre) : Linux (GitHub et collaboration)
+
+8 leçons réussies seul.
+
+- Corrigés : l'inversion de `ours` et `theirs` pendant un rebase ; ce que `git branch -D` force ; `pull` qui n'intègre pas quand les historiques divergent ; la lecture de `HEAD..origin/main`.
+- Écartés pour l'instant, trop gros : une Pull Request ouverte et fusionnée à l'écran, un push refusé à pratiquer, le contenu de `ci.yml` montré pendant l'exercice.
