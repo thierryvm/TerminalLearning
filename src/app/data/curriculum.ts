@@ -4497,7 +4497,7 @@ export const curriculum: Module[] = [
           restart: ({ state }) => (state.git?.remotes.origin
             ? undefined
             : 'Le remote origin n\'existe plus (supprimé ou renommé). On reprend à l\'étape 1.'),
-          successMessage: 'Votre dépôt sait où envoyer son travail : `origin` pointe vers GitHub, en SSH. `git push` et `git pull` passeront par ce lien.',
+          successMessage: 'Votre dépôt sait où envoyer son travail : `origin` pointe vers GitHub, en SSH. `git push` et `git pull` passeront par ce lien. Sur votre vrai ordinateur, SSH demande d\'abord une clé ajoutée sur GitHub : sans elle, l\'envoi est refusé.',
         },
       },
       {
@@ -4517,7 +4517,7 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Récupérer le commit de la collègue ET l\'intégrer\n$ git pull\nFrom https://github.com/user/mon-projet\n   a3f8c12..e5d1a8c  main       -> origin/main\nUpdating a3f8c12..e5d1a8c\nFast-forward\n README.md | 4 ++++\n 1 file changed, 4 insertions(+)\n\n# Travailler, committer, puis envoyer : cette fois, GitHub accepte\n$ echo "Contact" > contact.html\n$ git add contact.html\n$ git commit -q -m "feat: ajoute la page contact"\n$ git push\nTo https://github.com/user/mon-projet.git\n# (suivi de e5d1a8c..<hash de votre commit>  main -> main)\n# (Dans un vrai terminal, Git affiche aussi sa progression : Enumerating objects…, Writing objects…)\n\n# Plus rien de neuf sur GitHub\n$ git pull\nAlready up to date.',
+            content: '# Récupérer le commit de la collègue ET l\'intégrer\n$ git pull\nFrom https://github.com/user/mon-projet\n   a3f8c12..e5d1a8c  main       -> origin/main\nUpdating a3f8c12..e5d1a8c\nFast-forward\n README.md | 4 ++++\n 1 file changed, 4 insertions(+)\n\n# Travailler, committer, puis envoyer : cette fois, GitHub accepte\n# (commit -q : Git n\'affiche pas son résumé)\n$ echo "Contact" > contact.html\n$ git add contact.html\n$ git commit -q -m "feat: ajoute la page contact"\n$ git push\nTo https://github.com/user/mon-projet.git\n# (suivi de e5d1a8c..<hash de votre commit>  main -> main)\n# (Dans un vrai terminal, Git affiche aussi sa progression : Enumerating objects…, Writing objects…)\n\n# Plus rien de neuf sur GitHub\n$ git pull\nAlready up to date.',
             label: 'git pull',
           },
           {
@@ -4756,7 +4756,7 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Stratégie 1 : Merge commit (--no-ff)\n# Garde la branche comme un bloc identifiable dans l\'historique\n\n$ git checkout main\nAlready on \'main\'\n$ git merge --no-ff --no-edit feature/ma-feature\nMerge made by the \'ort\' strategy.\n ma-feature.html | 1 +\n 1 file changed, 1 insertion(+)\n create mode 100644 ma-feature.html\n# (--no-edit garde le message proposé : sans lui, un vrai terminal ouvre un éditeur)',
+            content: '# Stratégie 1 : Merge commit (--no-ff)\n# Garde la branche comme un bloc identifiable dans l\'historique\n\n$ git checkout main\nAlready on \'main\'\n$ git merge --no-ff --no-edit feature/ma-feature\nMerge made by the \'ort\' strategy.\n ma-feature.html | 1 +\n 1 file changed, 1 insertion(+)\n create mode 100644 ma-feature.html\n# (--no-edit garde le message proposé : sans lui, un vrai terminal ouvre un éditeur)\n\n# La branche est dans main : git branch -d la supprime sans risque\n$ git branch -d feature/ma-feature\nDeleted branch feature/ma-feature (was b7e2d45).',
             label: '1️⃣ Merge commit (--no-ff)',
           },
           {
@@ -4766,7 +4766,7 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Stratégie 2 : Squash merge (--squash)\n# Condense toute la branche en UN SEUL commit sur main\n\n$ git merge --squash feature/ma-feature\nUpdating a3f8c12..b7e2d45\nFast-forward\nSquash commit -- not updating HEAD\n ma-feature.html | 1 +\n 1 file changed, 1 insertion(+)\n create mode 100644 ma-feature.html\n$ git commit -q -m "feat: ajoute la page ma-feature (#42)"\n\n# Les commits de la branche ne sont pas dans main : git branch -d refuse\n$ git branch -d feature/ma-feature\nerror: the branch \'feature/ma-feature\' is not fully merged\nhint: If you are sure you want to delete it, run \'git branch -D feature/ma-feature\'\nhint: Disable this message with "git config set advice.forceDeleteBranch false"\n# -D force la suppression, même d\'un travail jamais fusionné : vérifiez d\'abord\n# que le squash est bien dans main.\n$ git branch -D feature/ma-feature\nDeleted branch feature/ma-feature (was b7e2d45).\n\n# Équivalent via GitHub CLI (non simulé dans ce terminal) :\n$ gh pr merge 42 --squash --delete-branch',
+            content: '# Stratégie 2 : Squash merge (--squash)\n# Condense toute la branche en UN SEUL commit sur main\n\n# (« Fast-forward » : main n\'avait rien de neuf à combiner ; « Squash commit » : les\n# changements sont prêts, il reste à les committer)\n$ git merge --squash feature/ma-feature\nUpdating a3f8c12..b7e2d45\nFast-forward\nSquash commit -- not updating HEAD\n ma-feature.html | 1 +\n 1 file changed, 1 insertion(+)\n create mode 100644 ma-feature.html\n$ git commit -q -m "feat: ajoute la page ma-feature (#42)"\n\n# Les commits de la branche ne sont pas dans main : git branch -d refuse\n$ git branch -d feature/ma-feature\nerror: the branch \'feature/ma-feature\' is not fully merged\nhint: If you are sure you want to delete it, run \'git branch -D feature/ma-feature\'\nhint: Disable this message with "git config set advice.forceDeleteBranch false"\n# -D force la suppression, même d\'un travail jamais fusionné : vérifiez d\'abord\n# que le squash est bien dans main.\n$ git branch -D feature/ma-feature\nDeleted branch feature/ma-feature (was b7e2d45).\n\n# Équivalent via GitHub CLI (non simulé dans ce terminal) :\n$ gh pr merge 42 --squash --delete-branch',
             label: '2️⃣ Squash merge (--squash)',
           },
           {
@@ -4843,7 +4843,7 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Outils graphiques pour les conflits\n\n# VS Code intégré (recommandé débutants)\n$ git mergetool\n\n# Garder une des deux versions en entier, sans éditeur :\n#   git checkout --ours style.css     la version de votre branche\n#   git checkout --theirs style.css   la version de la branche entrante\n#   Pendant un rebase (git pull --rebase aussi), c\'est l\'inverse : ours est la\n#   branche sur laquelle on rejoue, theirs vos propres commits.\n# Puis marquer le conflit comme résolu, et finir avec le message proposé :\n#   git add style.css        résolu\n#   git commit --no-edit     garde le message\n\n# Réécrire le fichier en conflit avec les 3 versions (base, local, remote)\n$ git checkout --conflict=diff3 index.html\n\n# Abandonner le merge\n$ git merge --abort\n\n# Prévenir les conflits : merge fréquemment\n$ git pull --rebase origin main  # au lieu de merge\n\n# Stratégie rebase pour historique linéaire\n$ git rebase main',
+            content: '# Outils graphiques pour les conflits\n\n# VS Code intégré (recommandé débutants)\n$ git mergetool\n\n# Garder une des deux versions en entier (l\'autre est abandonnée), sans éditeur :\n#   git checkout --ours style.css     la version de votre branche\n#   git checkout --theirs style.css   la version de la branche entrante\n#   Pendant un rebase (git pull --rebase aussi), c\'est l\'inverse : ours est la\n#   branche sur laquelle on rejoue, theirs vos propres commits.\n# Puis marquer le conflit comme résolu, et finir avec le message proposé :\n#   git add style.css        résolu\n#   git commit --no-edit     garde le message\n\n# Réécrire le fichier en conflit avec les 3 versions (base, local, remote)\n$ git checkout --conflict=diff3 index.html\n\n# Abandonner le merge\n$ git merge --abort\n\n# Prévenir les conflits : merge fréquemment\n$ git pull --rebase origin main  # au lieu de merge\n\n# Stratégie rebase pour historique linéaire\n$ git rebase main',
             label: 'Outils et stratégies avancées',
           },
           {
@@ -4946,7 +4946,7 @@ export const curriculum: Module[] = [
             type: 'code',
             content: '# GitHub ne lit les workflows que dans .github/workflows/\n$ mkdir -p .github/workflows\n$ echo "name: Deploy" > .github/workflows/deploy.yml\n$ git add .github\n$ git commit -q -m "ci: ajoute le déploiement"\n$ git push\nTo https://github.com/user/mon-projet.git\n# (suivi de a3f8c12..<hash de votre commit>  main -> main)\n# Sur GitHub, ce push lance le workflow : onglet Actions du dépôt\n# Un fichier qui existe déjà se déplace dans ce dossier, comme n\'importe quel fichier',
             contentByEnv: {
-              windows: '# GitHub ne lit les workflows que dans .github/workflows/\nPS> New-Item -ItemType Directory .github/workflows\n# (PowerShell affiche le dossier créé)\nPS> Set-Content .github/workflows/deploy.yml "name: Deploy"\nPS> git add .github\nPS> git commit -q -m "ci: ajoute le déploiement"\nPS> git push\nTo https://github.com/user/mon-projet.git\n# (suivi de a3f8c12..<hash de votre commit>  main -> main)\n# Sur GitHub, ce push lance le workflow : onglet Actions du dépôt\n# Un fichier qui existe déjà se déplace dans ce dossier, comme n\'importe quel fichier',
+              windows: '# GitHub ne lit les workflows que dans .github/workflows/\nPS> New-Item -ItemType Directory .github/workflows\n# (Un vrai PowerShell affiche ici le dossier créé ; ce terminal reste muet.)\nPS> Set-Content .github/workflows/deploy.yml "name: Deploy"\nPS> git add .github\nPS> git commit -q -m "ci: ajoute le déploiement"\nPS> git push\nTo https://github.com/user/mon-projet.git\n# (suivi de a3f8c12..<hash de votre commit>  main -> main)\n# Sur GitHub, ce push lance le workflow : onglet Actions du dépôt\n# Un fichier qui existe déjà se déplace dans ce dossier, comme n\'importe quel fichier',
             },
             label: 'Ajouter le workflow au dépôt',
           },
@@ -4999,7 +4999,7 @@ export const curriculum: Module[] = [
               check: ({ state }) => state.git?.branch === 'main' && pushed(state, 'main') && state.git.head?.['.github/workflows/ci.yml'] !== undefined,
             },
           ],
-          successMessage: 'Sur GitHub, l\'onglet Actions du dépôt montrerait maintenant le workflow CI en route : il récupère le code (`actions/checkout`) puis lance `bash script.sh`, à chaque push sur main et à chaque Pull Request. Ce terminal ne simule pas GitHub : votre push s\'arrête ici.',
+          successMessage: 'Sur GitHub, l\'onglet Actions du dépôt montrerait maintenant le workflow CI en route : il récupère le code (`actions/checkout`) puis lance `bash script.sh`, comme l\'écrit votre `ci.yml`, à chaque push sur main et à chaque Pull Request. Ce terminal ne simule pas GitHub : votre push s\'arrête ici.',
         },
       },
       missionGithub,

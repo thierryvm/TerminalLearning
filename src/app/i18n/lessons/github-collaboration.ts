@@ -39,7 +39,7 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
         instruction: 'Link your repository to GitHub, check the link, then switch it to SSH.',
         hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
         successMessage:
-          'Your repository knows where to send its work: `origin` points to GitHub, over SSH. `git push` and `git pull` will go through this link.',
+          'Your repository knows where to send its work: `origin` points to GitHub, over SSH. `git push` and `git pull` will go through this link. On your real computer, SSH first needs a key added on GitHub: without it, the push is refused.',
         steps: [
           {
             instruction: 'Add a remote named `origin`, at the address `https://github.com/user/mon-projet.git`.',
@@ -70,7 +70,7 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
         },
         {
           content:
-            '# Get your colleague\'s commit AND integrate it\n$ git pull\nFrom https://github.com/user/mon-projet\n   a3f8c12..e5d1a8c  main       -> origin/main\nUpdating a3f8c12..e5d1a8c\nFast-forward\n README.md | 4 ++++\n 1 file changed, 4 insertions(+)\n\n# Work, commit, then push: this time, GitHub accepts\n$ echo "Contact" > contact.html\n$ git add contact.html\n$ git commit -q -m "feat: ajoute la page contact"\n$ git push\nTo https://github.com/user/mon-projet.git\n# (and then e5d1a8c..<hash of your commit>   main -> main)\n# (In a real terminal, Git also displays its progress: Enumerating objects…, Writing objects…)\n\n# Nothing new on GitHub any more\n$ git pull\nAlready up to date.',
+            '# Get your colleague\'s commit AND integrate it\n$ git pull\nFrom https://github.com/user/mon-projet\n   a3f8c12..e5d1a8c  main       -> origin/main\nUpdating a3f8c12..e5d1a8c\nFast-forward\n README.md | 4 ++++\n 1 file changed, 4 insertions(+)\n\n# Work, commit, then push: this time, GitHub accepts\n# (commit -q: Git does not print its summary)\n$ echo "Contact" > contact.html\n$ git add contact.html\n$ git commit -q -m "feat: ajoute la page contact"\n$ git push\nTo https://github.com/user/mon-projet.git\n# (and then e5d1a8c..<hash of your commit>   main -> main)\n# (In a real terminal, Git also displays its progress: Enumerating objects…, Writing objects…)\n\n# Nothing new on GitHub any more\n$ git pull\nAlready up to date.',
           label: 'git pull',
         },
         {
@@ -240,7 +240,7 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
         },
         {
           content:
-            "# Strategy 1: Merge commit (--no-ff)\n# Keeps the branch as an identifiable block in the history\n\n$ git checkout main\nAlready on 'main'\n$ git merge --no-ff --no-edit feature/ma-feature\nMerge made by the 'ort' strategy.\n ma-feature.html | 1 +\n 1 file changed, 1 insertion(+)\n create mode 100644 ma-feature.html\n# (--no-edit keeps the suggested message: without it, a real terminal opens an editor)",
+            "# Strategy 1: Merge commit (--no-ff)\n# Keeps the branch as an identifiable block in the history\n\n$ git checkout main\nAlready on 'main'\n$ git merge --no-ff --no-edit feature/ma-feature\nMerge made by the 'ort' strategy.\n ma-feature.html | 1 +\n 1 file changed, 1 insertion(+)\n create mode 100644 ma-feature.html\n# (--no-edit keeps the suggested message: without it, a real terminal opens an editor)\n\n# The branch is in main: git branch -d deletes it safely\n$ git branch -d feature/ma-feature\nDeleted branch feature/ma-feature (was b7e2d45).",
           label: '1️⃣ Merge commit (--no-ff)',
         },
         {
@@ -250,7 +250,7 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
         },
         {
           content:
-            "# Strategy 2: Squash merge (--squash)\n# Condenses the whole branch into ONE SINGLE commit on main\n\n$ git merge --squash feature/ma-feature\nUpdating a3f8c12..b7e2d45\nFast-forward\nSquash commit -- not updating HEAD\n ma-feature.html | 1 +\n 1 file changed, 1 insertion(+)\n create mode 100644 ma-feature.html\n$ git commit -q -m \"feat: ajoute la page ma-feature (#42)\"\n\n# The commits of the branch are not in main: git branch -d refuses\n$ git branch -d feature/ma-feature\nerror: the branch 'feature/ma-feature' is not fully merged\nhint: If you are sure you want to delete it, run 'git branch -D feature/ma-feature'\nhint: Disable this message with \"git config set advice.forceDeleteBranch false\"\n# -D forces the deletion, even of work that was never merged: check first\n# that the squash is really in main.\n$ git branch -D feature/ma-feature\nDeleted branch feature/ma-feature (was b7e2d45).\n\n# Equivalent via GitHub CLI (not simulated in this terminal):\n$ gh pr merge 42 --squash --delete-branch",
+            "# Strategy 2: Squash merge (--squash)\n# Condenses the whole branch into ONE SINGLE commit on main\n\n# (\"Fast-forward\": main had nothing new to combine; \"Squash commit\": the changes\n# are ready, you still have to commit them)\n$ git merge --squash feature/ma-feature\nUpdating a3f8c12..b7e2d45\nFast-forward\nSquash commit -- not updating HEAD\n ma-feature.html | 1 +\n 1 file changed, 1 insertion(+)\n create mode 100644 ma-feature.html\n$ git commit -q -m \"feat: ajoute la page ma-feature (#42)\"\n\n# The commits of the branch are not in main: git branch -d refuses\n$ git branch -d feature/ma-feature\nerror: the branch 'feature/ma-feature' is not fully merged\nhint: If you are sure you want to delete it, run 'git branch -D feature/ma-feature'\nhint: Disable this message with \"git config set advice.forceDeleteBranch false\"\n# -D forces the deletion, even of work that was never merged: check first\n# that the squash is really in main.\n$ git branch -D feature/ma-feature\nDeleted branch feature/ma-feature (was b7e2d45).\n\n# Equivalent via GitHub CLI (not simulated in this terminal):\n$ gh pr merge 42 --squash --delete-branch",
           label: '2️⃣ Squash merge (--squash)',
         },
         {
@@ -307,7 +307,7 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
         },
         {
           content:
-            '# Graphical tools for conflicts\n\n# Built into VS Code (recommended for beginners)\n$ git mergetool\n\n# Keep one of the two versions whole, without an editor:\n#   git checkout --ours style.css     the version of your branch\n#   git checkout --theirs style.css   the version of the incoming branch\n#   During a rebase (git pull --rebase too), it is the other way round: ours is the\n#   branch you replay onto, theirs your own commits.\n# Then mark the conflict as resolved, and finish with the proposed message:\n#   git add style.css        resolved\n#   git commit --no-edit     keeps the message\n\n# Rewrite the conflicted file with the 3 versions (base, local, remote)\n$ git checkout --conflict=diff3 index.html\n\n# Abandon the merge\n$ git merge --abort\n\n# Prevent conflicts: merge frequently\n$ git pull --rebase origin main  # instead of merge\n\n# Rebase strategy for a linear history\n$ git rebase main',
+            '# Graphical tools for conflicts\n\n# Built into VS Code (recommended for beginners)\n$ git mergetool\n\n# Keep one of the two versions whole (the other one is dropped), without an editor:\n#   git checkout --ours style.css     the version of your branch\n#   git checkout --theirs style.css   the version of the incoming branch\n#   During a rebase (git pull --rebase too), it is the other way round: ours is the\n#   branch you replay onto, theirs your own commits.\n# Then mark the conflict as resolved, and finish with the proposed message:\n#   git add style.css        resolved\n#   git commit --no-edit     keeps the message\n\n# Rewrite the conflicted file with the 3 versions (base, local, remote)\n$ git checkout --conflict=diff3 index.html\n\n# Abandon the merge\n$ git merge --abort\n\n# Prevent conflicts: merge frequently\n$ git pull --rebase origin main  # instead of merge\n\n# Rebase strategy for a linear history\n$ git rebase main',
           label: 'Advanced tools and strategies',
         },
         {
@@ -375,7 +375,7 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
             '# GitHub reads workflows only in .github/workflows/\n$ mkdir -p .github/workflows\n$ echo "name: Deploy" > .github/workflows/deploy.yml\n$ git add .github\n$ git commit -q -m "ci: ajoute le déploiement"\n$ git push\nTo https://github.com/user/mon-projet.git\n# (and then a3f8c12..<hash of your commit>   main -> main)\n# On GitHub, this push starts the workflow: Actions tab of the repository\n# A file that already exists moves into this folder, like any other file',
           contentByEnv: {
             windows:
-              '# GitHub reads workflows only in .github/workflows/\nPS> New-Item -ItemType Directory .github/workflows\n# (PowerShell displays the folder created)\nPS> Set-Content .github/workflows/deploy.yml "name: Deploy"\nPS> git add .github\nPS> git commit -q -m "ci: ajoute le déploiement"\nPS> git push\nTo https://github.com/user/mon-projet.git\n# (and then a3f8c12..<hash of your commit>   main -> main)\n# On GitHub, this push starts the workflow: Actions tab of the repository\n# A file that already exists moves into this folder, like any other file',
+              '# GitHub reads workflows only in .github/workflows/\nPS> New-Item -ItemType Directory .github/workflows\n# (A real PowerShell shows the created folder here; this terminal stays silent.)\nPS> Set-Content .github/workflows/deploy.yml "name: Deploy"\nPS> git add .github\nPS> git commit -q -m "ci: ajoute le déploiement"\nPS> git push\nTo https://github.com/user/mon-projet.git\n# (and then a3f8c12..<hash of your commit>   main -> main)\n# On GitHub, this push starts the workflow: Actions tab of the repository\n# A file that already exists moves into this folder, like any other file',
           },
           label: 'Add the workflow to the repository',
         },
@@ -396,7 +396,7 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
         instruction: 'A workflow `ci.yml` is waiting at the root of the repository. Put it where GitHub looks for it, then send it.',
         hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
         successMessage:
-          'On GitHub, the Actions tab of the repository would now show the CI workflow running: it checks out the code (`actions/checkout`) then runs `bash script.sh`, on every push to main and on every Pull Request. This terminal does not simulate GitHub: your push stops here.',
+          'On GitHub, the Actions tab of the repository would now show the CI workflow running: it checks out the code (`actions/checkout`) then runs `bash script.sh`, as your `ci.yml` says, on every push to main and on every Pull Request. This terminal does not simulate GitHub: your push stops here.',
         steps: [
           {
             instruction: 'Create the folder where GitHub looks for workflows: `workflows`, inside `.github`.',

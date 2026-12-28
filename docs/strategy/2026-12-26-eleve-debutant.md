@@ -143,3 +143,10 @@ Leçons sous Linux, Windows et macOS (celles dont le texte diffère de Linux), p
 
 - Corrigés : l'inversion de `ours` et `theirs` pendant un rebase ; ce que `git branch -D` force ; `pull` qui n'intègre pas quand les historiques divergent ; la lecture de `HEAD..origin/main`.
 - Écartés pour l'instant, trop gros : une Pull Request ouverte et fusionnée à l'écran, un push refusé à pratiquer, le contenu de `ci.yml` montré pendant l'exercice.
+
+## Lot 16 (28 décembre) : Windows (GitHub et collaboration)
+
+8 leçons réussies seul.
+
+- Corrigés : `New-Item` annoncé bavard alors que ce terminal reste muet ; un `git branch -d` qui réussit est maintenant montré ; `--theirs` abandonne l'autre version ; SSH sans clé sur une vraie machine ; `-q` et « Fast-forward » expliqués ; le message final dit d'où vient `bash script.sh`.
+- Restent les mêmes gros manques qu'au lot 15 : Pull Request à l'écran, conflit corrigé à la main, push refusé vécu, `git clone` pratiqué.
