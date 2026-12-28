@@ -62,11 +62,11 @@ export const RESEAU_EN: ModuleBody = {
       blocks: [
         {
           content:
-            '`curl` (Client URL) lets you send HTTP requests from the terminal. It is an essential tool for testing APIs, downloading files and debugging web endpoints.',
+            '`curl` (Client URL) sends a request to a web address and shows the answer, without a browser. HTTP is the language browsers and servers speak. It is used to download a file, or to question an API: an address made for programs, which answers with data, often in JSON (text arranged in name and value pairs, like `{"status": "ok"}`). `GET` asks for something, `POST` sends something.',
         },
         {
           content:
-            '# Simple GET request\n$ curl https://example.com\n\n# Display the HTTP headers\n$ curl -I https://example.com\n\n# Send JSON (POST)\n$ curl -X POST https://api.example.com/data \\\n  -H "Content-Type: application/json" \\\n  -d \'{"key": "value"}\'',
+            '# Simple GET request\n$ curl https://example.com\n\n# Display the HTTP headers\n$ curl -I https://example.com\n\n# Send JSON (POST); a \\ at the end of a line: the command goes on below\n$ curl -X POST https://api.example.com/data \\\n  -H "Content-Type: application/json" \\\n  -d \'{"key": "value"}\'',
           label: 'Common uses (Linux/macOS)',
           labelByEnv: {
             windows: 'Common uses (Windows)',
@@ -109,7 +109,7 @@ export const RESEAU_EN: ModuleBody = {
         },
         {
           content:
-            '# Download a file\n$ wget https://example.com/archive.zip\n\n# Name the output file\n$ wget -O mon-archive.zip https://example.com/archive.zip\n\n# Resume an interrupted download\n$ wget -c https://example.com/gros-fichier.iso',
+            '# Download a file\n$ wget https://example.com/archive.zip\n\n# Name the output file (a path works too: folder/name)\n$ wget -O mon-archive.zip https://example.com/archive.zip\n\n# Resume an interrupted download\n$ wget -c https://example.com/gros-fichier.iso',
           label: 'Common uses (Linux/macOS)',
           labelByEnv: {
             windows: 'Common uses (Windows)',
@@ -123,6 +123,7 @@ export const RESEAU_EN: ModuleBody = {
           content:
             '`wget` is preinstalled on most Linux distributions. On macOS, install it with Homebrew: `brew install wget`.',
           contentByEnv: {
+            macos: '`wget` does not come with macOS: on a real Mac, you add it with Homebrew, a program installer (`brew install wget`). Here, it is already there. Without it, `curl -O` followed by the address does the same job.',
             windows:
               'On Windows, the native equivalent of `wget` is `Invoke-WebRequest` (alias `iwr`). Always give `-OutFile`: without it, the page is displayed and nothing is saved. Careful, in Windows PowerShell 5.1, `wget` is only an alias of `Invoke-WebRequest`.',
           },
@@ -214,11 +215,11 @@ export const RESEAU_EN: ModuleBody = {
         },
         {
           content:
-            '# Generate an ED25519 key pair (recommended)\n# At each prompt, pressing Enter accepts the suggested value\n# The passphrase is a password that protects the key: nothing shows while you type it\n$ ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\nEnter file in which to save the key (/home/user/.ssh/id_ed25519):\nEnter passphrase for "/home/user/.ssh/id_ed25519" (empty for no passphrase):\nEnter same passphrase again:\nYour identification has been saved in /home/user/.ssh/id_ed25519\nYour public key has been saved in /home/user/.ssh/id_ed25519.pub\n…\n\n# Copy the public key to a server\n$ ssh-copy-id user@serveur.example.com',
+            '# Generate an ED25519 key pair (recommended)\n# -C adds a label to recognise the key, often your e-mail\n# At each prompt, pressing Enter accepts the suggested value\n# The passphrase is a password that protects the key: nothing shows while you type it\n$ ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\nEnter file in which to save the key (/home/user/.ssh/id_ed25519):\nEnter passphrase for "/home/user/.ssh/id_ed25519" (empty for no passphrase):\nEnter same passphrase again:\nYour identification has been saved in /home/user/.ssh/id_ed25519\nYour public key has been saved in /home/user/.ssh/id_ed25519.pub\n…\n\n# Copy the public key to a server\n$ ssh-copy-id user@serveur.example.com',
           contentByEnv: {
-            macos: '# Generate an ED25519 key pair (recommended)\n# At each prompt, pressing Enter accepts the suggested value\n# The passphrase is a password that protects the key: nothing shows while you type it\n$ ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\nEnter file in which to save the key (/Users/user/.ssh/id_ed25519):\nEnter passphrase for "/Users/user/.ssh/id_ed25519" (empty for no passphrase):\nEnter same passphrase again:\nYour identification has been saved in /Users/user/.ssh/id_ed25519\nYour public key has been saved in /Users/user/.ssh/id_ed25519.pub\n…\n\n# Copy the public key to a server\n$ ssh-copy-id user@serveur.example.com',
+            macos: '# Generate an ED25519 key pair (recommended)\n# -C adds a label to recognise the key, often your e-mail\n# At each prompt, pressing Enter accepts the suggested value\n# The passphrase is a password that protects the key: nothing shows while you type it\n$ ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\nEnter file in which to save the key (/Users/user/.ssh/id_ed25519):\nEnter passphrase for "/Users/user/.ssh/id_ed25519" (empty for no passphrase):\nEnter same passphrase again:\nYour identification has been saved in /Users/user/.ssh/id_ed25519\nYour public key has been saved in /Users/user/.ssh/id_ed25519.pub\n…\n\n# Copy the public key to a server\n$ ssh-copy-id user@serveur.example.com',
             windows:
-              '# Generate an ED25519 key pair (recommended)\n# At each prompt, pressing Enter accepts the suggested value\n# The passphrase is a password that protects the key: nothing shows while you type it\nPS> ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\n…\n\n# ssh-copy-id does not exist on Windows: send the public key with ssh\nPS> Get-Content $env:USERPROFILE\\.ssh\\id_ed25519.pub | ssh user@serveur.example.com "cat >> ~/.ssh/authorized_keys"',
+              '# Generate an ED25519 key pair (recommended)\n# -C adds a label to recognise the key, often your e-mail\n# At each prompt, pressing Enter accepts the suggested value\n# The passphrase is a password that protects the key: nothing shows while you type it\nPS> ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\n…\n\n# ssh-copy-id does not exist on Windows: send the public key with ssh\nPS> Get-Content $env:USERPROFILE\\.ssh\\id_ed25519.pub | ssh user@serveur.example.com "cat >> ~/.ssh/authorized_keys"',
           },
           label: 'Generate SSH keys',
         },

@@ -138,10 +138,10 @@ const PING_SHOWN = 10;
 const UNIX_TIMES = ['12.3', '11.8', '12.1', '12.6', '11.9'];
 
 /** The last line of an iputils ping: smallest, mean, largest and mean deviation, in milliseconds. */
-function roundTrip(times: number[]): string {
+function roundTrip(times: number[], mac = false): string {
   const mean = times.reduce((sum, t) => sum + t, 0) / times.length;
   const deviation = Math.sqrt(times.reduce((sum, t) => sum + (t - mean) ** 2, 0) / times.length);
-  return `rtt min/avg/max/mdev = ${[Math.min(...times), mean, Math.max(...times), deviation].map((t) => t.toFixed(3)).join('/')} ms`;
+  return `${mac ? 'round-trip min/avg/max/stddev' : 'rtt min/avg/max/mdev'} = ${[Math.min(...times), mean, Math.max(...times), deviation].map((t) => t.toFixed(3)).join('/')} ms`;
 }
 
 export function handleNetwork(cmd: string, args: string[], newState: TerminalState, env: TerminalEnv = 'linux', io?: NetworkIO): CommandOutput {
@@ -187,7 +187,7 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
           newState,
         };
       }
-      // Linux (iputils) numbers from 1 and ends with the round-trip times; macOS (BSD) numbers from 0.
+      // Linux (iputils) numbers from 1, macOS (BSD) from 0; both end with the round-trip times.
       const mac = env === 'macos';
       const replies = Array.from({ length: count }, (_, i) => Number(UNIX_TIMES[i % UNIX_TIMES.length]));
       const source = mac ? host : host === ip ? ip : `${host} (${ip})`;
@@ -200,7 +200,7 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
           ...(mac ? [] : [{ text: '', type: 'output' as const }]),
           { text: `--- ${host} ping statistics ---`, type: 'output' },
           { text: `${count} packets transmitted, ${count} received, 0% packet loss${mac ? '' : `, time ${(count - 1) * 1001}ms`}`, type: 'success' },
-          ...(mac ? [] : [{ text: roundTrip(replies), type: 'success' as const }]),
+          { text: roundTrip(replies, mac), type: 'success' as const },
           ...notes,
         ],
         newState,

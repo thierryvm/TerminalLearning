@@ -5,6 +5,16 @@
 
 ---
 
+## 🌐 December 28, 2026 — The words nobody had explained
+
+*Network, data, themes on simulated macOS · French and English*
+
+**The challenge:** a student played fourteen lessons on macOS and passed them all, sometimes copying without understanding: “API”, “JSON”, the `-C` option of `ssh-keygen`, the options of `sort`.
+
+**The decision:** the theory says what these words mean, says that `wget` does not come with a real Mac, and `ping` on macOS ends with the line of times, like the real one.
+
+**The impact:** these explanations are read before the exercise. We have no real Mac: this system stays simulated.
+
 ## 🍏 28 December 2026 — A Mac asks “Password:”
 
 *Lessons in simulated macOS · French and English*

@@ -238,6 +238,7 @@ export const themePerso: Lesson = {
           '# Dans tout le fichier, remplacer un bleu par un vert\nPS> oh-my-posh config export --config pure --output ~/foret.omp.json\nPS> (Get-Content ~/foret.omp.json) -replace \'#81A1C1\', \'#86efac\' | Set-Content ~/foret.omp.json\n\n# Deux remplacements à la suite\nPS> (Get-Content ~/foret.omp.json) -replace \'#BF616A\', \'#dcfce7\' -replace \'#6C6C6C\', \'#94a3b8\' | Set-Content ~/foret.omp.json',
       },
       label: 'Changer les couleurs',
+      labelByEnv: { macos: 'Ajouter la branche Git' },
     },
     {
       type: 'info',
@@ -363,7 +364,7 @@ export const themePerso: Lesson = {
       {
         instruction: 'La branche est restée violette. Donnez-lui une couleur à vous, assez claire pour le fond noir.',
         instructionByEnv: {
-          macos: 'Ajoutez la branche Git à la suite de votre thème, avec le signe de votre choix derrière elle.',
+          macos: 'Ajoutez la branche Git à la suite de votre thème. Ce qui vient après elle, un signe ou rien, est à votre goût.',
           windows: 'Remplacez le rose du dossier par un fond sobre et foncé, et regardez l\'invite changer.',
         },
         hint: 'Le même réglage que pour le dossier, sur le module de la branche. Une couleur seule suffit.',

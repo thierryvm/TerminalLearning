@@ -1052,6 +1052,8 @@ Le septième avait une sauvegarde, et il l'a perdue en faisant exactement ce qu'
 
 Le huitième travaillait sur un Mac, simulé, puisque nous n'en avons pas. Rien ne l'a bloqué. Mais le site lui parlait par moments Linux : un Mac demande « Password: », sans dire le nom du compte. Imiter un système, c'est aussi imiter ses phrases.
 
+Le neuvième, encore sur le Mac simulé, a tout réussi. Il lui arrivait pourtant de recopier sans comprendre : « API », une lettre d'option, un mot anglais. Réussir un exercice ne prouve pas qu'on a compris. Nous avons ajouté les phrases qui manquaient.
+
 ### Cette histoire, en dessins (28 décembre 2026)
 
 Ce journal demande une heure et demie de lecture. Thierry voulait en faire une bande dessinée. Mon premier essai a été refusé, et il avait raison : je commençais au milieu, et j'avais réécrit ses phrases. On a repris au prologue, dans l'ordre, avec les mots de cette page. Une autre IA, Gemini, a créé les images.

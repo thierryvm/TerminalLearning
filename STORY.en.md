@@ -1052,6 +1052,8 @@ The seventh had a backup, and lost it by doing exactly what we had just taught t
 
 The eighth worked on a Mac, a simulated one, since we have none. Nothing blocked them. But at times the site spoke Linux to them: a Mac asks “Password:”, without naming the account. Imitating a system also means imitating its sentences.
 
+The ninth, on the simulated Mac again, passed everything. Yet they sometimes copied without understanding: “API”, an option letter, a word of jargon. Passing an exercise does not prove you understood it. We added the missing sentences.
+
 ### This story, in pictures (28 December 2026)
 
 This journal takes an hour and a half to read. Thierry wanted to turn it into a comic. My first attempt was turned down, and he was right: I started in the middle, and I had rewritten his sentences. We went back to the prologue, in order, with the words of this page. Another AI, Gemini, made the pictures.
