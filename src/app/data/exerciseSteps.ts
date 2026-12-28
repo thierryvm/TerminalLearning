@@ -12,6 +12,7 @@ import type { FSNode, OutputLine, TerminalState } from './commands/types';
 import { nodeAt, onDiskOf, samePath } from './commands/gitTree';
 import { asLessonAccount } from './commands/account';
 import { isAncestor } from './commands/gitHistory';
+import { foregroundOf, isHeldKey } from './commands/jobs';
 import { exerciseAccepts, type ValidateFn } from './validators';
 
 /** The line went nowhere: the terminal is held by a command (commands/jobs.ts), or it does not play this: an option (commands/unplayedOptions.ts, `git status -z`), a real command (commands/realWords.ts). */
@@ -153,6 +154,9 @@ function progress(exercise: Exercise, index: number, ctx: ExerciseCheckContext):
 
   const why = index > 0 ? exercise.restart?.(ctx) : undefined;
   if (why) return { index: 0, completed: false, messages: [{ type: 'info', text: `↺ ${why}` }, announce(0)] };
+
+  // Typed while a command held the terminal: the line was not run, whatever a check reads in it.
+  if (foregroundOf(ctx.prevState) && !isHeldKey(ctx.command.trim(), ctx.env)) return { index, completed: false, messages: [] };
 
   let next = index;
   while (next < total && steps[next].check(ctx)) next++;

@@ -243,6 +243,16 @@ describe('the end of a pause gives nothing away', () => {
     }
   }, 60_000);
 
+  it('never counts a line typed in the middle of a pause, even when the check reads the command alone', () => {
+    const lazy: Exercise = { instruction: '', hint: '', successMessage: '', steps: [{ instruction: '', hint: '', check: ({ command }) => command === 'whoami' }] };
+    expect(replayExercise(lazy, 'windows', ['Start-Sleep 600', 'whoami'])).toMatchObject({ ok: false });
+    expect(replayExercise(lazy, 'windows', ['Start-Sleep 600', '^C', 'whoami'])).toMatchObject({ ok: true });
+  });
+
+  it('keeps the clock of the terminal out of a job inside a job', () => {
+    expect(jobsOf(play('windows', 'Start-Job { Start-Job { Start-Sleep 900 } | Wait-Job }').state).clock).toBeLessThan(20);
+  });
+
   it('finishes a task taken by fg in its own shell', () => {
     const { said, state } = play('linux', 'cd /etc', 'sleep 60 && pwd && cd /tmp && X=1 &', 'cd /', 'fg', ...enters(10));
     expect(said).toEqual(['/etc']);
@@ -292,6 +302,7 @@ describe('the lesson', () => {
     expect(replayExercise(lesson.exercise!, 'linux', waited)).toMatchObject({ ok: false });
     expect(replayExercise(lesson.exercise!, 'linux', [...waited, 'sleep 600 &', 'kill %1'])).toMatchObject({ ok: true });
     expect(replayExercise(lesson.exercise!, 'linux', ['sleep 600', '^C', 'sleep 600 &', 'fg', '^C'])).toMatchObject({ ok: true });
+    expect(replayExercise(lesson.exercise!, 'linux', ['sleep 600', '^C', 'sleep 600 &', 'jobs', 'wait; sleep 600', '^C'])).toMatchObject({ ok: false });
     expect(replayExercise(lesson.exercise!, 'windows', ['Start-Sleep 600', '^C', 'Start-Job { Start-Sleep 600 }', 'Get-Job', 'Get-Job | Wait-Job'])).toMatchObject({ ok: false });
   });
 });

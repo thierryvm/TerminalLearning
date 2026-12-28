@@ -27,7 +27,8 @@ const stoppedByHand = ({ prevState, state, env }: ExerciseCheckContext): boolean
   if (held(state) || alive(state, env) > 0) return false;
   const { foreground, ps, list } = jobsOf(prevState);
   const before = env === 'windows' ? ps?.filter((j) => j.state === 'Running') ?? [] : list.filter((j) => !isOver(j));
-  const tasks = foreground ? [...before, foreground] : before;
+  // `fg` then Ctrl+C stops a task; a pause that was never in the background has no number.
+  const tasks = foreground?.id ? [...before, foreground] : before;
   return tasks.some((j) => j.ends > jobsOf(state).clock);
 };
 const TOO_SHORT = 'Cette pause est trop courte pour l\'exercice : demandez bien 600 secondes.';

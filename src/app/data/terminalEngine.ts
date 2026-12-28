@@ -4299,8 +4299,8 @@ function inTask(state: TerminalState, text: string, env: TerminalEnv): TaskRun {
   }
 }
 
-/** What a task leaves behind it, the tasks it stopped included. */
-const afterTask = (before: TerminalState, after: TerminalState): TerminalState => ({ ...afterSubshell(before, after), jobs: after.jobs });
+/** What a task leaves behind it, the tasks it stopped included. The clock is the terminal's: time in a task is not time here. */
+const afterTask = (before: TerminalState, after: TerminalState): TerminalState => withJobs({ ...afterSubshell(before, after), jobs: after.jobs }, { clock: jobsOf(before).clock });
 
 /** `command &`: a task with its number, its process, and what it writes at once. */
 function launch(state: TerminalState, text: string, env: TerminalEnv): CommandOutput {
