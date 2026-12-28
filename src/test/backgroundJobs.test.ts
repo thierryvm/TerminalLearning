@@ -9,6 +9,8 @@ import type { TerminalEnv } from '../app/data/commands/types';
 import { curriculum, type Exercise } from '../app/data/curriculum';
 import { foregroundOf, jobsOf, MAX_JOBS } from '../app/data/commands/jobs';
 import { processesOf } from '../app/data/commands/processes';
+import { printedError } from '../app/data/exerciseSteps';
+import { LESSON_SOLUTIONS } from '../app/data/lessonSolutions';
 import { replayExercise } from '../lib/verify/replayExercise';
 
 /** Types the lines one after the other: what the last one printed, and the state it left. */
@@ -224,6 +226,47 @@ describe('a command that holds the terminal ends by itself', () => {
   });
 });
 
+describe('the end of a pause gives nothing away', () => {
+  const enters = (n: number) => Array.from({ length: n }, () => '');
+
+  it('never counts the line typed as the pause ends', () => {
+    const made: Exercise = { instruction: '', hint: '', successMessage: '', steps: [{ instruction: '', hint: '', check: (ctx) => ctx.command.startsWith('mkdir') && !printedError(ctx.lines) }] };
+    expect(replayExercise(made, 'linux', ['sleep 21', ...enters(4), 'mkdir test'])).toMatchObject({ ok: false });
+    expect(replayExercise(made, 'linux', ['sleep 21', ...enters(5), 'mkdir test'])).toMatchObject({ ok: true });
+    for (const env of ['linux', 'macos', 'windows'] as const) {
+      const pause = env === 'windows' ? 'Start-Sleep 21' : 'sleep 21';
+      for (const { exercise, key } of curriculum.flatMap((m) => m.lessons.map((l) => ({ ...l, key: `${m.id}/${l.id}` })))) {
+        if (!exercise || key === 'processus/background') continue;
+        const answers = (LESSON_SOLUTIONS[key]?.[env] ?? LESSON_SOLUTIONS[key]?.all ?? []).flatMap((line) => [pause, ...enters(4), line]);
+        if (answers.length && answers.length <= 200) expect(replayExercise(exercise, env, answers), `${env} ${key}`).toMatchObject({ ok: false });
+      }
+    }
+  }, 60_000);
+
+  it('finishes a task taken by fg in its own shell', () => {
+    const { said, state } = play('linux', 'cd /etc', 'sleep 60 && pwd && cd /tmp && X=1 &', 'cd /', 'fg', ...enters(10));
+    expect(said).toEqual(['/etc']);
+    expect(processCommand(state, 'echo "$PWD-$X"', 'linux').lines[0].text).toBe('/-');
+  });
+
+  it('keeps the rest of a task through fg, Ctrl+Z and bg', () => {
+    expect(play('linux', 'sleep 600 && echo FINI &', 'fg', '^Z', 'bg', 'wait').said).toContain('FINI');
+  });
+
+  it('frees the terminal even when what followed is past the limits', () => {
+    const { said, state } = play('linux', "alias b='b & b'", 'sleep 21; b', ...enters(5), 'echo encore');
+    expect(foregroundOf(state)).toBeUndefined();
+    expect(said).toContain('encore');
+  });
+
+  it('stops another task from a task, and clears before a pause', () => {
+    const { state } = play('linux', 'sleep 6 && kill 4108 &', 'sleep 80 && echo VIVANT &');
+    const end = processCommand(processCommand(state, '', 'linux').newState, 'wait', 'linux');
+    expect(end.lines.map((l) => l.text)).not.toContain('VIVANT');
+    expect(processCommand(createInitialState('linux'), 'clear; sleep 30', 'linux').clear).toBe(true);
+  });
+});
+
 describe('PowerShell: the short names, and the list in brackets', () => {
   it('stops and removes', () => {
     expect(play('windows', 'Start-Job { Start-Sleep 600 }', 'spjb 1', 'Get-Job').said.join()).toContain('Stopped');
@@ -245,6 +288,11 @@ describe('the lesson', () => {
     expect(replayExercise(lesson.exercise!, 'linux', ['sleep 20', '^C', 'sleep 20 &', 'jobs', '', '', '', '', '', 'pwd'])).toMatchObject({ ok: false });
     expect(replayExercise(lesson.exercise!, 'linux', ['sleep 600', '^C', 'sleep 6 &', 'jobs', '', '', '', 'pwd'])).toMatchObject({ ok: false });
     expect(replayExercise(lesson.exercise!, 'windows', ['Start-Sleep 600', '^C', 'Start-Job { Start-Sleep 5 }', 'Get-Job', '', '', 'Get-Location'])).toMatchObject({ ok: false });
+    const waited = ['sleep 600', '^C', 'sleep 600 &', 'jobs', 'wait'];
+    expect(replayExercise(lesson.exercise!, 'linux', waited)).toMatchObject({ ok: false });
+    expect(replayExercise(lesson.exercise!, 'linux', [...waited, 'sleep 600 &', 'kill %1'])).toMatchObject({ ok: true });
+    expect(replayExercise(lesson.exercise!, 'linux', ['sleep 600', '^C', 'sleep 600 &', 'fg', '^C'])).toMatchObject({ ok: true });
+    expect(replayExercise(lesson.exercise!, 'windows', ['Start-Sleep 600', '^C', 'Start-Job { Start-Sleep 600 }', 'Get-Job', 'Get-Job | Wait-Job'])).toMatchObject({ ok: false });
   });
 });
 

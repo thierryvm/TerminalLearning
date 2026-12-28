@@ -22,6 +22,14 @@ const longPause = (state: TerminalState, env: TerminalEnv): boolean => {
   const tasks = foreground ? [foreground] : env === 'windows' ? ps?.filter((j) => j.state === 'Running') ?? [] : list.filter((j) => isRunning(state, j));
   return tasks.some((j) => j.ends - clock >= LONG_ENOUGH);
 };
+/** The last task went away before its time: `wait`, or Enter until the end, stops nothing. */
+const stoppedByHand = ({ prevState, state, env }: ExerciseCheckContext): boolean => {
+  if (held(state) || alive(state, env) > 0) return false;
+  const { foreground, ps, list } = jobsOf(prevState);
+  const before = env === 'windows' ? ps?.filter((j) => j.state === 'Running') ?? [] : list.filter((j) => !isOver(j));
+  const tasks = foreground ? [...before, foreground] : before;
+  return tasks.some((j) => j.ends > jobsOf(state).clock);
+};
 const TOO_SHORT = 'Cette pause est trop courte pour l\'exercice : demandez bien 600 secondes.';
 /** The list itself: one row per task, whatever the options. */
 const listed = ({ command, lines, state, env }: ExerciseCheckContext): boolean =>
@@ -141,15 +149,15 @@ export const lessonBackground: Lesson = {
         hint: 'Le mot anglais pour « tâches », en quatre lettres.',
         hintByEnv: { windows: 'Le verbe Get, un tiret, et le nom des tâches de PowerShell, au singulier.' },
         // Also done when the learner already knows the number and stops the task.
-        check: (ctx) => listed(ctx) || (alive(ctx.prevState, ctx.env) > 0 && alive(ctx.state, ctx.env) === 0 && !held(ctx.state)),
+        check: (ctx) => listed(ctx) || stoppedByHand(ctx),
         warn: noTask,
       },
       {
         instruction: 'Arrêtez cette tâche avant la fin de ses dix minutes.',
         hint: 'La commande qui arrête un processus accepte aussi un numéro de tâche, précédé du signe pour cent.',
         hintByEnv: { windows: 'Le verbe Stop et le nom des tâches de PowerShell, puis le numéro lu dans la colonne Id.' },
-        check: ({ state, env }) => !held(state) && alive(state, env) === 0,
-        warn: ({ command, state, prevState, env }) => (/^\s*kill\s+\d{1,2}\s*$/.test(command) && env !== 'windows' ? 'Sans le signe `%`, ce nombre désigne un processus, pas une tâche.' : !held(state) && alive(state, env) < alive(prevState, env) ? 'Une tâche est arrêtée, mais il en reste : affichez la liste.' : undefined),
+        check: stoppedByHand,
+        warn: ({ command, state, prevState, env }) => (/^\s*kill\s+\d{1,2}\s*$/.test(command) && env !== 'windows' ? 'Sans le signe `%`, ce nombre désigne un processus, pas une tâche.' : !held(state) && alive(state, env) < alive(prevState, env) ? 'Une tâche est arrêtée, mais il en reste : affichez la liste.' : !held(state) && alive(state, env) === 0 ? 'La tâche s\'est terminée toute seule. Relancez-en une de 600 secondes en arrière-plan, puis arrêtez-la.' : undefined),
       },
     ],
     successMessage: 'Bien joué ! Vous savez reprendre la main, lancer une commande longue en arrière-plan, la retrouver et l\'arrêter.',

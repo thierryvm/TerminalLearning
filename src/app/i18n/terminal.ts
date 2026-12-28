@@ -614,6 +614,7 @@ const ENGINE: Entry[] = [
   ['Cette pause est trop courte pour l\'exercice : reprenez la main, puis demandez bien 600 secondes.', 'This pause is too short for the exercise: get the prompt back, then ask for 600 seconds.'],
   ['Sans le signe `%`, ce nombre désigne un processus, pas une tâche.', 'Without the `%` sign, this number names a process, not a task.'],
   ['La tâche est suspendue : elle n\'avance plus. Faites-la repartir en arrière-plan.', 'The task is suspended: it no longer moves on. Start it again in the background.'],
+  ['La tâche s\'est terminée toute seule. Relancez-en une de 600 secondes en arrière-plan, puis arrêtez-la.', 'The task ended by itself. Start another one of 600 seconds in the background, then stop it.'],
   ['Une tâche est arrêtée, mais il en reste : affichez la liste.', 'One task is stopped, but some are left: display the list.'],
   ["Ce terminal d'entraînement s'arrête à {0} tâches en arrière-plan. Arrêtez-en d'abord.", 'This practice terminal stops at {0} background tasks. Stop some first.'],
   ["Ce terminal d'entraînement connaît `Start-Job { … }`, avec `-Name` pour lui donner un nom.", 'This practice terminal knows `Start-Job { … }`, with `-Name` to give it a name.'],

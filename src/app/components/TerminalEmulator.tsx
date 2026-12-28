@@ -396,7 +396,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
         emptyEnters.current += 1;
         const result = processCommand(activeState, '', environment);
         onTyped?.('');
-        setLines((prev) => appendLines(prev, empty, ...print(result.lines, '')));
+        setLines((prev) => appendLines(result.clear ? [] : [...prev, empty], ...print(result.lines, '')));
         setTermState(result.newState);
         return;
       }

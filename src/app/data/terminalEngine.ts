@@ -4254,7 +4254,7 @@ function oneByOne(state: TerminalState, pieces: { text: string; background: bool
   return { lines, newState: s, status: s.lastStatus, clear: clear || undefined, openEnded: open || undefined };
 }
 
-interface TaskRun { state: TerminalState; lines: OutputLine[]; status: number; seconds: number; rest?: string; from: string }
+interface TaskRun { state: TerminalState; lines: OutputLine[]; status: number; seconds: number; rest?: string; from: string; clear?: boolean }
 
 /** Runs a list until its first pause (`sleep 5 && echo fini`): what follows waits for the end of it. */
 function runUntilPause(start: TerminalState, text: string, env: TerminalEnv): TaskRun {
@@ -4275,7 +4275,8 @@ function runUntilPause(start: TerminalState, text: string, env: TerminalEnv): Ta
     const r = runLine(run.state, part.text, env);
     run.seconds += slept - before;
     slept = before;
-    run.lines = [...run.lines, ...r.lines];
+    run.lines = r.clear ? r.lines : [...run.lines, ...r.lines];
+    run.clear ||= r.clear;
     run.status = statusOf(r);
     run.state = { ...r.newState, lastStatus: run.status };
     if (jump) break;
@@ -4298,6 +4299,9 @@ function inTask(state: TerminalState, text: string, env: TerminalEnv): TaskRun {
   }
 }
 
+/** What a task leaves behind it, the tasks it stopped included. */
+const afterTask = (before: TerminalState, after: TerminalState): TerminalState => ({ ...afterSubshell(before, after), jobs: after.jobs });
+
 /** `command &`: a task with its number, its process, and what it writes at once. */
 function launch(state: TerminalState, text: string, env: TerminalEnv): CommandOutput {
   if (!hasTasks()) {
@@ -4308,7 +4312,7 @@ function launch(state: TerminalState, text: string, env: TerminalEnv): CommandOu
   if (full) return { lines: [full], newState: state, status: 1 };
   const { state: started, job } = newJob(state, text, env);
   const ran = inTask(started, text, env);
-  let s = afterSubshell(started, ran.state);
+  let s = afterTask(started, ran.state);
   const over = ran.seconds === 0 && ran.rest === undefined;
   if (over) s = endProcess(s, job.pid);
   const kept: SimJob = { ...job, command: env === 'macos' ? ran.from : text, ends: jobsOf(s).clock + ran.seconds, exit: ran.status, ...(ran.rest !== undefined && { rest: ran.rest }), ...(over && { status: ran.status, late: true }) };
@@ -4316,14 +4320,16 @@ function launch(state: TerminalState, text: string, env: TerminalEnv): CommandOu
   return { lines: [{ text: `[${job.id}] ${job.pid}`, type: 'output', stderr: true }, ...ran.lines], newState: s, status: 0 };
 }
 
+const isPastLimits = (e: unknown): boolean => e instanceof TooManyCommands || e instanceof LineTooLarge || e instanceof FilesystemTooLarge;
+
 /** What waited for a pause; past the limits of a line it stops there, and is not run again. */
 function runRest(state: TerminalState, cwd: string[], rest: string, env: TerminalEnv): TaskRun {
   try {
     const ran = inTask({ ...state, cwd }, rest, env);
     if (ran.state.root !== state.root && tooManyNodes(ran.state.root)) throw new FilesystemTooLarge();
-    return { ...ran, state: afterSubshell(state, ran.state) };
+    return { ...ran, state: afterTask(state, ran.state) };
   } catch (e) {
-    if (!(e instanceof TooManyCommands || e instanceof LineTooLarge || e instanceof FilesystemTooLarge)) throw e;
+    if (!isPastLimits(e)) throw e;
     return { state, lines: [{ text: "Ce terminal d'entraînement s'arrête là : la tâche en arrière-plan en fait trop.", type: 'error' }], status: 1, seconds: 0, from: rest };
   }
 }
@@ -4345,7 +4351,7 @@ function settleTasks(state: TerminalState, env: TerminalEnv): { state: TerminalS
     const ps = psJobs(s).find((j) => j.state === 'Running' && j.ends <= clock);
     if (!ps) return { state: s, lines };
     const ran = ps.rest === undefined ? null : runRest({ ...s, shellVars: undefined, psVars: undefined }, ps.cwd, ps.rest, env);
-    if (ran) s = afterSubshell(s, ran.state);
+    if (ran) s = afterTask(s, ran.state);
     const goesOn = ran !== null && (ran.seconds > 0 || ran.rest !== undefined);
     s = setPsJobs(s, psJobs(s).map((j) => (j.id !== ps.id ? j : { ...j, out: [...j.out, ...(ran?.lines ?? [])], rest: ran?.rest, ends: j.ends + (ran?.seconds ?? 0), state: goesOn ? 'Running' : 'Completed' })));
   }
@@ -4354,7 +4360,7 @@ function settleTasks(state: TerminalState, env: TerminalEnv): { state: TerminalS
 const psJobHost = (env: TerminalEnv): PsJobHost => ({
   run: (state, text) => {
     const { state: after, ...ran } = inTask({ ...state, shellVars: undefined, psVars: undefined }, text, env);
-    return { ...ran, state: afterSubshell(state, after) };
+    return { ...ran, state: afterTask(state, after) };
   },
   until: (state, clock) => settleTasks(passTime(state, clock - jobsOf(state).clock), env).state,
 });
@@ -4364,12 +4370,25 @@ function bringBack(state: TerminalState, args: string[], env: TerminalEnv): Comm
   if (!hasTasks()) return { lines: [shellError(env, 'fg', 'no job control')], newState: state, status: 1 };
   const { job, lines, newState, status } = takeJob(state, args, env);
   if (!job) return { lines, newState, status };
-  const left = job.ends - jobsOf(newState).clock;
-  if (left > SHORT_PAUSE) return { lines: [...lines, heldNote(job, env)], newState: withJobs(newState, { foreground: job }), status: 0 };
-  const back = withJobs(newState, { list: [...jobsOf(newState).list, job] });
-  const done = settleTasks(passTime(back, left), env);
-  const over = jobsOf(done.state).list.find((j) => j.pid === job.pid);
-  return { lines: [...lines, ...done.lines], newState: withJobs(done.state, { list: jobsOf(done.state).list.filter((j) => j.pid !== job.pid) }), status: over?.status ?? 0 };
+  const back = finishTask(newState, job, env);
+  return { ...back, lines: [...lines, ...back.lines] };
+}
+
+/** A task in the foreground, in its own shell: played to its end, or until a pause long enough to hold the terminal. */
+function finishTask(state: TerminalState, task: SimJob, env: TerminalEnv): CommandOutput {
+  let s = state;
+  let job = task;
+  const lines: OutputLine[] = [];
+  for (;;) {
+    const left = Math.max(0, job.ends - jobsOf(s).clock);
+    if (left > SHORT_PAUSE) return { lines: [...lines, heldNote(job, env)], newState: withJobs(s, { foreground: job }), status: 0 };
+    const done = settleTasks(passTime(withJobs(s, { list: [...jobsOf(s).list, job] }), left), env);
+    lines.push(...done.lines);
+    const now = jobsOf(done.state).list.find((j) => j.pid === job.pid);
+    s = withJobs(done.state, { list: jobsOf(done.state).list.filter((j) => j.pid !== job.pid) });
+    if (!now || !isRunning(done.state, now)) return { lines, newState: s, status: now?.status ?? 0 };
+    job = now;
+  }
 }
 
 /** `wait`, `wait %1`, `wait 4101`: the time goes by until these tasks are over. */
@@ -4401,27 +4420,42 @@ function holdTerminal(state: TerminalState, code: string, env: TerminalEnv): Com
   if (!parts.some((p) => (pause(p.trim()) ?? 0) > SHORT_PAUSE)) return null;
   let run = runUntilPause(state, code, env);
   let lines = run.lines;
+  let clear = run.clear;
   while (run.rest !== undefined && run.seconds <= SHORT_PAUSE) {
     run = runUntilPause(passTime(run.state, run.seconds), run.rest, env);
-    lines = [...lines, ...run.lines];
+    lines = run.clear ? run.lines : [...lines, ...run.lines];
+    clear ||= run.clear;
   }
   // `false && sleep 600`: the pause never came.
-  if (run.seconds <= SHORT_PAUSE) return finished({ lines, newState: run.state, status: run.status });
+  if (run.seconds <= SHORT_PAUSE) return finished({ lines, newState: run.state, status: run.status, clear });
   const held = (env === 'windows' ? psSplit(run.from, ';')[0] : splitList(run.from, env)?.[0].text ?? run.from).trim();
   const { state: started, job } = newJob(run.state, held, env);
   const foreground: SimJob = { ...job, id: 0, ends: jobsOf(started).clock + run.seconds, rest: run.rest };
-  return finished({ lines: [...lines, heldNote(foreground, env)], newState: withJobs(started, { foreground }), status: 0 });
+  return finished({ lines: [...lines, heldNote(foreground, env)], newState: withJobs(started, { foreground }), status: 0, clear });
 }
 
-/** A line, or Enter, while a command holds the terminal: only the time goes by, until the end of the command. */
+/**
+ * A line, or Enter, while a command holds the terminal: only the time goes by, until the end of the command.
+ * A line typed is never run, and the note says so even when the pause ends on it: an exercise must not count it.
+ */
 function whileHeld(state: TerminalState, held: SimJob, typed: string, env: TerminalEnv): CommandOutput {
   const early = settleTasks(passTime(state, LINE_SECONDS), env);
-  if (held.ends > jobsOf(early.state).clock) return { lines: [...early.lines, ...(typed ? [heldNote(held, env)] : [])], newState: early.state, status: 0 };
-  const free = { ...endProcess(withJobs(early.state, { foreground: undefined }), held.pid), lastStatus: 0 };
-  const next = held.rest === undefined ? { lines: [], newState: free, status: 0 } : holdTerminal(free, held.rest, env) ?? runLine(free, held.rest, env);
-  if (foregroundOf(next.newState)) return { ...next, lines: [...early.lines, ...next.lines] };
-  const told = tellJobs(reapJobs(next.newState), env);
-  return { ...next, lines: [...early.lines, ...next.lines, ...told.lines], newState: told.state };
+  const before = [...early.lines, ...(typed ? [heldNote(held, env)] : [])];
+  if (held.ends > jobsOf(early.state).clock) return { lines: before, newState: early.state, status: 0 };
+  const alone = withJobs(early.state, { foreground: undefined });
+  const free = { ...endProcess(alone, held.pid), lastStatus: 0 };
+  let next: CommandOutput = { lines: [], newState: free, status: 0 };
+  try {
+    if (held.id) next = finishTask(alone, held, env);
+    else if (held.rest !== undefined) next = holdTerminal(free, held.rest, env) ?? runLine(free, held.rest, env);
+    if (next.newState.root !== free.root && tooManyNodes(next.newState.root)) throw new FilesystemTooLarge();
+  } catch (e) {
+    if (!isPastLimits(e)) throw e;
+    // The pause is over all the same: the terminal must not stay held by it.
+    next = { lines: [{ text: "Ce terminal d'entraînement s'arrête là : la ligne lance trop de commandes.", type: 'error' }], newState: free, status: 1 };
+  }
+  const told = foregroundOf(next.newState) ? { lines: [], state: next.newState } : tellJobs(reapJobs(next.newState), env);
+  return { ...next, lines: [...before, ...next.lines, ...told.lines], newState: told.state };
 }
 
 /** One line typed in the terminal: the tasks move on before it, and say so after it. */

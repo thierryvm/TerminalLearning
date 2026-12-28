@@ -257,12 +257,15 @@ export const CTRL_Z = '^Z';
 
 export const isHeldKey = (typed: string, env: TerminalEnv): boolean => typed === CTRL_C || (typed === CTRL_Z && env !== 'windows');
 
-/** Ctrl+C or Ctrl+Z while a command holds the terminal. What followed it on its line is given up, as in bash. */
+/**
+ * Ctrl+C or Ctrl+Z while a command holds the terminal. What followed it on its line is given up;
+ * a task taken by `fg` keeps its own, it is one command. (bash still runs what follows a `;` on Ctrl+Z: not played.)
+ */
 export function pressWhileHeld(state: TerminalState, job: SimJob, typed: string, env: TerminalEnv): Answer {
   const table: JobTable = { ...jobsOf(state), foreground: undefined };
   const free: TerminalState = { ...state, jobs: table };
   if (typed === CTRL_C) return { lines: [{ text: CTRL_C, type: 'output' }], newState: { ...endProcess(free, job.pid), lastStatus: 130 }, status: 130 };
-  const kept: SimJob = { ...job, id: job.id || nextId(table.list, env), rest: undefined };
+  const kept: SimJob = { ...job, id: job.id || nextId(table.list, env), rest: job.id ? job.rest : undefined };
   const newState = { ...setStopped(withJobs(free, { list: [...table.list, kept] }), job.pid, true), lastStatus: 148 };
   const text = env === 'macos' ? `zsh: suspended  ${job.command}` : jobLine(newState, kept, env).text;
   return { lines: [{ text: CTRL_Z, type: 'output' }, { text, type: 'output' }], newState, status: 148 };

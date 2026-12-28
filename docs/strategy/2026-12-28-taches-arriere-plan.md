@@ -19,7 +19,7 @@ La page envoie Ctrl+C, Ctrl+Z et Entrée comme des lignes (`^C`, `^Z`, ligne vid
 
 Une tâche tourne dans un shell à elle : elle ne voit pas les autres et ne peut pas s'attendre elle-même. L'exercice demande une pause d'au moins 300 secondes, sinon elle finirait seule et l'étape « arrêtez-la » serait réussie sans rien faire.
 
-Écart connu : une longue pause dans une boucle (`for … do sleep 60; done`) ou derrière `sudo` ne garde pas le terminal.
+Écart connu : une longue pause dans une boucle (`for … do sleep 60; done`) ou derrière `sudo` ne garde pas le terminal. Après Ctrl+Z, bash joue encore ce qui suit un `;` : ici, la suite est abandonnée. Une ligne tapée pendant une pause n'est jamais jouée, alors qu'un vrai terminal la garde et la joue ensuite.
 
 ## Écarté, et pourquoi
 
