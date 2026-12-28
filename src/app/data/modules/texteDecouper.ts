@@ -141,7 +141,7 @@ export const comparer: Lesson = {
     {
       type: 'info',
       content:
-        'La flèche dit d\'où vient la ligne : `<` pour le premier fichier (Lina n\'est plus là mardi), `>` pour le second (Victor est nouveau). Les codes donnent l\'endroit et le type de changement : `d` pour une ligne supprimée (delete), `a` pour une ligne ajoutée (add), `c` pour une ligne modifiée (change).',
+        'La flèche dit d\'où vient la ligne : `<` pour le premier fichier (Lina n\'est plus là mardi), `>` pour le second (Victor est nouveau). Les codes donnent l\'endroit et le type de changement : `d` pour une ligne supprimée (delete), `a` pour une ligne ajoutée (add), `c` pour une ligne modifiée (change). Les numéros disent les lignes : avant la lettre, dans le premier fichier ; après, dans le second. Avec `c`, une ligne `---` sépare l\'ancienne version de la nouvelle.',
       contentByEnv: {
         windows:
           'La flèche montre le côté où se trouve la ligne : `<=` pour le premier fichier (Lina n\'est plus là mardi), `=>` pour le second (Victor est nouveau). Une ligne modifiée apparaît donc deux fois : l\'ancienne version avec `<=`, la nouvelle avec `=>`.',

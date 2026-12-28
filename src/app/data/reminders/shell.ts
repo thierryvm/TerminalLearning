@@ -10,7 +10,7 @@ export const SHELL: ReminderNote[] = [
     id: 'sudo',
     lesson: 'permissions/sudo',
     uses: { unix: word('sudo') },
-    example: { unix: 'sudo apt update' },
+    example: { linux: 'sudo apt update', macos: 'sudo dscacheutil -flushcache' },
     fr: 'Devant une commande, `sudo` la lance avec les droits d\'administrateur. Il en faut pour toucher au système ou aux fichiers d\'un autre compte.',
     en: 'In front of a command, `sudo` runs it with administrator rights. You need them to touch the system or the files of another account.',
   },
@@ -53,12 +53,12 @@ export const SHELL: ReminderNote[] = [
     example: { unix: 'ps aux | head -5', windows: 'Get-Process node' },
     fr: {
       linux: 'Liste les programmes en cours, avec leur numéro (PID). `--sort=-%cpu` ou `--sort=-%mem` met les plus gourmands en premier.',
-      macos: 'Liste les programmes en cours, avec leur numéro (PID). Pour classer, envoyez la liste à `sort` : la colonne 3 est le processeur, la 4 la mémoire.',
+      macos: 'Liste les programmes en cours, avec leur numéro (PID). Pour classer, envoyez la liste à `sort -rn -k 3` : la colonne 3 est le processeur, la 4 la mémoire.',
       windows: 'Liste les programmes en cours, avec leur numéro (Id). Pour classer, envoyez la liste à `Sort-Object`, sur `CPU` ou `WorkingSet` (la mémoire).',
     },
     en: {
       linux: 'Lists the running programs, with their number (PID). `--sort=-%cpu` or `--sort=-%mem` puts the greediest first.',
-      macos: 'Lists the running programs, with their number (PID). To rank them, send the list to `sort`: column 3 is the processor, column 4 the memory.',
+      macos: 'Lists the running programs, with their number (PID). To rank them, send the list to `sort -rn -k 3`: column 3 is the processor, column 4 the memory.',
       windows: 'Lists the running programs, with their number (Id). To rank them, send the list to `Sort-Object`, on `CPU` or `WorkingSet` (the memory).',
     },
   },

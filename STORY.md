@@ -1054,6 +1054,8 @@ Le huitième travaillait sur un Mac, simulé, puisque nous n'en avons pas. Rien 
 
 Le neuvième, encore sur le Mac simulé, a tout réussi. Il lui arrivait pourtant de recopier sans comprendre : « API », une lettre d'option, un mot anglais. Réussir un exercice ne prouve pas qu'on a compris. Nous avons ajouté les phrases qui manquaient.
 
+Le dixième a trouvé une contradiction : la leçon disait qu'un tiret suivi d'un zéro n'est pas une panne, et l'exercice affichait exactement cela pour une imprimante en panne. Le simulateur et la théorie doivent raconter la même chose.
+
 ### Cette histoire, en dessins (28 décembre 2026)
 
 Ce journal demande une heure et demie de lecture. Thierry voulait en faire une bande dessinée. Mon premier essai a été refusé, et il avait raison : je commençais au milieu, et j'avais réécrit ses phrases. On a repris au prologue, dans l'ordre, avec les mots de cette page. Une autre IA, Gemini, a créé les images.

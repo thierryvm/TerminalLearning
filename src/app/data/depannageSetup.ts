@@ -108,7 +108,8 @@ export const slowAccounts: LessonSetup = {
         { pid: CASE.pid, name: CASE.program, owner: 'user', load: { cpu: 97.3, mem: 21.6 } },
       ],
       // macOS starts it by itself again after a restart: only the two others have a switch for it.
-      services: stopped(env, { startType: env === 'macos' ? 'Automatic' : 'Disabled', since: FRIDAY }),
+      // On macOS the list must show how it fell: a lone dash with 0 is not a failure.
+      services: stopped(env, { startType: env === 'macos' ? 'Automatic' : 'Disabled', since: FRIDAY, failed: env === 'macos' }),
       activity: desk({ boot: FRIDAY, memory: { total: 7900, free: 420, cache: 610 }, load: [4.21, 4.05, 3.87] }),
     };
   },
