@@ -41,7 +41,7 @@ export const DONNEES_2_EN: ModuleBody['lessons'] = {
       },
       {
         content:
-          '**The average**: `n++` counts the lines, then you divide. This time, `NR > 1` is essential: the heading would count as a trip, and the average would be wrong with nothing to show it.\n\n**The total per person**: `km[$2]` is a row of drawers, one per name. Each line adds its kilometres to the drawer of its driver. At the end, `for (nom in km)` opens the drawers one by one, in no particular order: hence the `sort`.',
+          '**The average**: `n++` counts the lines, then you divide. This time, `NR > 1` is essential: the heading would count as a trip, and the average would be wrong with nothing to show it.\n\n**The total per person**: `km[$2]` is a row of drawers, one per name. Each line adds its kilometres to the drawer of its driver. At the end, `for (nom in km)` opens the drawers one by one, in no particular order: hence the `sort`.\n\n**The largest first**: with `sort`, `-t\';\'` says the columns are separated by `;`, `-k 3` sorts on the third one, `-n` compares numbers and not letters, `-r` puts the largest at the top.',
         contentByEnv: {
           windows:
             '**The average**: the same tool, with `-Average`.\n\n**The total per person**: `Group-Object chauffeur` makes one bundle per name. In each bundle, `$_.Name` is the name, `$_.Count` the number of lines, and `$_.Group` the lines themselves. You give them to `Measure-Object`, one bundle at a time. In a text between double quotes, `$( )` goes around any calculation.',

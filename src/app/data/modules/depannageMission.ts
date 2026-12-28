@@ -49,6 +49,10 @@ export const missionPoste: Lesson = {
       type: 'text',
       content:
         '**La méthode, dans l\'ordre.**\n• **Le processeur** : un programme prend-il presque tout ? On arrête celui-là, et pas les autres.\n• **Le disque** : est-il plein ? Quel fichier pèse le plus ? Peut-on s\'en passer ?\n• **Le service** : tourne-t-il, et reviendra-t-il au prochain démarrage ?\n• **Le compte rendu** : ce que vous avez trouvé, ce que vous avez fait.',
+      contentByEnv: {
+        macos:
+          '**La méthode, dans l\'ordre.**\n• **Le processeur** : un programme prend-il presque tout ? On arrête celui-là, et pas les autres.\n• **Le disque** : est-il plein ? Quel fichier pèse le plus ? Peut-on s\'en passer ?\n• **Le service** : tourne-t-il ? Sinon, relancez-le.\n• **Le compte rendu** : ce que vous avez trouvé, ce que vous avez fait.',
+      },
     },
     {
       type: 'warning',

@@ -54,6 +54,7 @@ export const THEME_PERSO_EN: ModuleBody['lessons'] = {
             '# In the whole file, replace a blue with a green\nPS> oh-my-posh config export --config pure --output ~/foret.omp.json\nPS> (Get-Content ~/foret.omp.json) -replace \'#81A1C1\', \'#86efac\' | Set-Content ~/foret.omp.json\n\n# Two replacements in a row\nPS> (Get-Content ~/foret.omp.json) -replace \'#BF616A\', \'#dcfce7\' -replace \'#6C6C6C\', \'#94a3b8\' | Set-Content ~/foret.omp.json',
         },
         label: 'Change the colours',
+        labelByEnv: { macos: 'Add the Git branch' },
       },
       {
         content:
@@ -130,7 +131,7 @@ export const THEME_PERSO_EN: ModuleBody['lessons'] = {
         {
           instruction: 'The branch is still purple. Give it a colour of your own, light enough for the black background.',
           instructionByEnv: {
-            macos: 'Add the Git branch after the rest of your theme, with the sign of your choice behind it.',
+            macos: 'Add the Git branch after the rest of your theme. What comes after it, a sign or nothing, is up to you.',
             windows: 'Replace the pink of the folder with a quiet, dark background, and watch the prompt change.',
           },
           hint: 'The same setting as for the folder, on the module of the branch. A colour on its own is enough.',

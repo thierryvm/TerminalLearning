@@ -106,3 +106,19 @@ Leçons sous Linux, Windows et macOS (celles dont le texte diffère de Linux), p
 - Corrigés : l'invite de `sudo` (`Password:`), la ligne mémoire de `top`, la ligne de titres après un tri, les consignes sur le fichier de réglages de zsh et sur le script d'une seule commande.
 - Écartés : `$?`, `$1`, `2>` et `killall` « introuvables » sont dans les rappels des missions, que le banc n'ouvrait pas. Le banc les ouvre maintenant (`click rappels`).
 - Restes : `ps` garde des détails de Linux en macOS (`pts/0`, `/sbin/init`), à comparer avec un vrai Mac.
+
+## Lot 11 (28 décembre) : macOS simulé (personnaliser, réseau, données)
+
+14 leçons réussies seul.
+
+- Corrigés : « API », « JSON », `GET` et `POST` dits dans la leçon `curl`, le `\` en fin de ligne, `ssh-keygen -C`, les options de `sort` dans « Calculer », `wget` absent d'un vrai Mac, un chemin après `wget -O`, la consigne du signe derrière la branche Git et le titre de son exemple, la ligne des temps de `ping` en macOS.
+- Écartés : `source` qui annonce la relecture (choix du simulateur : un vrai shell n'affiche rien, l'élève a besoin du retour) ; une étape de plus à la mission réseau (la leçon reste à cinq étapes) ; l'adresse d'exemple d'`example.com`.
+- Restes : `scp -r` vers `/var/www` crée un sous-dossier sur un vrai serveur, et affiche chaque fichier.
+
+## Lot 12 (28 décembre) : macOS simulé (lecture, dépannage)
+
+13 leçons réussies seul.
+
+- Corrigés : le service d'impression tombé affiche `- 1` et plus `- 0` à la mission « Dépanner » ; la fiche du poste ne dit plus « à jour » ; la leçon réseau dit lire la réponse de `ping` et l'arrêter avec `-c 4` ; les numéros et `---` de `diff` ; les rappels `sudo` et `ps` sous macOS ; la méthode de la mission ne demande plus le redémarrage automatique sous macOS.
+- Écartés : des chemins complets dans les consignes de `diff` (la consigne générale dit déjà `Documents`, et se tromper de dossier s'apprend) ; `Password:` déjà enseigné à la leçon `sudo`.
+- Le banc d'essai n'ouvrait pas encore les « rappels » : corrigé et vérifié après le lot 11.
