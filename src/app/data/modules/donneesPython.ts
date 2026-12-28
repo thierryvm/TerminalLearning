@@ -97,7 +97,7 @@ export const python: Lesson = {
     {
       type: 'warning',
       content:
-        '**Les espaces du début de ligne comptent.** Les lignes décalées sous le `for` sont *dans* la boucle : elles se répètent. Une ligne collée à gauche est après : elle ne sert qu\'une fois. Ailleurs, c\'est de la présentation. En Python, c\'est le sens du programme.',
+        '**Les espaces du début de ligne comptent.** Les lignes décalées sous le `for` sont dans la boucle : elles se répètent. Une ligne collée à gauche est après : elle ne sert qu\'une fois. Ailleurs, c\'est de la présentation. En Python, c\'est le sens du programme.',
     },
     {
       type: 'info',

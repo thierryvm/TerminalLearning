@@ -1044,6 +1044,8 @@ Le troisième élève a réussi ses quatorze leçons, et c'est à l'étape d'une
 
 Le quatrième a fait mieux : il a réussi à se faire féliciter avec un programme en miettes. Notre message cherchait « un `int(` quelque part » ; il en avait mis un n'importe où. Une félicitation qui ne regarde pas le travail ne vaut rien, et un débutant y croit.
 
+Le cinquième a eu le reproche inverse : il était sur `main`, et on lui disait d'y aller. Il a relu trois fois ce qu'il venait de taper. Un message doit regarder où l'élève se trouve avant de lui indiquer le chemin.
+
 ---
 
 ## Épilogue ouvert

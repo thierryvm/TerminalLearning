@@ -83,7 +83,11 @@ const answerWrites = (answer: string, env: EnvId, state: TerminalState): boolean
 export function attemptKind({ command, answer, env, prevState, state, lines, mission }: Attempt): AttemptKind {
   const typed = command.trim();
   if (!typed || NOT_A_TRY.test(typed)) return 'none';
-  if (!sameMachine(prevState, state)) return 'try';
+  if (!sameMachine(prevState, state)) {
+    // One command out of a chain the step asks for (`a && b && c`) is progress, not a miss.
+    const chain = (answer ?? '').split(' && ');
+    return chain.length > 1 && chain.includes(typed) && !lines.some((l) => l.type === 'error') ? 'none' : 'try';
+  }
 
   const ran = programs(typed, env);
   const wanted = programs(answer ?? '', env);

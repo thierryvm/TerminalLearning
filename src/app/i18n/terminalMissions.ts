@@ -103,6 +103,7 @@ export const MISSION_TERMINAL: readonly Entry[] = [
   ['`.gitignore` est enregistré, mais pas la page. Ajoutez-la dans un commit.', '`.gitignore` is recorded, but not the page. Add it in a commit.'],
   ['La branche est supprimée, mais son travail n\'était pas dans `main`. Cliquez sur « Réinitialiser » pour repartir du dépôt de départ.', 'The branch is deleted, but its work was not in `main`. Click "Reset" to start again from the original repository.'],
   ['La page est dans `main`. Il reste à vous placer sur `main` et à supprimer la branche.', 'The page is in `main`. All that remains is to move to `main` and delete the branch.'],
+  ['La page est dans `main`. Il reste à supprimer la branche devenue inutile.', 'The page is in `main`. All that remains is to delete the branch, now useless.'],
   ['La faute de frappe est maintenant dans un commit : revenir au dernier commit ne la retire plus. Cliquez sur « Réinitialiser » et réparez avant d\'enregistrer.', 'The typing mistake is now in a commit: going back to the last commit no longer removes it. Click "Reset" and repair before recording.'],
   ['Cette règle cache aussi `equipe.html`, que l\'on veut enregistrer. Visez seulement le journal.', 'This rule also hides `equipe.html`, which we want to record. Aim only at the log.'],
   // GitHub
