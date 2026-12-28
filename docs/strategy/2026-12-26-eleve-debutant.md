@@ -129,3 +129,10 @@ Leçons sous Linux, Windows et macOS (celles dont le texte diffère de Linux), p
 
 - Corrigés : la sauvegarde à choisir est « d'avant la modification » (et non la visite) ; le mot `from` devant l'adresse dans un journal SSH ; `(LISTEN)` dit dans la leçon des ports ; la phrase du mode furtif du pare-feu ; l'heure d'exemple de la mission n'est plus celle d'une vraie connexion.
 - Écartés : des rappels `ls` et `cat` (enseignés au premier module) ; retirer le paragraphe `awk` (utile au-delà de l'exercice) ; l'explication de `Password:` (leçon `sudo`).
+
+## Lot 14 (28 décembre) : macOS simulé (administrer, avec nano et vim)
+
+6 leçons réussies seul.
+
+- Corrigés : les demandes de mot de passe de la création d'un compte sont dites ; les comptes système sans `_` sont cités ; le retour arrière dans nano et les flèches dans vim ; le refus d'accès après « Prouvez-le » est annoncé.
+- Écartés : « Café offert. » avec le point (le message du terminal l'explique) ; des prénoms différents entre la leçon des comptes et la mission.
