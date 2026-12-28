@@ -11,3 +11,4 @@ export const CONFIRM: Said = ['Demande avant chaque action.', 'Asks before each 
 export const ENCODING: Said = ['Le codage du texte : `utf8` (par défaut dans PowerShell 7), `utf8BOM`, `unicode`, `ascii`...', 'The encoding of the text: `utf8` (the default in PowerShell 7), `utf8BOM`, `unicode`, `ascii`...'];
 export const BYTES: Said = ['Lit ou écrit des octets, pas du texte.', 'Reads or writes bytes, not text.'];
 export const STREAM: Said = ['Un flux secondaire du fichier (NTFS), comme `Zone.Identifier` des fichiers téléchargés. Windows seulement.', 'A secondary stream of the file (NTFS), such as `Zone.Identifier` of downloaded files. Windows only.'];
+export const PIPED: Said = ['Le nom de ce qui arrive par le pipe. Le pipe, lui, marche ici ; ce nom ne s\'écrit presque jamais.', 'The name of what comes through the pipe. The pipe itself works here; this name is almost never written.'];

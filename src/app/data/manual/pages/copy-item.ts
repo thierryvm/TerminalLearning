@@ -35,5 +35,5 @@ export default {
   },
   see: ['Move-Item', 'Remove-Item', 'Get-ChildItem'],
   url: 'https://learn.microsoft.com/powershell/module/microsoft.powershell.management/copy-item',
-  plays: 'Path LiteralPath Destination Force Recurse',
+  plays: 'Path LiteralPath Destination Force Recurse WhatIf',
 } satisfies CmdletManual;

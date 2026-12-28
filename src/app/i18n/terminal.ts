@@ -602,7 +602,8 @@ const ENGINE: Entry[] = [
   ['[Simulation] top interactif non disponible — utilisez q pour quitter en vrai.', '[Simulation] interactive top is not available — on a real system, press q to quit.'],
   ['(aucun job en arrière-plan dans ce terminal simulé)', '(no background job in this simulated terminal)'],
   ['{0}: aucun job correspondant (terminal simulé)', '{0}: no such job (simulated terminal)'],
-  ['(tee: la sortie serait copiée vers {0} — simulation sans stdin)', '(tee: the output would be copied to {0} — simulation without stdin)'],
+  ['tee copie ce qui arrive par un pipe. Par exemple : ls | tee {0}', 'tee copies what comes through a pipe. For example: ls | tee {0}'],
+  ['{0} attend des lignes par le pipe. Par exemple : Get-ChildItem | {1}', '{0} expects lines from the pipe. For example: Get-ChildItem | {1}'],
   ['(aucun job actif dans ce terminal simulé)', '(no active job in this simulated terminal)'],
   ['trop de scripts imbriqués (limite du simulateur)', 'too many nested scripts (simulator limit)'],
   // zsh puts the name last.
@@ -729,7 +730,6 @@ const ENGINE: Entry[] = [
   ['{0}\'s password: (simulé)', '{0}\'s password: (simulated)'],
 
   // processes
-  ['(simulation : les signaux les plus courants ; un vrai système en liste 64)', '(simulation: the most common signals; a real system lists 64)'],
   ['(simulation : init, le premier processus du système, ignore ce signal)', '(simulation: init, the first process of the system, ignores this signal)'],
   [
     '(simulation : ce signal fermerait le terminal dans lequel vous tapez, il est ignoré ici)',
@@ -767,10 +767,9 @@ const ENGINE: Entry[] = [
     'PowerShell demande une confirmation avant de supprimer un dossier qui n\'est pas vide. Ce terminal d\'entraînement ne pose pas la question : ajoute -Recurse pour supprimer le dossier et tout son contenu.',
     'PowerShell asks for confirmation before deleting a folder that is not empty. This practice terminal does not ask the question: add -Recurse to delete the folder and everything in it.',
   ],
-  ['Stop-Process: -Id ou -Name requis', 'Stop-Process: -Id or -Name is required'],
   [
-    'Stop-Process: Cannot bind parameter \'Id\'. Cannot convert value "{0}" to type "System.Int32". Pour un nom : Stop-Process -Name {1}',
-    'Stop-Process: Cannot bind parameter \'Id\'. Cannot convert value "{0}" to type "System.Int32". For a name: Stop-Process -Name {1}',
+    'Stop-Process: Cannot bind parameter \'InputObject\'. Cannot convert the "{0}" value of type "System.String" to type "System.Diagnostics.Process". Pour un nom : Stop-Process -Name {1}',
+    'Stop-Process: Cannot bind parameter \'InputObject\'. Cannot convert the "{0}" value of type "System.String" to type "System.Diagnostics.Process". For a name: Stop-Process -Name {1}',
   ],
   [
     'Set-ExecutionPolicy: indiquez une politique, par exemple Set-ExecutionPolicy -Scope CurrentUser RemoteSigned',

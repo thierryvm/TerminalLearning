@@ -7,7 +7,8 @@ const WIDTH = 119;
 const cut = (text: string, width: number): string => ([...text].length > width ? `${[...text].slice(0, width - 1).join('')}…` : text);
 
 function table(names: string[], rows: PsValue[][], rank: Record<string, number> = {}): string[] {
-  const texts = rows.map((row) => row.map((v) => psText(v)));
+  // A table keeps three decimals, whatever the number: 2.5 is shown 2.500.
+  const texts = rows.map((row) => row.map((v) => (typeof v === 'number' && !Number.isInteger(v) ? v.toFixed(3) : psText(v))));
   // Numbers stand on the right; PowerShell looks at the first row alone.
   const right = names.map((name, c) => typeof rows[0]?.[c] === 'number' || rank[name] !== undefined);
   const widths = names.map((name, c) => texts.reduce((most, row) => Math.max(most, [...row[c]].length), [...name].length));

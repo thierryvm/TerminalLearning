@@ -27,6 +27,8 @@ export class AwkRun {
   private written = 0;
   private readings = 0;
   ended = false;
+  /** What `exit 1` answers to the shell. */
+  status = 0;
 
   private readonly units: AwkUnits;
 
@@ -198,6 +200,9 @@ export class AwkRun {
       case 'delete':
         if (s.keys) this.table(s.name).delete(this.key(s.keys)); else this.table(s.name).clear();
         return null;
+      case 'exit':
+        if (s.value) this.status = Math.trunc(awkNumber(this.value(s.value))) & 255;
+        return 'exit';
       default: return s.k;
     }
   }

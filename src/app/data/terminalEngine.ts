@@ -20,12 +20,12 @@ import { fingerprintLines, keygenOptions, keygenType, sshKeygen } from './comman
 import { handleAiHelp } from './commands/ai';
 import { cmdEnv, handleEnv } from './commands/env';
 import { nodeAt } from './commands/gitTree';
-import { fileAccess, handleWindows, patternList } from './commands/windows';
+import { fileAccess, handleWindows, patternList, whatIf } from './commands/windows';
 import { STAR, starSource } from './commands/starPattern';
 import { LISTING, writtenBy } from './commands/psPipeline';
 import { GET_CHILD_ITEM, JOIN_PATH, parsePsArgs, psNotSimulated } from './commands/psParams';
 import type { PsCmdlet } from './commands/psParams';
-import { GET_UNIQUE, GROUP_OBJECT, SORT_OBJECT, helpNote, psGetUnique, psGroupLines, psSortLines, runCut, runDiff, runSort, runUniq, runWc, notSimulated } from './commands/textTools';
+import { GET_UNIQUE, GROUP_OBJECT, SORT_OBJECT, helpNote, psGetUnique, psGroupLines, psSortLines, runCut, runDiff, runSort, runUniq, runWc, notSimulated, teeTargets } from './commands/textTools';
 import { compareLines, compareTable, psWhereObject } from './commands/psFilters';
 import { psForEachObject, psSortByBlock } from './commands/psExpression';
 import { compareBytes, compareLocale, getopt, pushAll } from './commands/textTools';
@@ -43,6 +43,7 @@ import { editorArguments, editorKind } from './commands/editorCommand';
 import { getHelp, manTarget, openManual, printHelp, type ManualAnswer } from './commands/manualCommand';
 import { apropos, getCommand, whatis, type Descriptions } from './commands/lookup';
 import { unplayedOption } from './commands/unplayedOptions';
+import { psLinux } from './commands/psLinux';
 import { manualId } from './manual/index';
 import type { ManualPage } from './manual/types';
 import { fileBytes, markedBytes } from './commands/fileBytes';
@@ -71,8 +72,10 @@ import { runBlock, type Jump } from './commands/runBlocks';
 import { psColumns, psOfAccount, runPathName, runPidSearch, runTr } from './commands/smallTools';
 import { PsRun, PsTooDeep, type PsEngine } from './commands/psRun';
 import { PsProblem, psSplit, readPsScript, type PsStatement } from './commands/psSyntax';
+import { psCmdlet } from './commands/psAliases';
 import { MAX_PS_TEXT, PsError, PsNotSimulated, psShown, type PsItem } from './commands/psValue';
 import { needsPsRun, startsValue, usesPsValues } from './commands/psDetect';
+import { fullNames, wrongName } from './commands/psNames';
 import { affordsPattern, resetPatternWork } from './commands/patternWork';
 import { psArgsOf, type PsArg } from './commands/psArguments';
 import { blockProblem, readBlock, scriptUnits, startsBlock, type BlockProblem, type ScriptUnit } from './commands/shellBlocks';
@@ -93,7 +96,7 @@ import { macAccounts, macPasswd, runDscl, runDseditgroup, runSysadminctl } from 
 import { runNginx } from './commands/nginxConfig';
 import { missingPackage, runCowsay, runSl, runTree, runWhich } from './commands/addedPrograms';
 import type { TextToolResult } from './commands/textTools';
-import { applyChmod, ownerCanExecute } from './commands/modeBits';
+import { applyChmod, modeOf, ownerCanExecute } from './commands/modeBits';
 import { expandGlob } from './commands/glob';
 import type { FindDeps } from './commands/find';
 import { parseCommandLine, isPlainCommand, isNullDevice, stripComment } from './commands/shellSyntax';
@@ -633,6 +636,8 @@ type Expansion = {
   oneWord?: boolean;
 };
 
+/** `$PID`: the PowerShell that `Get-Process` lists. */
+const PWSH_PID = '5678';
 /** PowerShell's own variables: left as typed, the simulator does not know their value. */
 const PS_AUTOMATIC = new Set(['_', 'psitem', 'null', 'true', 'false', 'profile', 'args', 'input', 'matches', 'error', 'pid', 'host', 'psversiontable', 'psscriptroot', 'lastexitcode', 'psstyle']);
 
@@ -662,9 +667,10 @@ function bashExpansion(input: string, i: number, expand: Expansion): { value: st
   }
   if (rest.startsWith('${')) return bracedVariable(rest, (name) => own(expand.vars, name), (raw) => expandText(raw, expand), chargeSize);
   // `$1`…`$9` are empty in an interactive shell; a script gets its arguments there.
-  const m = /^\$([A-Za-z_][A-Za-z0-9_]*|[0-9?#@*])/.exec(rest);
+  const m = /^\$([A-Za-z_][A-Za-z0-9_]*|[0-9?#@*$])/.exec(rest);
   if (!m) return null;
-  const fallback: Record<string, string> = { '#': '0', '0': expand.env === 'macos' ? 'zsh' : 'bash' };
+  // `$$`: the number of the shell itself, the one `ps` shows.
+  const fallback: Record<string, string> = { '$': '1234', '#': '0', '0': expand.env === 'macos' ? 'zsh' : 'bash' };
   return { value: own(expand.vars, m[1]) ?? own(fallback, m[1]) ?? '', length: m[0].length };
 }
 
@@ -684,6 +690,8 @@ function powershellExpansion(input: string, i: number, expand: Expansion, inQuot
     const property = !inQuote && name === 'PWD' ? /^\.path\b/i.exec(rest.slice(m[0].length))?.[0].length ?? 0 : 0;
     return { value: own(expand.vars, envKey(expand.vars, name)) ?? '', length: m[0].length + property };
   }
+  const pid = /^\$(?:pid\b|\{pid\})(?!:)/i.exec(rest);
+  if (pid) return { value: PWSH_PID, length: pid[0].length };
   if (/^\$\?/.test(rest)) return { value: expand.vars['?'] === '0' ? 'True' : 'False', length: 2 };
   const exitCode = /^\$(?:lastexitcode\b|\{lastexitcode\})(?!:)/i.exec(rest);
   if (exitCode) return { value: own(expand.vars, '$lastexitcode') ?? '', length: exitCode[0].length };
@@ -1929,58 +1937,75 @@ function cmdWc(state: TerminalState, args: string[]): OutputLine[] {
   return lines;
 }
 
-function cmdChmod(state: TerminalState, rawArgs: string[], env: TerminalEnv): { lines: OutputLine[]; newRoot?: DirectoryNode } {
-  // `-R` (and `-v`, `-c`, `-f`, accepted without their messages) come before the mode; `-x`, `-w`… are modes.
-  const recursive = rawArgs.some((a) => /^-[vcf]*R[vcf]*$/.test(a) || a === '--recursive');
-  const args = rawArgs.filter((a) => !/^-[Rvcf]+$/.test(a) && a !== '--recursive');
-  const usage = (text: string): OutputLine[] => [{ text, type: 'error' }, ...(env === 'macos' ? [] : [{ text: "Try 'chmod --help' for more information.", type: 'error' as const }])];
-  if (args.length === 0) return { lines: usage('chmod: missing operand') };
+function cmdChmod(state: TerminalState, rawArgs: string[], env: TerminalEnv): { lines: OutputLine[]; newRoot?: DirectoryNode; failed?: boolean } {
+  // `-R`, `-v`, `-c`, `-f` come before the mode; `-x`, `-w`… are modes. A Mac has no `-c`.
+  const isMac = env === 'macos';
+  const LONG: Record<string, string> = { '--recursive': 'R', '--verbose': 'v', '--changes': 'c', '--silent': 'f', '--quiet': 'f' };
+  const isOption = (a: string) => (isMac ? /^-[Rvf]+$/.test(a) : /^-[Rvcf]+$/.test(a) || LONG[a] !== undefined);
+  const options = (rawArgs.includes('--') ? rawArgs.slice(0, rawArgs.indexOf('--')) : rawArgs).filter(isOption).map((a) => LONG[a] ?? a).join('');
+  const [recursive, silent] = [options.includes('R'), options.includes('f')];
+  // GNU keeps the last of -v and -c.
+  const report = /[vc](?!.*[vc])/.exec(options)?.[0];
+  const ends = rawArgs.indexOf('--');
+  const args = rawArgs.filter((a, i) => i !== ends && ((ends >= 0 && i > ends) || !isOption(a)));
+  const usage = (text: string): OutputLine[] => [{ text, type: 'error' }, { text: "Try 'chmod --help' for more information.", type: 'error' }];
+  const macUsage: OutputLine[] = [{ text: 'usage: chmod [-fhv] [-R [-H | -L | -P]] mode file ...', type: 'error' }];
+  const unknown = isMac ? undefined : (ends < 0 ? rawArgs : rawArgs.slice(0, ends)).find((a) => /^-./.test(a) && !isOption(a) && !/^-[rwxXst,ugoa=+-]+$/.test(a.replace(/^--/, '?')));
+  if (unknown) return { lines: usage(unknown.startsWith('--') ? `chmod: unrecognized option '${unknown}'` : `chmod: invalid option -- '${/[^-RvcfrwxXstugoa]/.exec(unknown)?.[0] ?? unknown[1]}'`) };
+  if (args.length === 0) return { lines: isMac ? macUsage : usage('chmod: missing operand') };
   const [mode, ...files] = args;
-  if (!applyChmod('-rw-r--r--', mode)) return { lines: usage(env === 'macos' ? `chmod: Invalid file mode: ${mode}` : `chmod: invalid mode: '${mode}'`) };
-  if (files.length === 0) return { lines: usage(`chmod: missing operand after '${mode}'`) };
+  if (isMac && files.length === 0) return { lines: macUsage };
+  if (!applyChmod('-rw-r--r--', mode)) return { lines: isMac ? [{ text: `chmod: Invalid file mode: ${mode}`, type: 'error' }] : usage(`chmod: invalid mode: ‘${mode}’`) };
+  if (files.length === 0) return { lines: usage(`chmod: missing operand after ‘${mode}’`) };
   const newRoot = deepCloneRoot(state.root);
   // Every file gets the mode (`chmod +x Documents/*`); a missing one is reported and skipped.
-  // A real chmod prints nothing when it succeeds.
+  // A real chmod prints nothing when it succeeds, unless it is asked to.
   const lines: OutputLine[] = [];
-  const shut = (shown: string): OutputLine => ({ text: env === 'macos' ? `chmod: ${shown}: Permission denied` : `chmod: cannot access '${shown}': Permission denied`, type: 'error' });
+  let failed = false;
+  const refuse = (text: string) => { failed = true; if (!silent) lines.push({ text, type: 'error' }); };
+  const say = (text: string) => lines.push({ text, type: 'output' });
+  const unreached = (shown: string, onMac: string, gnu: string) => { refuse(isMac ? onMac : gnu); if (report === 'v' && !isMac) say(`'${shown}' could not be accessed`); };
+  const digits = (perm: string) => `${modeOf(perm).toString(8).padStart(4, '0')} (${perm.slice(1)})`;
   const apply = (node: FSNode, shown: string) => {
-    applyOne(node, shown);
-    if (!recursive || node.type !== 'directory') return;
-    // The folder changes before what it holds: a mode that takes its own rights away stops there
-    // (`chmod -R 644 folder`, captured on 26 December 2026).
-    if (readRefused(state, node, env)) {
-      lines.push({ text: env === 'macos' ? `chmod: ${shown}: Permission denied` : `chmod: cannot read directory '${shown}': Permission denied`, type: 'error' });
-      return;
-    }
-    const closed = rightRefused(state, node, env, 'x');
-    for (const [name, child] of Object.entries(node.children)) {
-      const inside = `${shown.replace(/\/$/, '')}/${name}`;
-      if (closed) lines.push(shut(inside));
-      else apply(child, inside);
-    }
-  };
-  const applyOne = (node: FSNode, shown: string) => {
+    const inside = () => {
+      if (!recursive || node.type !== 'directory') return;
+      // The mode just given may close the folder to its own owner: nothing inside changes then
+      // (`chmod -R 644 folder`, captured on 26 December 2026).
+      if (readRefused(state, node, env)) return unreached(shown, `chmod: ${shown}: Permission denied`, `chmod: cannot read directory '${shown}': Permission denied`);
+      const closed = rightRefused(state, node, env, 'x');
+      for (const [name, child] of Object.entries(node.children)) {
+        const path = `${shown.replace(/\/$/, '')}/${name}`;
+        if (closed) unreached(path, `chmod: ${path}: Permission denied`, `chmod: cannot access '${path}': Permission denied`); else apply(child, path);
+      }
+    };
+    // A Mac changes a folder after what it holds.
+    if (isMac) inside();
+    const before = node.permissions;
     // Only the owner (or root) changes the mode of a file.
     if (ownedByOther(state, node, env)) {
-      lines.push({ text: env === 'macos' ? `chmod: ${shown}: Operation not permitted` : `chmod: changing permissions of '${shown}': Operation not permitted`, type: 'error' });
-      return;
+      refuse(isMac ? `chmod: Unable to change file mode on ${shown}: Operation not permitted` : `chmod: changing permissions of '${shown}': Operation not permitted`);
+      const wanted = applyChmod(before, mode, state.umask);
+      if (report === 'v' && !isMac && wanted) say(`failed to change mode of '${shown}' from ${digits(before)} to ${digits(wanted.perm)}`);
+    } else {
+      const result = applyChmod(before, mode, state.umask);
+      if (!result) return;
+      node.permissions = result.perm;
+      const changed = result.perm !== before;
+      if (isMac && report && changed) say(shown);
+      if (!isMac && report && (changed || report === 'v')) say(changed ? `mode of '${shown}' changed from ${digits(before)} to ${digits(result.perm)}` : `mode of '${shown}' retained as ${digits(before)}`);
+      // GNU chmod warns when the umask kept a bit (`chmod -w` leaves group and others' w).
+      if (result.umaskWarning && !isMac) { failed = true; lines.push({ text: `chmod: ${shown}: ${result.umaskWarning}`, type: 'error' }); }
     }
-    const result = applyChmod(node.permissions, mode, state.umask);
-    if (!result) return;
-    node.permissions = result.perm;
-    // GNU chmod warns when the umask kept a bit (`chmod -w` leaves group and others' w).
-    if (result.umaskWarning && env !== 'macos') lines.push({ text: `chmod: ${shown}: ${result.umaskWarning}`, type: 'error' });
+    if (!isMac) inside();
   };
   for (const filePath of files) {
     const node = getNode(newRoot, resolvePath(state, filePath));
-    if (closedOnTheWay(state, resolvePath(state, filePath), env)) { lines.push(shut(filePath)); continue; }
-    if (!node) {
-      lines.push({ text: env === 'macos' ? `chmod: ${filePath}: No such file or directory` : `chmod: cannot access '${filePath}': No such file or directory`, type: 'error' });
-      continue;
-    }
-    apply(node, filePath);
+    const shut = closedOnTheWay(state, resolvePath(state, filePath), env);
+    if (node && !shut) { apply(node, filePath); continue; }
+    const why = shut ? 'Permission denied' : 'No such file or directory';
+    unreached(filePath, `chmod: ${filePath}: ${why}`, `chmod: cannot access '${filePath}': ${why}`);
   }
-  return { lines, newRoot };
+  return { lines, newRoot, failed };
 }
 
 // ─── Environment Variable Commands ───────────────────────────────────────────
@@ -2069,6 +2094,12 @@ function cmdChown(tool: 'chown' | 'chgrp', rawArgs: string[], state: TerminalSta
 function cmdSudo(args: string[], state: TerminalState, env: TerminalEnv, piped?: { text: string; stdin: string }): CommandOutput {
   if (args.length === 0) {
     return { lines: [{ text: 'usage: sudo command [args...]', type: 'error' }], newState: state };
+  }
+  // An option of sudo itself, never the name of a command: no password for its help.
+  if (env !== 'windows' && ['--help', '-h'].includes(args[0])) return runLine(state, 'man sudo', env);
+  if (env !== 'windows' && args.join(' ') === '-k') return { lines: [], newState: { ...state, sudoAuthenticated: false } };
+  if (env !== 'windows' && args[0].startsWith('-') && !['-i', '-s', '-u', '-l'].includes(args[0])) {
+    return { lines: [{ text: `L'option ${args[0]} de sudo n'est pas simulée dans ce terminal d'entraînement.`, type: 'info' }], newState: state };
   }
   // Captured with sudo 1.9.15p5 on an account outside the sudo group, 27 December 2026.
   if (state.standardAccount) {
@@ -2213,11 +2244,9 @@ function cmdBgFg(cmd: string, args: string[]): OutputLine[] {
 }
 
 function cmdTee(args: string[]): OutputLine[] {
-  const files = args.filter((a) => !a.startsWith('-'));
-  if (files.length === 0) {
-    return [{ text: 'tee: missing file operand\nUsage: tee [-a] file...', type: 'error' }];
-  }
-  return [{ text: `(tee: la sortie serait copiée vers ${files.join(', ')} — simulation sans stdin)`, type: 'info' }];
+  const targets = teeTargets(args);
+  if ('status' in targets) return targets.lines;
+  return [{ text: `tee copie ce qui arrive par un pipe. Par exemple : ls | tee ${targets.files[0] ?? 'liste.txt'}`, type: 'info' }];
 }
 
 function cmdGetJob(): OutputLine[] {
@@ -2541,17 +2570,20 @@ function psEngine(env: TerminalEnv): PsEngine {
     call: callPs,
     run: (s, text) => runLine(s, text, env, true),
     filter: (s, text, input) => runFilter(s, text, charge(input.join('\n')), env),
-    items: (s, text) => {
-      const [cmd, ...args] = parseArgs(text, expansionVars(s, env));
+    items: (s, typed) => {
+      const asked = errorAction(typed);
+      if (asked?.wrong) return [asked.wrong];
+      const [cmd, ...args] = parseArgs(asked?.line ?? typed, expansionVars(s, env));
+      const refused = (lines: OutputLine[]) => (asked?.silent ? withoutErrors(lines) : lines);
       if (/^(?:get-item|gi)$/i.test(cmd)) {
         const at = resolvePath(s, args.filter((a) => !a.startsWith('-'))[0] ?? '');
         const node = getNode(s.root, at);
-        if (!node) return [{ text: `Get-Item: Cannot find path '${displayPathForEnv(at, 'windows')}' because it does not exist.`, type: 'error' }];
+        if (!node) return refused([{ text: `Get-Item: Cannot find path '${displayPathForEnv(at, 'windows')}' because it does not exist.`, type: 'error' }]);
         const key = at[at.length - 1] ?? '';
         return [psItemOf(at.slice(0, -1), { key, name: windowsName(at.slice(0, -1), key, true), node, hidden: false })];
       }
       const found = childItems(s, args);
-      return Array.isArray(found) ? found : found.groups.flatMap((g) => g.items.map((item) => psItemOf(g.path, item)));
+      return Array.isArray(found) ? refused(found) : found.groups.flatMap((g) => g.items.map((item) => psItemOf(g.path, item)));
     },
     read: (s, typed) => {
       const path = resolvePath(s, typed);
@@ -2758,9 +2790,11 @@ interface PipelineResult { lines: OutputLine[]; newState: TerminalState; status:
 
 const outLines = (texts: string[]): OutputLine[] => texts.map((text) => ({ text, type: 'output' as const }));
 
-function openFailure(typed: string, reason: string, env: TerminalEnv, cmdlet = 'Out-File'): OutputLine {
+function openFailure(typed: string, reason: string, env: TerminalEnv, program?: string): OutputLine {
+  if (env !== 'windows' && program) return { text: `${program}: ${typed}: ${reason}`, type: 'error' };
+  if (env === 'windows' && reason === 'Is a directory' && /^(?:Set|Add)-Content$/.test(program ?? '')) return { text: `${program}: Unable to write content because it is a directory: '${typed}'.`, type: 'error' };
   return env === 'windows'
-    ? { text: `${cmdlet}: ${reason === 'Permission denied' ? `Access to the path '${typed}' is denied.` : `Could not find a part of the path '${typed}'.`}`, type: 'error' }
+    ? { text: `${program ?? 'Out-File'}: ${reason === 'Permission denied' ? `Access to the path '${typed}' is denied.` : `Could not find a part of the path '${typed}'.`}`, type: 'error' }
     : shellError(shellOf(env), typed, reason);
 }
 
@@ -2814,6 +2848,33 @@ function giveTo(node: FSNode, owner: string): FSNode {
   return node;
 }
 
+const MAC_NO_SIGNAL = 'kill: type kill -l for a list of signals';
+/** `kill -l` in the zsh of a Mac: the order is that of its numbers, which are not all those of Linux. */
+const MAC_SIGNALS = 'HUP INT QUIT ILL TRAP ABRT EMT FPE KILL BUS SEGV SYS PIPE ALRM TERM URG STOP TSTP CONT CHLD TTIN TTOU IO XCPU XFSZ VTALRM PROF WINCH INFO USR1 USR2';
+
+/** macOS numbers its signals in its own way: 10 is BUS there, and USR1 on Linux. `kill -17` becomes `kill -STOP`. */
+function macSignals(args: string[]): string[] {
+  // EMT ends a program as QUIT does, and INFO is ignored as WINCH is: the table of Linux has neither.
+  const known = (name: string): string => (name === 'EMT' ? 'QUIT' : name === 'INFO' ? 'WINCH' : name);
+  const named = (n: string): string | undefined => { const name = MAC_SIGNALS.split(' ')[Number(n) - 1]; return name && known(name); };
+  const [first = '', value = ''] = args;
+  if (/^-(?:SIG)?(?:EMT|INFO)$/.test(first)) return [`-${known(first.replace(/^-(?:SIG)?/, ''))}`, ...args.slice(1)];
+  if (/^-[1-9]\d*$/.test(first)) return [`-${named(first.slice(1)) ?? first.slice(1)}`, ...args.slice(1)];
+  if (first === '-s' && /^(?:SIG)?(?:EMT|INFO)$/.test(value)) return [first, known(value.replace(/^SIG/, '')), ...args.slice(2)];
+  if (/^-[sn]$/.test(first) && /^[1-9]\d*$/.test(value)) return [first, named(value) ?? value, ...args.slice(2)];
+  return args;
+}
+
+/** zsh's `kill -l 10`: the name of a number, the number of a name. A number without a name comes back as it is. */
+function macSignalNames(asked: string[]): OutputLine[] {
+  const names = MAC_SIGNALS.split(' ');
+  return asked.map((typed) => {
+    if (/^\d+$/.test(typed)) return { text: names[(Number(typed) > 128 ? Number(typed) - 128 : Number(typed)) - 1] ?? typed, type: 'output' };
+    const at = names.indexOf(typed.toUpperCase().replace(/^SIG/, ''));
+    return at < 0 ? { text: `kill: unknown signal: SIG${typed.replace(/^SIG/, '')}`, type: 'error' } : { text: String(at + 1), type: 'output' };
+  });
+}
+
 /** What `cp` makes of the rights it reads, a whole folder included. */
 function withMask(node: FSNode, umask: number | undefined): FSNode {
   node.permissions = copiedMode(node.permissions, umask);
@@ -2834,6 +2895,9 @@ function zshKillLine(l: OutputLine): OutputLine {
   const text = l.text
     .replace(/^bash: kill: \((\d+)\) - (.+)$/, (_, pid: string, why: string) => `kill: kill ${pid} failed: ${why.toLowerCase()}`)
     .replace(/^bash: kill: (.+): arguments must be process or job IDs$/, 'kill: illegal pid: $1')
+    .replace(/^kill: usage: kill .*$/, 'kill: not enough arguments')
+    .replace(/^bash: kill: (.+): invalid signal specification$/, (_, name: string) => `kill: unknown signal: SIG${name.replace(/^SIG/, '')}`)
+    .replace(/^bash: kill: (.+): option requires an argument$/, 'kill: $1: argument expected')
     .replace(/^bash: /, '');
   return { ...l, text };
 }
@@ -3147,7 +3211,9 @@ function readerFor(state: TerminalState, env: TerminalEnv): ReadText {
 
 function runTextTool(state: TerminalState, cmd: 'sort' | 'uniq' | 'cut' | 'wc' | 'base64' | 'sha256sum' | 'shasum' | 'strings' | 'xxd', args: string[], stdin: string | undefined, env: TerminalEnv): CommandOutput {
   const read = readerFor(state, env);
-  const result = ({ sort: runSort, uniq: runUniq, cut: runCut, wc: runWc, base64: runBase64, sha256sum: runSha256sum, shasum: runShasum, strings: runStrings, xxd: runXxd })[cmd](args, stdin, read, stdinOpenEnded);
+  const vars = varsForEnv(state.envVars, env);
+  const byBytes = /^(?:C(?:\..*)?|POSIX)$/i.test(own(vars, 'LC_ALL') || own(vars, 'LC_COLLATE') || own(vars, 'LANG') || '');
+  const result = cmd === 'sort' ? runSort(args, stdin, read, byBytes) : ({ uniq: runUniq, cut: runCut, wc: runWc, base64: runBase64, sha256sum: runSha256sum, shasum: runShasum, strings: runStrings, xxd: runXxd })[cmd](args, stdin, read, stdinOpenEnded);
   // A dump is four times longer than what it shows: it counts too.
   if (cmd === 'xxd') for (const line of result.lines) charge(line.text);
   if (!result.writeTo) return { lines: result.lines, newState: state, status: result.status, openEnded: result.openEnded };
@@ -3206,6 +3272,7 @@ function commandRunner(start: TerminalState, env: TerminalEnv): { deps: FindDeps
   let s = start;
   return {
     deps: {
+      env: env === 'macos' ? 'macos' : 'linux',
       node: (typed) => getNode(s.root, resolvePath(s, typed)) ?? undefined,
       unread: (node) => readRefused(s, node, env),
       closed: (node) => closedFolder(s, node, env),
@@ -3545,17 +3612,31 @@ function withStdin(input: string[], run: () => CommandOutput): CommandOutput {
   try { return run(); } finally { ({ stdinQueue, stdinQueueOpen } = outer); }
 }
 
+/** `… | LC_ALL=C sort`: the variables are set for this command only. */
+function withVariables(state: TerminalState, words: string[], run: (state: TerminalState, rest: string) => CommandOutput): CommandOutput {
+  const first = words.findIndex((w) => !/^[A-Za-z_]\w*=/.test(w));
+  if (first < 0) return { lines: [], newState: state, status: 0 };
+  const during = { ...state.envVars, ...Object.fromEntries(words.slice(0, first).map((w) => [w.slice(0, w.indexOf('=')), w.slice(w.indexOf('=') + 1)])) };
+  const result = run({ ...state, envVars: during }, words.slice(first).map(shellQuote).join(' '));
+  return { ...result, newState: { ...result.newState, envVars: state.envVars } };
+}
+
 function runFilter(state: TerminalState, text: string, stdin: string, env: TerminalEnv): CommandOutput {
   // Its words are expanded when each command runs, not before.
   if (env !== 'windows' && startsBlock(text)) return withStdin(stdin === '' ? [] : stdin.split('\n'), () => runSimple(state, text, env));
   const parts = parseArgs(text, expansionVars(state, env));
   state = withSubstituted(state);
+  if (env !== 'windows' && /^[A-Za-z_]\w*=/.test(parts[0] ?? '') && parts.length > 1) return withVariables(state, parts, (during, rest) => runFilter(during, rest, stdin, env));
   const cmd = (parts[0] ?? '').toLowerCase();
+  // Linux tells `WC` from `wc`.
+  if (env === 'linux' && parts[0] && cmd !== parts[0]) return withStdin(stdin === '' ? [] : stdin.split('\n'), () => runSimple(state, text, env));
   const otherSystem = env === 'windows' ? unixOnWindows(parts[0] ?? '', state) : powerShellOnUnix(parts[0] ?? '', state);
   if (otherSystem) return otherSystem;
   const args = parts.slice(1);
   const help = printHelp(cmd, args, env, stdoutIsTerminal) ?? shortHelp(cmd, args, env);
   if (help) return readManual(help, state);
+  const wrong = env === 'windows' ? wrongName(text) : null;
+  if (wrong) return { lines: [{ text: `${wrong.cmdlet}: ${wrong.message}`, type: 'error' }], newState: state, status: 1 };
   const unplayed = unplayedOption(cmd, args, env);
   if (unplayed) return { lines: unplayed, newState: state, status: 1 };
   const flags = args.filter((a) => a.startsWith('-'));
@@ -3701,9 +3782,11 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
     case 'measure': {
       // Rows of a table, not its titles; a blank line of a file is a string like another.
       const table = framedTable(input);
-      const objects = groupedRows(input) ?? (table.header.length ? table.rows.filter((l) => l.trim() !== '') : null);
+      // `ls -Recurse | tee liste.txt | measure`: the folders named above the rows are no rows.
+      const files = input.some((l) => /^ {4}Directory: /.test(l)) ? input.filter((l) => /^[dl-][a-z-]{4,5}\s+\d/.test(l)) : null;
+      const objects = files ?? groupedRows(input) ?? (table.header.length ? table.rows.filter((l) => l.trim() !== '') : null);
       const items = input.filter((l) => l.trim() !== '');
-      const count = objects ? objects.length : input[0]?.trim() ? input.length : items.length;
+      const count = objects ? objects.length : input.length;
       const lower = flags.map((f) => f.toLowerCase());
       if (lower.some((f) => ['-line', '-word', '-character'].includes(f))) {
         // PowerShell 7.6's table (21 December 2026): a column that was not asked for stays empty,
@@ -3734,6 +3817,14 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
 
     case 'tee':
     case 'tee-object': {
+      // Under PowerShell, `tee` is Tee-Object.
+      if (cmd === 'tee' && env !== 'windows') {
+        const targets = teeTargets(args);
+        if ('status' in targets) return same(targets.lines);
+        const { root, errors } = writeFromPipe(state, targets.files, stdin, targets.append, env, 'tee');
+        // It opens its files before it reads: the errors come first.
+        return { ...same([...errors, ...outLines(input)], { ...state, root }), openEnded: stdinOpenEnded };
+      }
       const append = flags.some((f) => ['-a', '--append', '-append'].includes(f.toLowerCase()));
       const files = cmd === 'tee'
         ? operands
@@ -3753,11 +3844,27 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
     case 'ac':
     // Its lines are made in psRecords.ts, and written here.
     case 'export-csv': {
-      const file = psParam(args, '-filepath', '-path', '-literalpath') ?? operands[0];
+      const literal = psParam(args, '-literalpath', '-pspath', '-lp');
+      // The value of `-Encoding utf8` is not the name of the file.
+      const bare = args.filter((a, i) => !a.startsWith('-') && !/^-(?:encoding|width|filter|include|exclude|credential|stream|value|inputobject|delimiter|usequotes|quotefields)$/i.test(args[i - 1] ?? ''));
+      const file = literal ?? psParam(args, '-filepath', '-path') ?? bare[0];
       if (!file) return same([{ text: `${parts[0]}: indiquez un fichier, par exemple ${parts[0]} sortie.txt`, type: 'error' }]);
-      const append = cmd === 'add-content' || cmd === 'ac' || flags.some((f) => f.toLowerCase() === '-append');
-      const { root, errors } = writeFromPipe(state, [file], stdin, append, env, cmd === 'out-file' ? 'Out-File' : cmd === 'export-csv' ? 'Export-Csv' : append && cmd !== 'set-content' ? 'Add-Content' : 'Set-Content');
-      return same(errors, { ...state, root });
+      const has = (name: string) => flags.some((f) => f.toLowerCase() === name);
+      const append = cmd === 'add-content' || cmd === 'ac' || has('-append');
+      const cmdlet = cmd === 'out-file' ? 'Out-File' : cmd === 'export-csv' ? 'Export-Csv' : append ? 'Add-Content' : 'Set-Content';
+      const content = /Content$/.test(cmdlet);
+      const missing = content && !literal && /[*?[]/.test(file) && !expandWindowsPath(state, file).length;
+      if (has('-whatif') && !missing) {
+        const one = (f: string) => (content ? whatIf(cmdlet.replace('-', ' '), `Path: ${displayPathForEnv(resolvePath(state, f), env)}`) : whatIf('Output to File', f));
+        return same((content && !literal ? expandWindowsPath(state, file) : [file]).map(one));
+      }
+      const files = content && !literal && /[*?[]/.test(file) ? expandWindowsPath(state, file) : [file];
+      if (!files.length) return { ...same([{ text: `${cmdlet}: An object at the specified path ${file} does not exist, or has been filtered by the -Include or -Exclude parameter.`, type: 'error' }]), status: 1 };
+      if (cmdlet === 'Out-File' && !append && has('-noclobber') && getNode(state.root, resolvePath(state, file))) return { ...same([{ text: `Out-File: The file '${displayPathForEnv(resolvePath(state, file), env)}' already exists.`, type: 'error' }]), status: 1 };
+      const { root, errors } = writeFromPipe(state, files, has('-nonewline') && cmdlet !== 'Export-Csv' ? input.join('') : stdin, append, env, cmdlet);
+      // Each value is written to every file before the next one: it comes out as many times.
+      const passed = content && has('-passthru') ? input.flatMap((line) => files.map(() => line)) : [];
+      return same([...errors, ...outLines(passed)], { ...state, root });
     }
 
     case 'out-null':
@@ -4308,7 +4415,8 @@ function runRead(state: TerminalState, args: string[]): CommandOutput {
 
 /** A full command line: `a && b; c | d > f`. */
 /** `plain`: a line the PowerShell reader has already looked at. */
-function runLine(state: TerminalState, typed: string, env: TerminalEnv, plain = false): CommandOutput {
+function runLine(state: TerminalState, asTyped: string, env: TerminalEnv, plain = false): CommandOutput {
+  const typed = env === 'windows' ? fullNames(asTyped) : asTyped;
   const defined = env === 'windows' && !plain ? definePsFunction(typed, state) : null;
   if (defined) return defined.rest ? runLine(defined.state, defined.rest, env) : finished({ lines: [], newState: defined.state, status: 0 });
   const posh = env === 'windows' ? startPosh(typed, state, promptToolDeps(state, env)) : null;
@@ -5515,6 +5623,12 @@ const KNOWN_PROGRAMS = new Set([
   'tree', 'cowsay', 'sl', 'nginx', 'nano', 'vim', 'vi', 'sh', 'bash', 'pgrep', 'pkill', 'killall', 'umask', 'less', 'which', 'test', '[', 'true', 'false', 'cron', 'sshd', 'rsync',
 ]);
 
+/** What follows the name in the example given to a cmdlet typed without a pipe. */
+const PIPE_EXAMPLE: Record<string, string> = {
+  'measure-object': '', measure: '',
+  'select-object': ' Name', select: ' Name', 'where-object': ' Length -gt 100', where: ' Length -gt 100', '?': ' Length -gt 100', 'foreach-object': ' Name', foreach: ' Name', '%': ' Name',
+};
+
 const withState = ({ state, ...result }: TextToolResult & { state: TerminalState }): CommandOutput => ({ ...result, newState: state });
 
 function commandNotFound(typed: string, state: TerminalState): CommandOutput {
@@ -5709,6 +5823,9 @@ function unixAssignment(state: TerminalState, line: string, env: TerminalEnv): C
 
 /** PowerShell's `$x = 5`, `$x = "texte"`, and `$x` alone, which prints it. */
 function psVariable(state: TerminalState, line: string, env: TerminalEnv): CommandOutput | null {
+  const reserved = /^\$(pid|home)\s*=(?!=)/i.exec(line);
+  if (reserved) return { lines: [{ text: `Cannot overwrite variable ${reserved[1].toUpperCase()} because it is read-only or constant.`, type: 'error' }], newState: state, status: 1 };
+  if (/^\$pid$/i.test(line)) return { lines: outLines([PWSH_PID]), newState: state };
   if (line === '$?') return { lines: outLines([state.lastStatus ? 'False' : 'True']), newState: state };
   const read = /^\$([A-Za-z_]\w*)$/.exec(line);
   if (read) {
@@ -5733,8 +5850,36 @@ const starshipInstalled = (state: TerminalState): boolean => getNode(state.root,
 /** Bare words PowerShell really runs: never told they are unknown. */
 const PS_BARE_COMMANDS = /^(whoami|hostname|pwd|date|ls|dir|gl|gci|gc|cat|type|ps|gps|h|history|ghy|gcm|cd|sl|tree|more|sort|ipconfig|notepad|help|man)$/i;
 
+/** `Remove-Item vieux.txt -ErrorAction SilentlyContinue` (or `-ea 0`): the same command, its errors shown or not. */
+function errorAction(line: string): { line: string; silent: boolean; wrong?: OutputLine } | null {
+  if (!/\s-(?:ea|errora\w*)[\s:]/i.test(line)) return null;
+  const words = psSplit(line, ' ');
+  if (!psCmdlet(words[0] ?? '').includes('-')) return null;
+  const at = words.findIndex((w) => /^-(?:ea|errora(?:c(?:t(?:i(?:on?)?)?)?)?)(?::\S+)?$/i.test(w));
+  if (at < 0) return null;
+  const inside = words[at].includes(':');
+  const typed = (inside ? words[at].split(':')[1] : words[at + 1] ?? '').replace(/^(['"])(.*)\1$/, '$2');
+  const value = typed.toLowerCase();
+  if (!value || ['3', '5', '6', 'inquire', 'suspend', 'break'].includes(value)) return null;
+  const silent = ['silentlycontinue', 'ignore', '0', '4'].includes(value);
+  const without = words.filter((_, i) => i !== at && (inside || i !== at + 1)).join(' ');
+  if (!silent && !['continue', 'stop', '1', '2'].includes(value)) {
+    const text = `${psCmdlet(words[0]).replace(/(^|-)[a-z]/g, (l) => l.toUpperCase())}: Cannot bind parameter 'ErrorAction'. Cannot convert value "${typed}" to type "System.Management.Automation.ActionPreference".`;
+    return { line: without, silent: false, wrong: { text, type: 'error' } };
+  }
+  return { line: without, silent };
+}
+
+/** A command that does not exist or a parameter badly written: PowerShell says so whatever `-ErrorAction` asks. */
+const ALWAYS_SAID = /commande introuvable|parameter cannot be found|is ambiguous|Cannot (?:bind|convert|validate)|Missing an argument|parameters cannot be specified/i;
+const withoutErrors = (lines: OutputLine[]): OutputLine[] => lines.filter((l) => l.type !== 'error' || ALWAYS_SAID.test(l.text));
+
 function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): CommandOutput {
-  const result = runSimpleLine(state, typedLine, env);
+  const asked = env === 'windows' ? errorAction(typedLine) : null;
+  if (asked?.wrong) return { lines: [asked.wrong], newState: state, status: 1 };
+  const ran = runSimpleLine(state, asked?.line ?? typedLine, env);
+  // Nothing is shown, but the command failed all the same: `||` and `$?` know it.
+  const result = asked?.silent ? { ...ran, lines: withoutErrors(ran.lines), status: statusOf(ran) } : ran;
   const note = elsewhereNote(result.lines, env);
   return note === null ? result : { ...result, lines: [...result.lines, { text: note, type: 'info' }] };
 }
@@ -6010,6 +6155,8 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
       const moved = cmd !== 'c:' ? cmd : DRIVE.test(newState.cwd[0] ?? '') ? back : '.';
       return handleWindows('set-location', [moved], newState, env, winDeps) ?? commandNotFound(parts[0], newState);
     }
+    const wrong = /^(?:get-process|gps|ps|stop-process|spps|kill|get-content|gc|cat|type)$/.test(cmd) ? wrongName(trimmed) : null;
+    if (wrong) return { lines: [{ text: `${wrong.cmdlet}: ${wrong.message}`, type: 'error' }], newState, status: 1 };
     const unplayed = unplayedOption(cmd, args, env);
     if (unplayed) return { lines: unplayed, newState, status: 1 };
     const cmdlet = PS_ALIASES[cmd];
@@ -6019,8 +6166,15 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
     }
   }
 
+  const editor = editorKind(cmd, newState, env);
+  const wanted = missingPackage(cmd, newState, env);
+  if (wanted) return packageMissing(parts[0], wanted, newState, env);
+  const help = printHelp(cmd, args, env, stdoutIsTerminal);
+  if (help) return readManual(help, newState);
   const brief = shortHelp(cmd, args, env);
   if (brief) return { ...brief, newState };
+  const unplayed = env === 'windows' ? null : unplayedOption(cmd, args, env);
+  if (unplayed) return { lines: unplayed, newState, status: 1 };
   if ((cmd === 'sort' || cmd === 'uniq' || cmd === 'cut') && env !== 'windows') return runTextTool(newState, cmd, args, undefined, env);
   if ((cmd === 'sed' || cmd === 'awk') && env !== 'windows') return runLineEditor(newState, cmd, args, undefined, env);
   if ((cmd === 'base64' || cmd === 'sha256sum' || cmd === 'shasum' || cmd === 'strings' || cmd === 'xxd') && env !== 'windows') return runTextTool(newState, cmd, args, undefined, env);
@@ -6067,13 +6221,6 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
     return { ...missing, lines: [...missing.lines, { text: elsewhere, type: 'info' }] };
   }
 
-  const editor = editorKind(cmd, newState, env);
-  const wanted = missingPackage(cmd, newState, env);
-  if (wanted) return packageMissing(parts[0], wanted, newState, env);
-  const help = printHelp(cmd, args, env, stdoutIsTerminal);
-  if (help) return readManual(help, newState);
-  const unplayed = env === 'windows' ? null : unplayedOption(cmd, args, env);
-  if (unplayed) return { lines: unplayed, newState, status: 1 };
   if (editor) return cmdEditor(editor, args, newState, env);
   if (env === 'macos' && ((ACCOUNT_TOOLS.has(cmd) && cmd !== 'passwd') || cmd === 'getent' || cmd === 'apt' || cmd === 'apt-get')) {
     const instead = cmd.startsWith('apt') ? 'brew install tree' : cmd === 'getent' ? 'dscl . -read /Users/lea' : /group|gpasswd|usermod/.test(cmd) ? 'dseditgroup' : 'sysadminctl';
@@ -6326,9 +6473,9 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
       return { lines: cmdWc(newState, args), newState };
 
     case 'chmod': {
-      const { lines, newRoot } = cmdChmod(newState, args, env);
+      const { lines, newRoot, failed } = cmdChmod(newState, args, env);
       if (newRoot) newState = { ...newState, root: newRoot };
-      return { lines, newState, status: lines.some((l) => l.type === 'error') ? 1 : 0 };
+      return { lines, newState, status: failed ?? true ? 1 : 0 };
     }
 
     case 'umask': {
@@ -6417,14 +6564,19 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
       if (env === 'windows') return handleWindows('get-process', args, newState, env, winDeps) ?? { lines: [], newState };
       // `--sort` belongs to the ps of Linux (procps); macOS sorts with a pipe.
       if (env === 'macos' && args.some((a) => a.startsWith('--'))) return { lines: [{ text: 'ps: illegal option -- -', type: 'error' }], newState, status: 1 };
+      if (env === 'linux') return psLinux(args, newState);
       const picked = psOfAccount(args, newState) ?? psColumns(args, newState);
       if (picked) return picked;
-      if (args.length === 1 && /^-(?:ef|fe)$/.test(args[0])) return { lines: outLines(psFull(newState, `ps ${args[0]}`)), newState };
+      const titled = (lines: string[]): CommandOutput => ({ lines: outLines(lines), newState });
+      // `ps -f` alone keeps to this terminal, `ps -ef` shows them all.
+      if (args.length === 1 && /^-(?:[eA]f|f[eA]?)$/.test(args[0])) return titled(psFull(newState, `ps ${args[0]}`).filter((l) => args[0] !== '-f' || !/ \?{1,2} +\d/.test(l)));
       // `ps aux`, `ps -aux`; on macOS `-r` sorts by processor.
       const letters = args.filter((a) => /^-?[a-z]+$/.test(a)).join('');
       const long = ['a', 'u', 'x'].every((letter) => letters.includes(letter));
       const typed = ['ps', ...args].join(' ');
-      return { lines: psRows(newState, long, typed, env === 'macos' && letters.includes('r') ? '--sort=-%cpu' : typed).map((t) => ({ text: t, type: 'output' as const })), newState };
+      const rows = psRows(newState, long, typed, /[rm]/.test(letters) ? (letters.includes('m') ? '--sort=-%mem' : '--sort=-%cpu') : args.join(' '));
+      // `ps` alone keeps to this terminal.
+      return titled(args.some((a) => !a.startsWith('--')) ? rows : rows.filter((l) => !/^ *\d+ \?/.test(l)));
     }
 
     case 'apt':
@@ -6436,7 +6588,7 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
 
     case 'killall':
       if (env === 'windows') return commandNotFound(parts[0], newState);
-      return cmdKillall(args, newState, runningAsRoot);
+      return cmdKillall(env === 'macos' ? macSignals(args) : args, newState, runningAsRoot);
 
     case 'pgrep':
     case 'pidof':
@@ -6455,15 +6607,22 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
 
     case 'pkill':
       if (env === 'windows') return commandNotFound(parts[0], newState);
-      return cmdPkill(args, newState, runningAsRoot);
+      return cmdPkill(env === 'macos' ? macSignals(args) : args, newState, runningAsRoot);
 
     case 'kill': {
       // PowerShell's `kill` is an alias of Stop-Process.
       if (env === 'windows') {
         return handleWindows('stop-process', args, newState, env, winDeps) ?? { lines: [], newState };
       }
-      const killed = cmdKill(args, newState, runningAsRoot);
-      return shellOf(env) === 'macos' ? { ...killed, lines: killed.lines.map(zshKillLine) } : killed;
+      if (env === 'macos' && args[0] === '-l' && args.length === 1) return { lines: [{ text: MAC_SIGNALS, type: 'output' }], newState };
+      // zsh takes `--help` for the name of a signal.
+      if (env === 'macos' && args[0] === '--help') return { lines: ['kill: unknown signal: SIG-HELP', MAC_NO_SIGNAL].map((text) => ({ text, type: 'error' as const })), newState, status: 1 };
+      if (env === 'macos' && args[0] === '-L') return { lines: ['kill: unknown signal: SIGL', MAC_NO_SIGNAL].map((text) => ({ text, type: 'error' as const })), newState, status: 1 };
+      if (env === 'macos' && args[0] === '-l') return { lines: macSignalNames(args.slice(1)), newState };
+      // bash reads `-sigterm` as `-s igterm`.
+      const glued = /^-(?:(s)([A-Za-z].*)|(n)(\d+))$/.exec(args[0] ?? '')?.filter(Boolean);
+      const killed = cmdKill(env === 'macos' ? macSignals(args) : glued ? [`-${glued[1]}`, glued[2], ...args.slice(1)] : args, newState, runningAsRoot);
+      return shellOf(env) === 'macos' ? { ...killed, lines: killed.lines.map(zshKillLine).flatMap((l) => (l.text.startsWith('kill: unknown signal') ? [l, { ...l, text: MAC_NO_SIGNAL }] : [l])) } : killed;
     }
 
     case 'clear':
@@ -6652,6 +6811,10 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
     default: {
       const winResult = handleWindows(cmd, args, newState, env, winDeps);
       if (winResult !== null) return winResult;
+      // These exist: without a pipe in front, they have nothing to read.
+      if (env === 'windows' && Object.prototype.hasOwnProperty.call(PIPE_EXAMPLE, cmd)) {
+        return { lines: [{ text: `${parts[0]} attend des lignes par le pipe. Par exemple : Get-ChildItem | ${parts[0]}${PIPE_EXAMPLE[cmd]}`, type: 'info' }], newState };
+      }
       if (cmd === 'netstat') {
         const missing = commandNotFound(parts[0], newState);
         const instead = env === 'macos' ? 'Le netstat de macOS n\'est pas simulé ici. Pour les ports ouverts, utilisez lsof.' : 'netstat n\'est plus installé d\'office sous Linux. La commande qui le remplace s\'appelle ss.';

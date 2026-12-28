@@ -1364,10 +1364,10 @@ describe('tee — split output to file', () => {
     expect(result.lines[0].text).toContain('liste.txt');
   });
 
-  it('tee without args returns error', () => {
+  it('tee with nothing to copy says how to use it (the real one waits for the keyboard)', () => {
     const state = makeState();
     const result = processCommand(state, 'tee', 'linux');
-    expect(result.lines[0].type).toBe('error');
+    expect(result.lines[0]).toEqual({ text: 'tee copie ce qui arrive par un pipe. Par exemple : ls | tee liste.txt', type: 'info' });
   });
 
   it('Tee-Object is also handled (PowerShell)', () => {
@@ -3237,7 +3237,7 @@ describe('chmod modes (THI-353)', () => {
 
   it('rejects an invalid mode without changing the file', () => {
     const r = processCommand(createInitialState(), 'chmod 9z9 projets/README.md', 'linux');
-    expect(r.lines[0]).toEqual({ text: "chmod: invalid mode: '9z9'", type: 'error' });
+    expect(r.lines[0]).toEqual({ text: "chmod: invalid mode: ‘9z9’", type: 'error' });
     expect(modeAfter('+q')).toBe('-rw-r--r--');
   });
 
@@ -3957,7 +3957,7 @@ describe('sort, uniq, cut (Phase 5d, lot 1)', () => {
     const out = processCommand(home(), 'sort', 'linux').lines;
     expect(out).toHaveLength(1);
     expect(out[0].type).toBe('info');
-    expect(processCommand(home(), 'sort -g fruits.txt', 'linux').lines[0].type).toBe('info');
+    expect(processCommand(home(), 'sort -R fruits.txt', 'linux').lines[0].type).toBe('info');
   });
 
   it('PowerShell: Sort-Object ignores case and keeps ties in order; -Descending, -Unique, -CaseSensitive', () => {

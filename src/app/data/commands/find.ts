@@ -13,11 +13,13 @@ import { permTest } from './modeBits';
  * lists each folder by name, ignoring case, as Windows' NTFS does (Git Bash's
  * `find`); lessons pipe into `sort` when the order matters.
  *
- * macOS ships BSD find, which needs a starting folder (`find . -name x`); with
- * no Mac to check it on, the macOS terminal shows the GNU behaviour.
+ * macOS ships BSD find, which needs a starting folder (`find . -name x`). With
+ * no Mac to check it on, the rest of the macOS terminal shows the GNU behaviour.
  */
 
 export interface FindDeps {
+  /** Linux and macOS do not have the same tests. */
+  env: 'linux' | 'macos';
   /** The node at a path typed by the learner, in the current state (it changes as -exec and -delete run). */
   node(typed: string): FSNode | undefined;
   /** This account may not list the folder; may not enter it. */
@@ -96,9 +98,21 @@ type Expr =
 const NOT_SIMULATED = new Map<string, number>([
   ['-mtime', 1], ['-mmin', 1], ['-atime', 1], ['-amin', 1], ['-ctime', 1], ['-cmin', 1],
   ['-ok', -1], ['-okdir', -1],
-  ['-execdir', -1], ['-print0', 0], ['-printf', 1], ['-fprint', 1], ['-ls', 0], ['-links', 1], ['-inum', 1],
+  ['-execdir', -1], ['-print0', 0], ['-ls', 0], ['-links', 1], ['-inum', 1],
   ['-samefile', 1], ['-depth', 0], ['-prune', 0], ['-quit', 0], ['-xdev', 0], ['-mount', 0], ['-follow', 0],
+  ['-d', 0], ['-anewer', 1], ['-cnewer', 1], ['-iwholename', 1], ['-lname', 1], ['-ilname', 1], ['-uid', 1], ['-gid', 1], ['-nouser', 0], ['-nogroup', 0],
+  ['-fstype', 1], ['-noleaf', 0], ['-ignore_readdir_race', 0], ['-noignore_readdir_race', 0],
 ]);
+/** Those that only one of the two systems has. */
+const NOT_SIMULATED_ON: Record<'linux' | 'macos', ReadonlyMap<string, number>> = {
+  linux: new Map([
+    ['-daystart', 0], ['-regextype', 1], ['-warn', 0], ['-nowarn', 0], ['-files0-from', 1], ['-used', 1], ['-xtype', 1], ['-context', 1],
+    ['-readable', 0], ['-writable', 0], ['-executable', 0], ['-fprint0', 1], ['-fprintf', 2], ['-fls', 1], ['-printf', 1], ['-fprint', 1],
+  ]),
+  macos: new Map([
+    ['-Btime', 1], ['-Bmin', 1], ['-Bnewer', 1], ['-mnewer', 1], ['-flags', 1], ['-acl', 0], ['-xattr', 0], ['-xattrname', 1], ['-sparse', 0],
+  ]),
+};
 
 const SIZE_UNITS: Record<string, number> = { b: 512, c: 1, w: 2, k: 1024, M: 1024 ** 2, G: 1024 ** 3 };
 
@@ -119,7 +133,7 @@ function parseExpression(tokens: string[], deps: FindDeps): Parsed | FindResult 
   let failure: FindResult | undefined;
   // A "not simulated" note gives way to a real error later in the line (`-mtime 1 -bogus`).
   let notice: FindResult | undefined;
-  const fail = (text: string) => { failure ??= { lines: [err(text)], status: 1 }; return { kind: 'true' } as Expr; };
+  const fail = (...texts: string[]) => { failure ??= { lines: texts.map(err), status: 1 }; return { kind: 'true' } as Expr; };
   const value = () => (i >= tokens.length ? undefined : tokens[i++]);
 
   const primary = (): Expr => {
@@ -168,11 +182,12 @@ function parseExpression(tokens: string[], deps: FindDeps): Parsed | FindResult 
         if (!m) return fail(`find: Invalid argument \`${spec}' to -size`);
         const unit = SIZE_UNITS[m[3] || 'b'];
         const n = parseInt(m[2], 10);
-        // Sizes are rounded up to the unit: -size -1k only matches empty files.
+        // GNU rounds sizes up to the unit: -size -1k only matches empty files.
         return {
           kind: 'test',
           test: (e) => {
-            const units = Math.ceil(sizeOf(e.node) / unit);
+            // With a letter, the find of macOS compares the bytes as they are.
+            const units = deps.env === 'macos' && m[3] ? sizeOf(e.node) / unit : Math.ceil(sizeOf(e.node) / unit);
             return m[1] === '+' ? units > n : m[1] === '-' ? units < n : units === n;
           },
         };
@@ -222,7 +237,7 @@ function parseExpression(tokens: string[], deps: FindDeps): Parsed | FindResult 
       }
       case '-perm': {
         const spec = needs(t);
-        const test = permTest(spec);
+        const test = permTest(deps.env === 'macos' ? spec.replace(/^\+(?=[0-7])/, '/') : spec);
         if (!test) return fail(`find: invalid mode '${spec}'`);
         return { kind: 'test', test: (e) => test(e.node.permissions) };
       }
@@ -244,16 +259,20 @@ function parseExpression(tokens: string[], deps: FindDeps): Parsed | FindResult 
       case '-false':
         return { kind: 'test', test: () => false };
       default: {
-        if (NOT_SIMULATED.has(t)) {
+        const known = NOT_SIMULATED.get(t) ?? NOT_SIMULATED_ON[deps.env].get(t) ?? (/^-newer[aBcm][aBcmt]$/.test(t) ? 1 : undefined);
+        if (known !== undefined) {
           // Skip its arguments too: one value, or a whole command up to `;` (-ok, -execdir).
-          const arity = NOT_SIMULATED.get(t)!;
-          if (arity === 1) i++;
+          const arity = known;
+          if (arity > 0) i += arity;
           else if (arity === -1) { while (i < tokens.length && tokens[i] !== ';' && tokens[i] !== '+') i++; i++; }
           notice ??= note(`Le test ${t} de find n'est pas simulé dans ce terminal d'entraînement.`);
           return { kind: 'true' };
         }
+        if (deps.env === 'macos' && t?.startsWith('-')) return fail(`find: ${t}: unknown primary or operator`);
         if (t?.startsWith('-')) return fail(`find: unknown predicate \`${t}'`);
-        return fail(`find: paths must precede expression: \`${t}'`);
+        // `-name *.txt` without quotes: the shell put the names there. find says so when that file exists.
+        const unquoted = deps.node(t) && /^-i?(?:name|path|regex|wholename)$/.test(tokens[i - 3] ?? '') ? [`find: possible unquoted pattern after predicate \`${tokens[i - 3]}'?`] : [];
+        return fail(`find: paths must precede expression: \`${t}'`, ...unquoted);
       }
     }
   };
@@ -291,9 +310,16 @@ const byName = (a: string, b: string) => {
 
 /** `find [path...] [expression]` (GNU findutils 4.9.0). */
 export function runFind(args: string[], deps: FindDeps): FindResult {
-  if (args[0] === '--help' || args[0] === '--version') return helpNote('find', args[0] === '--help' ? 'help' : 'version');
+  if (args[0] === '--help' || args[0] === '--version' || (deps.env === 'linux' && /^-(?:help|version)$/.test(args[0] ?? ''))) return helpNote('find', args[0].endsWith('help') ? 'help' : 'version');
+  // No links here: `-P`, which is the default, changes nothing.
+  while (args[0] === '-P') args = args.slice(1);
   const firstExpr = args.findIndex((a) => a.startsWith('-') || a === '(' || a === '!');
   const starts = firstExpr < 0 ? args : args.slice(0, firstExpr);
+  if (deps.env === 'macos' && !starts.length) {
+    // `find -name x`: BSD find reads `-name` as options, letter by letter.
+    const letter = /^-/.test(args[0] ?? '') ? /[^EHLPXdfsx-]/.exec(args[0])?.[0] : undefined;
+    return { lines: [...(letter ? [err(`find: illegal option -- ${letter}`)] : []), err('usage: find [-H | -L | -P] [-EXdsx] [-f path] path ... [expression]'), err('       find [-H | -L | -P] [-EXdsx] -f path [path ...] [expression]')], status: 1 };
+  }
   const parsed = parseExpression(firstExpr < 0 ? [] : args.slice(firstExpr), deps);
   if ('status' in parsed) return parsed;
   const expr: Expr = parsed.hasAction ? parsed.expr : { kind: 'and', left: parsed.expr, right: { kind: 'print' } };

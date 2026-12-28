@@ -13,17 +13,22 @@ const error = (text: string): OutputLine => ({ text, type: 'error' });
 const escapes = (text: string): string => text.replace(/\\([nt\\])/g, (_, c: string) => (c === 'n' ? '\n' : c === 't' ? '\t' : '\\'));
 const ASSIGNS = /^([A-Za-z_]\w*)=([\s\S]*)$/;
 
-interface Call { program: string; files: string[]; variables: [string, string][] }
+/** `warnings`: the awk of a Mac ignores an option it does not know, and says so. */
+interface Call { warnings: OutputLine[]; program: string; files: string[]; variables: [string, string][] }
 
-function readArgs(args: string[]): Call | TextToolResult {
+function readArgs(args: string[], mac: boolean): Call | TextToolResult {
   const variables: Call['variables'] = [];
+  const warnings: OutputLine[] = [];
   let i = 0;
   for (; i < args.length; i++) {
     const arg = args[i];
     if (arg === '--') { i++; break; }
     if (arg === '-' || !arg.startsWith('-')) break;
+    if (mac && /^--?version$/.test(arg)) return { lines: [{ text: 'awk version 20200816', type: 'output' }], status: 0 };
     if (arg === '--help' || arg === '--version') return helpNote('awk', arg === '--help' ? 'help' : 'version');
+    if (mac && /^-(?:safe|d)/.test(arg)) return { lines: [{ text: `L'option ${arg} de awk n'est pas simulée dans ce terminal d'entraînement.`, type: 'info' }], status: 0 };
     const m = /^-([Fv])([\s\S]*)$/.exec(arg);
+    if (!m && mac && !/^-f/.test(arg)) { warnings.push(error(`awk: unknown option ${arg} ignored`)); continue; }
     if (!m && !/^-[fW]/.test(arg)) return { lines: [error(`awk: not an option: ${arg}`)], status: 2 };
     if (!m) return { lines: [{ text: `L'option ${arg} de awk n'est pas simulée dans ce terminal d'entraînement.`, type: 'info' }], status: 0 };
     const value = m[2] || args[++i];
@@ -33,8 +38,9 @@ function readArgs(args: string[]): Call | TextToolResult {
     if (!given) return { lines: [error(`awk: improper assignment: -v ${value}`)], status: 2 };
     variables.push([given[1], escapes(given[2])]);
   }
+  if (i >= args.length && mac) return args.length ? { lines: [...warnings, error('awk: no program given')], status: 2 } : { lines: [error("usage: awk [-F fs] [-v var=value] [-f progfile | 'prog'] [file ...]")], status: 1 };
   if (i >= args.length) return { lines: [error('Usage: awk [-F value] [-v var=value] \'program\' [file ...]')], status: 2 };
-  return { program: args[i], files: args.slice(i + 1), variables };
+  return { warnings, program: args[i], files: args.slice(i + 1), variables };
 }
 
 function shown(text: string): { lines: OutputLine[]; openEnded?: boolean } {
@@ -49,10 +55,10 @@ function syntaxMessage(e: AwkProblem, mac: boolean): OutputLine[] {
 }
 
 export function runAwk(args: string[], stdin: string | undefined, read: ReadText, mac: boolean): TextToolResult {
-  const call = readArgs(args);
+  const call = readArgs(args, mac);
   if ('status' in call) return call;
   let run: AwkRun | null = null;
-  const errors: OutputLine[] = [];
+  const errors: OutputLine[] = [...call.warnings];
   let status = 0;
   const done = (more: OutputLine[] = []): TextToolResult => { const { lines, openEnded } = shown(run?.text ?? ''); return { lines: [...lines, ...errors, ...more], status, ...(openEnded && !more.length ? { openEnded } : {}) }; };
   try {
@@ -80,6 +86,7 @@ export function runAwk(args: string[], stdin: string | undefined, read: ReadText
       }
       run.end();
     }
+    status = run.status;
     return done();
   } catch (e) {
     if (!(e instanceof AwkProblem)) throw e;

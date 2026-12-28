@@ -19,13 +19,24 @@ Thierry, 26 décembre : rester proche du terrain. Vérifié sur Ubuntu 24.04 ave
 
 Écart voulu : ici, `man touch` s'ouvre en français, même sans le paquet.
 
+## Fait (lot 2, 27 décembre)
+
+Unix : sort, uniq, cut, wc, head, tail, tee, find, chmod, sed, awk, ps, kill. PowerShell : Rename-Item, Sort-Object, Group-Object, Measure-Object, Select-Object, Where-Object, ForEach-Object, Get-Unique, Add-Content, Tee-Object, Get-Process, Stop-Process.
+
+- **Le moteur a suivi les manuels.** 189 lignes Unix comparées avec Ubuntu 24.04, 163 lignes PowerShell avec PowerShell 7.7. Relevés gardés dans `src/test/fixtures/` (`powershellObjects.json`, `manualOptions.json`).
+- **`-WhatIf`** est joué par les commandes qui créent, copient, déplacent, renomment ou écrivent, avec la phrase du vrai PowerShell. Il ne valide jamais un exercice (`exerciseSteps.ts`).
+- **`-ErrorAction`** tait l'erreur d'une commande qui échoue, jamais une faute de frappe dans la ligne, et l'échec reste connu de `||` et de `$?`.
+
 ## Suite
 
-1. PowerShell : Rename-Item, Sort-Object, Group-Object, Measure-Object, Select-Object, Where-Object, ForEach-Object, Get-Unique, Add-Content, Tee-Object. Ce sont eux qui ont obligé l'élève de test à rouvrir la théorie.
-2. Unix : sort, uniq, cut, wc, head, tail, tee, find, chmod, sed, awk, ps, kill. Une page sur les pipes et les redirections : aucune aide n'explique `2>`.
+1. Une page sur les pipes et les redirections : aucune aide complète n'explique `2>`.
+2. PowerShell : Import-Csv, Get-Service, Get-ComputerInfo, Test-NetConnection, Get-LocalUser, Add-LocalGroupMember, icacls, Start-Job, Get-Job, Get-Command, Get-Member.
 3. git, tar, curl, ssh et le reste.
+4. Le tableau de `Get-Process` au format de PowerShell 7 : il est encore à celui de Windows PowerShell 5.1.
 
 ## Limites
 
-- `rm -i` pose la question pour des fichiers (corrigé après l'audit « élève débutant »). Avec `-r`, dans un script ou un enchaînement, il supprime sans demander, et le terminal le dit.
+- Non simulés, et dits comme tels : `Group-Object -AsHashTable`, `ForEach-Object -Parallel`, `Where-Object -Is` et `-IsNot`.
+- Sur macOS, `ps` montre encore des terminaux à la façon de Linux (`pts/0`, `?`) au lieu de `ttys000` et `??`.
+- La taille d'un fichier compte un octet de moins par fin de ligne finale que sur un vrai disque.
 - Changer de leçon pendant la lecture d'un manuel abandonne la ligne tapée.

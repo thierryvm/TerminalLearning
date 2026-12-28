@@ -550,7 +550,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
         </span>
       </div>
 
-      {manual && <ManualReader key={manual.title} page={manual} kind="less" coarse={isCoarse} onClose={closeManual} />}
+      {manual && <ManualReader key={manual.title} page={manual} kind="less" coarse={isCoarse} reserveEnd={reserveKeyBarEnd} onClose={closeManual} />}
       {help && editor && (
         <ManualReader
           key={editor.help}
@@ -558,6 +558,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
           kind={editor.kind === 'vim' ? 'vim' : 'nano'}
           wanted={editor.help ?? ''}
           coarse={isCoarse}
+          reserveEnd={reserveKeyBarEnd}
           onClose={() => leaveHelp(editor.kind === 'vim' ? [':', 'q', 'CR'] : ['^X'])}
           onOrder={(order) => leaveHelp([':', ...order, 'CR'])}
         />
@@ -596,7 +597,8 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
         )}
 
         {/* Input line */}
-        <form onSubmit={handleSubmit} className="flex flex-wrap items-end mt-1">
+        {/* `relative`: the hint inside is absolute while hidden, and would stretch the page after a long output. */}
+        <form onSubmit={handleSubmit} className="relative flex flex-wrap items-end mt-1">
           {pythonBusy || manualLoading ? (
             <span role="status" className="basis-full font-mono text-sm text-[#58a6ff]">{pythonBusy ? termCopy.python[pythonBusy] : termCopy.manual.loading}</span>
           ) : dialog ? (

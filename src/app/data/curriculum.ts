@@ -2350,7 +2350,7 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ ps\n  PID TTY          TIME CMD\n    1 ?        00:00:01 init\n 1234 pts/0    00:00:00 bash\n 2048 pts/0    00:00:02 node\n 3107 pts/0    00:00:00 python3\n 5678 pts/0    00:00:00 ps\n\n$ kill 2048\n# Aucun message : le signal est parti\n\n$ ps\n  PID TTY          TIME CMD\n    1 ?        00:00:01 init\n 1234 pts/0    00:00:00 bash\n 3107 pts/0    00:00:00 python3\n 5678 pts/0    00:00:00 ps',
+            content: '$ ps\n  PID TTY          TIME CMD\n 1234 pts/0    00:00:00 bash\n 2048 pts/0    00:00:02 node\n 3107 pts/0    00:00:00 python3\n 5678 pts/0    00:00:00 ps\n\n$ kill 2048\n# Aucun message : le signal est parti\n\n$ ps\n  PID TTY          TIME CMD\n 1234 pts/0    00:00:00 bash\n 3107 pts/0    00:00:00 python3\n 5678 pts/0    00:00:00 ps',
             label: 'Arrêter un processus (Linux/macOS)',
             contentByEnv: {
               windows: 'PS> Get-Process node\nHandles  NPM(K)  PM(K)  WS(K) VM(M)   CPU(s)   Id ProcessName\n-------  ------  -----  ----- -----   ------   -- -----------\n     64       8   2048   4096    80    0.016 2048 node\n\nPS> Stop-Process -Id 2048\n# Aucun message : le processus est arrêté\n\n# Par nom :        Stop-Process -Name node\n# Arrêt forcé :    Stop-Process -Name node -Force',
@@ -2409,13 +2409,15 @@ export const curriculum: Module[] = [
               check: (ctx) => !processRunning(ctx.state, STUCK_SERVER.name),
               warn: ({ command }) => {
                 if (!/\b(kill|killall|pkill|stop-process|spps|taskkill)\b/i.test(command)) return undefined;
+                // Reading the help or the list of signals stops nothing: no reproach.
+                if (/\s(--help|-\?)(\s|$)/.test(command) || /^\s*kill\s+-[lL](?!.*\b3107\b)/.test(command) || /^\s*(man|help|get-help)\b/i.test(command)) return undefined;
                 if (/\b3107\b|\bpython3\b/i.test(command)) return 'Vous visez bien `python3`, mais il tourne toujours : cette forme ne l\'arrête pas. Essayez sans option, avec son numéro seul.';
                 return 'Ce n\'est pas le processus `python3`. Relisez la liste : arrêter le mauvais processus peut fermer votre terminal.';
               },
             },
           ],
           setup: stuckServer,
-          successMessage: 'Bien ! Vous savez trouver un processus et l\'arrêter, sans toucher aux autres.',
+          successMessage: 'Bien ! Vous savez trouver un processus et l\'arrêter. Vérifiez toujours son numéro avant : les autres programmes doivent continuer à tourner.',
         },
       },
       {

@@ -47,7 +47,7 @@ function normalize(args: string[]): string[] {
   const end = args.indexOf('--');
   return args.flatMap((a, i) => {
     if (end >= 0 && i >= end) return [a];
-    if (/^--colou?r(=(auto|always|never))?$/.test(a)) return [];
+    if (/^--col(?:ou?|ou?r)?(=(auto|always|never))?$/.test(a)) return [];
     return /^-\d+$/.test(a) && !/^-[a-zA-Z]*[efmABC]$/.test(args[i - 1] ?? '') ? ['-C', a.slice(1)] : [a];
   });
 }

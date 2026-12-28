@@ -1026,6 +1026,14 @@ Thierry wanted to know whether the Instagram videos were any use. The honest ans
 
 We kept what matters: a single night, told twice. In the evening, the learner writes a fingerprint in a notebook without quite seeing what it will be for. In the morning, it is the one that says which backup is the right one.
 
+### The green tick (27 December 2026)
+
+In our manuals, a small tick says “this works here”. It is easy to draw and hard to deserve.
+
+For the next manuals, we installed a real PowerShell next to ours and asked them both the same questions, line after line. On the first pass, ninety-one answers out of a hundred and fifty were the same. The most awkward part was not the refusals. It was the wrong answers given with confidence: asked to skip the last line, it showed them all.
+
+We thought we were writing documentation. Mostly, we repaired what it described.
+
 ---
 
 ## Open epilogue

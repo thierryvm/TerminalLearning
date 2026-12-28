@@ -3,8 +3,11 @@ import type { ManualLanguage } from './types';
 /** The titles and fixed sentences of the pages. */
 export const HEADINGS = {
   fr: {
-    name: 'NOM', brief: 'EN BREF', examples: 'EXEMPLES', synopsis: 'SYNTAXE', options: 'TOUTES LES OPTIONS', status: 'CODE DE RETOUR', see: 'VOIR AUSSI', about: 'À PROPOS DE CETTE PAGE',
+    name: 'NOM', brief: 'EN BREF', examples: 'EXEMPLES', synopsis: 'SYNTAXE', options: 'TOUTES LES OPTIONS', optionsHere: 'LES OPTIONS QUI MARCHENT ICI', optionsOther: 'LES AUTRES OPTIONS', status: 'CODE DE RETOUR', see: 'VOIR AUSSI', about: 'À PROPOS DE CETTE PAGE',
     here: '✓ : fonctionne dans ce terminal d\'entraînement. Les autres sont là pour le jour où vous serez sur une vraie machine.',
+    invented: 'Les noms de fichiers et les numéros sont inventés : mettez les vôtres.',
+    moreSyntax: (n: number, name: string) => `… et ${n} autres façons de l'écrire : Get-Help ${name} -Full`,
+    severalWays: 'Un paramètre « Obligatoire » ne l\'est que dans les écritures de SYNTAX où il apparaît.',
     keysHere: '✓ : fonctionne dans cet éditeur d\'entraînement. Les autres sont celles du vrai programme.',
     source: (version: string, url: string) => `Toutes les options de ${version}, expliquées par Terminal Learning. Le manuel officiel, en anglais : ${url}`,
     keysSource: (version: string, url: string) => `Raccourcis de ${version}, expliqués par Terminal Learning. La documentation officielle, en anglais : ${url}`,
@@ -24,8 +27,11 @@ export const HEADINGS = {
     required: 'Obligatoire', position: 'Sans son nom', positionAt: (n: number) => `oui, en position ${n + 1}`, pipeline: 'Reçoit le pipe', byName: 'oui, une propriété du même nom', byValue: 'oui',
   },
   en: {
-    name: 'NAME', brief: 'IN SHORT', examples: 'EXAMPLES', synopsis: 'SYNOPSIS', options: 'ALL THE OPTIONS', status: 'EXIT STATUS', see: 'SEE ALSO', about: 'ABOUT THIS PAGE',
+    name: 'NAME', brief: 'IN SHORT', examples: 'EXAMPLES', synopsis: 'SYNOPSIS', options: 'ALL THE OPTIONS', optionsHere: 'THE OPTIONS THAT WORK HERE', optionsOther: 'THE OTHER OPTIONS', status: 'EXIT STATUS', see: 'SEE ALSO', about: 'ABOUT THIS PAGE',
     here: '✓: works in this practice terminal. The others are there for the day you are on a real machine.',
+    invented: 'The file names and the numbers are made up: use your own.',
+    moreSyntax: (n: number, name: string) => `… and ${n} other ways to write it: Get-Help ${name} -Full`,
+    severalWays: 'A "Required" parameter is only required in the ways of SYNTAX where it appears.',
     keysHere: '✓: works in this practice editor. The others are those of the real program.',
     source: (version: string, url: string) => `All the options of ${version}, explained by Terminal Learning. The official manual: ${url}`,
     keysSource: (version: string, url: string) => `Shortcuts of ${version}, explained by Terminal Learning. The official documentation: ${url}`,

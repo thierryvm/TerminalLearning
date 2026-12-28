@@ -104,6 +104,13 @@ function getContent(state: TerminalState, args: string[], deps: WindowsCmdDeps):
     else if (['-totalcount', '-head', '-first'].includes(name)) head = parseInt(value ?? '', 10);
     else if (name === '-tail' || name === '-last') tail = parseInt(value ?? '', 10);
   }
+  const numbers = [['TotalCount', '-totalcount', '-head', '-first'], ['Tail', '-tail', '-last']].map(([name, ...typed]) => [name, args[args.findIndex((a) => typed.includes(a.toLowerCase())) + 1]] as const).filter(([, v], i) => v !== undefined && (i ? tail : head) !== undefined);
+  for (const [name, value] of numbers) {
+    if (!/^[+-]?\d+$/.test(value)) return fail(`Get-Content: Cannot bind parameter '${name}'. Cannot convert value "${value}" to type "System.${name === 'Tail' ? 'Int32' : 'Int64'}". Error: "The input string '${value}' was not in a correct format."`);
+    if (value.startsWith('-')) return fail(`Get-Content: Cannot validate argument on parameter '${name}'. The ${value} argument is less than the minimum allowed range of 0. Supply an argument that is greater than or equal to 0 and then try the command again.`);
+  }
+  if (numbers.length > 1) return fail('Get-Content: The parameters TotalCount and Tail cannot be used together. Please specify only one parameter.');
+  if (numbers.length && args.some((a) => /^-raw$/i.test(a))) return fail(`Get-Content: The 'Raw' and '${numbers[0][0]}' parameters cannot be specified in the same command.`);
   if (!file) return fail('Get-Content: Cannot process command because of one or more missing mandatory parameters: Path.');
   // Each file of the list in turn: a missing one prints its error, the others are still read.
   // A wildcard reads the files it finds and passes over the folders; it finds nothing without an error.
@@ -161,6 +168,22 @@ function contentOf(state: TerminalState, file: string, head: number | undefined,
   return lines.map((text) => ({ text, type: 'output' as const }));
 }
 
+const WHAT_IF = /^-(?:wi|wh(?:a(?:t(?:if?)?)?)?)(?::\$?true)?$/i;
+/** `-WhatIf`: PowerShell says what it would do, and does nothing. */
+export const whatIf = (operation: string, target: string): OutputLine => ({ text: `What if: Performing the operation "${operation}" on target "${target}".`, type: 'info' });
+
+/** `Copy-Item a, b dossier -WhatIf`: one line for each item, with the place it would take. */
+function whatIfTo(state: TerminalState, cmdlet: 'Copy-Item' | 'Move-Item', words: string[], deps: WindowsCmdDeps): OutputLine[] {
+  const [sources, destination] = words.length > 1 ? [words.slice(0, -1), words[words.length - 1]] : [words, '.'];
+  const folder = (path: string) => deps.childCount(state, path) !== undefined;
+  return sources.map((source) => {
+    const from = deps.winPath(state, source);
+    if (!folder(source) && 'error' in deps.readFile(state, source)) return { text: `${cmdlet}: Cannot find path '${from}' because it does not exist.`, type: 'error' };
+    const to = deps.winPath(state, folder(destination) ? `${destination.replace(/[\\/]+$/, '')}/${from.split('\\').pop()}` : destination);
+    return whatIf(`${cmdlet.split('-')[0]} ${folder(source) ? 'Directory' : 'File'}`, `Item: ${from} Destination: ${to}`);
+  });
+}
+
 /** Set-Content / Add-Content: `Set-Content file 'text'` or `-Path file -Value text`. */
 function setContent(state: TerminalState, cmdlet: string, args: string[], append: boolean, deps: WindowsCmdDeps): CommandOutput {
   const named = (names: string[]) => {
@@ -168,9 +191,9 @@ function setContent(state: TerminalState, cmdlet: string, args: string[], append
     return i >= 0 ? args[i + 1] : undefined;
   };
   // Values of named parameters are not positional; switches (-Force, -NoNewline) take no value.
-  const takesValue = ['-path', '-literalpath', '-value', '-encoding'];
+  const takesValue = ['-path', '-literalpath', '-pspath', '-lp', '-value', '-encoding'];
   const positional = args.filter((a, i) => !a.startsWith('-') && !(i > 0 && takesValue.includes(args[i - 1].toLowerCase())));
-  const file = named(['-path', '-literalpath']) ?? positional.shift();
+  const file = named(['-path', '-literalpath', '-pspath', '-lp']) ?? positional.shift();
   const typed = named(['-value']) ?? positional.shift() ?? '';
   // `-NoNewline` adds nothing after a text that already ends its last line (Get-Content -Raw).
   const value = args.some((a) => /^-nonewline$/i.test(a)) ? typed.replace(/\r?\n$/, '') : typed;
@@ -178,8 +201,20 @@ function setContent(state: TerminalState, cmdlet: string, args: string[], append
     return { lines: [{ text: `${cmdlet}: Cannot process command because of one or more missing mandatory parameters: Path.`, type: 'error' }], newState: state };
   }
   // Files here hold their text without a final newline; appending adds the line break.
-  const { root, errors } = deps.writeFile(state, file, value, append, cmdlet);
-  return { lines: errors, newState: errors.length ? state : { ...state, root } };
+  const literal = args.some((a) => /^-(?:literalpath|pspath|lp)$/i.test(a));
+  const files = literal ? [file] : deps.expandPath(state, file);
+  if (!files.length) return { lines: [{ text: `${cmdlet}: An object at the specified path ${file} does not exist, or has been filtered by the -Include or -Exclude parameter.`, type: 'error' }], newState: state };
+  const lines: OutputLine[] = [];
+  let next = state;
+  for (const one of files) {
+    if (args.some((a) => WHAT_IF.test(a))) { lines.push(whatIf(append ? 'Add Content' : 'Set Content', `Path: ${deps.winPath(state, one)}`)); continue; }
+    const { root, errors } = deps.writeFile(next, one, value, append, cmdlet);
+    lines.push(...errors);
+    if (errors.length) continue;
+    next = { ...next, root };
+    if (args.some((a) => /^-pa(?:s(?:s(?:t(?:h(?:ru?)?)?)?)?)?$/i.test(a))) lines.push(...typed.split('\n').map((text): OutputLine => ({ text, type: 'output' })));
+  }
+  return { lines, newState: next };
 }
 
 /** Get-History: the same Id / Duration / CommandLine table as PowerShell 7. */
@@ -448,6 +483,11 @@ export function handleWindows(
       const force = args.some((a) => FORCE_PARAM.test(a));
       const lines: OutputLine[] = [];
       for (const name of names) {
+        if (args.some((a) => WHAT_IF.test(a))) {
+          const taken = isDir && !force && deps.childCount(newState, name) !== undefined;
+          lines.push(taken ? { text: `New-Item: An item with the specified name ${deps.winPath(newState, name)} already exists.`, type: 'error' } : whatIf(isDir ? 'Create Directory' : 'Create File', `Destination: ${deps.winPath(newState, name)}`));
+          continue;
+        }
         if (isDir) {
           const made = deps.cmdMkdir(newState, force ? ['-p', name] : [name]);
           if (made.newRoot) newState = { ...newState, root: made.newRoot };
@@ -485,12 +525,12 @@ export function handleWindows(
       if (env !== 'windows') return null;
       const parsed = parsePsArgs(RENAME_ITEM, args);
       if (!('switches' in parsed)) return { lines: [parsed], newState };
-      const skipped = psNotSimulated(RENAME_ITEM, parsed, ['PassThru', 'Credential', 'Confirm']);
+      const skipped = psNotSimulated(RENAME_ITEM, parsed, ['Credential', 'Confirm']);
       if (skipped) return { lines: skipped, newState };
       const source = parsed.values.LiteralPath ?? parsed.values.Path;
       const newName = parsed.values.NewName;
       const fail = (text: string): CommandOutput => ({ lines: [{ text: `Rename-Item: ${text}`, type: 'error' }], newState, status: 1 });
-      if (!source || !newName) return fail('Cannot process command because of one or more missing mandatory parameters: Path, NewName. Exemple : Rename-Item ancien.txt nouveau.txt');
+      if (!source || !newName) return fail(`Cannot process command because of one or more missing mandatory parameters: ${[!source && 'Path', !newName && 'NewName'].filter(Boolean).join(' ')}.`);
       if (/[\\/]/.test(newName)) return fail('Cannot rename the specified target, because it represents a path or device name.');
       const missing = (p: string) => { const read = deps.readFile(newState, p); return 'error' in read && read.error === 'missing'; };
       if (missing(source)) return fail(`Cannot find path '${deps.winPath(newState, source)}' because it does not exist.`);
@@ -509,7 +549,8 @@ export function handleWindows(
       const { lines, newRoot, newCwd } = deps.cmdMv(newState, ['--', source, target]);
       if (newRoot) newState = { ...newState, root: newRoot };
       if (newCwd) newState = { ...newState, cwd: newCwd };
-      return { lines: psErrors('Rename-Item', lines, newState, env, deps), newState };
+      const errors = psErrors('Rename-Item', lines, newState, env, deps);
+      return { lines: parsed.switches.has('PassThru') && !errors.length ? deps.childItems(newState, ['-Path', target]) : errors, newState };
     }
 
     // ── `cd..` and `cd\`: functions PowerShell defines ─────────────────────────
@@ -524,7 +565,7 @@ export function handleWindows(
     case 'copy': {
       const parsed = parsePsArgs(COPY_ITEM, args);
       if (!('switches' in parsed)) return { lines: [parsed], newState };
-      const skipped = psNotSimulated(COPY_ITEM, parsed, ['Container', 'Filter', 'Include', 'Exclude', 'PassThru', 'Credential', 'WhatIf', 'Confirm', 'FromSession', 'ToSession']);
+      const skipped = psNotSimulated(COPY_ITEM, parsed, ['Container', 'Filter', 'Include', 'Exclude', 'PassThru', 'Credential', 'Confirm', 'FromSession', 'ToSession']);
       if (skipped) return { lines: skipped, newState };
       if (parsed.values.Path === undefined && parsed.values.LiteralPath === undefined) {
         return { lines: [{ text: 'Copy-Item: Cannot process command because of one or more missing mandatory parameters: Path.', type: 'error' }], newState };
@@ -534,6 +575,7 @@ export function handleWindows(
       const cpArgs = psSourceAndDestination(cpSources, parsed);
       // Without a destination, Copy-Item copies into the current folder.
       if (parsed.values.Destination === undefined) cpArgs.push('.');
+      if (parsed.switches.has('WhatIf')) return { lines: whatIfTo(newState, 'Copy-Item', cpArgs, deps), newState };
       // -Recurse copies a folder with its content, like `cp -r`. Without it,
       // Copy-Item still copies the folder, empty.
       const destination = cpArgs[cpArgs.length - 1] ?? '.';
@@ -557,11 +599,12 @@ export function handleWindows(
     case 'move': {
       const parsed = parsePsArgs(MOVE_ITEM, args);
       if (!('switches' in parsed)) return { lines: [parsed], newState };
-      const skipped = psNotSimulated(MOVE_ITEM, parsed, ['Filter', 'Include', 'Exclude', 'PassThru', 'Credential', 'WhatIf', 'Confirm']);
+      const skipped = psNotSimulated(MOVE_ITEM, parsed, ['Filter', 'Include', 'Exclude', 'PassThru', 'Credential', 'Confirm']);
       if (skipped) return { lines: skipped, newState };
       const mvSources = psPaths(parsed, newState, deps);
       if (mvSources === 'none') return { lines: [], newState };
       const mvArgs = psSourceAndDestination(mvSources, parsed);
+      if (parsed.switches.has('WhatIf')) return { lines: whatIfTo(newState, 'Move-Item', mvArgs, deps), newState };
       const [source, destination] = mvArgs;
       if (env === 'windows' && mvArgs.length === 2 && source !== undefined && destination !== undefined) {
         const read = (p: string) => deps.readFile(newState, p);
@@ -643,12 +686,12 @@ export function handleWindows(
       // `taskkill /IM node.exe`. Without parameter name, Stop-Process reads an Id and taskkill nothing.
       const selector = processSelector(args, cmd === 'taskkill' ? 'ignored' : 'id');
       if (!selector.ids.length && !selector.names.length) {
-        return { lines: [{ text: cmd === 'taskkill' ? 'ERROR: Invalid syntax. Neither /FI nor /PID nor /IM were specified.' : 'Stop-Process: -Id ou -Name requis', type: 'error' }], newState };
+        return { lines: [{ text: cmd === 'taskkill' ? 'ERROR: Invalid syntax. Neither /FI nor /PID nor /IM were specified.' : 'Stop-Process: Cannot process command because of one or more missing mandatory parameters: Id.', type: 'error' }], newState };
       }
-      const whatIf = cmd !== 'taskkill' && args.some((a) => /^-(?:wi|what\w*)$/i.test(a));
+      const whatIf = cmd !== 'taskkill' && args.some((a) => WHAT_IF.test(a));
       const notNumber = selector.ids.find((id) => !/^\d+$/.test(id));
       if (notNumber !== undefined) {
-        return { lines: [{ text: `Stop-Process: Cannot bind parameter 'Id'. Cannot convert value "${notNumber}" to type "System.Int32". Pour un nom : Stop-Process -Name ${notNumber}`, type: 'error' }], newState };
+        return { lines: [{ text: args.some((a) => /^-id?$/i.test(a)) ? `Stop-Process: Cannot bind parameter 'Id'. Cannot convert value "${notNumber}" to type "System.Int32". Error: "The input string '${notNumber}' was not in a correct format."` : `Stop-Process: Cannot bind parameter 'InputObject'. Cannot convert the "${notNumber}" value of type "System.String" to type "System.Diagnostics.Process". Pour un nom : Stop-Process -Name ${notNumber}`, type: 'error' }], newState };
       }
       // `-WhatIf` says what would stop, and stops nothing.
       if (whatIf) return { lines: whatStops(selector, newState), newState };

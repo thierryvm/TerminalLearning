@@ -65,7 +65,7 @@ export const PROCESSUS_EN: ModuleBody = {
         },
         {
           content:
-            '$ ps\n  PID TTY          TIME CMD\n    1 ?        00:00:01 init\n 1234 pts/0    00:00:00 bash\n 2048 pts/0    00:00:02 node\n 3107 pts/0    00:00:00 python3\n 5678 pts/0    00:00:00 ps\n\n$ kill 2048\n# No message: the signal is sent\n\n$ ps\n  PID TTY          TIME CMD\n    1 ?        00:00:01 init\n 1234 pts/0    00:00:00 bash\n 3107 pts/0    00:00:00 python3\n 5678 pts/0    00:00:00 ps',
+            '$ ps\n  PID TTY          TIME CMD\n 1234 pts/0    00:00:00 bash\n 2048 pts/0    00:00:02 node\n 3107 pts/0    00:00:00 python3\n 5678 pts/0    00:00:00 ps\n\n$ kill 2048\n# No message: the signal is sent\n\n$ ps\n  PID TTY          TIME CMD\n 1234 pts/0    00:00:00 bash\n 3107 pts/0    00:00:00 python3\n 5678 pts/0    00:00:00 ps',
           label: 'Stop a process (Linux/macOS)',
           contentByEnv: {
             windows:
@@ -120,7 +120,7 @@ export const PROCESSUS_EN: ModuleBody = {
             hintByEnv: { windows: 'A verb (Stop) and a noun (Process), joined by a hyphen, then the `-Id` parameter and the number read in the Id column.' },
           },
         ],
-        successMessage: 'Good! You know how to find a process and stop it, without touching the others.',
+        successMessage: 'Good! You know how to find a process and stop it. Always check its number first: the other programs must keep running.',
       },
     },
     top: {

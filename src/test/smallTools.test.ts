@@ -80,8 +80,8 @@ describe('finding a process', () => {
     expect(run('linux', ["pgrep -f 'node|sshd'"]).shown).toEqual(['2048']);
     expect(run('linux', ["pgrep '(a+)+$'"]).kinds).toEqual(['info']);
     expect(run('linux', ['ps -p 1']).shown).toEqual(['  PID TTY          TIME CMD', '    1 ?        00:00:01 init']);
-    expect(run('linux', ['ps -eo comm= --sort=comm']).shown).toEqual(['bash', 'init', 'node']);
-    expect(run('linux', ['ps -eo pid --no-headers | wc -l']).shown).toEqual(['3']);
+    expect(run('linux', ['ps -eo comm= --sort=comm']).shown).toEqual(['bash', 'init', 'node', 'ps']);
+    expect(run('linux', ['ps -eo pid --no-headers | wc -l']).shown).toEqual(['4']);
     expect(run('linux', ['ps -fp 2048']).shown).toHaveLength(2);
   });
 

@@ -70,7 +70,7 @@ describe('special mode bits (GNU coreutils 9.4, findutils 4.9.0)', () => {
   it('rejects modes GNU chmod rejects', () => {
     for (const mode of ['9755', 'u+z', '47555']) {
       expect(run(['touch a', `chmod ${mode} a`]).texts).toEqual([
-        `chmod: invalid mode: '${mode}'`,
+        `chmod: invalid mode: ‘${mode}’`,
         "Try 'chmod --help' for more information.",
       ]);
     }

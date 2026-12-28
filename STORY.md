@@ -1026,6 +1026,14 @@ Thierry voulait savoir si les vidéos Instagram servaient à quelque chose. La r
 
 On a gardé l'essentiel : une seule nuit, racontée deux fois. Le soir, l'élève note une empreinte dans un carnet sans bien voir à quoi elle servira. Le matin, c'est elle qui dit quelle sauvegarde est la bonne.
 
+### La coche verte (27 décembre 2026)
+
+Dans nos manuels, une petite coche dit « ceci marche ici ». C'est commode à dessiner et pénible à mériter.
+
+Pour la suite des manuels, on a installé un vrai PowerShell à côté du nôtre et on leur a posé les mêmes questions, ligne après ligne. Au premier passage, quatre-vingt-onze réponses sur cent cinquante étaient pareilles. Le plus gênant, ce n'étaient pas les refus. C'étaient les réponses fausses données avec aplomb : on demandait de sauter la dernière ligne, il les montrait toutes.
+
+On croyait écrire de la documentation. On a surtout réparé ce qu'elle décrivait.
+
 ---
 
 ## Épilogue ouvert

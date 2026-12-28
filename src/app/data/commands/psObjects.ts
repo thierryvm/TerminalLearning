@@ -72,6 +72,9 @@ const STAGE = /^(?:where-object|where|\?|foreach-object|foreach|%|select-object|
 /** A stage that reads a property: `Select-Object Name, Id`, `? CPU -gt 100`, `% Line`, `{ $_.Id }`. */
 const READS_PROPERTY = /^(?:where-object|where|\?)\s+[a-z]\w*(?:\s|$)|^(?:foreach-object|foreach|%)\s+(?:-membername\s+)?[a-z]\w*$|^(?:select-object|select|format-table|ft|format-list|fl)\s+(?:-(?:first|last|skip)\s+\d+\s+)?(?:-(?:prop\w*|exp\w*)\s+)?(?:[a-z*]\w*)|\$_\.\w+/i;
 
+/** `Measure-Object CPU -Sum`, `Group-Object -NoElement`: the processes themselves, not the lines of their table. */
+const COUNTS = /^(?:measure-object|measure|group-object|group)\s+(?:-\w+\s+)*[a-z]\w*|^(?:group-object|group)(?=\s|$)/i;
+
 /** Whether a pipeline reads the properties of such objects, which a text cannot carry. */
 export function readsObjects(first: string, rest: string[]): boolean {
   if (MACHINE.test(first)) return rest.some((s) => STAGE.test(s));
@@ -79,7 +82,7 @@ export function readsObjects(first: string, rest: string[]): boolean {
   if (ACCOUNTS.test(first)) return rest.some((s) => STAGE.test(s) || ACCOUNT_STAGE.test(s));
   if (COMPARES.test(first)) return rest.some((s) => STAGE.test(s));
   if (PROCESSES.test(first) && rest.some((s) => /^(?:stop-process|spps|kill)\s[\s\S]*-w/i.test(s))) return true;
-  if (PROCESSES.test(first)) return rest.some((s) => STAGE.test(s) && READS_PROPERTY.test(s));
+  if (PROCESSES.test(first)) return rest.some((s) => (STAGE.test(s) && READS_PROPERTY.test(s)) || COUNTS.test(s));
   const at = MATCHES.test(first) ? 0 : rest.findIndex((s) => MATCHES.test(s)) + 1;
   if (!at && !MATCHES.test(first)) return false;
   return rest.slice(at).some((s) => STAGE.test(s) && READS_PROPERTY.test(s) && /\b(?:line|linenumber|filename|path)\b/i.test(s));

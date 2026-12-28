@@ -28,5 +28,5 @@ export default {
   },
   see: ['Set-Content', 'Copy-Item', 'Remove-Item'],
   url: 'https://learn.microsoft.com/powershell/module/microsoft.powershell.management/new-item',
-  plays: 'Path Name ItemType Value Force',
+  plays: 'Path Name ItemType Value Force WhatIf',
 } satisfies CmdletManual;

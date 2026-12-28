@@ -138,6 +138,8 @@ export const validateGrep: ValidateFn = (cmd, env) => {
 
 export const validateWc: ValidateFn = (cmd, env) => {
     const c = plainPaths(cmd.trim().toLowerCase());
+    // `-L` is another option: the length of the longest line.
+    if (/\s-L\s/.test(cmd)) return false;
     if (env === 'windows') return /^\((get-content|gc|cat|type)\s+(-path\s+)?documents\/rapport\.md\)\.(count|length)$/.test(c) || c === 'wc -l documents/rapport.md';
     return c === 'wc -l documents/rapport.md';
   };
@@ -161,7 +163,8 @@ export const validateChmod: ValidateFn = (cmd, env) => {
       return words[0] === 'set-executionpolicy' && scope > 0 && words[scope + 1] === 'currentuser' &&
         words.filter((w, i) => i > 0 && i !== scope && i !== scope + 1 && w !== '-force' && w !== '-executionpolicy').join(' ') === 'remotesigned';
     }
-    return /^chmod\s+(\+x|a\+x|ugo\+x|0?755|u\+x)\s+projets\/script\.sh$/.test(c);
+    // `+X` is another right: it leaves an ordinary file as it is.
+    return !/\+X/.test(cmd) && /^chmod\s+(\+x|a\+x|ugo\+x|0?755|u\+x)\s+projets\/script\.sh$/.test(c);
   };
 
 export const validateSudo: ValidateFn = (cmd, env) => {
@@ -235,8 +238,11 @@ export const validateRedirectionSortie: ValidateFn = (cmd, env) => {
 
 export const validatePipes: ValidateFn = (cmd, env) => {
     const c = cmd.trim().toLowerCase();
-    if (env === 'windows') return /^(get-childitem|gci|dir|ls)\s*\|\s*(measure-object|measure)$/.test(c) || /^ls\s*\|\s*wc\s+-l$/.test(c);
-    return /^ls(\s+-1)?\s*\|\s*wc\s+-l$/.test(c);
+    // `wc -L` measures the longest line, it does not count them.
+    if (/\s-L\s*$/.test(cmd)) return false;
+    if (env === 'windows') return /^(get-childitem|gci|dir|ls)\s*\|\s*(measure-object|measure)(\s*\|\s*(select-object|select)\s+-expandproperty\s+count)?$/.test(c) || /^ls\s*\|\s*wc\s+-l$/.test(c);
+    // `grep -c .` counts the lines too.
+    return /^ls(\s+-1)?\s*\|\s*(wc\s+-l|grep\s+-c\s+(["']?)\.\3)$/.test(c);
   };
 
 export const validateStderr: ValidateFn = (cmd) => {

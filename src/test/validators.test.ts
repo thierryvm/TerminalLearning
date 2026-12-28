@@ -164,6 +164,7 @@ describe('validateWc', () => {
   it('accepts "wc -l Documents/rapport.md"', () => expect(validateWc('wc -l Documents/rapport.md', linux)).toBe(true));
   it('accepts windows (.content).Count pattern', () => expect(validateWc('(Get-Content Documents/rapport.md).Count', win)).toBe(true));
   it('rejects "wc Documents/rapport.md" (no -l)', () => expect(validateWc('wc Documents/rapport.md', linux)).toBe(false));
+  it('rejects "wc -L", the length of the longest line', () => expect(validateWc('wc -L Documents/rapport.md', linux)).toBe(false));
   it('rejects "wc -l other.txt"', () => expect(validateWc('wc -l other.txt', linux)).toBe(false));
 });
 
@@ -183,6 +184,7 @@ describe('validateChmod', () => {
   it('accepts "chmod +x projets/script.sh"', () => expect(validateChmod('chmod +x projets/script.sh', linux)).toBe(true));
   it('accepts "chmod 755 projets/script.sh"', () => expect(validateChmod('chmod 755 projets/script.sh', linux)).toBe(true));
   it('accepts "chmod u+x projets/script.sh"', () => expect(validateChmod('chmod u+x projets/script.sh', linux)).toBe(true));
+  it('rejects "chmod +X", which changes nothing on this file', () => expect(validateChmod('chmod +X projets/script.sh', linux)).toBe(false));
   it('rejects "chmod +x other.sh"', () => expect(validateChmod('chmod +x other.sh', linux)).toBe(false));
 });
 
@@ -254,6 +256,12 @@ describe('validateRedirectionSortie', () => {
 describe('validatePipes', () => {
   it('accepts "ls | wc -l"', () => expect(validatePipes('ls | wc -l', linux)).toBe(true));
   it('accepts "Get-ChildItem | Measure-Object" on windows', () => expect(validatePipes('Get-ChildItem | Measure-Object', win)).toBe(true));
+  it('accepts the other ways to count the lines', () => {
+    expect(validatePipes('ls | grep -c .', linux)).toBe(true);
+    expect(validatePipes("ls | grep -c '.'", linux)).toBe(true);
+    expect(validatePipes('Get-ChildItem | Measure-Object | Select-Object -ExpandProperty Count', win)).toBe(true);
+  });
+  it('rejects "ls | wc -L"', () => expect(validatePipes('ls | wc -L', linux)).toBe(false));
   it('rejects "ls"', () => expect(validatePipes('ls', linux)).toBe(false));
 });
 
