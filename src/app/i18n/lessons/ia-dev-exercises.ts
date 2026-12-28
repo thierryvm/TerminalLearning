@@ -156,7 +156,7 @@ export const IA_EXERCISES_EN = {
         hint: 'The Git command that compares the files with the last recorded version.',
       },
       {
-        instruction: 'The agent also changed the title of `index.html`, without being asked. Undo that change, and keep the one of the README.',
+        instruction: 'The agent also changed the main heading of `index.html` (its `<h1>` line), without being asked. Undo that change, and keep the one of the README.',
         hint: 'The Git command whose name means to put back, followed by the only file to return to its former state.',
       },
       {
@@ -172,7 +172,7 @@ export const IA_EXERCISES_EN = {
     steps: [
       { instruction: 'Open the guide of the jobs.', hint: 'The command of the guides, followed by a name: another word for jobs that you build over the years.' },
       {
-        instruction: 'The folder `prompts`, in `ia`, contains one request template per job. Display the one closest to you.',
+        instruction: 'The folder `prompts`, in `ia`, contains request templates for several jobs. Display the one closest to you.',
         hint: 'List the folder first to see the names, then display one of the files.',
       },
       {
@@ -214,7 +214,7 @@ export const IA_EXERCISES_EN = {
         hint: 'The Git command that switches branches, with the option that creates it.',
       },
       {
-        instruction: 'The AI prepared `contact.html`, in `~/ia`. Review this page: one line has no business on a public site.',
+        instruction: 'The AI prepared `contact.html`, in the `ia` folder of your home folder (`~/ia`). Review this page: one line has no business on a public site.',
         hint: 'The command that displays a file. From the project, the folder `ia` is next door: go up one level with two dots.',
       },
       {

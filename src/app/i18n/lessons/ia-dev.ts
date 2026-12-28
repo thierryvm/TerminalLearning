@@ -56,7 +56,7 @@ export const IA_DEV_EN: ModuleBody = {
             '# The folder is written before the name: bureau/equipe.csv\n# Count the lines that contain a word\ngrep -c Lina bureau/equipe.csv\n\n# Write the real result in a file\necho "Lina: 7" > bureau/note.txt',
           contentByEnv: {
             windows:
-              '# The folder is written before the name: bureau\\equipe.csv\n# Count the lines that contain a word\nSelect-String -Path bureau\\equipe.csv -Pattern Lina | Measure-Object -Line\n\n# Write the real result in a file\necho "Lina: 7" > bureau\\note.txt',
+              '# The folder is written before the name: bureau\\equipe.csv\n# Count the lines that contain a word\n# (Measure-Object -Line counts the lines found: read the Lines column)\nSelect-String -Path bureau\\equipe.csv -Pattern Lina | Measure-Object -Line\n\n# Write the real result in a file\necho "Lina: 7" > bureau\\note.txt',
           },
           label: 'Checking a number',
         },
@@ -186,7 +186,7 @@ export const IA_DEV_EN: ModuleBody = {
             '# A .sh script is a list of commands, run one after the other\n# rm -rf deletes a folder with everything in it, without asking\n# $HOME stands for your home folder\n\n# Find a word, with the number of each line\ngrep -n curl outils/installer.sh\n\n# Keep everything, except the lines that contain this word\ngrep -v curl outils/installer.sh > outils/installer-sur.sh',
           contentByEnv: {
             windows:
-              '# A .ps1 script is a list of commands, run one after the other\n# Remove-Item -Recurse -Force deletes a folder with everything in it, without asking\n# C:\\Users\\user is your home folder in this terminal\n\n# Find a word: the line number follows the name of the file\nSelect-String -Path outils\\installer.ps1 -Pattern Invoke\n\n# Keep everything, except the lines that contain this word\nGet-Content outils\\installer.ps1 | Where-Object { $_ -notmatch "Invoke" } > outils\\installer-sur.ps1',
+              '# A .ps1 script is a list of commands, run one after the other\n# Remove-Item -Recurse -Force deletes a folder with everything in it, without asking\n# C:\\Users\\user is your home folder in this terminal\n\n# Find a word: the line number follows the name of the file\nSelect-String -Path outils\\installer.ps1 -Pattern Invoke\n\n# Keep everything, except the lines that contain this word\n# (Where-Object filters line by line: $_ is the current line,\n# -notmatch means "does not contain")\nGet-Content outils\\installer.ps1 | Where-Object { $_ -notmatch "Invoke" } > outils\\installer-sur.ps1',
           },
           label: 'Reviewing a script, then removing a line',
         },
@@ -259,7 +259,7 @@ export const IA_DEV_EN: ModuleBody = {
             '# First read the file, to know which words to look for\ncat ventes/clients.txt\n\n# Look for two words at once: -E, and a bar between the words\ngrep -E "iban|phone" ventes/clients.txt\n\n# Keep all the other lines, in a copy\ngrep -vE "iban|phone" ventes/clients.txt > ventes/clients-propre.txt',
           contentByEnv: {
             windows:
-              '# First read the file, to know which words to look for\nGet-Content ventes\\clients.txt\n\n# Look for two words at once: a bar between the words\nSelect-String -Path ventes\\clients.txt -Pattern "iban|phone"\n\n# Keep all the other lines, in a copy\nGet-Content ventes\\clients.txt | Where-Object { $_ -notmatch "iban|phone" } > ventes\\clients-propre.txt',
+              '# First read the file, to know which words to look for\nGet-Content ventes\\clients.txt\n\n# Look for two words at once: a bar between the words\nSelect-String -Path ventes\\clients.txt -Pattern "iban|phone"\n\n# Keep all the other lines, in a copy\n# (Where-Object filters line by line: $_ is the current line,\n# -notmatch means "does not contain")\nGet-Content ventes\\clients.txt | Where-Object { $_ -notmatch "iban|phone" } > ventes\\clients-propre.txt',
           },
           label: 'Cleaning a file before sending it',
         },
@@ -384,10 +384,6 @@ export const IA_DEV_EN: ModuleBody = {
           content:
             '# Complete cycle of a project with AI (to read: claude does not run here)\n# 1. BRIEF\nclaude "Ask me the questions needed to clarify the specs."\n# 2. ARCHITECTURE\nclaude "Propose an architecture for [description]. Stack: [stack]."\n# 3. IMPLEMENTATION\n# AI generates → you review → you test → you commit\ngit add -p  # always review before staging\n# 4. REVIEW\ngit diff main | claude -p "Review: security, perf, readability"\n# 5. TESTS\nclaude "Generate the tests for [file] with edge cases."',
           label: 'Steps 1–5: brief to tests',
-          contentByEnv: {
-            windows:
-              '# Same workflow in PowerShell (to read: claude does not run here)\ngit diff main | claude -p "Review: security, perf, readability"\ngit add -p  # works identically in Git Bash or PowerShell',
-          },
         },
         {
           content:
@@ -403,7 +399,7 @@ export const IA_DEV_EN: ModuleBody = {
             '# A branch for this work\ngit switch -c feature/menu\n\n# The draft is in the folder next door: keep everything, except one line\ngrep -v TODO ../brouillons/menu.html > menu.html\ngit add menu.html\ngit commit -m "feat: menu"\n\n# Merge, from main\ngit switch main\ngit merge feature/menu',
           contentByEnv: {
             windows:
-              '# A branch for this work\ngit switch -c feature/menu\n\n# The draft is in the folder next door: keep everything, except one line\nGet-Content ..\\brouillons\\menu.html | Where-Object { $_ -notmatch "TODO" } > menu.html\ngit add menu.html\ngit commit -m "feat: menu"\n\n# Merge, from main\ngit switch main\ngit merge feature/menu',
+              '# A branch for this work\ngit switch -c feature/menu\n\n# The draft is in the folder next door: keep everything, except one line\n# (Where-Object filters line by line: $_ is the current line,\n# -notmatch means "does not contain")\nGet-Content ..\\brouillons\\menu.html | Where-Object { $_ -notmatch "TODO" } > menu.html\ngit add menu.html\ngit commit -m "feat: menu"\n\n# Merge, from main\ngit switch main\ngit merge feature/menu',
           },
           label: 'From the AI\'s draft to main',
         },

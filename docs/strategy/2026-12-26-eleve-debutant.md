@@ -150,3 +150,10 @@ Leçons sous Linux, Windows et macOS (celles dont le texte diffère de Linux), p
 
 - Corrigés : `New-Item` annoncé bavard alors que ce terminal reste muet ; un `git branch -d` qui réussit est maintenant montré ; `--theirs` abandonne l'autre version ; SSH sans clé sur une vraie machine ; `-q` et « Fast-forward » expliqués ; le message final dit d'où vient `bash script.sh`.
 - Restent les mêmes gros manques qu'au lot 15 : Pull Request à l'écran, conflit corrigé à la main, push refusé vécu, `git clone` pratiqué.
+
+## Lot 17 (28 décembre) : Windows (L'IA comme outil de dev)
+
+12 leçons réussies, 11 seul et 1 avec l'aide du terminal.
+
+- Corrigés : `Where-Object`, `$_`, `-notmatch` et `Measure-Object -Line` expliqués ; le titre modifié par l'agent est bien la ligne `<h1>` ; les cinq étapes du cycle complet s'affichent aussi sous Windows ; « un modèle de demande par métier » ne le promettait pas pour tous.
+- Écartés : masquer les consignes des étapes à venir (choix d'affichage de l'application), définir tout le jargon d'un coup.
