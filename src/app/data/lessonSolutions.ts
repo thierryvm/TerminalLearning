@@ -67,6 +67,10 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
   },
   // ── lecture ──
   'lecture/cat': { all: ['cat Documents/notes.txt'], windows: ['Get-Content Documents/notes.txt'] },
+  'lecture/less': {
+    all: ['less Documents/carnet-velo.txt', 'mkdir Spa'],
+    windows: ['more Documents\\carnet-velo.txt', 'mkdir Spa'],
+  },
   'lecture/head-tail': {
     all: ['head -n 3 Documents/rapport.md'],
     windows: ['Get-Content Documents/rapport.md | Select-Object -First 3'],

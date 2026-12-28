@@ -53,6 +53,26 @@ export const DONNEES_EN: ModuleBody = {
         },
         {
           content:
+            '$ cat menu.txt | tr \' \' \';\'\nsoupe;6;euros\ntarte;5;euros\njus;2;euros,;eau;2;euros\n$ cat menu.txt | tr \'a-z\' \'A-Z\'\nSOUPE 6 EUROS\nTARTE 5 EUROS\nJUS 2 EUROS, EAU 2 EUROS',
+          contentByEnv: {
+            windows:
+              'PS> (Get-Content menu.txt) -replace \' \', \';\'\nsoupe;6;euros\ntarte;5;euros\njus;2;euros,;eau;2;euros\nPS> (Get-Content menu.txt).ToUpper()\nSOUPE 6 EUROS\nTARTE 5 EUROS\nJUS 2 EUROS, EAU 2 EUROS',
+          },
+          label: 'One character for another: tr',
+          labelByEnv: { windows: 'One character for another, and everything in capitals' },
+        },
+        {
+          content:
+            '`tr` (translate) does not know words: it swaps **characters**, one by one. Handy to change a separator or to write in capitals. It does not read a file itself: hand it the text with `|`. On Linux, it leaves accented letters as they are: `é` stays `é`.',
+          contentByEnv: {
+            macos:
+              '`tr` (translate) does not know words: it swaps **characters**, one by one. Handy to change a separator or to write in capitals. It does not read a file itself: hand it the text with `|`. With `a-z`, accented letters do not change: `é` stays `é`.',
+            windows:
+              'For a single character, it is the same command as for a word. `.ToUpper()` puts everything in capitals, accented letters included, and `.ToLower()` everything in small letters.',
+          },
+        },
+        {
+          content:
             '$ sed -i.bak \'s/euros/EUR/g\' menu.txt\n$ head -1 menu.txt\nsoupe 6 EUR\n$ head -1 menu.txt.bak\nsoupe 6 euros',
           contentByEnv: {
             windows:

@@ -88,6 +88,28 @@ const remplacer: Lesson = {
     {
       type: 'code',
       content:
+        '$ cat menu.txt | tr \' \' \';\'\nsoupe;6;euros\ntarte;5;euros\njus;2;euros,;eau;2;euros\n$ cat menu.txt | tr \'a-z\' \'A-Z\'\nSOUPE 6 EUROS\nTARTE 5 EUROS\nJUS 2 EUROS, EAU 2 EUROS',
+      contentByEnv: {
+        windows:
+          'PS> (Get-Content menu.txt) -replace \' \', \';\'\nsoupe;6;euros\ntarte;5;euros\njus;2;euros,;eau;2;euros\nPS> (Get-Content menu.txt).ToUpper()\nSOUPE 6 EUROS\nTARTE 5 EUROS\nJUS 2 EUROS, EAU 2 EUROS',
+      },
+      label: 'Un caractère contre un autre : tr',
+      labelByEnv: { windows: 'Un caractère contre un autre, et tout en majuscules' },
+    },
+    {
+      type: 'text',
+      content:
+        '`tr` (translate) ne connaît pas les mots : il échange des **caractères**, un par un. Pratique pour changer un séparateur ou passer en majuscules. Il ne lit pas de fichier lui-même : donnez-lui le texte avec `|`. Sous Linux, il laisse les lettres accentuées comme elles sont : `é` reste `é`.',
+      contentByEnv: {
+        macos:
+          '`tr` (translate) ne connaît pas les mots : il échange des **caractères**, un par un. Pratique pour changer un séparateur ou passer en majuscules. Il ne lit pas de fichier lui-même : donnez-lui le texte avec `|`. Avec `a-z`, les lettres accentuées ne changent pas : `é` reste `é`.',
+        windows:
+          'Pour un seul caractère, c\'est la même commande que pour un mot. `.ToUpper()` met tout en majuscules, lettres accentuées comprises, et `.ToLower()` tout en minuscules.',
+      },
+    },
+    {
+      type: 'code',
+      content:
         '$ sed -i.bak \'s/euros/EUR/g\' menu.txt\n$ head -1 menu.txt\nsoupe 6 EUR\n$ head -1 menu.txt.bak\nsoupe 6 euros',
       contentByEnv: {
         windows:

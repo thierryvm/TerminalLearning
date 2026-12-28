@@ -49,6 +49,7 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
     title: 'Reading files',
     lessons: {
       cat: { title: 'cat — Display contents' },
+      less: { title: 'less — Read a long file' },
       'head-tail': { title: 'head & tail — Start and end' },
       grep: { title: 'grep — Search inside files' },
       wc: { title: 'wc — Count contents' },

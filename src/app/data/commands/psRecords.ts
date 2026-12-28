@@ -273,7 +273,8 @@ export function recordStage(text: string, input: PsValue[], host: PsRecordsHost)
     case 'tee-object': host.filter(text, input.length ? showColumns(input) : []); return input;
     // `| findstr node`, `| more`: a program reads what the screen would show.
     case 'findstr': case 'more': case 'out-string': return host.filter(text, input.length ? showColumns(input) : []);
-    case 'out-host': case 'out-default': return input;
+    case 'out-host': return /\s-p[aging]*(?:\s|$)/i.test(text) ? host.filter(text, input.length ? showColumns(input) : []) : input;
+    case 'out-default': return input;
     default: return null;
   }
 }

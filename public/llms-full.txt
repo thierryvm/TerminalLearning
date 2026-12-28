@@ -20,7 +20,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ## Curriculum Structure
 
-19 modules, 138 lessons total. Modules unlock progressively as the learner completes prerequisites.
+19 modules, 139 lessons total. Modules unlock progressively as the learner completes prerequisites.
 
 ---
 
@@ -60,13 +60,14 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 3 — Lecture de fichiers (9 lessons)
+### Module 3 — Lecture de fichiers (10 lessons)
 
 **Goal**: View and search file contents without a text editor.
 
 | Lesson | Commands | URL |
 |--------|----------|-----|
 | cat — Afficher le contenu | `cat`, `cat -n` | /app/learn/lecture/cat |
+| less — Lire un long fichier | `less`, `more` (Windows) | /app/learn/lecture/less |
 | head & tail — Début et fin | `head`, `tail`, `tail -f` | /app/learn/lecture/head-tail |
 | grep — Rechercher dans les fichiers | `grep`, `grep -r`, `grep -i`, `grep -n` | /app/learn/lecture/grep |
 | wc — Compter le contenu | `wc`, `wc -l`, `wc -w` | /app/learn/lecture/wc |

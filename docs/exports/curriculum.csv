@@ -18,6 +18,7 @@ fichiers,Fichiers & Dossiers,zip,zip & unzip — Envoyer et ouvrir une archive,"
 fichiers,Fichiers & Dossiers,find,find — Retrouver un fichier,"Fouillez un dossier et tous ses sous-dossiers par nom, par type ou par taille",yes,steps
 fichiers,Fichiers & Dossiers,mission-fichiers,Mission — Ranger le dossier Téléchargements,"Sans commande donnée : triez factures, photos et notes, puis faites le ménage",yes,steps
 lecture,Lecture de fichiers,cat,cat — Afficher le contenu,Lisez et affichez le contenu d'un fichier,yes,custom
+lecture,Lecture de fichiers,less,less — Lire un long fichier,"Avancez page par page, cherchez un mot, puis quittez",yes,steps
 lecture,Lecture de fichiers,head-tail,head & tail — Début et fin,Affichez le début ou la fin d'un fichier,yes,custom
 lecture,Lecture de fichiers,grep,grep — Rechercher dans les fichiers,Trouvez des mots et patterns dans vos fichiers,yes,custom
 lecture,Lecture de fichiers,wc,wc — Compter le contenu,"Comptez les lignes, mots et caractères d'un fichier",yes,custom
@@ -80,7 +81,7 @@ depannage,Dépanner un poste,services,Les services — Relancer ce qui s'est arr
 depannage,Dépanner un poste,mission-poste,Mission — Le PC de la compta rame,"Sans commande donnée : trois causes à trouver et à réparer, puis un compte rendu que l'utilisatrice ",yes,steps
 administrer,Administrer un système,paquets,Les logiciels — Installer et mettre à jour proprement,"Installer un logiciel sans passer par un site au hasard, puis mettre à jour tous les autres en une l",yes,steps
 administrer,Administrer un système,comptes,"Les comptes — Une arrivée, un départ","Créer un compte pour une nouvelle collègue, et fermer celui d'un collègue parti sans perdre son trav",yes,steps
-administrer,Administrer un système,groupes,Les groupes — Un dossier pour toute l'équipe,"Partager un dossier avec une équipe, et avec elle seule : le groupe, ses membres, ses droits, puis l",yes,steps
+administrer,Administrer un système,groupes,Les groupes — Un dossier pour toute l'équipe,"Partager un dossier avec une équipe : le groupe, ses membres, ses droits, puis la preuve",yes,steps
 administrer,Administrer un système,editeur-nano,nano — Modifier un fichier sans quitter le terminal,"Ouvrir un réglage, changer une ligne, enregistrer, sortir : l'éditeur que tout le monde comprend du ",yes,steps
 administrer,Administrer un système,editeur-vim,vim — L'éditeur qu'on trouve partout,"Comprendre ses modes, modifier un fichier, et surtout savoir en sortir : la question la plus posée d",yes,steps
 administrer,Administrer un système,mission-systeme,Mission — Une matinée à la comptabilité,"Sans commande donnée : une arrivée, un changement de service, un outil à installer et un réglage à c",yes,steps

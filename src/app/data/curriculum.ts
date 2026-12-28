@@ -46,6 +46,7 @@ import { iaPratiquer } from './modules/iaPratiquer';
 import { iaVerifier } from './modules/iaVerifier';
 import { securiteOffensive } from './modules/securiteOffensive';
 import { comparer, decouper } from './modules/texteDecouper';
+import { lireLong } from './modules/lireLong';
 import { compter, trier } from './modules/texteTrier';
 
 /** push-pull and fetch: the learner cloned or created another repository, the simulator no longer holds the first one. */
@@ -837,6 +838,15 @@ export const curriculum: Module[] = [
             content:
               '`cd ..` remonte d\'un niveau. `cd ~` va dans votre dossier personnel. `cd -` revient au répertoire précédent.',
           },
+          {
+            type: 'info',
+            content:
+              'Deux touches pour taper moins, et sans faute :\n• `Tab` finit le nom à votre place. Tapez `cd Dow`, puis `Tab` : le terminal écrit `cd Downloads/`. Si plusieurs noms commencent pareil, il les montre (sur une vraie machine, appuyez deux fois) : ajoutez une lettre, puis `Tab`.\n• `↑` rappelle la commande d\'avant. Corrigez-la, puis `Entrée`.\nSi `Tab` n\'écrit rien, c\'est un indice : aucun nom d\'ici ne commence ainsi. Sur téléphone, `⇥` et `↑` sont dans la barre du terminal.',
+            contentByEnv: {
+              macos: 'Deux touches pour taper moins, et sans faute :\n• `Tab` finit le nom à votre place. Tapez `cd Dow`, puis `Tab` : le terminal écrit `cd Downloads/`. Si plusieurs noms commencent pareil, il les montre : ajoutez une lettre, puis `Tab`.\n• `↑` rappelle la commande d\'avant. Corrigez-la, puis `Entrée`.\nSi `Tab` n\'écrit rien, c\'est un indice : aucun nom d\'ici ne commence ainsi. Sur téléphone, `⇥` et `↑` sont dans la barre du terminal.',
+              windows: 'Deux touches pour taper moins, et sans faute :\n• `Tab` finit le nom à votre place. Tapez `cd Dow`, puis `Tab` : le terminal écrit le nom entier, `Downloads`. Si plusieurs noms commencent pareil, une vraie machine les propose l\'un après l\'autre, à chaque `Tab` ; ici, le terminal les montre tous.\n• `↑` rappelle la commande d\'avant. Corrigez-la, puis `Entrée`.\nSi `Tab` n\'écrit rien, c\'est un indice : aucun nom d\'ici ne commence ainsi. Sur téléphone, `⇥` et `↑` sont dans la barre du terminal.',
+            },
+          },
         ],
         exercise: {
           instruction: 'Entrez dans le répertoire `Documents`.',
@@ -1461,7 +1471,10 @@ export const curriculum: Module[] = [
           {
             type: 'tip',
             content:
-              'Pour les gros fichiers, préférez `less` (non disponible dans ce simulateur) qui permet de naviguer page par page. `cat` est idéal pour les petits fichiers.',
+              '`cat` est idéal pour les petits fichiers. Un long fichier défile d\'un coup : la leçon suivante montre `less`, qui le lit page par page.',
+            contentByEnv: {
+              windows: '`Get-Content` est idéal pour les petits fichiers. Un long fichier défile d\'un coup : la leçon suivante montre `more`, qui le lit écran par écran.',
+            },
           },
         ],
         exercise: {
@@ -1473,6 +1486,7 @@ export const curriculum: Module[] = [
           successMessage: 'Parfait ! Vous pouvez maintenant lire le contenu des fichiers.',
         },
       },
+      lireLong,
       {
         id: 'head-tail',
         title: 'head & tail — Début et fin',
@@ -3507,7 +3521,11 @@ export const curriculum: Module[] = [
           },
           {
             type: 'tip',
-            content: 'Ajoutez `-s` (silent) pour supprimer la barre de progression, et `| jq .` pour formater le JSON : `curl -s https://api.example.com/data | jq .`',
+            content: 'Ajoutez `-s` (silent) pour supprimer la barre de progression, et `| jq .` pour présenter le JSON ligne par ligne : `curl -s https://api.example.com/data | jq .` Il faut d\'abord installer `jq` : `sudo apt install jq`.',
+            contentByEnv: {
+              macos: 'Ajoutez `-s` (silent) pour supprimer la barre de progression, et `| jq .` pour présenter le JSON ligne par ligne : `curl -s https://api.example.com/data | jq .` Si `jq` manque sur votre Mac : `brew install jq`.',
+              windows: 'Ajoutez `-s` (silent) pour supprimer la barre de progression : `curl.exe -s https://api.example.com/data`',
+            },
           },
         ],
         exercise: {

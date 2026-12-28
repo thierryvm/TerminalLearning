@@ -636,6 +636,17 @@ const ENGINE: Entry[] = [
   ],
   ['tr travaille octet par octet : avec une lettre accentuée, il abîme le texte. Pour remplacer un accent, prenez sed.', 'tr works byte by byte: with an accented letter, it damages the text. To replace an accent, use sed.'],
   ["tr attend du texte : donnez-lui la sortie d'une autre commande (cat notes.txt | tr ';' ',') ou un fichier (tr ';' ',' < notes.txt).", "tr waits for text: give it the output of another command (cat notes.txt | tr ';' ',') or a file (tr ';' ',' < notes.txt)."],
+  ["{0} n'est pas simulé dans ce terminal d'entraînement. Essayez +G (la fin) ou +/mot (chercher).", "{0} is not simulated in this training terminal. Try +G (the end) or +/word (search)."],
+  ["L'option {0} de less n'est pas simulée dans ce terminal d'entraînement.", "The option {0} of less is not simulated in this training terminal."],
+  ["L'option {0} de more n'est pas simulée dans ce terminal d'entraînement.", "The option {0} of more is not simulated in this training terminal."],
+  ["more attend un texte : donnez-lui un fichier (more Documents\\notes.txt) ou la sortie d'une autre commande (Get-Process | more).", "more expects a text: give it a file (more Documents\\notes.txt) or the output of another command (Get-Process | more)."],
+  ["Ce terminal d'entraînement ouvre un seul fichier à la fois avec {0}. Ouvrez-les l'un après l'autre.", "This training terminal opens a single file at a time with {0}. Open them one after the other."],
+  ["Ce filtre de jq n'est pas simulé dans ce terminal d'entraînement. Il connaît . , .nom , .a.b , .[0] , .[] , keys et length, reliés par |.", "This jq filter is not simulated in this training terminal. It knows . , .name , .a.b , .[0] , .[] , keys and length, joined with |."],
+  ["L'option {0} de jq n'est pas simulée dans ce terminal d'entraînement. Il connaît -r et -c.", "The option {0} of jq is not simulated in this training terminal. It knows -r and -c."],
+  ["Ce terminal d'entraînement donne un seul fichier à la fois à jq.", "This training terminal gives jq a single file at a time."],
+  ["jq attend du JSON : donnez-lui un fichier (jq . data.json) ou la sortie d'une autre commande (curl -s … | jq .).", "jq expects JSON: give it a file (jq . data.json) or the output of another command (curl -s … | jq .)."],
+  ["jq n'a pas pu lire ce texte : ce n'est pas du JSON valide. Un vrai jq répond « parse error », avec la ligne et la colonne.", "jq could not read this text: it is not valid JSON. A real jq answers \"parse error\", with the line and the column."],
+  ["Ce résultat est trop long pour ce terminal d'entraînement.", "This result is too long for this training terminal."],
   ["Cette écriture de tr n'est pas simulée dans ce terminal d'entraînement.", 'This form of tr is not simulated in this training terminal.'],
   ["New-Item: les liens (-ItemType {0}) ne sont pas simulés dans ce terminal d'entraînement.", 'New-Item: links (-ItemType {0}) are not simulated in this training terminal.'],
   ["Ce motif de {0} n'est pas simulé dans ce terminal d'entraînement.", 'This pattern of {0} is not simulated in this training terminal.'],
@@ -2043,6 +2054,26 @@ const EXERCISE: Entry[] = [
   [
     'Deux listes avec des répétitions dans Documents : votes.txt et visites.txt.',
     'Two lists with repetitions in Documents: votes.txt and visites.txt.',
+  ],
+  [
+    'Deux longs textes dans Documents : guide-gite.txt et carnet-velo.txt.',
+    'Two long texts in Documents: guide-gite.txt (a holiday home) and carnet-velo.txt (a bicycle trip).',
+  ],
+  [
+    'Le carnet `Documents/carnet-velo.txt` n\'est plus celui du départ. Cliquez sur « Réinitialiser » pour le retrouver.',
+    'The diary `Documents/carnet-velo.txt` is no longer the starting one. Click "Reset" to get it back.',
+  ],
+  [
+    'Tout le carnet est passé d\'un coup, et le début est déjà loin. Ouvrez-le avec la commande qui s\'arrête à chaque écran.',
+    'The whole diary went by at once, and its beginning is already far away. Open it with the command that stops at each screen.',
+  ],
+  [
+    'Vous savez ouvrir un texte page par page. Il reste à le faire avec le bon fichier : le carnet, `Documents/carnet-velo.txt`.',
+    'You can open a text page by page. Now do it with the right file: the diary, `Documents/carnet-velo.txt`.',
+  ],
+  [
+    'À {0}, le vélo roulait encore. Rouvrez le carnet et cherchez la ligne qui parle de la panne.',
+    'In {0}, the bicycle was still running. Open the diary again and look for the line about the breakdown ("panne").',
   ],
   [
     'Deux tableaux dans Documents : contacts.csv et stock.csv.',

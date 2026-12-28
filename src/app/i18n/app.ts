@@ -229,6 +229,9 @@ const fr = {
     editorKeys: 'Raccourcis de l\'éditeur',
     manual: {
       label: (title: string) => `Manuel : ${title}`,
+      fileLabel: (name: string) => `Lecture de ${name}`,
+      fileKeys: 'Se déplacer dans le texte',
+      endOfFile: (name: string) => `${name} (END) : fin du texte. Quittez avec q.`,
       loading: 'Le manuel s’ouvre…',
       unavailable: 'Cette aide n’a pas pu être chargée. Vérifiez la connexion, puis rouvrez-la.',
       keys: 'Se déplacer dans le manuel',
@@ -508,6 +511,9 @@ const en: AppCopy = {
     editorKeys: 'Editor shortcuts',
     manual: {
       label: (title) => `Manual: ${title}`,
+      fileLabel: (name) => `Reading ${name}`,
+      fileKeys: 'Move through the text',
+      endOfFile: (name) => `${name} (END): end of the text. Leave with q.`,
       loading: 'Opening the manual…',
       unavailable: 'This help could not be loaded. Check the connection, then open it again.',
       keys: 'Move through the manual',

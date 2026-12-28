@@ -230,6 +230,8 @@ export interface OutputLine {
   text: string;
   /** `removed` is standard output that git shows in red (a deleted line in a diff, a change not staged yet). */
   type: 'output' | 'error' | 'success' | 'info' | 'removed';
+  /** Read in `less` or `more`, which leave nothing behind on the screen: the exercise judges it, the terminal does not print it. */
+  paged?: true;
   /** Coloured pieces of `text`, only for output that reaches the screen (never into a pipe or a file). */
   parts?: OutputPart[];
   /** A note the real program writes to its error stream: `2>` moves it like an error, without the red. */

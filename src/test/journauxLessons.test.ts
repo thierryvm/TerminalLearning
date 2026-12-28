@@ -178,9 +178,9 @@ describe('the PowerShell pieces the module needs', () => {
     expect(first.texts).toEqual([SSH_LOG.trim().split('\n').slice(-1)[0].split(' ')[8]]);
     expect(show('force-brute', 'windows', "Get-Content journaux/ssh.log -Tail 1 | % { $_.Split(' ')[-1] }").texts).toEqual([SSH_LOG.trim().split('\n').slice(-1)[0].split(' ').slice(-1)[0]]);
   });
-  it('still shows a page through less, everywhere', () => {
+  it('still reads a page through less, or more on Windows', () => {
     expect(show('force-brute', 'linux', 'cat journaux/ssh.log | less').texts).toHaveLength(24);
-    expect(show('force-brute', 'windows', 'cat journaux/ssh.log | less').texts).toHaveLength(24);
+    expect(show('force-brute', 'windows', 'cat journaux/ssh.log | more').texts).toHaveLength(24);
   });
   it('lists only the properties asked for, and cuts a long group at four', () => {
     const list = show('connexions', 'windows', "Get-WinEvent -FilterHashtable @{ LogName='Security'; Id=4625 } -MaxEvents 1 | Format-List Id, TimeCreated").texts;

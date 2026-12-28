@@ -359,6 +359,14 @@ export const NAVIGATION_EN: ModuleBody = {
           content:
             '`cd ..` goes up one level. `cd ~` goes to your home folder. `cd -` returns to the previous directory.',
         },
+        {
+          content:
+            'Two keys to type less, and without mistakes:\n• `Tab` finishes the name for you. Type `cd Dow`, then `Tab`: the terminal writes `cd Downloads/`. If several names start the same way, it shows them (on a real machine, press twice): add a letter, then `Tab`.\n• `↑` brings back the command before. Correct it, then `Enter`.\nIf `Tab` writes nothing, that is a clue: no name here starts that way. On a phone, `⇥` and `↑` are in the bar of the terminal.',
+          contentByEnv: {
+            macos: 'Two keys to type less, and without mistakes:\n• `Tab` finishes the name for you. Type `cd Dow`, then `Tab`: the terminal writes `cd Downloads/`. If several names start the same way, it shows them: add a letter, then `Tab`.\n• `↑` brings back the command before. Correct it, then `Enter`.\nIf `Tab` writes nothing, that is a clue: no name here starts that way. On a phone, `⇥` and `↑` are in the bar of the terminal.',
+            windows: 'Two keys to type less, and without mistakes:\n• `Tab` finishes the name for you. Type `cd Dow`, then `Tab`: the terminal writes the whole name, `Downloads`. If several names start the same way, a real machine offers them one after the other, at each `Tab`; here, the terminal shows them all.\n• `↑` brings back the command before. Correct it, then `Enter`.\nIf `Tab` writes nothing, that is a clue: no name here starts that way. On a phone, `⇥` and `↑` are in the bar of the terminal.',
+          },
+        },
       ],
       exercise: {
         instruction: 'Go into the `Documents` directory.',

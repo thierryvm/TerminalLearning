@@ -230,6 +230,14 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
     { command: "Get-Content projets\\.env | ForEach-Object { $_.Split('=')[0] }", explanation: 'L\'équivalent PowerShell : pour chaque ligne ($_), Split coupe sur le = et [0] garde le premier morceau.', environments: WIN },
   ],
 
+  tr: [
+    { command: "cat Documents/notes.txt | tr 'a-z' 'A-Z'", explanation: 'Passe chaque lettre en majuscule. Les lettres accentuées ne changent pas.', environments: UNIX },
+    { command: "cat Documents/notes.txt | tr ' ' '_'", explanation: 'Remplace chaque espace par un trait bas.', environments: UNIX },
+    { command: "cat projets/.env | tr -d '\"'", explanation: '-d supprime les caractères donnés, ici les guillemets.', environments: UNIX },
+    { command: "(Get-Content Documents\\notes.txt) -replace ' ', '_'", explanation: "L'équivalent PowerShell : -replace remplace partout.", environments: WIN },
+    { command: '(Get-Content Documents\\notes.txt).ToUpper()', explanation: 'Tout en majuscules, lettres accentuées comprises. .ToLower() fait l\'inverse.', environments: WIN },
+  ],
+
   sed: [
     { command: 'sed \'s/Pratiquer/Réviser/\' Documents/notes.txt', explanation: 'Affiche le fichier avec un mot remplacé. Le fichier ne change pas.', environments: UNIX },
     { command: 'sed -n \'2,3p\' Documents/notes.txt', explanation: 'Les lignes 2 et 3 seulement : -n coupe l\'affichage normal, p imprime les lignes demandées.', environments: UNIX },
@@ -687,7 +695,6 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
  */
 export const NOT_SIMULATED: Record<string, EnvironmentId[]> = {
   tree: ['linux', 'macos', 'windows'],
-  less_more: ['linux', 'macos', 'windows'],
   cut: ['windows'],
   sed: ['windows'],
   awk: ['windows'],

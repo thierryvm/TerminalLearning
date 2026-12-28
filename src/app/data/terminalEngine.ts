@@ -41,6 +41,8 @@ import { runTar, runUnzip, runZip, type ArchiveDeps, type ArchiveResult } from '
 import { psNumber, runDf, runDu, type DiskDeps } from './commands/diskUsage';
 import { editorArguments, editorKind } from './commands/editorCommand';
 import { getHelp, manTarget, openManual, printHelp, topicHint, type ManualAnswer } from './commands/manualCommand';
+import { runPager } from './commands/pager';
+import { runJq } from './commands/jq';
 import { apropos, getCommand, whatis, type Descriptions } from './commands/lookup';
 import { unplayedOption } from './commands/unplayedOptions';
 import { psLinux } from './commands/psLinux';
@@ -499,7 +501,7 @@ const COMPLETION_COMMANDS = [
   'sed', 'awk', 'about', 'hall-of-fame', 'nano', 'vim', 'passwd',
   'export', 'env', 'printenv', 'source', 'crontab',
   'chown', 'chgrp', 'sudo', 'top', 'htop', 'jobs', 'fg', 'bg', 'tee',
-  'git',
+  'git', 'less', 'more', 'tr', 'sort', 'uniq', 'cut', 'diff', 'find',
 ];
 /** Programs only one system has. */
 const COMPLETION_BY_ENV: Record<TerminalEnv, readonly string[]> = {
@@ -3964,12 +3966,20 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
 
     case 'less':
     case 'more':
+      return readManual(runPager(cmd, args, stdin, readerFor(state, env), env, stdoutIsTerminal), state);
+
+    case 'jq':
+      // Absent, or not installed yet: the shell says so.
+      if (env === 'windows' || missingPackage(cmd, state, env)) return runSimple(state, text, env);
+      return { ...runJq(args, stdin, readerFor(state, env)), newState: state };
+
     case 'format-table':
     case 'ft':
     case 'out-host':
+    case 'oh':
     case 'out-string':
-    case 'jq':
-      // Displayed as received: the simulator does not filter objects or JSON.
+      if (env === 'windows' && /^(?:out-host|oh)$/.test(cmd) && args.some((a) => /^-p(?:a(?:g(?:i(?:ng?)?)?)?)?$/i.test(a))) return readManual(runPager('more', [], stdin, readerFor(state, env), env, stdoutIsTerminal), state);
+      // Displayed as received: the simulator does not filter objects.
       return same(outLines(input));
 
     case 'claude':
@@ -5642,7 +5652,7 @@ function packageMissing(typed: string, name: string, state: TerminalState, env: 
 const KNOWN_PROGRAMS = new Set([
   'python3',
   ...COMPLETION_COMMANDS, ...ACCOUNT_TOOLS, 'apt', 'apt-get', 'apt-cache', 'getent', 'sort', 'uniq', 'cut', 'diff', 'find', 'xargs', 'nmcli', 'networksetup', 'curl', 'wget', 'ssh', 'ssh-keygen', 'scp', 'ping', 'dig', 'nslookup',
-  'tree', 'cowsay', 'sl', 'nginx', 'nano', 'vim', 'vi', 'sh', 'bash', 'pgrep', 'pkill', 'killall', 'umask', 'less', 'which', 'test', '[', 'true', 'false', 'cron', 'sshd', 'rsync',
+  'tree', 'cowsay', 'sl', 'nginx', 'nano', 'vim', 'vi', 'sh', 'bash', 'pgrep', 'pkill', 'killall', 'umask', 'less', 'more', 'tr', 'which', 'test', '[', 'true', 'false', 'cron', 'sshd', 'rsync',
 ]);
 
 /** What follows the name in the example given to a cmdlet typed without a pipe. */
@@ -6637,6 +6647,17 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
     case 'dirname':
       if (env === 'windows') return commandNotFound(parts[0], newState);
       return { ...runPathName(cmd, args), newState };
+
+    case 'less':
+    case 'more':
+      // PowerShell has no less; `more` is a program of Windows.
+      if (cmd === 'less' && env === 'windows') return commandNotFound(parts[0], newState);
+      return readManual(runPager(cmd, args, undefined, readerFor(newState, env), env, stdoutIsTerminal), newState);
+
+    case 'jq':
+      // Not a program of Windows: it comes from winget, which has no jq here.
+      if (env === 'windows') return commandNotFound(parts[0], newState);
+      return { ...runJq(args, undefined, readerFor(newState, env)), newState };
 
     case 'tr':
       if (env === 'windows') return commandNotFound(parts[0], newState);

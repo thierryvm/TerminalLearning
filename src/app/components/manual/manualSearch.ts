@@ -8,17 +8,19 @@ const plain = (text: string): string => [...text].map((c) => (c.length > 1 ? c :
 
 export const withoutQuotes = (text: string): string => text.replace(/`([^`]+)`/g, '$1');
 
-export function findMatches(blocks: readonly Block[], wanted: string): Match[] {
-  const word = plain(wanted);
+/** `exact`: capital letters and accents count, as in `less` without -i. */
+export function findMatches(blocks: readonly Block[], wanted: string, exact = false): Match[] {
+  const read = exact ? (text: string) => text : plain;
+  const word = read(wanted);
   if (!word.trim()) return [];
   const found: Match[] = [];
   const look = (block: number, field: Match['field'], text: string) => {
-    const inside = plain(text);
+    const inside = read(text);
     for (let at = inside.indexOf(word); at >= 0; at = inside.indexOf(word, at + word.length)) found.push({ block, field, from: at, to: at + word.length });
   };
   blocks.forEach((b, i) => {
     if (b.kind === 'row') look(i, 'term', b.term);
-    look(i, 'text', b.kind === 'code' || b.kind === 'head' ? b.text : withoutQuotes(b.text));
+    look(i, 'text', b.kind === 'code' || b.kind === 'head' || b.kind === 'line' ? b.text : withoutQuotes(b.text));
   });
   return found;
 }

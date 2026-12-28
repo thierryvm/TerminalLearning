@@ -118,7 +118,7 @@ professionals who leverage AI as a tool, not a replacement.
 
 ## Phase 5 — Curriculum Expansion 🔄 In progress
 
-19 modules, 138 lessons (27 December 2026)
+19 modules, 139 lessons (28 December 2026)
 
 ### Modules 1–7 ✅ (Phases 1–4)
 
@@ -129,7 +129,7 @@ professionals who leverage AI as a tool, not a replacement.
 
 ### Module 8 — Réseau & SSH ✅ THI-27 (PR #XX)
 
-- [x] `ping`, `traceroute`/`tracert`, `nslookup`, `dig`
+- [x] `ping`, `nslookup`, `dig` (`traceroute`/`tracert`: planned, lot 4 of the command audit)
 - [x] `curl` (HTTP requests, headers, REST APIs), `wget`
 - [x] SSH: key generation (`ssh-keygen`), `ssh`, `scp`, `rsync`
 - [x] Per-environment: `ip`/`ifconfig`/`ipconfig`, `netstat`/`ss`

@@ -174,6 +174,7 @@ export function toLines(blocks: readonly Block[], onScreen: boolean): string[] {
       under = b.text ? '    ' : '';
     } else if (b.kind === 'text') out.push(under + bare(b.text));
     else if (b.kind === 'code') out.push(`    ${b.text}`);
+    else if (b.kind === 'line') out.push(b.text);
     else {
       const term = `  ${b.here ? '✓ ' : ''}${b.term}`;
       if (onScreen) out.push(term, `      ${bare(b.text)}`, ...(b.detail ? [`      ${b.detail}`] : []));
