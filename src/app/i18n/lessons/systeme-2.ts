@@ -17,7 +17,7 @@ export const SYSTEME_2_EN: ModuleBody['lessons'] = {
       },
       {
         content:
-          '**Open.** `nano notes.txt` opens the file, or creates it if it does not exist.\n\n**Move.** With the arrows. The mouse is of no use here.\n\n**Write.** Type: the text goes where the cursor is. `Ctrl+K` cuts the whole line, `Ctrl+U` pastes it back.\n\n**Save.** `Ctrl+O`, then `Enter` to keep the same name. At the bottom, nano answers `Wrote 5 lines`.\n\n**Leave.** `Ctrl+X`. If some changes remain, nano asks `Save modified buffer?`: `Y` to keep them, `N` to throw them away.',
+          '**Open.** `nano notes.txt` opens the file, or creates it if it does not exist.\n\n**Move.** With the arrows. The mouse is of no use here.\n\n**Write.** Type: the text goes where the cursor is, and the backspace key erases the character before it. `Ctrl+K` cuts the whole line, `Ctrl+U` pastes it back.\n\n**Save.** `Ctrl+O`, then `Enter` to keep the same name. At the bottom, nano answers `Wrote 5 lines`.\n\n**Leave.** `Ctrl+X`. If some changes remain, nano asks `Save modified buffer?`: `Y` to keep them, `N` to throw them away.',
         contentByEnv: {
           windows:
             '**Open.** `edit notes.txt` opens the file, or creates it if it does not exist.\n\n**Move.** With the arrows.\n\n**Write.** Type: the text goes where the cursor is. `Ctrl+X` cuts the whole line, `Ctrl+V` pastes it back, `Ctrl+Z` undoes.\n\n**Save.** `Ctrl+S`. The star next to the name disappears: everything is written.\n\n**Leave.** `Ctrl+Q`. If some changes remain, `edit` asks what to do with them: `Save` to keep them, `Don\'t Save` to throw them away.',
@@ -95,7 +95,7 @@ export const SYSTEME_2_EN: ModuleBody['lessons'] = {
       },
       {
         content:
-          '**It all comes down to one idea: vim has two modes.**\n• **Normal** mode, when it opens. The letters are **commands**: they write nothing.\n• **Insert** mode, where you write. `-- INSERT --` appears at the bottom.\n\n`i` switches to insert mode where the cursor is, `o` opens an empty line below. **`Esc`** always goes back to normal mode. Lost? Press `Esc`: you know where you are again.',
+          '**It all comes down to one idea: vim has two modes.**\n• **Normal** mode, when it opens. The letters are **commands**: they write nothing.\n• **Insert** mode, where you write. `-- INSERT --` appears at the bottom.\n\n`i` switches to insert mode where the cursor is, `o` opens an empty line below. **`Esc`** always goes back to normal mode. Lost? Press `Esc`: you know where you are again. In both modes, the arrow keys move the cursor.',
       },
       {
         content:

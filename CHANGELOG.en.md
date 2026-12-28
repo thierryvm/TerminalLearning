@@ -17,6 +17,16 @@ The Pull Request is at last opened and reviewed in the terminal, with a small `g
 
 **The impact:** the drawing was compared 1,440 times with real Git's, on histories drawn at random, without a single difference. Limits remain, and the terminal says so: a conflict during a `git rebase`, a partial clone with `--depth`, and everything `gh` does outside Pull Requests. The texts of `gh` come from its source code: we have not compared it with a real GitHub account.
 
+## 🎓 28 December 2026 — Everything has been played
+
+*Security, accounts, editors, Git, GitHub, AI · Linux, Windows and simulated macOS · French and English*
+
+**The challenge:** some lessons had never been played by a student. These passed too, but left things to guess: what `(LISTEN)` means, how to fix a typo in `nano`, what `git branch -D` destroys, what `Where-Object` keeps.
+
+**The decision:** the theory says so before the exercise. The lesson warns that `ours` and `theirs` swap during a rebase, shows a branch deletion that succeeds, sends Mac students to `man sort`, and shows Windows learners the five announced steps of the AI cycle too.
+
+**The impact:** every lesson on the three systems has now been played once by a student who knew only what the site told them. macOS stays simulated: we have no Mac. A Pull Request reviewed on screen and a conflict fixed by hand are still to be added.
+
 ## 🌿 December 28, 2026 — Git explains its options at last
 
 *Terminal help · Git, tar, curl, ssh, pipes and redirections · French and English*

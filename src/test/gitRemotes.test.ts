@@ -399,7 +399,7 @@ describe('switching branches tells where the upstream stands', () => {
       expect(r.status).toBe(128);
     }
     t.run('git switch -q main');
-    expect(texts(t.run('git checkout -b y --track origin/main'))).toEqual(["Switched to a new branch 'y'", "branch 'y' set up to track 'origin/main'."]);
+    expect(texts(t.run('git checkout -b y --track origin/main'))).toEqual(["branch 'y' set up to track 'origin/main'.", "Switched to a new branch 'y'"]);
   });
 });
 
