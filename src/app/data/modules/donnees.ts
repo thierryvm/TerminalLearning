@@ -23,6 +23,7 @@ const secured = (lines: string[]): boolean => same(lines.filter((l) => !l.starts
 const anyNumber = (ctx: ExerciseCheckContext): boolean => !/8080/.test([...ctx.prevState.commandHistory, ctx.command].filter((c) => /443/.test(c)).pop() ?? '');
 
 const FIRST = 'La ligne `secours` contient deux adresses, et une seule a changé : par défaut, seul le premier de chaque ligne est remplacé.';
+const BACKUP_LOST = 'La copie d\'origine `site.conf.bak` n\'est plus intacte : elle a été remplacée ou déplacée. Pour une nouvelle modification, laissez-la tranquille et sauvegardez sous un autre nom. Cliquez sur « Réinitialiser » pour la retrouver.';
 function confTrouble(ctx: ExerciseCheckContext): string | undefined {
   if (!inHomeDir(ctx.state, SHOP)) return 'Vous avez quitté le dossier de l\'exercice : revenez-y avec `cd ~/boutique`.';
   if (conf(ctx).length === 0 && copyOf(ctx.state, SITE, [])) return 'L\'ancienne version est à l\'abri dans une copie : recréez `site.conf` à partir d\'elle.';
@@ -138,11 +139,12 @@ const remplacer: Lesson = {
         },
       },
       {
-        instruction: 'Dans `site.conf`, le port doit maintenant valoir `443`. Cherchez un nombre quelconque après `port=`, pas `8080` : votre commande servira aussi aux autres sites.',
+        instruction: 'Dans `site.conf`, le port doit maintenant valoir `443`. Cherchez un nombre quelconque après `port=`, pas `8080` : votre commande servira aussi aux autres sites. Laissez `site.conf.bak` telle quelle : c\'est votre retour en arrière.',
         hint: 'La théorie cherche un nombre, quel qu\'il soit, devant le mot euros. Ici, il est derrière `port=`.',
-        check: (ctx) => port(ctx) === 'port=443' && secured(conf(ctx)) && anyNumber(ctx),
+        check: (ctx) => port(ctx) === 'port=443' && secured(conf(ctx)) && anyNumber(ctx) && same(linesOf(ctx.state, 'site.conf.bak'), SITE),
         warn: (ctx) => {
           if (confTrouble(ctx)) return confTrouble(ctx);
+          if (!same(linesOf(ctx.state, 'site.conf.bak'), SITE)) return BACKUP_LOST;
           if (!secured(conf(ctx))) return 'D\'autres lignes que celle du port ont changé : le motif est trop large. Reprenez la version d\'avant, puis visez `port=` et son nombre.';
           if (port(ctx) === 'port=443' && !anyNumber(ctx)) return 'Le port est juste, mais votre commande ne sert qu\'à ce fichier. Refaites le remplacement en cherchant un nombre quelconque.';
           if (port(ctx) !== 'port=8080' && port(ctx) !== 'port=443') return `La ligne du port est devenue \`${port(ctx) ?? 'introuvable'}\` : le motif a pris trop, ou pas assez. Corrigez-la avec un autre remplacement.`;

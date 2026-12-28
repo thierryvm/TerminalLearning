@@ -246,7 +246,7 @@ export const RESEAU_EN: ModuleBody = {
       blocks: [
         {
           content:
-            '`scp` (Secure Copy Protocol) copies files between machines using the SSH protocol. It is the simplest way to transfer files to a remote server without a graphical interface. The first time, it asks you to confirm the server (`yes`), then for your password, unless an SSH key replaces it. And it only writes where your account has the right to.',
+            '`scp` (Secure Copy Protocol) copies files between machines using the SSH protocol. It is the simplest way to transfer files to a remote server without a graphical interface. The first time, it asks you to confirm the server (`yes`), then for your password, unless an SSH key replaces it. And it only writes where your account has the right to. Here the server is simulated: the copy goes without asking anything.',
         },
         {
           content:

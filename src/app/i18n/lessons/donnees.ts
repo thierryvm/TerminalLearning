@@ -86,7 +86,7 @@ export const DONNEES_EN: ModuleBody = {
             hintByEnv: { windows: 'The theory makes a copy first, then writes the file again. Mind the order.' },
           },
           {
-            instruction: 'In `site.conf`, the port must now be `443`. Look for any number after `port=`, not for `8080`: your command will work for the other sites too.',
+            instruction: 'In `site.conf`, the port must now be `443`. Look for any number after `port=`, not for `8080`: your command will work for the other sites too. Leave `site.conf.bak` as it is: it is your way back.',
             hint: 'The theory looks for a number, whatever it is, before the word euros. Here, it comes after `port=`.',
           },
         ],

@@ -5,6 +5,16 @@
 
 ---
 
+## 💾 28 December 2026 — The copy that was no longer one
+
+*Network, data, prompt, themes, Git · French and English*
+
+**The challenge:** a student on Linux played fourteen lessons and passed them all. Yet by running `sed -i.bak` again at the last step, they replaced the original backup, and the site praised them for having “a copy to go back to”.
+
+**The decision:** the exercise asks to keep that copy and says what to do when it is overwritten. `ping` without `-c` says that a real machine goes on until Ctrl+C, the `scp` lesson says the server is simulated, the network mission links the two addresses, and `HEAD`, “repository” and “branch” are explained where they appear.
+
+**The impact:** `git reset` is still shown but never practised, and the coloured `PS1` line is still long to put together.
+
 ## 🤖 28 December 2026 — No more guessing in the AI lessons
 
 *Module “AI as a developer tool” · Linux, macOS and Windows · French and English*

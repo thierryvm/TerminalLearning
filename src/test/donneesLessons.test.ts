@@ -52,6 +52,11 @@ describe('remplacer', () => {
     expect(play(ID, 'linux', [SHOW, "sed 's/http:/https:/g' site.conf > site.conf"]).warn).toContain('vide');
     expect(play(ID, 'linux', [SHOW, APPLY, "sed -i.v2 's/8080/443/' site.conf"]).warn).toContain("qu'à ce fichier");
   });
+  it.each(UNIX)('does not praise the last step once a second -i.bak has replaced the original [%s]', (env) => {
+    const again = play(ID, env, [SHOW, APPLY, "sed -i.bak 's/port=[0-9]*/port=443/' site.conf"]);
+    expect(again.index).toBe(2);
+    expect(again.warn).toContain("copie d'origine");
+  });
 });
 
 describe('colonnes', () => {

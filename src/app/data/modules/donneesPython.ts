@@ -102,7 +102,7 @@ export const python: Lesson = {
     {
       type: 'info',
       content:
-        '**Pour corriger un fichier**, ouvrez-le dans un éditeur : `nano pieces.py`. Les flèches déplacent le curseur. `Ctrl+O` puis `Entrée` enregistre, `Ctrl+X` ferme. Pour changer un seul mot, `sed -i.bak` fait aussi l\'affaire, avec une copie de l\'ancien fichier. Dans ce cas, les crochets ont un sens spécial : pour chercher `[` ou `]` tels quels, écrivez `\\[` et `\\]`.',
+        '**Pour corriger un fichier**, ouvrez-le dans un éditeur : `nano pieces.py`. Les flèches déplacent le curseur. `Ctrl+O` puis `Entrée` enregistre, `Ctrl+X` ferme. Pour changer un seul mot, `sed -i.bak` fait aussi l\'affaire, avec une copie de l\'ancien fichier. Une seconde fois, prenez une autre fin, comme `-i.v2`, sinon cette copie est remplacée. Dans ce cas, les crochets ont un sens spécial : pour chercher `[` ou `]` tels quels, écrivez `\\[` et `\\]`.',
       contentByEnv: {
         windows:
           '**Pour corriger un fichier**, ouvrez-le dans un éditeur : `edit pieces.py`. Les flèches déplacent le curseur. `Ctrl+S` enregistre, `Ctrl+Q` ferme. Pour changer un seul mot, `-replace` suivi de `Set-Content` fait aussi l\'affaire. Dans ce cas, les crochets ont un sens spécial : pour chercher `[` ou `]` tels quels, écrivez `\\[` et `\\]`.',

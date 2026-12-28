@@ -5,6 +5,16 @@
 
 ---
 
+## 💾 28 décembre 2026 — La copie qui n'en était plus une
+
+*Réseau, données, invite, thèmes, Git · français et anglais*
+
+**Le défi :** un élève sous Linux a joué quatorze leçons et les a toutes réussies. En rejouant `sed -i.bak` à la dernière étape, il remplaçait pourtant la sauvegarde d'origine, et le site le félicitait d'avoir « une copie pour revenir en arrière ».
+
+**La décision :** l'exercice demande de garder cette copie et dit quoi faire si elle est écrasée. `ping` sans `-c` prévient qu'une vraie machine continue jusqu'à Ctrl+C, la leçon `scp` dit que le serveur est simulé, la mission réseau relie les deux adresses, et `HEAD`, « dépôt » et « branche » sont expliqués là où ils apparaissent.
+
+**L'impact :** restent `git reset`, montré mais jamais pratiqué, et la ligne `PS1` en couleur, longue à assembler.
+
 ## 🤖 28 décembre 2026 — Des consignes sans devinette sur l'IA
 
 *Module « L'IA comme outil dev » · Linux, macOS et Windows · français et anglais*

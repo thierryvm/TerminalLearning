@@ -91,3 +91,10 @@ Leçons sous Linux, Windows et macOS (celles dont le texte diffère de Linux), p
 - Corrigés : les messages de réussite de `chown`, de la mission des droits et de la mission des scripts.
 - Restes : `top` demande cinq processus sur une machine qui en a trois, des titres Linux (`.bashrc`, « Scripts bash », « bg, fg et & ») s'affichent sous Windows.
 
+
+## Lot 9 (28 décembre) : Linux (personnaliser, réseau, données, git)
+
+14 leçons déjà jouées sous Windows : 14 réussies seul, aucune bloquée. « Réussi seul » surestime un débutant.
+
+- Corrigés : un second `sed -i.bak` qui écrasait la sauvegarde d'origine et validait quand même, `ping` sans `-c` qui s'arrête seul sans le dire, `scp` qui ne demande ni confirmation ni mot de passe, les deux adresses de la mission réseau et le droit d'écrire dans `/var/www`, « dépôt » et « branche » avant le module Git, `HEAD`, les réglages déjà présents dans `git config --list`, la copie du fichier de configuration avant l'invite.
+- Restes : `git reset` n'est pas pratiqué dans l'exercice ; la ligne `PS1` en couleur reste longue à assembler.
