@@ -98,3 +98,11 @@ Leçons sous Linux, Windows et macOS (celles dont le texte diffère de Linux), p
 
 - Corrigés : un second `sed -i.bak` qui écrasait la sauvegarde d'origine et validait quand même, `ping` sans `-c` qui s'arrête seul sans le dire, `scp` qui ne demande ni confirmation ni mot de passe, les deux adresses de la mission réseau et le droit d'écrire dans `/var/www`, « dépôt » et « branche » avant le module Git, `HEAD`, les réglages déjà présents dans `git config --list`, la copie du fichier de configuration avant l'invite.
 - Restes : `git reset` n'est pas pratiqué dans l'exercice ; la ligne `PS1` en couleur reste longue à assembler.
+
+## Lot 10 (28 décembre) : macOS simulé (variables, droits, redirection, scripts, processus)
+
+14 leçons : 10 réussies seul, 2 avec l'aide, 1 avec l'indice, 1 avec la réponse, aucune bloquée.
+
+- Corrigés : l'invite de `sudo` (`Password:`), la ligne mémoire de `top`, la ligne de titres après un tri, les consignes sur le fichier de réglages de zsh et sur le script d'une seule commande.
+- Écartés : `$?`, `$1`, `2>` et `killall` « introuvables » sont dans les rappels des missions, que le banc n'ouvrait pas. Le banc les ouvre maintenant (`click rappels`).
+- Restes : `ps` garde des détails de Linux en macOS (`pts/0`, `/sbin/init`), à comparer avec un vrai Mac.

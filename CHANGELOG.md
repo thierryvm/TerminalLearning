@@ -5,6 +5,16 @@
 
 ---
 
+## 🍏 28 décembre 2026 — Le Mac demande « Password: »
+
+*Leçons en macOS simulé · français et anglais*
+
+**Le défi :** un élève a joué quatorze leçons en macOS sans rester bloqué. Le site lui parlait pourtant parfois Linux : `sudo` demandait un mot de passe avec la phrase d'Ubuntu, et l'exemple de `top` affichait une ligne mémoire qui n'existe pas.
+
+**La décision :** en macOS, `sudo` écrit `Password:`, la ligne mémoire de `top` devient `PhysMem`, la théorie dit où va la ligne de titres après un tri, et deux consignes disent mieux ce qu'elles attendent.
+
+**L'impact :** `ps` garde encore des détails de Linux en macOS (`pts/0`, `/sbin/init`). Cela reste à comparer avec un vrai Mac, que nous n'avons pas.
+
 ## 📖 28 décembre 2026 — Notre histoire, en bande dessinée
 
 *Page publique · ordinateur et téléphone · français et anglais*

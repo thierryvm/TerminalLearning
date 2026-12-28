@@ -130,7 +130,7 @@ export const PROCESSUS_EN: ModuleBody = {
           content:
             '`top` displays a dynamic view of the processes, refreshed in real time. Unlike `ps`, it updates automatically and lets you see who is consuming your resources. For a snapshot, `ps` can sort too: `ps aux --sort=-%cpu | head -3` keeps the line of titles and the two processes that use the processor most. The minus sign in front of `%cpu` puts the biggest first; `%mem` sorts by memory.',
           contentByEnv: {
-            macos: '`top` displays a dynamic view of the processes, refreshed in real time. Unlike `ps`, it updates automatically and lets you see who is consuming your resources. For a snapshot, sort the output of `ps`: `ps aux | sort -k4rn | head -3` keeps the three processes that use the most memory. `-k4` means column 4 (memory; column 3 is the processor), `r` puts the biggest first and `n` compares numbers.',
+            macos: '`top` displays a dynamic view of the processes, refreshed in real time. Unlike `ps`, it updates automatically and lets you see who is consuming your resources. For a snapshot, sort the output of `ps`: `ps aux | sort -k4rn | head -3` keeps the three processes that use the most memory. `-k4` means column 4 (memory; column 3 is the processor), `r` puts the biggest first and `n` compares numbers. The title line is sorted with the others: it ends up near the bottom, with the processes at 0.0.',
             windows:
               '`Get-Process | Sort-Object CPU -Descending` takes a photo of the programs: the processes that took the most processor time since they started come first. The `WorkingSet` property gives the memory in use. For a dynamic view, use Task Manager (`taskmgr`).',
           },
@@ -142,7 +142,7 @@ export const PROCESSUS_EN: ModuleBody = {
           labelByEnv: { macos: 'Output of top', windows: 'The ten that took the most processor time' },
           contentByEnv: {
             macos:
-              '$ top\nProcesses: 250 total, 2 running\nLoad Avg: 1.45, 1.30, 1.20\nCPU usage: 8.33% user, 4.16% sys, 87.50% idle\nMemNet: 7.30G/8G used\n\n  PID COMMAND      %CPU TIME     #TH   #WQ  #POR MEM   PURG CMPR\n 2048 node         2.5  00:05.23 10    2    50   25M   0    0',
+              '$ top\nProcesses: 250 total, 2 running\nLoad Avg: 1.45, 1.30, 1.20\nCPU usage: 8.33% user, 4.16% sys, 87.50% idle\nPhysMem: 7300M used (1500M wired), 892M unused.\n\n  PID COMMAND      %CPU TIME     #TH   #WQ  #POR MEM   PURG CMPR\n 2048 node         2.5  00:05.23 10    2    50   25M   0    0',
             windows:
               'PS> Get-Process | Sort-Object CPU -Descending | Select-Object -First 10 Name,CPU,WorkingSet\nName          CPU WorkingSet\n----          --- ----------\nChrome     124.5  350000000\nVSCode      45.2   80000000\nnode        12.3   45000000\n...\n# For a dynamic view: open Task Manager\n# or type "taskmgr" in the search bar',
           },

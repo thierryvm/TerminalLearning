@@ -2094,6 +2094,9 @@ function cmdChown(tool: 'chown' | 'chgrp', rawArgs: string[], state: TerminalSta
   return { lines, newRoot };
 }
 
+/** macOS asks with one word and shows nothing while you type; sudo on Linux names the account. */
+const sudoPrompt = (user: string, env: TerminalEnv): string => (env === 'macos' ? 'Password:' : `[sudo] password for ${user}: ****`);
+
 function cmdSudo(args: string[], state: TerminalState, env: TerminalEnv, piped?: { text: string; stdin: string }): CommandOutput {
   if (args.length === 0) {
     return { lines: [{ text: 'usage: sudo command [args...]', type: 'error' }], newState: state };
@@ -2107,14 +2110,14 @@ function cmdSudo(args: string[], state: TerminalState, env: TerminalEnv, piped?:
   // Captured with sudo 1.9.15p5 on an account outside the sudo group, 27 December 2026.
   if (state.standardAccount) {
     const refusal = args[0] === '-l' ? `Sorry, user ${state.user} may not run sudo on ${state.hostname}.` : `${state.user} is not in the sudoers file.`;
-    return { lines: [{ text: `[sudo] password for ${state.user}: ****`, type: 'info' }, { text: refusal, type: 'error' }], newState: state, status: 1 };
+    return { lines: [{ text: sudoPrompt(state.user, env), type: 'info' }, { text: refusal, type: 'error' }], newState: state, status: 1 };
   }
   // The first sudo of a session asks for the password; later ones reuse it (sudo's credential cache).
   const result = cmdSudoRun(args, state, env, piped);
   if (state.sudoAuthenticated) return result;
   return {
     ...result,
-    lines: [{ text: `[sudo] password for ${state.user}: ****`, type: 'info' }, ...result.lines],
+    lines: [{ text: sudoPrompt(state.user, env), type: 'info' }, ...result.lines],
     newState: { ...result.newState, sudoAuthenticated: true },
   };
 }

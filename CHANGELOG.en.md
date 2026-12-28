@@ -5,6 +5,16 @@
 
 ---
 
+## 🍏 28 December 2026 — A Mac asks “Password:”
+
+*Lessons in simulated macOS · French and English*
+
+**The challenge:** a student played fourteen lessons on macOS without getting stuck. Yet the site sometimes spoke Linux to them: `sudo` asked for a password with Ubuntu's sentence, and the `top` example showed a memory line that does not exist.
+
+**The decision:** on macOS, `sudo` writes `Password:`, the memory line of `top` becomes `PhysMem`, the theory says where the title line goes after a sort, and two instructions say better what they expect.
+
+**The impact:** `ps` still keeps Linux details on macOS (`pts/0`, `/sbin/init`). That remains to be compared with a real Mac, which we do not have.
+
 ## 📖 28 December 2026 — Our story, as a comic
 
 *Public page · computer and phone · French and English*
