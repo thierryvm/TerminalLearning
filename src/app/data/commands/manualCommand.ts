@@ -6,25 +6,24 @@
  */
 import { HEADINGS } from '../manual/headings';
 import { manualId } from '../manual/index';
-import { cmdletPage, toLines, unixHelp, unixPage, type HelpView } from '../manual/layout';
+import { cmdletPage, onSystem, toLines, topicPage, unixHelp, unixPage, type HelpView } from '../manual/layout';
 import { manualLanguage, manualOf } from '../manual/store';
-import type { ManualLanguage, ManualPage } from '../manual/types';
+import type { Manual, ManualLanguage, ManualPage } from '../manual/types';
+import { answer, isProgram, programHelp, said as out, type ManualAnswer } from './programHelp';
 import { isLike } from './psAliases';
 import { parsePsArgs, type PsCmdlet } from './psParams';
 import type { OutputLine, TerminalEnv } from './types';
 
-export interface ManualAnswer { lines: OutputLine[]; status: number; page?: ManualPage }
-
-const out = (texts: string[], type: OutputLine['type'] = 'output'): OutputLine[] => texts.map((text) => ({ text, type }));
-/** The reader on screen, lines anywhere else. */
-const answer = (page: ManualPage, onScreen: boolean): ManualAnswer =>
-  onScreen ? { lines: [], status: 0, page } : { lines: out(toLines(page.blocks, false)), status: 0 };
+export type { ManualAnswer } from './programHelp';
 
 /** The page `man` was asked for: `man ls`, `man 1 ls`, `man -- ls`. The section, when it is not one for commands. */
 export function manTarget(args: string[], env: TerminalEnv): { name?: string; section?: string; language?: ManualLanguage } {
   const { rest, language } = env === 'linux' ? manLocale(args) : { rest: args, language: undefined };
   const words = rest[0] === '--' ? rest.slice(1) : rest;
   const chosen = language ? { language } : {};
+  // man-db reads two names as one page when it exists: `man git commit` is git-commit.
+  const pair = env === 'linux' ? words.slice(-2).join('-') : '';
+  if (words.length > 1 && manualId(pair, env)) return { name: pair, ...chosen };
   if (!/^[1-9]$/.test(words[0] ?? '') || words.length < 2) return { name: words[0], ...chosen };
   return { name: words[1], ...chosen, ...(/^[18]$/.test(words[0]) ? {} : { section: words[0] }) };
 }
@@ -40,10 +39,20 @@ function manLocale(args: string[]): { rest: string[]; language?: ManualLanguage 
   return { rest: args.filter((_, i) => i !== at && (joined || i !== at + 1)), language: /^fr(?:$|[_.@])/.test(locale) ? 'fr' : 'en' };
 }
 
-export function openManual(name: string, env: TerminalEnv, onScreen: boolean, language = manualLanguage()): ManualAnswer | null {
-  const page = env === 'windows' ? undefined : manualOf(manualId(name, env) ?? '');
-  return page?.kind === 'unix' && env !== 'windows' ? answer(unixPage(page, env, language), onScreen) : null;
+/** The pipe and the redirections have no page of their own name: where they are explained. */
+export function topicHint(name: string, env: TerminalEnv): OutputLine[] {
+  if (!/^(?:about|pipe|tube|redirect|op[ée]rat)/i.test(name)) return [];
+  const pages = env === 'windows' ? 'Get-Help about_Pipelines, Get-Help about_Redirection, Get-Help about_Operators' : `man ${env === 'macos' ? 'zsh' : 'bash'}`;
+  return out([`Les pipes et les redirections sont expliqués ici : ${pages}`], 'info');
 }
+
+export function openManual(name: string, env: TerminalEnv, onScreen: boolean, language = manualLanguage()): ManualAnswer | null {
+  const shown = pageOn(manualOf(manualId(name, env) ?? ''), env, language);
+  return shown && answer(shown, onScreen);
+}
+/** A program or a topic, laid out for this system. */
+const pageOn = (page: Manual | undefined, env: TerminalEnv, language: ManualLanguage): ManualPage | null =>
+  page?.kind === 'unix' ? unixPage(page, env, language) : page?.kind === 'topic' ? topicPage(page, env, language) : null;
 
 /** bash answers `cd --help` itself, with the status of a wrong call; its echo prints the word. */
 const BASH_BUILTINS = new Set(['cd', 'pwd', 'kill']);
@@ -58,6 +67,8 @@ const BARE: Record<string, number> = { sed: 1, awk: 0 };
 
 /** `ls --help`, wherever it is among the options: every option on Linux, the syntax on a Mac. */
 export function printHelp(cmd: string, args: string[], env: TerminalEnv, onScreen: boolean): ManualAnswer | null {
+  const program = env === 'windows' ? cmd.replace(/\.exe$/, '') : cmd;
+  if (isProgram(program)) return programHelp(program, args, env, onScreen);
   if (env === 'windows') return null;
   const end = args.indexOf('--');
   // `find . -exec grep --help {} \;`: the help of grep, once per file.
@@ -76,7 +87,7 @@ export function printHelp(cmd: string, args: string[], env: TerminalEnv, onScree
   if (env === 'macos' && !MAC_HELP.has(id)) {
     // It takes `--help` for an option it does not know.
     if (cmd === 'awk') return { lines: [...out(['awk: unknown option --help ignored', 'awk: no program given'], 'error'), ...out([HEADINGS[language].macHelp(cmd)], 'info')], status: 2 };
-    const usage = page.usage.macos.map((line, i) => `${i ? '       ' : 'usage: '}${line}`);
+    const usage = onSystem(page.usage, env).map((line, i) => `${i ? '       ' : 'usage: '}${line}`);
     return { lines: [...out(usage), ...out([HEADINGS[language].macHelp(cmd)], 'info')], status: MAC_STATUS[cmd] ?? 64 };
   }
   return { lines: out(toLines(unixHelp(page, env, language), onScreen)), status: bare ?? (env === 'linux' && BASH_BUILTINS.has(cmd) ? 2 : 0) };
@@ -97,9 +108,12 @@ export function getHelp(args: string[], onScreen: boolean, paged: boolean): Manu
   const parsed = parsePsArgs(GET_HELP, args);
   if (!('switches' in parsed)) return { lines: [parsed], status: 1 };
   const page = manualOf(manualId(parsed.values.Name ?? '', 'windows') ?? '');
-  if (page?.kind !== 'cmdlet') return null;
   const language = manualLanguage();
   const h = HEADINGS[language];
+  // `Get-Help git`, `help about_Redirection`: no parameters to pick from, the page is one piece.
+  const whole = pageOn(page, 'windows', language);
+  if (whole) return parsed.switches.has('Online') ? { lines: out([h.online(onlineOf(page))], 'info'), status: 0 } : paged ? answer(whole, onScreen) : { lines: out(toLines(whole.blocks, onScreen)), status: 0 };
+  if (page?.kind !== 'cmdlet') return null;
   if (parsed.switches.has('Online')) return { lines: out([h.online(page.url)], 'info'), status: 0 };
   const wanted = parsed.values.Parameter;
   const names = wanted?.split(',').map((n) => n.trim().replace(/^-/, ''));
@@ -109,3 +123,4 @@ export function getHelp(args: string[], onScreen: boolean, paged: boolean): Manu
   const shown = cmdletPage(page, view, language, only);
   return paged ? answer(shown, onScreen) : { lines: out(toLines(shown.blocks, onScreen)), status: 0 };
 }
+const onlineOf = (page: Manual | undefined): string => (page?.kind === 'unix' ? onSystem(page.source, 'windows').url : page?.kind === 'topic' ? page.source.url : '');

@@ -162,17 +162,22 @@ export function randomart(fingerprint: number[], label: string): string[] {
   return [top, ...rows, '+----[SHA256]-----+'];
 }
 
-/** Options that take a value, from OpenSSH's getopt string. */
-const WITH_VALUE = 'abCDEfFgGIJjKmMnNOPrRsStTVwYzZ';
+/** The options of OpenSSH 9.6, tried one by one on the real program: those that take a value, and the others. */
+const WITH_VALUE = 'abCDEfFImMnNOPrRstVwYzZ';
+const ALONE = 'ABceghHiKklLopqQuUvXy';
 
-export type KeygenOptions = { opts: Record<string, string | true> } | { missing: string };
+export type KeygenOptions = { opts: Record<string, string | true>; words: string[] } | { missing: string } | { unknown: string };
 
 /** Reads the options the way getopt does: `-lf file`, `-t rsa`, `-trsa`, `-N ""`. */
 export function keygenOptions(args: string[]): KeygenOptions {
   const opts: Record<string, string | true> = {};
+  const words: string[] = [];
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
-    if (!a.startsWith('-') || a.length < 2) continue;
+    if (!a.startsWith('-') || a.length < 2) {
+      words.push(a);
+      continue;
+    }
     for (let j = 1; j < a.length; j++) {
       const c = a[j];
       if (WITH_VALUE.includes(c)) {
@@ -182,10 +187,11 @@ export function keygenOptions(args: string[]): KeygenOptions {
         else return { missing: c };
         break;
       }
+      if (!ALONE.includes(c)) return { unknown: c };
       opts[c] = true;
     }
   }
-  return { opts };
+  return { opts, words };
 }
 
 /**
@@ -214,9 +220,14 @@ export function fingerprintLine(publicKey: string): string | null {
   return `${bits} SHA256:${base64(sha256(blob), false)} ${comment} (${label})`;
 }
 
-/** Fingerprints of a whole file, one per key; null when it holds none. */
-export function fingerprintLines(text: string): string[] | null {
-  const found = text.split('\n').filter((l) => l.trim() && !l.startsWith('#')).flatMap((l) => fingerprintLine(l) ?? []);
+/** Fingerprints of a whole file, one per key, each with its drawing for `-lv`; null when it holds none. */
+export function fingerprintLines(text: string, drawn = false): string[] | null {
+  const found = text.split('\n').filter((l) => l.trim() && !l.startsWith('#')).flatMap((l) => {
+    const line = fingerprintLine(l);
+    const m = drawn && line ? /^(\d+) SHA256:(\S+) .*\((\w+)\)$/.exec(line) : null;
+    const print = m && fromBase64(m[2]);
+    return line ? [line, ...(m && print ? randomart(print, `${m[3]} ${m[1]}`) : [])] : [];
+  });
   return found.length ? found : null;
 }
 
@@ -284,11 +295,13 @@ export function sshKeygen(req: KeygenRequest): KeygenResult {
   const privateKey = ['-----BEGIN OPENSSH PRIVATE KEY-----', ...(privateBody.match(/.{1,70}/g) ?? []), '-----END OPENSSH PRIVATE KEY-----'].join('\n');
 
   const out = (text: string): OutputLine => ({ text, type: 'output' });
-  const lines: OutputLine[] = [out(`Generating public/private ${typeName} key pair.`)];
+  // `-q` keeps the questions and the errors only.
+  const quiet = opts.q !== undefined;
+  const lines: OutputLine[] = quiet ? [] : [out(`Generating public/private ${typeName} key pair.`)];
   if (fileShown === undefined) {
     lines.push(out(`Enter file in which to save the key (${keyPath}): `));
   }
-  if (!req.sshDirExists && (fileShown === undefined || req.inSshDir)) lines.push(out(`Created directory '${req.sshDirShown}'.`));
+  if (!quiet && !req.sshDirExists && (fileShown === undefined || req.inSshDir)) lines.push(out(`Created directory '${req.sshDirShown}'.`));
   if (req.keyExists || req.keyIsDirectory) {
     lines.push(out(`${keyPath} already exists.`), out(`Overwrite (y/n)? ${req.overwrite ? 'y' : ''}`));
     // Enter alone means no: nothing is written.
@@ -303,7 +316,7 @@ export function sshKeygen(req: KeygenRequest): KeygenResult {
   if (req.folderMissing) {
     return { error: [...lines, { text: `Saving key "${keyPath}" failed: No such file or directory`, type: 'error' }], status: 1 };
   }
-  lines.push(
+  if (!quiet) lines.push(
     out(`Your identification has been saved in ${keyPath}`),
     out(`Your public key has been saved in ${keyPath}.pub`),
     out('The key fingerprint is:'),

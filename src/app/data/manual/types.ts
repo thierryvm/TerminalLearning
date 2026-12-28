@@ -6,14 +6,19 @@
  * compares every page with the options of the real programs.
  */
 
+import type { TerminalEnv } from '../commands/types';
+
 /** The same words in French and in English. */
 export type Said = readonly [fr: string, en: string];
 
 export type ManualLanguage = 'fr' | 'en';
 export type UnixSystem = 'linux' | 'macos';
 
-/** An option, as each system writes it: '' where it does not exist. */
-export type OptionRow = readonly [linux: string, macos: string, fr: string, en: string];
+/** Windows ships some of these programs: its pages are those of macOS, except where they differ. */
+export type PerSystem<T> = Record<UnixSystem, T> & { readonly windows?: T };
+
+/** An option, as each system writes it: '' where it does not exist. `windows`: only where it is not as on macOS. */
+export type OptionRow = readonly [linux: string, macos: string, fr: string, en: string, windows?: string];
 /** A command to try and what it does. */
 export type ExampleRow = readonly [command: string, fr: string, en: string];
 
@@ -25,16 +30,16 @@ export interface UnixManual {
   brief: Said;
   /** `macos` only where the commands differ. */
   examples: readonly ExampleRow[];
-  usage: Record<UnixSystem, readonly string[]>;
+  usage: PerSystem<readonly string[]>;
   options: readonly OptionRow[];
   /** What the options alone do not say. `on`: this system only. */
-  notes?: ReadonlyArray<{ on?: UnixSystem; title: Said; text: readonly Said[] }>;
+  notes?: ReadonlyArray<{ on?: TerminalEnv; title: Said; text: readonly Said[] }>;
   status: readonly ExampleRow[];
   see: readonly string[];
   /** The version whose options are listed, and the official text. */
-  source: Record<UnixSystem, { version: string; url: string }>;
+  source: PerSystem<{ version: string; url: string }>;
   /** Options that this training terminal plays, separated by spaces. Checked by running them. */
-  plays: Record<UnixSystem, string>;
+  plays: PerSystem<string>;
 }
 
 /** What PowerShell itself says of a parameter (Get-Command, PowerShell 7.7). */
@@ -72,7 +77,19 @@ export interface KeysManual {
   source: { version: string; url: string };
 }
 
-export type Manual = UnixManual | CmdletManual | KeysManual;
+/** The language of a shell, by theme: pipes, redirections, operators. `true`: the line works here. */
+export interface TopicManual {
+  kind: 'topic';
+  name: string;
+  title: Said;
+  brief: Said;
+  examples: readonly ExampleRow[];
+  sections: ReadonlyArray<{ title: Said; text?: readonly Said[]; rows: ReadonlyArray<readonly [term: string, fr: string, en: string, here?: true]> }>;
+  see: readonly string[];
+  source: { version: string; url: string };
+}
+
+export type Manual = UnixManual | CmdletManual | KeysManual | TopicManual;
 
 /** A page ready to show: the reader draws it, a pipe gets it as text. Backquotes surround what is typed. */
 export type Block =

@@ -28,6 +28,8 @@ export interface Stage {
   stdinFile?: string;
   /** The `< file` word as typed. */
   stdinRaw?: string;
+  /** `<<< "texte"`: the word as typed. */
+  stdinText?: string;
 }
 
 export interface ListItem {
@@ -41,7 +43,7 @@ export type ParseResult = { ok: true; list: ListItem[] } | { ok: false; error: s
 type Token =
   | { t: 'word'; raw: string }
   | { t: 'op'; op: '|' | '||' | '&&' | ';' }
-  | { t: 'redir'; fd: Fd | 'both'; append: boolean; dupTo?: Fd; inFile?: boolean };
+  | { t: 'redir'; fd: Fd | 'both'; append: boolean; dupTo?: Fd; inFile?: boolean; inText?: boolean };
 
 const OPERATOR_CHARS = new Set(['|', ';', '&', '<', '>']);
 
@@ -108,8 +110,8 @@ function tokenize(line: string, env: TerminalEnv): { tokens: Token[] } | { error
         continue;
       }
     }
-    // An escaped operator is a literal character (`find … -exec rm {} \;`).
-    if (ch === escape && next !== undefined && (OPERATOR_CHARS.has(next) || next === '"' || next === "'")) {
+    // An escaped operator is a literal character (`find … -exec rm {} \;`, `> mon\ fichier`).
+    if (ch === escape && next !== undefined && (OPERATOR_CHARS.has(next) || next === '"' || next === "'" || (next === ' ' && env !== 'windows'))) {
       word += ch + next;
       i++;
       continue;
@@ -122,11 +124,14 @@ function tokenize(line: string, env: TerminalEnv): { tokens: Token[] } | { error
     // Redirections that start with an fd number or `&` / `*` — only at a word boundary,
     // so `a2>f` stays `a2` + `>f` like in bash.
     if (!word) {
-      const m = /^(&>>|&>|\*>>|\*>&1|\*>|[12]?>>|[12]?>&[12]|[12]?>|<)/.exec(line.slice(i));
+      const m = /^(&>>|&>|\*>>|\*>&1|\*>|[12]?>>|[12]?>&[12]|[12]?>|<<<|<)/.exec(line.slice(i));
       if (m) {
         const op = m[1];
         i += op.length - 1;
-        if (op === '<' && env === 'windows') return { error: "The '<' operator is reserved for future use." };
+        // `ls >| f`: writes even over a protected file. Files are never protected that way here.
+        if (env !== 'windows' && /^[12]?>$/.test(op) && line[i + 1] === '|') i++;
+        if (op === '<<<' && env !== 'windows') { tokens.push({ t: 'redir', fd: 1, append: false, inText: true }); continue; }
+        if (op.startsWith('<') && env === 'windows') return { error: "The '<' operator is reserved for future use." };
         if (op === '<') tokens.push({ t: 'redir', fd: 1, append: false, inFile: true });
         else if (op === '*>&1') tokens.push({ t: 'redir', fd: 2, append: false, dupTo: 1 });
         else if (op.startsWith('&') || op.startsWith('*')) tokens.push({ t: 'redir', fd: 'both', append: op.endsWith('>>') });
@@ -148,6 +153,8 @@ function tokenize(line: string, env: TerminalEnv): { tokens: Token[] } | { error
     if (ch === '|' || ch === ';' || (ch === '&' && next === '&')) {
       flush();
       if (ch === '|' && next === '|') { tokens.push({ t: 'op', op: '||' }); i++; }
+      // `a |& b` is `a 2>&1 | b`.
+      else if (ch === '|' && next === '&' && env !== 'windows') { tokens.push({ t: 'redir', fd: 2, append: false, dupTo: 1 }, { t: 'op', op: '|' }); i++; }
       else if (ch === '&') { tokens.push({ t: 'op', op: '&&' }); i++; }
       else tokens.push({ t: 'op', op: ch as '|' | ';' });
       continue;
@@ -170,16 +177,18 @@ export function parseCommandLine(line: string, env: TerminalEnv): ParseResult {
   let redirects: Redirect[] = [];
   let stdinFile: string | undefined;
   let stdinRaw: string | undefined;
+  let stdinText: string | undefined;
   let pendingOp: ListItem['op'] = null;
 
   const endStage = (next: string): string | null => {
     // `> vide.txt` alone is a command: it creates the file, or empties it.
     if (words.length === 0 && (redirects.length === 0 || env === 'windows')) return `syntax error near unexpected token \`${next}'`;
-    stages.push({ text: words.join(' '), redirects, ...(stdinFile !== undefined ? { stdinFile, stdinRaw } : {}) });
+    stages.push({ text: words.join(' '), redirects, ...(stdinText !== undefined ? { stdinText } : stdinFile !== undefined ? { stdinFile, stdinRaw } : {}) });
     words = [];
     redirects = [];
     stdinFile = undefined;
     stdinRaw = undefined;
+    stdinText = undefined;
     return null;
   };
 
@@ -198,7 +207,9 @@ export function parseCommandLine(line: string, env: TerminalEnv): ParseResult {
       }
       i++;
       const path = unquote(target.raw);
-      if (tk.inFile) { stdinFile = path; stdinRaw = target.raw; }
+      // The last of `<` and `<<<` wins.
+      if (tk.inText) { stdinText = target.raw; stdinFile = undefined; }
+      else if (tk.inFile) { stdinFile = path; stdinRaw = target.raw; stdinText = undefined; }
       else redirects.push({ kind: 'file', fd: tk.fd, append: tk.append, target: path, raw: target.raw });
     } else if (tk.op === '|') {
       const err = endStage('|');
@@ -229,7 +240,7 @@ function unquote(raw: string): string {
 /** True when the line needs the shell layer at all (fast path for plain commands). */
 export function isPlainCommand(list: ListItem[]): boolean {
   return list.length === 1 && list[0].stages.length === 1
-    && list[0].stages[0].redirects.length === 0 && list[0].stages[0].stdinFile === undefined;
+    && list[0].stages[0].redirects.length === 0 && list[0].stages[0].stdinFile === undefined && list[0].stages[0].stdinText === undefined;
 }
 
 /** `/dev/null` (Unix) and `$null` / `NUL` (PowerShell) swallow what is written to them. */

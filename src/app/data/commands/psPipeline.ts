@@ -160,6 +160,8 @@ function stage(text: string, input: PsValue[], host: PsPipelineHost): PsValue[] 
 export function needsPsPipeline(stages: string[]): boolean {
   const [first, ...rest] = stages;
   if (!rest.length) return false;
+  // `Get-Content absent 2>&1 | …`: its errors go through as texts. For files, `host.items` does it.
+  if (/\s2>&1$/.test(first) && !LISTING.test(first)) return false;
   if (READS_CSV.test(first) || rest.some((s) => CSV_STAGE.test(s))) return true;
   if (rest.slice(0, -1).some((s) => MEASURE.test(s))) return true;
   if (/^(?:get-content|gc|cat|type)\s/i.test(first) && rest.some((s) => /^(?:select-object|select)\s+(?:-property\s+)?[a-z]\w*/i.test(s) || /^(?:import-csv|ipcsv)(?=\s|$)/i.test(s))) return true;

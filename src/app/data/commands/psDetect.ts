@@ -72,6 +72,8 @@ function needsValues(part: string): boolean {
   if (!ENGINE_OWN.test(code) && /^(?:\[[\w.]+\]|-[A-Za-z]+\s|@[({]|&\s*\{)/.test(code)) return true;
   if (DASHED.test(part) || LIST_WRITTEN.test(code) || (RESULT_WORD.test(code) && !OWN_BRACKETS.test(code))) return true;
   if (RESULT_OF.test(psSplit(code, '|')[0].trim())) return true;
+  // `'a' *> f`: a text written to a file, by the longer road.
+  if (/^""\s\*>/.test(code)) return true;
   // `$PWD.Path`, `$HOME -eq …`: the value is read or compared. `echo $PWD` shows the object, not a text.
   if (/^\$(?:pwd|home)(?:\.[a-z]|\s*(?:\[|-[a-z]|\+))/i.test(code) || /^(?:write-output|echo|write)\s+\$pwd(?=\s*(?:$|[|>]))/i.test(code)) return true;
   if (/^\$pwd\s*\|/i.test(code) && needsPsPipeline(psSplit(part, '|').map((s) => s.trim()))) return true;

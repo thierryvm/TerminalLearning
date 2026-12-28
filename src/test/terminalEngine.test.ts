@@ -3618,14 +3618,22 @@ describe('reference replay gaps — engine matches the real shells', () => {
     expect(text(run(['Get-Content $env:USERPROFILE\\Documents\\notes.txt'], 'windows'))).toBe(text(run(['cat Documents/notes.txt'])));
   });
 
-  // Values from OpenSSH 10.5, PowerShell 7 and GNU bash (29 September 2026).
+  // Values from OpenSSH 9.6 on Ubuntu 24.04.
   it('ssh-keygen refuses odd options the way OpenSSH does, without crashing', () => {
     const lines = (cmd: string) => run([cmd]).lines.map((l) => l.text);
     expect(lines('ssh-keygen -t constructor')).toEqual(['unknown key type constructor']);
     expect(run(['ssh-keygen -t constructor']).status).toBe(255);
     expect(lines('ssh-keygen -t rsa -b 20000')).toEqual(['Invalid RSA key length: maximum is 16384 bits']);
     expect(lines('ssh-keygen -t rsa -b 1000')).toEqual(['Invalid RSA key length: minimum is 1024 bits']);
-    expect(lines('ssh-keygen -t')).toEqual(['ssh-keygen: option requires an argument -- t']);
+    expect(lines('ssh-keygen -t')).toEqual(['option requires an argument -- t']);
+    // Words and options it does not know never create a key.
+    for (const [line, said] of [['ssh-keygen --help', 'unknown option -- -'], ['ssh-keygen -j', 'unknown option -- j'], ['ssh-keygen ma-cle', 'Too many arguments.']]) {
+      const r = run([line]);
+      expect([r.lines[0].text, r.status]).toEqual([said, 1]);
+      expect(run([line, 'ls ~/.ssh/id_ed25519']).status).not.toBe(0);
+    }
+    expect(lines('ssh-keygen -q -f cle -N ""')).toEqual([]);
+    expect(run(['ssh-keygen -q -f cle -N ""', 'ssh-keygen -lvf cle.pub']).lines.map((l) => l.text).slice(1, 2)).toEqual(['+--[ED25519 256]--+']);
     // -N "" is an empty passphrase, not a missing one: the passphrase prompts are skipped.
     expect(lines('ssh-keygen -N ""').join('\n')).not.toContain('Enter passphrase');
   });
