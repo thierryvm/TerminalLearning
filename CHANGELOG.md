@@ -5,6 +5,16 @@
 
 ---
 
+## 🌿 28 décembre 2026 — Git explique enfin ses options
+
+*Aide du terminal · Git, tar, curl, ssh, pipes et redirections · français et anglais*
+
+**Le défi :** l'aide complète s'arrêtait aux portes de Git. Et nulle part elle n'expliquait `2>`, `&&` ou `|`, ces petits signes que l'on recopie longtemps avant de les comprendre.
+
+**La décision :** Git a maintenant une page pour lui et une pour chacune de ses commandes jouées ici. `tar`, `curl`, `ssh`, `ssh-keygen` et `scp` ont la leur, et une page rassemble tous les signes du shell : `man bash`, `man zsh` ou `Get-Help about_Redirection` selon le système. Les options marquées d'une coche pour Git et `tar` ont été jouées dans les vrais programmes, et un test garde leurs réponses. Celles qui parlent à un serveur sont imitées.
+
+**L'impact :** une IA dans le rôle de l'élève a refait les leçons avec cette seule aide. Elle a tout réussi, et trouvé un trou : la page de `ssh` ne disait pas qu'une clé se crée avec `ssh-keygen`. C'est fait. Une commande que ce terminal ne joue pas ne peut plus valider un exercice.
+
 ## 🧪 28 décembre 2026 — Un double du site pour tout essayer
 
 *Outil de développement · Docker · Windows, macOS et Linux*
