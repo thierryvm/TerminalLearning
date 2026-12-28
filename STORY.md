@@ -1058,6 +1058,14 @@ Le dixième a trouvé une contradiction : la leçon disait qu'un tiret suivi d'u
 
 Puis les dernières leçons, toutes réussies, sur les trois systèmes. Restait une chose jamais faite : réussir une épreuve avec un compte connecté, la faire rejouer par le serveur et recevoir son attestation. Je ne saisis pas de mot de passe sur le vrai site, même celui d'un compte de test. J'ai donc monté une copie complète du site, base de données comprise, avec un élève inventé. Il a réussi sous les trois systèmes. Le vrai site, lui, n'a pas été essayé ainsi.
 
+### L'élève qui n'avait que l'aide (28 décembre 2026)
+
+On a donné les leçons de Git et du réseau à une IA, en lui retirant la théorie. Elle n'avait que `man`, `--help` et `Get-Help`, comme on se débrouille un soir, seul devant une vraie machine.
+
+Elle a tout réussi. Son rapport, lui, piquait : pour se connecter avec une clé, il faut d'abord en créer une, et notre page sur `ssh` ne le disait pas. Nous l'avions écrite, relue, comparée au vrai programme. Elle était complète. Elle ne répondait juste pas à la question de quelqu'un qui commence.
+
+Puis une autre IA, chargée de chercher les failles, a trouvé pire. En refusant poliment des options que notre terminal ne joue pas, on laissait l'exercice passer quand même. L'élève lisait « ce n'est pas simulé », et juste dessous « bravo ». On avait soigné la phrase, et oublié de regarder ce qui l'entourait.
+
 ### Cette histoire, en dessins (28 décembre 2026)
 
 Ce journal demande une heure et demie de lecture. Thierry voulait en faire une bande dessinée. Mon premier essai a été refusé, et il avait raison : je commençais au milieu, et j'avais réécrit ses phrases. On a repris au prologue, dans l'ordre, avec les mots de cette page. Une autre IA, Gemini, a créé les images.

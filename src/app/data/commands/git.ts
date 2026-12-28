@@ -33,6 +33,8 @@ import {
   type IgnoreRule,
   type Tree,
 } from './gitTree';
+import { gitCommandList, gitHelpElsewhere } from './gitHelp';
+import { readGitGlobals, readGitOptions } from './gitOptions';
 import { activateRepo, keepBoth } from './gitRepos';
 import { gitTrouble } from './unreachable';
 
@@ -1072,6 +1074,9 @@ export function handleGit(
   /** Resolves a path typed by the learner to an absolute path (the engine's `resolvePath`). */
   resolve: (path: string) => string[] = (p) => (p.startsWith('/') ? p.split('/').filter(Boolean) : [...state.cwd, ...p.split('/').filter((s) => s && s !== '.')]),
 ): CommandOutput {
+  const skipped = readGitGlobals(args);
+  if (typeof skipped !== 'number') return { ...skipped, newState: state };
+  args = args.slice(skipped);
   const sub = args[0] ?? '';
   // `git -C folder status`: the command runs in that folder, and the learner stays where they are.
   if (sub === '-C' && args.length > 1) {
@@ -1093,6 +1098,10 @@ export function handleGit(
     return { ...result, newState: { ...result.newState, cwd: state.cwd } };
   }
   let newState = ownNamesOnly(withModel(activateRepo(state), env));
+  if (args[1] === '--help' && sub !== 'help' && !sub.startsWith('-')) return handleGit(state, ['help', sub], env, resolve);
+  const read = readGitOptions(sub, args.slice(1));
+  if ('lines' in read) return { ...read, newState: state };
+  args = [sub, ...read.args];
 
   /** The repository around the current directory, or null (git looks for `.git/` upwards). */
   const inRepo = (): boolean => {
@@ -1222,13 +1231,13 @@ export function handleGit(
       if (blocked.length) return { lines: blocked, newState, status: 1 };
       setGit({ ...g, refs, branch, upstream, index: m.index, previousBranch: g.branch, merge: undefined }, m.root);
     } else setGit({ ...g, refs, branch, upstream, previousBranch: g.branch, merge: undefined });
-    // A new branch where HEAD already is changes no file: git lists nothing then.
-    const carried = create && start === undefined ? [] : localChanges();
+    // A new branch where HEAD already is changes no file: git lists nothing then, except for `checkout -B`.
+    const carried = create && start === undefined && !(reset && verb === 'checkout') ? [] : localChanges();
     const said = reset
       ? (branch === g.branch ? `Reset branch '${branch}'` : `Switched to and reset branch '${branch}'`)
       : create ? `Switched to a new branch '${branch}'` : `Switched to branch '${branch}'`;
     const after = tracks ? [`branch '${branch}' set up to track '${tracks}'.`] : create ? [] : branchTracking();
-    return { lines: [...carried, { text: said, type: 'success' }, ...after.map((text) => ({ text, type: 'output' as const }))], newState };
+    return { lines: [...carried, { text: said, type: 'success', stderr: true }, ...after.map((text) => ({ text, type: 'output' as const }))], newState };
   };
 
   /** What switching to a branch says about its upstream: status's lines, without the blank one. */
@@ -1242,6 +1251,17 @@ export function handleGit(
     const lines = [...out.lines];
     const said = lines.splice(lines.length - 2, 1);
     return { ...out, lines: [...lines, ...said] };
+  };
+  /** `git switch --track origin/dev`: a branch `dev` of our own, that follows it. */
+  const trackNamed = (remote: string, verb: 'switch' | 'checkout', quiet: boolean): CommandOutput => {
+    const g = newState.git!;
+    const branch = remote.slice(remote.indexOf('/') + 1);
+    if (branch === remote) return fail(128, `fatal: missing branch name; try -${verb === 'switch' ? 'c' : 'b'}`);
+    if (g.refs![branch]) return fail(128, `fatal: a branch named '${branch}' already exists`);
+    if (!Object.prototype.hasOwnProperty.call(g.remoteRefs ?? {}, remote)) {
+      return fail(128, verb === 'switch' ? `fatal: invalid reference: ${remote}` : `fatal: '${remote}' is not a commit and a branch '${branch}' cannot be created from it`);
+    }
+    return track(branch, remote, verb, quiet);
   };
   /** A fetch that names no branch records the remote's default branch as `origin/HEAD` (git 2.48+). */
   const recordRemoteHead = (remote: string) => {
@@ -1957,7 +1977,7 @@ export function handleGit(
             );
             status = 1;
           } else {
-            lines.push({ text: `Deleted branch ${name} (was ${short(next[name])}).`, type: 'output' });
+            if (!o.short.has('q') && !o.long.has('quiet')) lines.push({ text: `Deleted branch ${name} (was ${short(next[name])}).`, type: 'output' });
             delete next[name];
             delete upstream[name];
           }
@@ -2070,8 +2090,7 @@ export function handleGit(
       }
       const remote = g.refs![name] ? null : remoteFor(name);
       if (o.short.has('t') || o.long.has('track')) {
-        if (!remote) return fail(128, 'fatal: missing branch name; try -c');
-        return track(name, remote, 'switch', quiet);
+        return trackNamed(name, 'switch', quiet);
       }
       if (name === g.branch) return { lines: quiet ? [] : [...localChanges(), ...[`Already on '${name}'`, ...branchTracking()].map((text) => ({ text, type: 'output' as const }))], newState };
       if (g.refs![name]) return switchTo(name, 'switch', false, undefined, { quiet });
@@ -2080,6 +2099,7 @@ export function handleGit(
       const detachHint = 'hint: If you want to detach HEAD at the commit, try again with the --detach option.';
       if (name === 'HEAD' || name === '@') return fail(128, `fatal: a branch is expected, got 'refs/heads/${g.branch}'`, detachHint);
       if (g.tags?.[name]) return fail(128, `fatal: a branch is expected, got tag '${name}'`, detachHint);
+      if (Object.prototype.hasOwnProperty.call(g.remoteRefs ?? {}, name)) return fail(128, `fatal: a branch is expected, got remote branch '${name}'`, detachHint);
       if (rev(name)) return fail(128, `fatal: a branch is expected, got commit '${name}'`, detachHint);
       return fail(128, `fatal: invalid reference: ${name}`);
     }
@@ -2116,8 +2136,7 @@ export function handleGit(
         const isBranch = name === g.branch || !!g.refs![name] || !!remote;
         if ((ours || theirs) && isBranch && !dashDash) return fail(128, "fatal: '--ours/--theirs' cannot be used with switching branches");
         if (o.short.has('t') || o.long.has('track')) {
-          if (!remote) return fail(128, 'fatal: missing branch name; try -b');
-          return track(name, remote, 'checkout', quiet);
+          return trackNamed(name, 'checkout', quiet);
         }
         if (!ours && !theirs) {
           if (conflicted && isBranch) return needsMerge();
@@ -2413,6 +2432,7 @@ export function handleGit(
       const other = [...o.short].find((c) => !known.has(c)) ?? [...o.long.keys()].find((k) => !knownLong.has(k));
       if (other) return notSimulated(`L'option ${other.length === 1 ? '-' : '--'}${other} de git push`, newState);
       const setUpstream = o.short.has('u') || o.long.has('set-upstream');
+      const quiet = o.short.has('q') || o.long.has('quiet');
       let [remote, refspec] = o.positional;
       // push.default=simple: with no branch named, git pushes the branch to its upstream,
       // and only when both have the same name.
@@ -2450,7 +2470,7 @@ export function handleGit(
       // What the remote holds, which a colleague may have moved since our last fetch.
       const onServer = serverBranches(remote);
       const old = Object.prototype.hasOwnProperty.call(onServer, dst) ? onServer[dst] : undefined;
-      const tracking = setUpstream ? [{ text: `branch '${src}' set up to track '${key}'.`, type: 'output' as const }] : [];
+      const tracking = setUpstream && !quiet ? [{ text: `branch '${src}' set up to track '${key}'.`, type: 'output' as const }] : [];
       const upstream = setUpstream ? { ...g.upstream, [src]: key } : g.upstream;
       const pushed = {
         remoteRefs: { ...g.remoteRefs, [key]: tip },
@@ -2458,7 +2478,7 @@ export function handleGit(
       };
       if (old === tip) {
         setGit({ ...g, ...pushed, upstream });
-        return { lines: [{ text: 'Everything up-to-date', type: 'output' }, ...tracking], newState };
+        return { lines: [...(quiet ? [] : [{ text: 'Everything up-to-date', type: 'output' as const }]), ...tracking], newState };
       }
       const lease = o.long.has('force-with-lease');
       // The lease holds when the server is still where our last fetch saw it.
@@ -2493,8 +2513,7 @@ export function handleGit(
       return {
         lines: [
           ...hint.map((text) => ({ text, type: 'output' as const })),
-          { text: `To ${url}`, type: 'output' },
-          { text: rewrites ? pushLine('+', `${short(old)}...${short(tip)}`, srcTyped, dst, ' (forced update)') : old ? pushLine(' ', `${short(old)}..${short(tip)}`, srcTyped, dst) : pushLine('*', '[new branch]', srcTyped, dst), type: 'output' },
+          ...(quiet ? [] : [{ text: `To ${url}`, type: 'output' as const }, { text: rewrites ? pushLine('+', `${short(old)}...${short(tip)}`, srcTyped, dst, ' (forced update)') : old ? pushLine(' ', `${short(old)}..${short(tip)}`, srcTyped, dst) : pushLine('*', '[new branch]', srcTyped, dst), type: 'output' as const }]),
           ...tracking,
         ],
         newState,
@@ -2599,16 +2618,11 @@ export function handleGit(
 
     // ── git clone ─────────────────────────────────────────────────────────────
     case 'clone': {
-      // Options that take a value (`-b develop`) are not the URL or the directory.
-      const positional: string[] = [];
-      let branch = 'main';
-      for (let i = 1; i < args.length; i++) {
-        const a = args[i];
-        if (a === '-b' || a === '--branch') branch = args[++i] ?? branch;
-        else if (a === '--depth' || a === '-o' || a === '--origin') i++;
-        else if (!a.startsWith('-')) positional.push(a);
-      }
-      const [url = '', dirArg] = positional;
+      // The simulated remote holds one commit: `--depth 1` copies it all.
+      const o = parseOptions(args.slice(1), 'b', '', ['branch', 'depth']);
+      const branch = o.values.get('b') ?? text(o.long.get('branch')) ?? 'main';
+      const quiet = o.short.has('q') || o.long.has('quiet');
+      const [url = '', dirArg] = [...o.positional, ...o.paths];
       if (!url) return { lines: [{ text: 'Usage: git clone <url> [directory]', type: 'error' }], newState };
       const dirName = dirArg ?? url.split(/[/:]/).pop()?.replace(/\.git$/, '') ?? 'repo';
       const target = resolve(dirName);
@@ -2649,7 +2663,7 @@ export function handleGit(
       }, root);
       newState = keepBoth(newState, before, newState.git!, isInside(newState.cwd, target));
       // Without a terminal git prints no progress: only this line.
-      return { lines: [{ text: `Cloning into '${dirName}'...`, type: 'output' }], newState };
+      return { lines: quiet ? [] : [{ text: `Cloning into '${dirName}'...`, type: 'output' }], newState };
     }
 
     // ── git stash ─────────────────────────────────────────────────────────────
@@ -3067,6 +3081,7 @@ export function handleGit(
     // ── git config ────────────────────────────────────────────────────────────
     case 'config': {
       // Real git: setting prints nothing, reading prints the value (exit 1 when unset).
+      if (args.includes('--system')) return notSimulated('git config --system', newState);
       const set = newState.gitConfig ?? {};
       const defaults: Record<string, string> = {
         'user.name': newState.user,
@@ -3074,14 +3089,14 @@ export function handleGit(
         'core.editor': 'nano',
         'init.defaultBranch': 'main',
       };
-      const words = args.slice(1).filter((a) => !['--global', '--local', '--system'].includes(a));
+      const words = args.slice(1).filter((a) => !['--global', '--local'].includes(a));
       // The verbs of git 2.46: `git config list`, `git config set user.name Ada`.
       const verb = ['list', 'get', 'set', 'unset'].includes(words[0]) ? words.shift() : undefined;
       if (verb === 'list' || verb === 'unset') words.unshift(`--${verb}`);
       // Without --global, a setting goes to the repository: outside one, git has nowhere to write it.
       const writes = words[0] === '--unset' || (!words[0]?.startsWith('-') && words.length === 2);
       if (!inRepo() && args.includes('--local')) return fail(128, 'fatal: --local can only be used inside a git repository');
-      if (!inRepo() && writes && !args.includes('--global') && !args.includes('--system')) return fail(128, 'fatal: not in a git directory');
+      if (!inRepo() && writes && !args.includes('--global')) return fail(128, 'fatal: not in a git directory');
       if (words.includes('--list') || words.includes('-l')) {
         const all = { ...defaults, ...set };
         const origin = args.includes('--show-origin') ? `file:${gitPath(resolve('~'), env)}/.gitconfig\t` : '';
@@ -3224,6 +3239,7 @@ export function handleGit(
         lines.push(
           ...result.lines,
           { text: `[${g.branch} ${short(commit.hash)}] ${title}`, type: 'success' },
+          { text: ` Date: ${formatGitDate(commit.time ?? 0, commit.tz ?? 0)}`, type: 'output' },
           ...statBlock(current, result.tree, g.modes ?? {}, true, false),
         );
         state = advance(state, commit);
@@ -3297,43 +3313,17 @@ export function handleGit(
     case '--version':
       return { lines: [{ text: 'git version 2.45.0 (simulated)', type: 'output' }], newState };
 
+    // The pages themselves come from programHelp.ts, before this function runs.
     case '':
+    case '-h':
     case '--help':
-    case 'help':
-      return {
-        lines: [
-          { text: 'usage: git <command> [<args>]', type: 'output' },
-          { text: '', type: 'output' },
-          { text: 'Commandes essentielles :', type: 'info' },
-          { text: '  init      Initialiser un nouveau dépôt', type: 'output' },
-          { text: '  clone     Cloner un dépôt distant', type: 'output' },
-          { text: '  add       Ajouter des fichiers à l\'index (staging)', type: 'output' },
-          { text: '  rm        Retirer des fichiers du suivi (et du disque)', type: 'output' },
-          { text: '  restore   Annuler une modification ou un git add', type: 'output' },
-          { text: '  commit    Enregistrer les modifications indexées', type: 'output' },
-          { text: '  status    Afficher l\'état du répertoire de travail', type: 'output' },
-          { text: '  log       Afficher l\'historique des commits', type: 'output' },
-          { text: '  diff      Comparer les modifications', type: 'output' },
-          { text: '  check-ignore  Dire quelle règle du .gitignore ignore un fichier', type: 'output' },
-          { text: '  branch    Lister, créer ou supprimer des branches', type: 'output' },
-          { text: '  checkout  Changer de branche ou restaurer des fichiers', type: 'output' },
-          { text: '  switch    Changer de branche (commande moderne)', type: 'output' },
-          { text: '  merge     Fusionner une branche dans la branche active', type: 'output' },
-          { text: '  rebase    Rejouer des commits sur une autre base (historique linéaire)', type: 'output' },
-          { text: '  cherry-pick  Ré-appliquer un commit précis sur la branche courante', type: 'output' },
-          { text: '  revert    Annuler un commit par un commit inverse', type: 'output' },
-          { text: '  remote    Gérer les dépôts distants', type: 'output' },
-          { text: '  push      Envoyer les commits vers le dépôt distant', type: 'output' },
-          { text: '  pull      Récupérer et intégrer les commits distants', type: 'output' },
-          { text: '  fetch     Récupérer sans intégrer (pull sans merge)', type: 'output' },
-          { text: '  stash     Mettre de côté des modifications temporairement', type: 'output' },
-          { text: '  tag       Créer un tag sur un commit', type: 'output' },
-          { text: '  show      Afficher un commit en détail', type: 'output' },
-          { text: '  reset     Annuler des modifications', type: 'output' },
-          { text: '  config    Configurer git (user.name, user.email…)', type: 'output' },
-        ],
-        newState,
-      };
+    case 'help': {
+      const name = args.slice(1).find((a) => !a.startsWith('-'));
+      if (name && !Object.prototype.hasOwnProperty.call(newState.gitConfig ?? {}, `alias.${name}`)) return { ...gitHelpElsewhere(name, REAL_COMMANDS), newState };
+      if (name) return { lines: [{ text: `'${name}' is aliased to '${newState.gitConfig![`alias.${name}`]}'`, type: 'output' }], newState };
+      if (args.length > 1) return notSimulated(`git help ${args[1]}`, newState);
+      return { lines: gitCommandList(), newState, status: sub ? 0 : 1 };
+    }
 
     default: {
       // `git config alias.lg "log --oneline"`, then `git lg`. One level, and no `!shell` alias.

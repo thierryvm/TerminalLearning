@@ -1058,6 +1058,14 @@ The tenth found a contradiction: the lesson said that a dash followed by a zero 
 
 Then the last lessons, all passed, on the three systems. One thing had never been done: passing an exam with a signed-in account, having the server replay it, and receiving the certificate. I do not type passwords on the real site, not even a test account's. So I built a full copy of the site, database included, with an invented student. They passed on all three systems. The real site itself has not been tried that way.
 
+### The student who only had the help (28 December 2026)
+
+We gave the Git and network lessons to an AI, and took the theory away. It only had `man`, `--help` and `Get-Help`, the way you manage one evening, alone in front of a real machine.
+
+It passed everything. Its report stung, though: to connect with a key, you first have to make one, and our page on `ssh` did not say so. We had written it, read it again, compared it with the real program. It was complete. It just did not answer the question of someone who is starting out.
+
+Then another AI, in charge of looking for flaws, found worse. By politely refusing options that our terminal does not play, we let the exercise pass all the same. The student read “this is not simulated”, and right below, “well done”. We had polished the sentence, and forgotten to look at what was around it.
+
 ### This story, in pictures (28 December 2026)
 
 This journal takes an hour and a half to read. Thierry wanted to turn it into a comic. My first attempt was turned down, and he was right: I started in the middle, and I had rewritten his sentences. We went back to the prologue, in order, with the words of this page. Another AI, Gemini, made the pictures.

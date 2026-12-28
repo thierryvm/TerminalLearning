@@ -1,6 +1,7 @@
 import type { FSNode, OutputLine, TerminalEnv } from './types';
 import { deflatedBytes, entriesOf, entryBytes, pack, unpack, type Entry } from './archivePack';
 import { notSimulated, type TextToolResult } from './textTools';
+import { tarHas, tarNames } from './programOptions';
 
 /**
  * `tar`, `zip` and `unzip`, on files that exist only here. Captured on 22
@@ -47,14 +48,20 @@ const wanted = (name: string, members: string[]) => !members.length || members.s
 interface TarRequest { mode?: 'c' | 'x' | 't'; file?: string; dir?: string; gzip: boolean; verbose: boolean; keep: boolean; exclude: string[]; lateExclude: string[]; operands: string[] }
 
 const TAR_LONG: Record<string, string> = {
-  create: 'c', extract: 'x', get: 'x', list: 't', gzip: 'z', gunzip: 'z', verbose: 'v', file: 'f', directory: 'C', 'keep-old-files': 'k', exclude: 'exclude',
+  create: 'c', extract: 'x', get: 'x', list: 't', gzip: 'z', gunzip: 'z', ungzip: 'z', verbose: 'v', file: 'f', directory: 'C', cd: 'C', 'keep-old-files': 'k', exclude: 'exclude',
+  'preserve-permissions': 'p', 'same-permissions': 'p',
 };
 const TAR_VALUED = new Set(['f', 'C', 'exclude']);
+
+/** What bsdtar says after an option it cannot read; alone for a wrong letter. */
+const BSD_USAGE = ['Usage:', '  List:    tar -tf <archive-filename>', '  Extract: tar -xf <archive-filename>', '  Create:  tar -cf <archive-filename> [filenames...]', '  Help:    tar --help'];
 
 /** `-czf a.tgz docs`, `czf a.tgz docs`, `-c -z -f a.tgz docs`, `--create --file=a.tgz docs`. */
 function tarOptions(typed: string[], gnu: boolean, fail: (...texts: string[]) => TextToolResult): TarRequest | TextToolResult {
   const request: TarRequest = { gzip: false, verbose: false, keep: false, exclude: [], lateExclude: [], operands: [] };
   const args = [...typed];
+  /** GNU tar ends with 64 for an option it cannot read. */
+  const misspelt = (...texts: string[]): TextToolResult => (gnu ? { ...fail(...texts), status: 64 } : { lines: [...fail(...texts).lines, ...BSD_USAGE.map(err)], status: 1 });
   const set = (key: string, value?: string): TextToolResult | undefined => {
     if (key === 'c' || key === 'x' || key === 't') {
       if (request.mode && request.mode !== key) return fail("You may not specify more than one '-Acdtrux', '--delete' or  '--test-label' option");
@@ -65,7 +72,7 @@ function tarOptions(typed: string[], gnu: boolean, fail: (...texts: string[]) =>
     else if (key === 'f') request.file = value;
     else if (key === 'C') request.dir = request.dir && value && !/^([\\/]|[a-z]:)/i.test(value) ? under(request.dir, value) : value;
     else if (key === 'exclude' && value) (request.operands.length ? request.lateExclude : request.exclude).push(value);
-    else if (key !== 'p') return /^[jJaArudWhPSOmoUw]$/.test(key) ? notSimulated('tar', `-${key}`) : fail(`invalid option -- '${key}'`);
+    else if (key !== 'p') return tarHas(key, gnu) ? notSimulated('tar', `-${key}`) : gnu ? misspelt(`invalid option -- '${key}'`) : misspelt();
     return undefined;
   };
   // The old way: a first word of letters without a dash; its values are the next words, in order.
@@ -83,10 +90,17 @@ function tarOptions(typed: string[], gnu: boolean, fail: (...texts: string[]) =>
     if (!gnu && request.operands.length && arg.startsWith('--')) { request.operands.push(arg); continue; }
     if (arg.startsWith('--')) {
       const [name, inline] = arg.slice(2).split(/=(.*)/s, 2) as [string, string | undefined];
-      const key = Object.prototype.hasOwnProperty.call(TAR_LONG, name) ? TAR_LONG[name] : undefined;
-      if (!key) return notSimulated('tar', `--${name}`);
+      // Both take the beginning of a name, when it is that of a single option: `--extr`.
+      const names = tarNames(gnu, Object.keys(TAR_LONG));
+      const found = names.has(name) ? [name] : [...names].filter((n) => n.startsWith(name));
+      if (found.length > 1) {
+        return misspelt(gnu ? `option '--${name}' is ambiguous; possibilities: ${found.map((n) => `'--${n}'`).join(' ')}` : `Ambiguous option --${name} (matches --${found[0]} and --${found[1]})`);
+      }
+      if (!found.length) return misspelt(gnu ? `unrecognized option '--${name}'` : `Option --${name} is not supported`);
+      const key = Object.prototype.hasOwnProperty.call(TAR_LONG, found[0]) ? TAR_LONG[found[0]] : undefined;
+      if (!key) return notSimulated('tar', `--${found[0]}`);
       const value = TAR_VALUED.has(key) ? inline ?? args[++i] : undefined;
-      const failed = TAR_VALUED.has(key) && value === undefined ? fail(`option '--${name}' requires an argument`) : set(key, value);
+      const failed = TAR_VALUED.has(key) && value === undefined ? misspelt(gnu ? `option '--${found[0]}' requires an argument` : `Option --${found[0]} requires an argument`) : set(key, value);
       if (failed) return failed;
       continue;
     }
@@ -95,7 +109,7 @@ function tarOptions(typed: string[], gnu: boolean, fail: (...texts: string[]) =>
       const key = arg[j];
       // What follows f in the same word is the name of the archive: `-cfz a.tgz` makes a file called z.
       const value = TAR_VALUED.has(key) ? arg.slice(j + 1) || args[++i] : undefined;
-      const failed = TAR_VALUED.has(key) && value === undefined ? fail(`option requires an argument -- '${key}'`) : set(key, value);
+      const failed = TAR_VALUED.has(key) && value === undefined ? misspelt(gnu ? `option requires an argument -- '${key}'` : `Option -${key} requires an argument`) : set(key, value);
       if (failed) return failed;
       if (TAR_VALUED.has(key)) break;
     }

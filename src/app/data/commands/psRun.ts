@@ -30,7 +30,7 @@ export interface PsEngine {
   /** Runs one command the usual way. */
   run: (state: TerminalState, text: string) => CommandOutput;
   /** The files `Get-ChildItem *.txt` lists, or the errors it prints. */
-  items: (state: TerminalState, text: string) => PsItem[] | OutputLine[];
+  items: (state: TerminalState, text: string) => Array<PsItem | OutputLine>;
   /** The text of a file, or the end of PowerShell's message. */
   read: (state: TerminalState, path: string) => { text: string } | { error: string };
   /** Files as `Get-ChildItem` shows them. */
@@ -87,10 +87,15 @@ export class PsRun {
     variable: (name) => this.engine.get(this.state, name),
     env: (name) => this.engine.env(this.state, name),
     command: (text) => this.values(text),
-    items: (text) => {
+    items: (typed) => {
+      // `Get-ChildItem absent, a 2>&1 | …`: the errors go into the pipe, in their place.
+      const text = typed.replace(/\s2>&1$/, '');
       const found = this.engine.items(this.state, /[$(]/.test(text) ? this.withWords(text) : text);
-      if (found.length && 'type' in found[0]) { this.print(found as OutputLine[]); this.status = 1; return []; }
-      const files = found as PsItem[];
+      if (text !== typed) return found.map((f) => ('type' in f ? f.text : f));
+      // `Get-Item absent, a.txt`: the error, and the file all the same.
+      const errors = found.filter((f): f is OutputLine => 'type' in f);
+      if (errors.length) { this.print(errors); this.status = 1; }
+      const files = found.filter((f): f is PsItem => !('type' in f));
       return /\s-name(?=\s|$)/i.test(text) ? files.map((f) => f.name) : files;
     },
     withItem: (value, run) => {
@@ -290,7 +295,9 @@ export class PsRun {
   }
 
   /** Lines whose result is made of values: an expression, a list of files, a pipeline of them. */
-  private asValues(text: string): boolean {
+  private asValues(typed: string): boolean {
+    // `'a' *> f`: a value has no errors to add.
+    const text = startsValue(typed) && psSplit(typed, '|').length === 1 ? typed.replace(/\s\*(>>?\s*(?:"[^"]*"|'[^']*'|[^\s"']+))$/, ' $1') : typed;
     const to = /^([\s\S]*?[\w)}\]"'])\s*(?<!(?:^|\s)[\d*])(>>?)\s*("[^"]*"|'[^']*'|\S+)$/.exec(text);
     const stages = psSplit(to && psSplit(text, '>').length === to[2].length + 1 ? to[1] : text, '|').map((p) => p.trim());
     if (to && stages.join('|').length < text.replace(/\s*\|\s*/g, '|').length) stages.push(to[3].toLowerCase() === '$null' ? 'Out-Null' : `Out-File ${to[2] === '>>' ? '-Append ' : ''}${to[3]}`);
@@ -303,7 +310,7 @@ export class PsRun {
     if (stages.length === 2 && psCmdlet(stages[1]) === 'out-null') { this.values(stages[0]); return true; }
     if (stages.length > 1) {
       const [first] = stages;
-      const forced = startsValue(first) && (!/^["'](?!-)/.test(first) || psSplit(first, ',').length > 1)
+      const forced = startsValue(first) && (!/^["'](?!-)/.test(first) || psSplit(first, ',').length > 1 || (to !== null && stages.length === 2))
         || /^(?:echo|write-output)\s[\s\S]*,/i.test(first) || this.usesValues(first) || this.engine.calls(this.state, first.split(/\s/)[0])
         // `$c = … | Measure-Object`: kept, it is a count, not the table it would show.
         || (this.gathered !== null && MEASURE.test(stages[stages.length - 1]));

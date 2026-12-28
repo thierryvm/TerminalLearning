@@ -15,6 +15,16 @@
 
 **The impact:** every lesson on the three systems has now been played once by a student who knew only what the site told them. macOS stays simulated: we have no Mac. A Pull Request reviewed on screen and a conflict fixed by hand are still to be added.
 
+## 🌿 December 28, 2026 — Git explains its options at last
+
+*Terminal help · Git, tar, curl, ssh, pipes and redirections · French and English*
+
+**The challenge:** the full help stopped at the doors of Git. And nowhere did it explain `2>`, `&&` or `|`, those little signs we copy long before we understand them.
+
+**The decision:** Git now has a page of its own and one for each of its commands played here. `tar`, `curl`, `ssh`, `ssh-keygen` and `scp` have theirs, and one page gathers every sign of the shell: `man bash`, `man zsh` or `Get-Help about_Redirection` depending on the system. The options marked with a tick for Git and `tar` were played in the real programs, and a test keeps their answers. Those that talk to a server are imitated.
+
+**The impact:** an AI in the role of the student did the lessons again with this help alone. It passed everything, and found a gap: the page of `ssh` did not say that a key is made with `ssh-keygen`. Now it does. A command this terminal does not play can no longer pass an exercise.
+
 ## 🧪 December 28, 2026 — A double of the site to try everything
 
 *Development tool · Docker · Windows, macOS and Linux*

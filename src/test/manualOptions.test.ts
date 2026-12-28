@@ -10,7 +10,7 @@ import { createInitialState, processCommand, type TerminalEnv, type TerminalStat
 /**
  * The manuals against the real programs. The lists of options come from the
  * `--help` of Ubuntu 24.04 (coreutils 9.4, findutils 4.9, grep 3.11, man-db 2.12, nano 7.2,
- * vim 9.1), bash 5.2's `help` and `Get-Command` of PowerShell 7.7, read on 26
+ * vim 9.1, git 2.43, curl 8.5, tar 1.35, OpenSSH 9.6), bash 5.2's `help` and `Get-Command` of PowerShell 7.7, read on 26
  * December 2026. macOS has no such list here: each page is held to the letters
  * of the syntax line that Apple's own page gives.
  */
@@ -27,7 +27,7 @@ const root = (name: string) => name.replace(/[[<].*$/, '');
 
 describe('the manuals cover the real options', () => {
   it('has a page for every name of the index, and nothing else', () => {
-    const names = [...manualNames('linux'), ...manualNames('windows'), ...Object.values(EDITOR_HELP)];
+    const names = new Set([...manualNames('linux'), ...manualNames('macos'), ...manualNames('windows'), ...Object.values(EDITOR_HELP)]);
     expect(Object.keys(pages).sort()).toEqual([...names].sort());
   });
 
@@ -44,7 +44,7 @@ describe('the manuals cover the real options', () => {
     expect(Object.keys(page.parameters).sort()).toEqual([...facts].sort());
   });
 
-  it.each(unix.filter((p) => !['vim', 'nano'].includes(p.name)).map((p) => [p.name, p] as const))('%s on macOS: every letter of its syntax', (_, page) => {
+  it.each(unix.filter((p) => !/^(?:vim|nano|git.*)$/.test(p.name)).map((p) => [p.name, p] as const))('%s on macOS: every letter of its syntax', (_, page) => {
     const known = new Set(listed(page, 'macos').map(root));
     // `[-@ABCFG…]` and `[-m mode]`: a run of letters, or one letter and its value.
     const letters = page.usage.macos.flatMap((line) => [...line.matchAll(/[[| ]-([\w@%,]+)(?=[\]| ]|$)/g)].filter((m) => !m[1].includes('_')).flatMap((m) => [...m[1]]));

@@ -1,6 +1,7 @@
 /** Lays a manual out in one language, for one system: what the reader shows and what a pipe receives. */
 import { HEADINGS } from './headings';
-import type { Block, CmdletManual, KeysManual, ManualLanguage, ManualPage, Said, UnixManual, UnixSystem } from './types';
+import type { TerminalEnv } from '../commands/types';
+import type { Block, CmdletManual, KeysManual, ManualLanguage, ManualPage, OptionRow, PerSystem, Said, TopicManual, UnixManual } from './types';
 
 const head = (text: string): Block => ({ kind: 'head', text });
 const text = (said: string): Block => ({ kind: 'text', text: said });
@@ -10,17 +11,22 @@ interface In { language: ManualLanguage }
 const pick = ([fr, en]: Said, { language }: In) => (language === 'fr' ? fr : en);
 const word = (row: readonly [string, string, string], { language }: In) => (language === 'fr' ? row[1] : row[2]);
 
+/** What is said for this system. On Windows, these programs are those of a Mac unless the page says otherwise. */
+export const onSystem = <T,>(said: PerSystem<T>, system: TerminalEnv): T => (system === 'windows' ? said.windows ?? said.macos : said[system]);
+/** How this system writes an option; '' where it does not have it. */
+export const termOn = (o: OptionRow, system: TerminalEnv): string => (system === 'linux' ? o[0] : system === 'windows' ? o[4] ?? o[1] : o[1]);
+
 /** The options of this system, with those this terminal plays marked. */
-function optionRows(page: UnixManual, system: UnixSystem, how: In): Block[] {
-  const plays = new Set(page.plays[system].split(' ').filter(Boolean));
-  return page.options.filter((o) => o[system === 'linux' ? 0 : 1]).map((o) => {
-    const term = o[system === 'linux' ? 0 : 1];
+function optionRows(page: UnixManual, system: TerminalEnv, how: In): Array<Extract<Block, { kind: 'row' }>> {
+  const plays = new Set(onSystem(page.plays, system).split(' ').filter(Boolean));
+  return page.options.filter((o) => termOn(o, system)).map((o) => {
+    const term = termOn(o, system);
     return { kind: 'row', term, text: how.language === 'fr' ? o[2] : o[3], here: optionNames(term).some((name) => plays.has(name)) };
   });
 }
 
-/** `-w, --width=COLS`: `-w` and `--width`. */
-export const optionNames = (term: string): string[] => term.split(', ').map((t) => (t === '-,' ? t : t.replace(/(?<=.)(?:\[?[=[ ].*)$/, '')));
+/** `-w, --width=COLS`: `-w` and `--width`; `-U<n>`: `-U`. */
+export const optionNames = (term: string): string[] => term.split(', ').map((t) => (t === '-,' ? t : t.replace(/(?<=.)(?:\[?[=[ ].*)$/, '').replace(/^(-[A-Za-z])<.*$/, '$1')));
 
 /** More than this, and the options that work here come first, under their own title. */
 const LONG_LIST = 30;
@@ -32,35 +38,40 @@ function optionSections(rows: Block[], language: ManualLanguage): Block[] {
   return [head(h.optionsHere), text(h.here), ...played, head(h.optionsOther), ...rows.filter((r) => !played.includes(r))];
 }
 
-export function unixPage(page: UnixManual, system: UnixSystem, language: ManualLanguage): ManualPage {
+export function unixPage(page: UnixManual, system: TerminalEnv, language: ManualLanguage): ManualPage {
   const how = { language };
   const h = HEADINGS[language];
   const rows = optionRows(page, system, how);
-  const { version, url } = page.source[system];
+  const { version, url } = onSystem(page.source, system);
   return {
-    title: `${page.name}(1)`,
+    title: system === 'windows' ? page.name : `${page.name}(1)`,
     blocks: [
       head(h.name), text(`${page.name} - ${pick(page.title, how)}`),
       head(h.brief), text(pick(page.brief, how)),
       head(h.examples), text(h.invented), ...page.examples.map((e): Block => ({ kind: 'row', term: e[0], text: word(e, how) })),
-      head(h.synopsis), ...page.usage[system].map(code),
+      head(h.synopsis), ...onSystem(page.usage, system).map(code),
       ...optionSections(rows, language),
       ...(page.notes ?? []).filter((n) => !n.on || n.on === system).flatMap((n) => [head(pick(n.title, how)), ...n.text.map((t) => text(pick(t, how)))]),
       head(h.status), ...page.status.map((s): Block => ({ kind: 'row', term: s[0], text: word(s, how) })),
       head(h.see), text(page.see.join(', ')),
-      head(h.about), text(h.source(version, url)),
+      head(h.about), text(h.source(version, url)), ...(system === 'windows' ? [text(isGit(page.name) ? h.winBrowser : h.winNoPage)] : []),
     ],
   };
 }
+const isGit = (name: string) => /^git(?:-|$)/.test(name);
 
-/** What `ls --help` prints: the syntax, every option, where to read more. */
-export function unixHelp(page: UnixManual, system: UnixSystem, language: ManualLanguage): Block[] {
+/** Where to read the whole page: `git help commit` on every system, `help tar` in PowerShell. */
+export const manualCommand = (name: string, system: TerminalEnv): string =>
+  isGit(name) ? `git help${name === 'git' ? ' git' : ` ${name.slice(4)}`}` : `${system === 'windows' ? 'help' : 'man'} ${name}`;
+
+/** What `ls --help` prints: the syntax, every option, where to read more. `only`: some of the options. */
+export function unixHelp(page: UnixManual, system: TerminalEnv, language: ManualLanguage, only: (names: string[]) => boolean = () => true): Block[] {
   const how = { language };
   return [
-    ...page.usage[system].map((line, i) => text(`${i ? (language === 'fr' ? '         ou :' : '   or:') : language === 'fr' ? 'Utilisation :' : 'Usage:'} ${line}`)),
+    ...onSystem(page.usage, system).map((line, i) => text(`${i ? (language === 'fr' ? '         ou :' : '   or:') : language === 'fr' ? 'Utilisation :' : 'Usage:'} ${line}`)),
     text(capital(pick(page.title, how))),
-    head(''), ...optionRows(page, system, how).map((r): Block => (r.kind === 'row' ? { ...r, here: false } : r)),
-    head(''), text(HEADINGS[language].more(`man ${page.name}`)),
+    head(''), ...optionRows(page, system, how).filter((r) => only(optionNames(r.term))).map((r): Block => ({ ...r, here: false })),
+    head(''), text(HEADINGS[language].more(manualCommand(page.name, system))),
   ];
 }
 const capital = (said: string) => `${said[0].toUpperCase()}${said.slice(1)}.`;
@@ -119,6 +130,28 @@ export function keysPage(page: KeysManual, language: ManualLanguage): ManualPage
       text(h.keysHere),
       ...page.sections.flatMap((s) => [head(pick(s.title, how)), ...s.rows.map((r): Block => ({ kind: 'row', term: r[0], text: word([r[0], r[1], r[2]], how), here: r[3] }))]),
       head(h.about), text(h.keysSource(page.source.version, page.source.url)),
+    ],
+  };
+}
+
+/** The language of a shell: `man bash`, `Get-Help about_Redirection`. */
+export function topicPage(page: TopicManual, system: TerminalEnv, language: ManualLanguage): ManualPage {
+  const how = { language };
+  const h = HEADINGS[language];
+  const windows = system === 'windows';
+  return {
+    title: windows ? page.name : `${page.name}(1)`,
+    blocks: [
+      ...(windows ? [head('TOPIC'), text(page.name), head('SHORT DESCRIPTION'), text(pick(page.title, how)), head('LONG DESCRIPTION')] : [head(h.name), text(`${page.name} - ${pick(page.title, how)}`), head(h.brief)]),
+      text(pick(page.brief, how)),
+      head(h.examples), text(h.invented), ...page.examples.map((e): Block => ({ kind: 'row', term: e[0], text: word(e, how) })),
+      text(h.topicHere),
+      ...page.sections.flatMap((s) => [
+        head(pick(s.title, how)), ...(s.text ?? []).map((t) => text(pick(t, how))),
+        ...s.rows.map((r): Block => ({ kind: 'row', term: r[0], text: word([r[0], r[1], r[2]], how), here: r[3] })),
+      ]),
+      head(h.see), text(page.see.join(', ')),
+      head(h.about), text(h.topicSource(page.source.version, page.source.url)), ...(windows ? [text(h.winNew)] : []),
     ],
   };
 }
