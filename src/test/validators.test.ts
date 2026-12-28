@@ -20,7 +20,6 @@ import {
   validateSecurityPermissions,
   validatePs,
   validateTop,
-  validateBackground,
   validateRedirectionSortie,
   validatePipes,
   validateStderr,
@@ -228,13 +227,6 @@ describe('validateTop', () => {
     ['ps aux | sort -k4rn | head -5', macos], ['ps aux | sort -k3n | head -5', macos], ['ps aux | sort -k3rn | head -3', macos],
     ['Get-Process | Sort-Object CPU -Descending | Select-Object -First 5', win], ['Get-Process | Sort-Object WorkingSet | Select-Object -First 5', win], ['Get-Process | Sort-Object', win],
   ] as const)('rejects %s', (cmd, env) => expect(validateTop(cmd, env)).toBe(false));
-});
-
-describe('validateBackground', () => {
-  it('accepts "jobs"', () => expect(validateBackground('jobs', linux)).toBe(true));
-  it('accepts "jobs" on macos', () => expect(validateBackground('jobs', macos)).toBe(true));
-  it('accepts "Get-Job" on windows', () => expect(validateBackground('Get-Job', win)).toBe(true));
-  it('rejects "ps"', () => expect(validateBackground('ps', linux)).toBe(false));
 });
 
 describe('validatePs', () => {

@@ -37,7 +37,7 @@ export default {
         ['a && b', 'Lance `b` seulement si `a` a réussi.', 'Runs `b` only if `a` succeeded.', true],
         ['a || b', 'Lance `b` seulement si `a` a échoué.', 'Runs `b` only if `a` failed.', true],
         ['a ; b', 'Lance l\'une puis l\'autre, sans rien transmettre.', 'Runs one then the other, passing nothing on.', true],
-        ['a &', 'Lance `a` à l\'arrière-plan : `Get-Job` la retrouve.', 'Runs `a` in the background: `Get-Job` finds it.'],
+        ['a &', 'Lance `a` à l\'arrière-plan : `Get-Job` la retrouve.', 'Runs `a` in the background: `Get-Job` finds it.', true],
         ['a 2>&1 | b', 'Transmet aussi les erreurs.', 'Also passes the errors on.', true],
       ],
     },

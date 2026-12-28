@@ -125,7 +125,10 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
     macos: ['ps aux | sort -k3rn | head -5'],
     windows: ['Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 5'],
   },
-  'processus/background': { all: ['jobs'], windows: ['Get-Job'] },
+  'processus/background': {
+    all: ['sleep 600', '^C', 'sleep 600 &', 'jobs', 'kill %1'],
+    windows: ['Start-Sleep 600', '^C', 'Start-Job { Start-Sleep 600 }', 'Get-Job', 'Stop-Job -Id 1'],
+  },
   'processus/mission-processus': {
     linux: ['ps aux --sort=-%cpu', 'kill 4410', 'ps aux --sort=-%mem', 'killall synchro', 'ps aux'],
     macos: ['ps aux | sort -k3rn', 'kill 4410', 'ps aux | sort -k4rn', 'killall synchro', 'ps aux'],

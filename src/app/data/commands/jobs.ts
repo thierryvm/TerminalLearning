@@ -254,7 +254,7 @@ export const CTRL_Z = '^Z';
 
 /** What a line does while a command holds the terminal: nothing, unless it is Ctrl+C or Ctrl+Z. */
 export function pressWhileHeld(state: TerminalState, job: SimJob, typed: string, env: TerminalEnv): Answer {
-  const { foreground: _held, ...table } = jobsOf(state);
+  const table: JobTable = { ...jobsOf(state), foreground: undefined };
   const free: TerminalState = { ...state, jobs: table };
   if (typed === CTRL_C) return { lines: [{ text: CTRL_C, type: 'output' }], newState: { ...endProcess(free, job.pid), lastStatus: 130 }, status: 130 };
   if (typed !== CTRL_Z || env === 'windows') return { lines: [heldNote(job, env)], newState: state, status: 0 };

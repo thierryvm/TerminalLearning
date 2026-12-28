@@ -10,6 +10,7 @@ import { curriculum, type EnvId } from '../app/data/curriculum';
 import { toLines } from '../app/data/manual/layout';
 import getChildItem from '../app/data/manual/pages/get-childitem';
 import { keepManual } from '../app/data/manual/store';
+import { foregroundOf } from '../app/data/commands/jobs';
 import { createInitialState, processCommand, type TerminalState } from '../app/data/terminalEngine';
 
 // The one manual a lesson shows: on the site it is fetched before the line runs.
@@ -53,8 +54,14 @@ export function replayTheory(): TheoryRow[] {
               const t = lines[j].trim();
               if (t && !t.startsWith('#') && t !== '...' && t !== '…') expected.push(t);
             }
-            const r = processCommand(state, cmd, env);
+            let r = processCommand(state, cmd, env);
             state = r.newState;
+            // `^C`, `^Z` under a command that holds the terminal: the keys pressed. The note that says it is held is ours.
+            for (const key of expected.filter((t) => foregroundOf(state) && (t === '^C' || t === '^Z'))) {
+              const pressed = processCommand(state, key, env);
+              state = pressed.newState;
+              r = { ...r, lines: [...r.lines.filter((x) => x.type !== 'info'), ...pressed.lines] };
+            }
             const errors = r.lines.filter((x) => x.type === 'error').map((x) => x.text);
             const printed = r.lines
               .filter((x) => x.type !== 'error')

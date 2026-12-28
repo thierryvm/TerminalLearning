@@ -223,12 +223,6 @@ export const validateTop: ValidateFn = (cmd, env) => {
     return new RegExp(`^ps -?aux --sort[= ]-(%mem|pmem|rss) ${five}$`).test(c) || sorted(4);
   };
 
-export const validateBackground: ValidateFn = (cmd, env) => {
-    const c = cmd.trim().toLowerCase();
-    if (env === 'windows') return c === 'get-job' || c === 'jobs';
-    return c === 'jobs';
-  };
-
 export const validateRedirectionSortie: ValidateFn = (cmd, env) => {
     const c = cmd.trim();
     // Not Write-Host: it writes to the host, so `>` leaves bonjour.txt empty.
