@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { ReelTipsContent } from '../app/components/ReelTips';
 import { curriculum } from '../app/data/curriculum';
 import { FIRST_COMMAND, REEL_GROUPS, opensFromReel, reelTipPath, type ReelTipId } from '../app/data/reelTips';
+import { COMIC_PATH } from '../app/i18n/comic';
 import { LocaleProvider, type Locale } from '../app/i18n/locale';
 import { hasEnglish, localizePath } from '../app/i18n/paths';
 import { REELS_COPY, REELS_PATH, reelsSeo } from '../app/i18n/reels';
@@ -62,6 +63,14 @@ describe('the reels page', () => {
       localizePath(`/app/learn/${FIRST_COMMAND.moduleId}/${FIRST_COMMAND.lessonId}`, locale),
       ...TIPS.map((tip) => localizePath(reelTipPath(tip), locale)),
     ]);
+  });
+
+  it.each(LOCALES)('leads to the comic, before the tips (%s)', (locale) => {
+    renderIn(locale);
+    const hrefs = screen.getAllByRole('link').map((a) => a.getAttribute('href'));
+    const comic = hrefs.indexOf(localizePath(COMIC_PATH, locale));
+    expect(comic).toBeGreaterThan(-1);
+    expect(comic).toBeLessThan(hrefs.indexOf(localizePath(reelTipPath(TIPS[0]), locale)));
   });
 
   it('opens the terminal of the lessons it links to, and of no other', () => {
