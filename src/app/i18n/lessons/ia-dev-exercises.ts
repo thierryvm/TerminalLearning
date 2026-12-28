@@ -23,7 +23,7 @@ export const IA_EXERCISES_EN = {
     steps: [
       { instruction: 'Read the AI\'s answer: `reponse-ia.txt`, in the folder `ia`.', hint: READ },
       {
-        instruction: 'Five sales in Mons: is it true? Count them yourself in `ventes.csv`, in the same place.',
+        instruction: 'Five sales in Mons: is it true? Have the terminal count them, in `ventes.csv`, in the same place.',
         hint: 'The search for a word in a file, with the option that counts the lines instead of showing them.',
         hintByEnv: { windows: 'Look for the lines that contain the city, then send them to the cmdlet that counts them.' },
       },

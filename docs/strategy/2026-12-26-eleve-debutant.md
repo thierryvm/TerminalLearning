@@ -157,3 +157,10 @@ Leçons sous Linux, Windows et macOS (celles dont le texte diffère de Linux), p
 
 - Corrigés : `Where-Object`, `$_`, `-notmatch` et `Measure-Object -Line` expliqués ; le titre modifié par l'agent est bien la ligne `<h1>` ; les cinq étapes du cycle complet s'affichent aussi sous Windows ; « un modèle de demande par métier » ne le promettait pas pour tous.
 - Écartés : masquer les consignes des étapes à venir (choix d'affichage de l'application), définir tout le jargon d'un coup.
+
+## Lot 18 (28 décembre) : macOS simulé (L'IA comme outil de dev)
+
+12 leçons réussies seul. Toutes les leçons des trois systèmes ont maintenant été jouées.
+
+- Corrigés : sur Mac, la leçon envoie vers `man sort` et non `sort --help` ; « comptez-les vous-même » demande bien de faire compter le terminal ; « prompt » est défini ; `-f`, `*` et `#!/bin/bash` sont expliqués.
+- Écartés : dire le prix et l'adresse des IA (change trop vite), masquer les étapes à venir (choix d'affichage de l'application).

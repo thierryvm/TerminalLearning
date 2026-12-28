@@ -87,6 +87,8 @@ export const IA_DEV_EN: ModuleBody = {
           content:
             '# The manual of the command lists its real options\nsort --help\n\n# Sort in reverse: from Z to A. If each line starts with its date, the most recent comes first\nsort -r liste/prenoms.txt',
           contentByEnv: {
+            macos:
+              '# The manual of the command lists its real options (press q to leave)\nman sort\n\n# Sort in reverse: from Z to A. If each line starts with its date, the most recent comes first\nsort -r liste/prenoms.txt',
             windows:
               '# Sort in reverse: from Z to A. If each line starts with its date, the most recent comes first\nGet-Content liste\\prenoms.txt | Sort-Object -Descending',
           },
@@ -100,7 +102,7 @@ export const IA_DEV_EN: ModuleBody = {
       blocks: [
         {
           content:
-            'Prompt engineering is not a mysterious discipline. It is the art of being precise. An AI receives exactly what you send it — nothing more. If your request is vague, the answer will be generic. If it is precise, the answer will be useful.',
+            'A "prompt" is the request you write to the AI (not to be confused with the terminal prompt, which has the same name). Prompt engineering is not a mysterious discipline. It is the art of being precise. An AI receives exactly what you send it — nothing more. If your request is vague, the answer will be generic. If it is precise, the answer will be useful.',
         },
         {
           content:
@@ -183,7 +185,7 @@ export const IA_DEV_EN: ModuleBody = {
         },
         {
           content:
-            '# A .sh script is a list of commands, run one after the other\n# rm -rf deletes a folder with everything in it, without asking\n# $HOME stands for your home folder\n\n# Find a word, with the number of each line\ngrep -n curl outils/installer.sh\n\n# Keep everything, except the lines that contain this word\ngrep -v curl outils/installer.sh > outils/installer-sur.sh',
+            '# A .sh script is a list of commands, run one after the other\n# rm -rf deletes a folder with everything in it, without asking\n# $HOME stands for your home folder\n# (in rm -rf, r means "folders included" and f "without asking";\n# * means "everything inside"; a first line #!/bin/bash\n# says which program reads the script)\n\n# Find a word, with the number of each line\ngrep -n curl outils/installer.sh\n\n# Keep everything, except the lines that contain this word\ngrep -v curl outils/installer.sh > outils/installer-sur.sh',
           contentByEnv: {
             windows:
               '# A .ps1 script is a list of commands, run one after the other\n# Remove-Item -Recurse -Force deletes a folder with everything in it, without asking\n# C:\\Users\\user is your home folder in this terminal\n\n# Find a word: the line number follows the name of the file\nSelect-String -Path outils\\installer.ps1 -Pattern Invoke\n\n# Keep everything, except the lines that contain this word\n# (Where-Object filters line by line: $_ is the current line,\n# -notmatch means "does not contain")\nGet-Content outils\\installer.ps1 | Where-Object { $_ -notmatch "Invoke" } > outils\\installer-sur.ps1',
