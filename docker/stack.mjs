@@ -37,11 +37,17 @@ const step = (text) => console.log(`\n▸ ${text}`);
 const docker = (args, options = {}) => execFileSync('docker', args, { encoding: 'utf8', maxBuffer: 64e6, ...options });
 const dockerQuiet = (...args) => spawnSync('docker', args, { encoding: 'utf8' });
 
+/**
+ * Started from docker/, never from the root: the CLI reads the .env.local of its folder,
+ * and a SUPABASE_* variable found there or in the shell replaces a setting of config.jsonc,
+ * even the project it stops and erases.
+ */
 function supabase(...args) {
   const [command, options] = process.platform === 'win32' ? ['npx.cmd', { shell: true }] : ['npx', {}];
-  const result = spawnSync(command, ['--yes', CLI, ...args, '--workdir', 'docker'], {
-    cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'],
-    env: { ...process.env, DO_NOT_TRACK: '1', SUPABASE_TELEMETRY_DISABLED: '1' }, ...options,
+  const inherited = Object.entries(process.env).filter(([name]) => !/^SUPABASE_/i.test(name) || name === 'SUPABASE_INTERNAL_IMAGE_REGISTRY');
+  const result = spawnSync(command, ['--yes', CLI, ...args, '--workdir', '.'], {
+    cwd: here, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'],
+    env: { ...Object.fromEntries(inherited), SUPABASE_PROJECT_ID: PROJECT, DO_NOT_TRACK: '1', SUPABASE_TELEMETRY_DISABLED: '1' }, ...options,
   });
   if (result.status !== 0) throw new Error(`supabase ${args[0]} failed\n${result.stdout ?? ''}`);
   return result.stdout;
@@ -84,14 +90,14 @@ function migrate() {
       continue;
     }
     // 011 and 012 have an ASSERT outside any block, which only PL/pgSQL understands.
-    const runnable = text.replace(/^assert\b[^;]*;/gim, (check) => `do $check$ begin ${check} end $check$;`);
+    const runnable = `${text.replace(/^assert\b[^;]*;/gim, (check) => `do $check$ begin ${check} end $check$;`)}
+      insert into test_stack.migrations values ('${name}', '${sha}');`;
     try {
       // Later files open their own transaction.
       sql(runnable, { once: !/^begin;/im.test(text) });
     } catch (error) {
-      throw new Error(`migration ${name} failed\n${error.stderr ?? error}`);
+      throw new Error(`migration ${name} failed (once corrected: node docker/stack.mjs reset)\n${error.stderr ?? error}`);
     }
-    sql(`insert into test_stack.migrations values ('${name}', '${sha}')`);
     count++;
   }
   console.log(`${count} applied, ${applied.size} already there`);
@@ -145,7 +151,7 @@ async function startSite() {
   dockerQuiet('rm', '-f', SITE);
   // The image it replaces would stay on the disk, without a name.
   if (previous && previous !== imageId()) dockerQuiet('rmi', previous);
-  docker(['run', '-d', '--name', SITE, '--network', PROJECT, '--env-file', envFile, '-p', '127.0.0.1:15320:15320', SITE]);
+  docker(['run', '-d', '--restart', 'unless-stopped', '--name', SITE, '--network', PROJECT, '--env-file', envFile, '-p', '127.0.0.1:15320:15320', SITE]);
   for (let i = 0; i < 60; i++) {
     if (await fetch(SITE_URL).then((r) => r.ok, () => false)) return;
     await wait(1000);
@@ -189,7 +195,7 @@ const commands = {
   up,
   accounts,
   reset: async () => { erase(); await up(); },
-  stop: () => { dockerQuiet('rm', '-f', SITE); supabase('stop'); console.log('Stopped, data kept.'); },
+  stop: () => { dockerQuiet('rm', '-f', SITE); writeEmails(); supabase('stop'); console.log('Stopped, data kept.'); },
   remove: () => { erase(); dockerQuiet('rmi', SITE); rmSync(tmp, { recursive: true, force: true }); console.log('Removed.'); },
   status: () => docker(['ps', '-a', '--size', '--filter', `name=${PROJECT}`, '--format', 'table {{.Names}}\t{{.Status}}\t{{.Ports}}\t{{.Size}}'], { stdio: 'inherit' }),
   // One file at a time: they share the same accounts. The file left out reads the name

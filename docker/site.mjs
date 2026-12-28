@@ -12,7 +12,9 @@ async function asVercel(req, res) {
 }
 
 const api = {
-  name: 'test-stack-api',
+  name: 'test-stack',
+  // The page opens a connection to the real Supabase ahead of time: not from here.
+  transformIndexHtml: { order: 'pre', handler: (html) => html.replace(/<link\b[^>]*\.supabase\.co[^>]*>/g, '') },
   configureServer(server) {
     server.middlewares.use('/api/', async (req, res) => {
       await asVercel(req, res);

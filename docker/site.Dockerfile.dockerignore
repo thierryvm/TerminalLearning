@@ -14,3 +14,9 @@ public/vm
 public/python
 api/_verify
 api/_lti
+*.log
+.playwright-mcp
+.screenshots
+.claude-screenshots
+docs/sessions
+machine/out

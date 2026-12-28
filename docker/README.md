@@ -1,6 +1,6 @@
 # The test stack
 
-A complete copy of Terminal Learning in Docker: the site, its own Supabase (database, sign-in, files, emails) and one test account per role. It starts from nothing in a few minutes, always the same, and has no link to production: no key, no password and no data of the real site.
+A complete copy of Terminal Learning in Docker: the site, its own Supabase (database, sign-in, files, emails) and one test account per role. It starts from nothing in a few minutes, by the same steps each time, and never reaches production: no key, no password and no data of the real site. The only outside request is a script of Vercel Analytics, which in development writes to the console and sends nothing.
 
 Needed: Docker (Docker Desktop on Windows and macOS) and Node 22 or later. No `npm install`.
 
@@ -11,7 +11,7 @@ node docker/stack.mjs accounts  # print the address and the accounts again
 node docker/stack.mjs status    # its containers and their size
 node docker/stack.mjs stop      # stop, keep the data
 node docker/stack.mjs reset     # erase the data and start again from nothing
-node docker/stack.mjs remove    # erase everything it created, except the public images
+node docker/stack.mjs remove    # erase its containers, its data and the image of the site
 ```
 
 | Address | What |
@@ -27,7 +27,8 @@ node docker/stack.mjs remove    # erase everything it created, except the public
 - 011 and 012 hold an `ASSERT` outside any block, which the Supabase CLI refuses. `stack.mjs` wraps it when it replays them; the files stay as they are.
 - The accounts are those of migrations 006 and 022b. Their shared password is drawn at random on the first `up` and written in `docker/.tmp/` (ignored by git). It opens nothing on the real site.
 - `/api/verify-lesson` runs for real: a lesson or an épreuve is replayed by the server, signed, and saved.
-- Everything is named `terminal-learning-test`, and the scripts touch nothing else in Docker.
+- `remove` leaves the public images and Docker's build cache, which other projects may share.
+- Everything is named `terminal-learning-test`, and the script touches nothing else in Docker. It starts the Supabase CLI from `docker/`, without the `SUPABASE_*` variables of the shell, so that no `.env` file of the repository can change its target.
 
 ## Limits
 
