@@ -7,7 +7,7 @@
 - Une page par langue, `/bd` et `/en/bd`, avec le même lecteur et un fichier de textes par langue (`comic.fr.json`, `comic.en.json`), chargé seulement sur sa page.
 - Ordinateur : une planche à la fois. Téléphone : case par case, le dessin puis le vrai texte dessous. Une planche entière y serait illisible.
 - Le texte est du texte : lu par les moteurs de recherche et les lecteurs d'écran, avec une description pour chaque dessin.
-- Bloc sur l'accueil juste au-dessus des dons, lien en haut de « Notre histoire ». Rien dans la navigation des leçons : la BD ne doit pas détourner un élève de son cours.
+- Bloc sur l'accueil juste au-dessus des dons, lien en haut de « Notre histoire » et sur `/reels`, où mène le lien de la bio Instagram. Rien dans la navigation des leçons : la BD ne doit pas détourner un élève de son cours.
 - Images en WebP servies par le site, sans service tiers. Un jour de cache, puis revalidation : une planche corrigée garde son adresse.
 - La planche où l'on s'arrête est gardée dans le navigateur seulement (dit dans la page Confidentialité).
 
