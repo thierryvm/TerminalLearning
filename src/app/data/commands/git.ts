@@ -1716,7 +1716,7 @@ export function handleGit(
       if (o.long.has('graph') && (greps.length || authors.length)) return notSimulated('git log --graph avec --grep ou --author', newState);
       const bad = [...o.short].find((c) => c !== 'p') ?? [...o.long.keys()].find((k) => !LOG_OPTIONS.includes(k));
       if (bad) return notSimulated(`L'option ${bad.length === 1 ? '-' : '--'}${bad} de git log`, newState);
-      if (o.long.has('graph') && o.long.has('reverse')) return fail(128, "fatal: options '--graph' and '--reverse' cannot be used together");
+      if (o.long.has('graph') && o.long.has('reverse')) return fail(128, "fatal: options '--reverse' and '--graph' cannot be used together");
       const pretty = text(o.long.get('pretty'));
       if (pretty !== undefined && pretty !== 'oneline') return notSimulated(`git log --pretty=${pretty}`, newState);
       const oneline = o.long.has('oneline') || pretty === 'oneline';
@@ -1975,6 +1975,7 @@ export function handleGit(
         const upstream = { ...g.upstream };
         const lines: OutputLine[] = [];
         let status = 0;
+        const followed = (name: string): string | undefined => g.remoteRefs?.[g.upstream?.[name] ?? ''];
         for (const name of names) {
           if (name === g.branch) {
             lines.push(err(`error: cannot delete branch '${name}' used by worktree at '${gitPath(g.repoPath!, env)}'`));
@@ -1982,8 +1983,8 @@ export function handleGit(
           } else if (!next[name]) {
             lines.push(err(`error: branch '${name}' not found`));
             status = 1;
-          } else if (!force && !(tip && isAncestor(objects, next[name], tip))) {
-            // -d only deletes a branch whose commits are all in the current one.
+          } else if (!force && !isAncestor(objects, next[name], followed(name) ?? tip ?? '')) {
+            // -d only deletes a branch whose commits are all in the one it tracks, or else in the current one.
             lines.push(
               err(`error: the branch '${name}' is not fully merged`),
               err(`hint: If you are sure you want to delete it, run 'git branch -D ${name}'`),
@@ -1991,6 +1992,9 @@ export function handleGit(
             );
             status = 1;
           } else {
+            if (!force && followed(name) && !(tip && isAncestor(objects, next[name], tip))) {
+              lines.push(err(`warning: deleting branch '${name}' that has been merged to`), err(`         'refs/remotes/${g.upstream![name]}', but not yet merged to HEAD`));
+            }
             if (!o.short.has('q') && !o.long.has('quiet')) lines.push({ text: `Deleted branch ${name} (was ${short(next[name])}).`, type: 'output' });
             delete next[name];
             delete upstream[name];
@@ -2542,9 +2546,10 @@ export function handleGit(
       const o = parseOptions(args.slice(1));
       // --rebase prints what a merge prints when the branch is up to date or can be
       // fast-forwarded; only replaying diverged commits differs (git 2.56, 1 October 2026).
-      const asked = [o.short.delete('r'), o.long.delete('rebase')].some(Boolean);
-      // --no-rebase merges diverged branches; --ff-only refuses them. Without them, pull.rebase and pull.ff decide.
-      const noRebase = o.long.delete('no-rebase');
+      const off = /^(?:false|no|off|0)$/i.test(text(o.long.get('rebase')) ?? '');
+      const asked = [o.short.delete('r'), o.long.delete('rebase') && !off].some(Boolean);
+      // --no-rebase (or --rebase=false) merges diverged branches; --ff-only refuses them. Without them, pull.rebase and pull.ff decide.
+      const noRebase = o.long.delete('no-rebase') || off;
       const saved = noRebase || asked ? undefined : newState.gitConfig?.['pull.rebase']?.toLowerCase();
       const rebase = asked || (saved !== undefined && /^(?:true|yes|on|1|merges|m|interactive|i)$/.test(saved));
       const merge = noRebase || (saved !== undefined && !rebase);
@@ -2683,6 +2688,7 @@ export function handleGit(
         remoteRefs: Object.fromEntries(Object.entries(server).filter(([name]) => !single || name === branch).map(([name, hash]) => [`origin/${name}`, hash])),
         upstream: { [branch]: `origin/${branch}` },
         ...(single && branch !== 'main' ? {} : { remoteHead: { origin: 'main' } }),
+        ...(project ? { pulls: project.pulls } : {}),
       }, root);
       newState = keepBoth(newState, before, newState.git!, isInside(newState.cwd, target));
       return { lines: cloning, newState };

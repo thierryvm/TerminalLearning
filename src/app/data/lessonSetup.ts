@@ -15,7 +15,8 @@
  */
 import { OS_RELEASE } from './commands/baseSystem';
 import type { DirectoryNode, FSNode, GitCommit, GitState, TerminalEnv, TerminalState } from './commands/types';
-import { dotGit, syncGit } from './commands/git';
+import { dotGit, handleGit, syncGit } from './commands/git';
+import { LIBRARY_URL } from './commands/gitProjects';
 import { processesOf } from './commands/processes';
 import { SITE_DIR, SITE_OWNER } from './commands/localSite';
 import { fileMode, nodeAt, readTree, type Tree, withNode } from './commands/gitTree';
@@ -275,6 +276,16 @@ export const gitRepoBothMoved: LessonSetup = {
     files: { 'contact.html': '<h1>Contact</h1>\n' },
   }),
   note: 'Dépôt Git prêt dans ~/projets, relié à GitHub. Vous avez un commit pas encore envoyé : la page contact.',
+};
+
+/** The library project, cloned, with the pull request of a colleague waiting for a review. */
+export const gitLibraryCloned: LessonSetup = {
+  apply: (s, env = 'linux') => {
+    const target = [...s.cwd, 'bibliotheque'];
+    const { newState } = handleGit(s, ['clone', '-q', LIBRARY_URL], env, () => target);
+    return handleGit({ ...newState, cwd: target }, ['status'], env).newState;
+  },
+  note: 'Le site de la bibliothèque est déjà cloné dans ~/bibliotheque, et vous y êtes. L\'outil gh est prêt : ici, il agit sur un GitHub fictif.',
 };
 
 /**

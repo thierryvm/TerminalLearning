@@ -52,6 +52,9 @@ describe('cloner-projet', () => {
     ['branch made from Karim\'s', [CLONE, 'cd bibliotheque', MAP, 'git switch feature/agenda', 'git switch -c feature/contact'], 4, 'part de celle de Karim'],
     ['branch made, not switched to', [CLONE, 'cd bibliotheque', MAP, 'git switch feature/agenda', 'git branch feature/contact main'], 4, 'vous n\'êtes pas dessus'],
     ['the map typed by hand', [CLONE, 'cd bibliotheque', 'echo "* feat: commence la page agenda feat: crée la page d\'accueil"'], 2, ''],
+    ['the map typed by hand after another command', [CLONE, 'cd bibliotheque', 'true && echo "* feat: commence la page agenda feat: crée la page d\'accueil"'], 2, ''],
+    ['an empty repository given the same address', ['git init', 'git remote add origin https://github.com/org/bibliotheque.git', 'git switch -c feature/contact'], 0, ''],
+    ['another project, its address changed afterwards', ['git clone https://github.com/user/autre.git', 'cd autre', 'git remote set-url origin https://github.com/org/bibliotheque.git', 'git switch -c feature/contact'], 0, ''],
     ['the folder deleted', [CLONE, 'rm -rf bibliotheque'], 0, 'le serveur a toujours tout'],
   ])('%s: waits at the right step and says why', (_name, commands, step, words) => {
     const r = play('cloner-projet', commands);
@@ -114,6 +117,50 @@ describe('envoi-refuse', () => {
     expect(one.output).not.toMatch(/\|/);
     expect(one.output.split('\n')[0]).toContain('feat: ajoute la page contact');
     expect(play('envoi-refuse', ['git pull --no-rebase', 'git log --oneline --graph']).output).toMatch(/^\*   .*\n\|\\/);
+  });
+});
+
+describe('as git 2.43 does', () => {
+  it('pull --rebase=false merges', () => {
+    expect(play('envoi-refuse', ['git pull --rebase=false', 'git log --oneline --graph']).output).toMatch(/^\*   .*\n\|\\/);
+  });
+
+  it('branch -d compares with the branch it follows, and warns when HEAD lacks it', () => {
+    const base = [CLONE, 'cd bibliotheque', 'git switch -c essai', 'echo a > a.txt', 'git add .', 'git commit -m "feat: a"', 'git push -u origin essai'];
+    expect(play('cloner-projet', [...base, 'git switch main', 'git branch -d essai']).output)
+      .toMatch(/^warning: deleting branch 'essai' that has been merged to\n {9}'refs\/remotes\/origin\/essai', but not yet merged to HEAD\nDeleted branch essai \(was [0-9a-f]{7}\)\.$/);
+    expect(play('cloner-projet', [...base, 'echo b > b.txt', 'git add .', 'git commit -m "feat: b"', 'git switch main', 'git branch -d essai']).output)
+      .toContain("the branch 'essai' is not fully merged");
+  });
+});
+
+describe('relire-pull-request', () => {
+  const READ = ['gh pr list', 'gh pr diff 2', 'gh pr checkout 2', 'cat horaires.html'];
+  const SAY = '"Le 25 janvier est un dimanche, et c\'est fermé"';
+  it.each<[string, string[], EnvId?]>([
+    ['the lesson way', [...READ, `gh pr review 2 --request-changes --body ${SAY}`]],
+    ['short options, from the branch, no number', [...READ, `gh pr review -r -b ${SAY}`]],
+    ['git instead of gh to read', ['gh pr list', 'git diff main...origin/feature/agenda', 'git switch feature/agenda', 'grep mardi horaires.html', `gh pr review 2 -r -b ${SAY}`]],
+    ['on Windows', ['gh pr list', 'gh pr diff 2', 'gh pr checkout 2', 'type horaires.html', `gh pr review 2 -r -b ${SAY}`], 'windows'],
+    ['approved first, then corrected', [...READ, 'gh pr review 2 --approve', `gh pr review 2 -r -b ${SAY}`]],
+    ['in English', [...READ, 'gh pr review 2 -r -b "The library is closed on Sundays"']],
+    ['straight to the answer', [`gh pr review 2 -r -b ${SAY}`]],
+  ])('%s', (_name, commands, env) => {
+    expect(play('relire-pull-request', commands, env).done).toBe(true);
+  });
+
+  it.each<[string, string[], number, string]>([
+    ['only the introduction', ['gh pr list', 'gh pr view 2'], 1, 'lire les lignes elles-mêmes'],
+    ['approved', [...READ, 'gh pr review 2 --approve'], 4, 'un jour de fermeture'],
+    ['a comment does not block', [...READ, `gh pr review 2 --comment -b ${SAY}`], 4, 'ne bloque rien'],
+    ['no explanation', [...READ, 'gh pr review 2 -r'], 4, 'demande une explication'],
+    ['an empty explanation', [...READ, 'gh pr review 2 -r -b "Il y a une erreur"'], 4, 'pas lequel'],
+    ['the list typed by hand', ['echo "commence la page agenda feature/agenda"'], 0, ''],
+  ])('%s: does not pass, and says why', (_name, commands, step, words) => {
+    const r = play('relire-pull-request', commands);
+    expect(r.done).toBe(false);
+    expect(r.step).toBe(step);
+    expect(r.said).toContain(words);
   });
 });
 

@@ -95,7 +95,7 @@ export const GIT_EQUIPE_EN: ModuleBody['lessons'] = {
       },
       {
         content:
-          'A `git pull` on its own stops here on `Need to specify how to reconcile divergent branches`: Git asks you to choose between the two ways. To have it always merge without asking: `git config --global pull.rebase false`.',
+          'A `git pull` on its own stops here on `Need to specify how to reconcile divergent branches`: Git asks you to choose between the two ways. If it merges without asking, the choice is already made in your settings: the installer of Git for Windows offers it. To have it always merge without asking: `git config --global pull.rebase false`.',
       },
     ],
     exercise: {

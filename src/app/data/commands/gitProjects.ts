@@ -4,7 +4,7 @@
  * already merged and another in progress. Any other address holds one commit,
  * on `main` and on `develop`.
  */
-import type { GitCommit } from './types';
+import type { GitCommit, PullRequest } from './types';
 import { commitId, treeId } from './gitHistory';
 import type { Tree } from './gitTree';
 
@@ -12,6 +12,7 @@ export interface RemoteProject {
   objects: Record<string, GitCommit>;
   /** The branches of the remote and their commit. */
   branches: Record<string, string>;
+  pulls: PullRequest[];
 }
 
 export const LIBRARY_URL = 'https://github.com/org/bibliotheque.git';
@@ -42,9 +43,14 @@ function library(): RemoteProject {
   const hours = add('karim', 26, 'feat: ajoute les horaires', [team], { 'horaires.html': page('Horaires', '<p>Du mardi au samedi, de 10 h à 18 h</p>') });
   const style = add('alice', 28, 'style: ajoute une feuille de style', [team], { 'index.html': home('081 00 00 00', true), 'style.css': 'body { font-family: sans-serif; }\n' });
   const merged = add('alice', 50, 'Merge branch \'feature/horaires\'', [style, hours], { 'index.html': home('081 00 00 00', true) });
-  const agenda = add('karim', 74, 'feat: commence la page agenda', [merged], { 'agenda.html': page('Agenda', '<p>Samedi 24 janvier : lecture pour les enfants</p>') });
+  const agenda = add('karim', 74, 'feat: commence la page agenda', [merged], { 'agenda.html': page('Agenda', '<p>Dimanche 25 janvier : lecture pour les enfants</p>') });
   const phone = add('alice', 76, 'fix: corrige le numéro de téléphone', [merged], { 'index.html': home('081 00 00 42', true) });
-  return { objects, branches: { main: phone, 'feature/agenda': agenda } };
+  // The page announces a Sunday, and the library is closed on Sundays: what a reviewer has to see.
+  const pull: PullRequest = {
+    number: 2, title: 'feat: commence la page agenda', body: 'Première version de l\'agenda, avec la lecture pour les enfants.',
+    author: 'karim', branch: 'feature/agenda', base: 'main', opened: 'about 1 day ago', reviews: [],
+  };
+  return { objects, branches: { main: phone, 'feature/agenda': agenda }, pulls: [pull] };
 }
 
 /** The project behind `url` when it has a history of its own, or null. */

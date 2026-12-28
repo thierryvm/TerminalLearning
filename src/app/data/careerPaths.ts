@@ -92,7 +92,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       { moduleId: 'reseau', lessons: ['curl', 'ssh'], why: 'Interroger une API sans navigateur et se connecter à un serveur avec une clé SSH.' },
       { moduleId: 'administrer', lessons: ['editeur-nano', 'editeur-vim'], why: 'Corriger un fichier directement sur un serveur, et sortir de vim quand Git l’ouvre sans prévenir.' },
       { moduleId: 'git', lessons: ['git-config', 'git-add-commit', 'git-status-log', 'git-diff-gitignore', 'git-undo', 'git-branch', 'git-merge', 'git-stash', 'git-history'], why: 'Versionner son travail, l’outil que tout recruteur attend.' },
-      { moduleId: 'github-collaboration', lessons: ['git-remote', 'git-push-pull', 'git-fetch-clone', 'cloner-projet', 'envoi-refuse', 'pull-requests', 'conflicts', 'github-actions'], why: 'Pull Requests, travail en équipe et tests automatiques, comme en entreprise.' },
+      { moduleId: 'github-collaboration', lessons: ['git-remote', 'git-push-pull', 'git-fetch-clone', 'cloner-projet', 'envoi-refuse', 'pull-requests', 'relire-pull-request', 'conflicts', 'github-actions'], why: 'Pull Requests, travail en équipe et tests automatiques, comme en entreprise.' },
       { moduleId: 'ia-dev', lessons: ['ia-dev-valider', 'ia-dev-securite', 'ia-dev-claude-cli'], why: 'Utiliser l’IA comme un outil, sans lui confier les yeux fermés.' },
     ],
     upcoming: [],

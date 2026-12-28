@@ -135,7 +135,7 @@ describe('one-command exercises: other ways of reaching the result', () => {
     ['github-collaboration/git-fetch-clone', 'linux', ['git fetch', 'git diff main origin/main', 'git pull']],
     ['github-collaboration/git-push-pull', 'windows', ['git pull', '"Horaires" > horaires.html', 'git add horaires.html', 'git commit -m "feat: horaires"', 'git push']],
     ['github-collaboration/git-push-pull', 'linux', ['git pull', 'touch horaires.html', 'echo "<h1>Horaires</h1>" > horaires.html', 'git add horaires.html', 'git commit -m "feat: horaires"', 'git push']],
-    ['github-collaboration/pull-requests', 'linux', ['git switch -c feature/contact', 'git switch -c feature/tarifs', 'echo Tarifs > tarifs.html', 'git add tarifs.html', 'git commit -m "feat: tarifs"', 'git push -u origin feature/tarifs']],
+    ['github-collaboration/pull-requests', 'linux', ['git switch -c feature/contact', 'git switch -c feature/tarifs', 'echo Tarifs > tarifs.html', 'git add tarifs.html', 'git commit -m "feat: tarifs"', 'git push -u origin feature/tarifs', 'gh pr create -t Tarifs -b "Les prix"']],
     ['github-collaboration/github-actions', 'linux', ['mkdir -p .github/workflows', 'cp ci.yml .github/workflows/', 'rm ci.yml', 'git add .github', 'git commit -m "ci: ajoute le workflow"', 'git push']],
   ])('%s [%s] %j passes', (key, env, commands) => {
     expect(passes(key, env, commands)).toBe(true);

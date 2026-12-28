@@ -9,14 +9,21 @@ import { nodeAt } from '../commands/gitTree';
 import { branchContains, onServer, printed, printedError, pushed } from '../exerciseSteps';
 import { colleagueErased, hasColleagueCommit } from '../gitChecks';
 import { COLLEAGUE_HASH, gitRepoBothMoved, MY_HASH } from '../lessonSetup';
-import { typedByHand } from './offensiveChecks';
 
 /** A terminal session, with the prompt of each system. */
 const session = ({ label, content }: { label: string; content: string }): ContentBlock =>
   ({ type: 'code', label, content, contentByEnv: { windows: content.replace(/^\$ /gm, 'PS> ') } });
 
 // ── Joining a project ──
-const isLibrary = (git: GitState | undefined): boolean => projectAt(git?.remotes.origin ?? '') !== null;
+/** The clone itself, not an empty repository whose `origin` was given the same address. */
+const isLibrary = (git: GitState | undefined): boolean => {
+  const project = projectAt(git?.remotes.origin ?? '');
+  return project !== null && git?.objects?.[project.branches.main] !== undefined;
+};
+/** The drawing comes from git, under its name or an alias of the shell, not from a text the learner wrote. */
+const byGit = ({ command, state }: ExerciseCheckContext): boolean =>
+  !/\b(?:echo|printf|write-output|write-host)\b/i.test(command)
+  && (/\bgit\b/.test(command) || Object.keys(state.aliases ?? {}).includes(command.trim().split(/\s+/)[0]));
 const libraries = (state: TerminalState): GitState[] =>
   [state.git, ...(state.otherRepos ?? [])].filter((g): g is GitState => isLibrary(g) && nodeAt(state.root, [...g!.repoPath!, '.git']) !== null);
 const inside = (state: TerminalState): boolean =>
@@ -25,7 +32,7 @@ const MINE = 'feature/contact';
 const KARIM = 'feature/agenda';
 const started = (state: TerminalState): boolean => {
   const git = state.git;
-  return isLibrary(git) && git?.branch === MINE && git.refs?.[MINE] === git.remoteRefs?.['origin/main'];
+  return isLibrary(git) && git?.branch === MINE && git.refs?.[MINE] !== undefined && git.refs[MINE] === git.remoteRefs?.['origin/main'];
 };
 const OUTSIDE = 'Vous n\'êtes pas dans le dossier du projet. Entrez-y d\'abord : Git ne travaille que là où se trouve le dépôt.';
 const outside = ({ state }: ExerciseCheckContext): string | undefined => (inside(state) ? undefined : OUTSIDE);
@@ -94,10 +101,10 @@ export const clonerProjet: Lesson = {
       {
         instruction: 'Regardez la carte du projet : tous les commits, sur toutes les branches, avec le dessin.',
         hint: 'La commande de l\'historique, avec trois options : une ligne par commit, le dessin, toutes les branches. Voir la leçon « Lire l\'historique ».',
-        check: (ctx) => started(ctx.state) || (inside(ctx.state) && !typedByHand(ctx.command) && /^[|\s]*\*.*commence la page agenda/m.test(drawn(ctx)) && /crée la page d'accueil/.test(printed(ctx.lines))),
+        check: (ctx) => started(ctx.state) || (inside(ctx.state) && byGit(ctx) && /^[| ]*\*.*commence la page agenda/m.test(drawn(ctx)) && /crée la page d'accueil/.test(printed(ctx.lines))),
         warn: (ctx) => outside(ctx) ?? (!/^git\s.*\blog\b/.test(ctx.command.trim()) || printedError(ctx.lines) ? undefined
           : !/commence la page agenda/.test(printed(ctx.lines)) ? 'Il manque le travail de Karim : sans l\'option qui montre toutes les branches, Git n\'affiche que la vôtre.'
-            : !/^[|\s]*\*/m.test(printed(ctx.lines)) ? 'Tous les commits sont là, mais pas le dessin qui montre où les branches se séparent. Il manque une option.' : undefined),
+            : !/^[| ]*\*/m.test(printed(ctx.lines)) ? 'Tous les commits sont là, mais pas le dessin qui montre où les branches se séparent. Il manque une option.' : undefined),
       },
       {
         instruction: `Karim prépare une page sur sa branche \`${KARIM}\`. Passez dessus, pour avoir ses fichiers chez vous.`,
@@ -178,7 +185,7 @@ export const envoiRefuse: Lesson = {
     {
       type: 'tip',
       content:
-        'Un `git pull` tout seul s\'arrête ici sur `Need to specify how to reconcile divergent branches` : Git vous demande de choisir entre les deux façons. Pour qu\'il fusionne toujours sans demander : `git config --global pull.rebase false`.',
+        'Un `git pull` tout seul s\'arrête ici sur `Need to specify how to reconcile divergent branches` : Git vous demande de choisir entre les deux façons. S\'il fusionne sans rien demander, c\'est que ce choix est déjà fait dans vos réglages : l\'installeur de Git pour Windows le propose. Pour qu\'il fusionne toujours sans demander : `git config --global pull.rebase false`.',
     },
   ],
   exercise: {
@@ -201,7 +208,7 @@ export const envoiRefuse: Lesson = {
       {
         instruction: 'Regardez la carte de toutes les branches : votre commit et celui d\'Alice partent du même point.',
         hint: 'La commande de l\'historique, avec trois options : une ligne par commit, le dessin, toutes les branches.',
-        check: (ctx) => bothIn(ctx.state) || (!typedByHand(ctx.command) && /\|[/\\]/.test(drawn(ctx)) && /page contact/.test(printed(ctx.lines)) && /section Installation/.test(printed(ctx.lines))),
+        check: (ctx) => bothIn(ctx.state) || (byGit(ctx) && /\|[/\\]/.test(drawn(ctx)) && /page contact/.test(printed(ctx.lines)) && /section Installation/.test(printed(ctx.lines))),
         warn: (ctx) => damage(ctx) ?? (!/^git\s.*\blog\b/.test(ctx.command.trim()) || printedError(ctx.lines) ? undefined
           : !/section Installation/.test(printed(ctx.lines)) ? 'On ne voit que votre côté. Il manque l\'option qui montre toutes les branches, celle du serveur comprise.'
             : /\|[/\\]/.test(printed(ctx.lines)) ? undefined : 'Les deux commits sont là, mais pas le dessin qui montre la séparation. Il manque une option.'),

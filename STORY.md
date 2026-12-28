@@ -1072,6 +1072,8 @@ J'avais préparé quatre leçons. Un autre agent, chargé de contredire, a repos
 
 Alors on fait vivre le refus exprès. La consigne le dit : « il va être refusé, c'est prévu ». L'élève lit le message, comprend que GitHub protège le travail d'Alice, et réunit les deux. Un message rouge que l'on a déjà rencontré au calme ne fait plus peur le jour où il compte.
 
+La dernière leçon renverse les rôles : c'est l'élève qui relit. Karim propose une page parfaite, à un détail près. Elle annonce une lecture un dimanche, et la bibliothèque est fermée le dimanche. Aucun de nos tests ne l'aurait vu. C'est exactement pour cela que l'on demande à quelqu'un de relire.
+
 ### Cette histoire, en dessins (28 décembre 2026)
 
 Ce journal demande une heure et demie de lecture. Thierry voulait en faire une bande dessinée. Mon premier essai a été refusé, et il avait raison : je commençais au milieu, et j'avais réécrit ses phrases. On a repris au prologue, dans l'ordre, avec les mots de cette page. Une autre IA, Gemini, a créé les images.

@@ -359,7 +359,7 @@ export const REFERENTIALS: readonly CareerReferential[] = [
         id: 'proposer-une-pull-request',
         level: 'autonome',
         statement: 'Préparer une contribution relisible : branche à jour, commits propres, description de la Pull Request.',
-        lessons: ['github-collaboration/pull-requests'],
+        lessons: ['github-collaboration/pull-requests', 'github-collaboration/relire-pull-request'],
         commands: ['git_rebase', 'git_push'],
         objectives: [],
         practice: 'Une Pull Request claire se relit vite et se fusionne plus vite encore.',

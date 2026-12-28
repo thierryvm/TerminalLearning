@@ -98,4 +98,37 @@ export const GIT_TEAM_TERMINAL: readonly Entry[] = [
     'La fusion est terminée, mais index.html n\'a pas le titre qui réunit les deux versions. Cliquez sur « Réinitialiser » pour recommencer.',
     'The merge is finished, but index.html does not have the title that brings the two versions together. Click "Reset" to start again.',
   ],
+  // Opening and reviewing a Pull Request
+  [
+    'Le site de la bibliothèque est déjà cloné dans ~/bibliotheque, et vous y êtes. L\'outil gh est prêt : ici, il agit sur un GitHub fictif.',
+    'The library website is already cloned in ~/bibliotheque, and you are in it. The gh tool is ready: here, it acts on an invented GitHub.',
+  ],
+  [
+    'Voilà la présentation : qui propose quoi, et pourquoi. Il reste à lire les lignes elles-mêmes.',
+    'This is the introduction: who proposes what, and why. All that is left is to read the lines themselves.',
+  ],
+  [
+    'Karim ne saurait pas quoi corriger : cette réponse demande une explication. Ajoutez-la avec --body, entre guillemets.',
+    'Karim would not know what to correct: this answer asks for an explanation. Add it with --body, between quotes.',
+  ],
+  [
+    'Vous venez d\'approuver une page qui annonce un rendez-vous un jour de fermeture. Pas grave : envoyez un nouvel avis, c\'est le dernier qui compte.',
+    'You have just approved a page that announces an event on a day when the library is closed. No harm done: send a new review, the last one is the one that counts.',
+  ],
+  [
+    'Votre remarque est partie, mais elle ne bloque rien : la page pourrait être fusionnée avec son erreur. Demandez une correction.',
+    'Your remark is sent, but it blocks nothing: the page could be merged with its mistake. Request a correction.',
+  ],
+  [
+    'Karim voit qu\'il y a un problème, mais pas lequel. Dites quel jour ne va pas, et pourquoi.',
+    'Karim sees that there is a problem, but not which one. Say which day is wrong, and why.',
+  ],
+  [
+    'Il manque le titre ou la description. Une Pull Request s\'adresse à quelqu\'un : dites en quelques mots ce qu\'elle apporte.',
+    'The title or the description is missing. A Pull Request speaks to someone: say in a few words what it brings.',
+  ],
+  [
+    'Vous êtes sur main, et une Pull Request part d\'une autre branche. Revenez sur feature/tarifs, puis recommencez.',
+    'You are on main, and a Pull Request starts from another branch. Go back to feature/tarifs, then try again.',
+  ],
 ];

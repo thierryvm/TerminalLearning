@@ -597,8 +597,12 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
   'github-collaboration/cloner-projet': { all: ['git clone https://github.com/org/bibliotheque.git', 'cd bibliotheque', 'git log --oneline --graph --all', 'git switch feature/agenda', 'git switch main && git switch -c feature/contact'] },
   'github-collaboration/envoi-refuse': { all: ['git push', 'git fetch', 'git log --oneline --graph --all', 'git merge origin/main', 'git push'] },
   'github-collaboration/pull-requests': {
-    all: ['git switch -c feature/tarifs', 'echo "Tarifs" > tarifs.html', 'git add tarifs.html', 'git commit -m "feat: ajoute la page tarifs"', 'git push -u origin feature/tarifs'],
-    windows: ['git switch -c feature/tarifs', 'Set-Content tarifs.html "Tarifs"', 'git add tarifs.html', 'git commit -m "feat: ajoute la page tarifs"', 'git push -u origin feature/tarifs'],
+    all: ['git switch -c feature/tarifs', 'echo "Tarifs" > tarifs.html', 'git add tarifs.html', 'git commit -m "feat: ajoute la page tarifs"', 'git push -u origin feature/tarifs', 'gh pr create --title "feat: ajoute la page tarifs" --body "Une page avec les prix."'],
+    windows: ['git switch -c feature/tarifs', 'Set-Content tarifs.html "Tarifs"', 'git add tarifs.html', 'git commit -m "feat: ajoute la page tarifs"', 'git push -u origin feature/tarifs', 'gh pr create --title "feat: ajoute la page tarifs" --body "Une page avec les prix."'],
+  },
+  'github-collaboration/relire-pull-request': {
+    all: ['gh pr list', 'gh pr diff 2', 'gh pr checkout 2', 'cat horaires.html', 'gh pr review 2 --request-changes --body "La lecture est un dimanche, mais la bibliothèque est fermée le dimanche."'],
+    windows: ['gh pr list', 'gh pr diff 2', 'gh pr checkout 2', 'Get-Content horaires.html', 'gh pr review 2 --request-changes --body "La lecture est un dimanche, mais la bibliothèque est fermée le dimanche."'],
   },
   'github-collaboration/merge-strategies': { all: ['git merge --no-ff --no-edit feature/ma-feature', 'git branch -d feature/ma-feature'] },
   'github-collaboration/conflicts': {

@@ -662,8 +662,8 @@ const ENGINE: Entry[] = [
   ['man: pas de page de manuel pour \'{0}\'', 'man: no manual entry for \'{0}\''],
   ['Aide abrégée du simulateur. Pour des exemples, tapez « Get-Help {0} -Examples ».', 'Short help from the simulator. For examples, type "Get-Help {0} -Examples".'],
   [
-    'gh (GitHub CLI) n\'est pas simulé dans ce terminal : il agit sur votre compte GitHub. Installez-le sur votre ordinateur (https://cli.github.com), puis connectez-vous avec gh auth login.',
-    'gh (GitHub CLI) is not simulated in this terminal: it acts on your GitHub account. Install it on your computer (https://cli.github.com), then sign in with gh auth login.',
+    'gh (GitHub CLI) agit sur votre compte GitHub. Ce terminal n\'en joue que les Pull Requests d\'un dépôt fictif : gh pr create, list, view, diff, checkout et review. Pour le reste, installez-le sur votre ordinateur (https://cli.github.com), puis connectez-vous avec gh auth login.',
+    'gh (GitHub CLI) acts on your GitHub account. This terminal only plays the Pull Requests of an invented repository: gh pr create, list, view, diff, checkout and review. For the rest, install it on your computer (https://cli.github.com), then sign in with gh auth login.',
   ],
 
   // about, hall-of-fame

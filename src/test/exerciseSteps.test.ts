@@ -367,7 +367,9 @@ describe('the GitHub module, out of order', () => {
     expect(bare.messages[0].text).toMatch(/^⚠ La branche est sur GitHub, mais votre copie ne la suit pas .* git push -u origin feature\/tarifs$/);
     const again = t.type('git push -u origin feature/tarifs');
     expect(again.output).toEqual(['Everything up-to-date', "branch 'feature/tarifs' set up to track 'origin/feature/tarifs'."]);
-    expect(again.completed).toBe(true);
+    expect(again.index).toBe(5);
+    expect(t.type('gh pr create').messages[0].text).toMatch(/^⚠ Il manque le titre ou la description/);
+    expect(t.type('gh pr create --fill').completed).toBe(true);
   });
 
   it('pull requests: the page committed on main before the branch is flagged', () => {

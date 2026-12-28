@@ -192,6 +192,7 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
       'cloner-projet': { title: 'Join a project — Clone, explore, begin' },
       'envoi-refuse': { title: 'Push refused — When a colleague was faster' },
       'pull-requests': { title: 'Pull Requests — Code Review & Collaboration' },
+      'relire-pull-request': { title: 'Review a Pull Request — Read, try, answer' },
       'merge-strategies': { title: 'Merge strategies — Merge commit, Squash, Rebase' },
       conflicts: { title: 'Merge conflicts — Resolve them like a pro' },
       'github-actions': { title: 'GitHub Actions — Automated CI/CD' },

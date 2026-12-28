@@ -29,10 +29,10 @@
 
 ## Livraisons
 
-1. Dessin des branches, `pull --rebase` sur des historiques divergents, projet à cloner, leçons « Rejoindre un projet » et « Envoi refusé », conflit corrigé à la main. **140 leçons.**
-2. Ouvrir et relire une Pull Request, `--amend` et `revert`, `git push --delete`.
+1. Dessin des branches, `pull --rebase` sur des historiques divergents, projet à cloner, leçons « Rejoindre un projet » et « Envoi refusé », conflit corrigé à la main, Pull Request ouverte puis relue (leçon « Relire une Pull Request », `gh` hors ligne dans `commands/gh.ts`). **141 leçons.**
+2. `--amend` et `revert`, `git push --delete`, conflit pendant un rebase, `reflog`.
 3. À étudier ensuite : cloner dans la vraie machine Linux. Git n'est pas dans l'image. Un dépôt local suffirait, sans ouvrir de réseau, mais il faut publier une nouvelle image.
 
 ## Limites dites à l'élève
 
-Conflit pendant `git rebase`, `git clone --depth` sur un projet qui a un historique, dessin d'une partie filtrée d'un historique qui se sépare : le terminal répond « pas simulé » au lieu d'inventer.
+Conflit pendant `git rebase`, `git clone --depth` sur un projet qui a un historique, dessin d'une partie filtrée d'un historique qui se sépare : le terminal répond « pas simulé » au lieu d'inventer. Même chose pour `gh` en dehors de `pr create`, `list`, `view`, `diff`, `checkout` et `review`. Ses textes ont été lus dans le code source de `gh` 2.108, pas sur un vrai compte ; les dates y sont fixes (« about 1 day ago »).

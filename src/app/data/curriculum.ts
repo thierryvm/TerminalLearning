@@ -41,6 +41,7 @@ import { droitsDossiers } from './modules/droitsDossiers';
 import { missionLecture } from './modules/missionLecture';
 import { missionNavigation, missionPermissions, missionProcessus } from './modules/missionsBase';
 import { clonerProjet, envoiRefuse } from './modules/gitEquipe';
+import { relirePr } from './modules/gitRelecture';
 import { missionGit, missionGithub } from './modules/missionsGit';
 import { missionRedirection, missionVariables } from './modules/missionsOutils';
 import { missionReseau } from './modules/missionsReseau';
@@ -4667,13 +4668,13 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Workflow complet pour ouvrir une PR\n\n# 1. Créer une branche pour le sujet\n$ git switch -c feature/contact\nSwitched to a new branch \'feature/contact\'\n\n# 2. Développer et committer\n$ echo "Contact" > contact.html\n$ git add contact.html\n$ git commit -q -m "feat: ajoute la page contact"\n\n# 3. Pousser la branche : GitHub répond avec le lien pour ouvrir la PR\n$ git push -u origin feature/contact\nremote:\nremote: Create a pull request for \'feature/contact\' on GitHub by visiting:\nremote:      https://github.com/user/mon-projet/pull/new/feature/contact\nremote:\nTo https://github.com/user/mon-projet.git\n * [new branch]      feature/contact -> feature/contact\nbranch \'feature/contact\' set up to track \'origin/feature/contact\'.\n\n# 4. Ouvrir la PR : le lien ci-dessus, ou GitHub CLI sur votre ordinateur\n# (gh n\'est pas simulé dans ce terminal : il agit sur votre compte GitHub)\n$ gh pr create --title "feat: ajoute la page contact" --body "..."',
+            content: '# Workflow complet pour ouvrir une PR\n\n# 1. Créer une branche pour le sujet\n$ git switch -c feature/contact\nSwitched to a new branch \'feature/contact\'\n\n# 2. Développer et committer\n$ echo "Contact" > contact.html\n$ git add contact.html\n$ git commit -q -m "feat: ajoute la page contact"\n\n# 3. Pousser la branche : GitHub répond avec le lien pour ouvrir la PR\n$ git push -u origin feature/contact\nremote:\nremote: Create a pull request for \'feature/contact\' on GitHub by visiting:\nremote:      https://github.com/user/mon-projet/pull/new/feature/contact\nremote:\nTo https://github.com/user/mon-projet.git\n * [new branch]      feature/contact -> feature/contact\nbranch \'feature/contact\' set up to track \'origin/feature/contact\'.\n\n# 4. Ouvrir la PR : le lien ci-dessus, dans le navigateur,\n# ou GitHub CLI (gh), sans quitter le terminal\n$ gh pr create --title "feat: ajoute la page contact" --body "Une page avec nos coordonnées."\n\nCreating pull request for feature/contact into main in user/mon-projet\n\nhttps://github.com/user/mon-projet/pull/1',
             label: 'Workflow PR complet',
           },
           {
             type: 'code',
-            content: '# GitHub CLI (gh) — travailler avec les PRs depuis le terminal\n# (à installer sur votre ordinateur : https://cli.github.com ; non simulé ici)\n\n# Lister les PRs ouvertes\n$ gh pr list\n\n# Voir une PR spécifique\n$ gh pr view 42\n\n# Checkout d\'une PR pour review locale\n$ gh pr checkout 42\n\n# Approuver une PR\n$ gh pr review 42 --approve\n\n# Merger une PR\n$ gh pr merge 42 --squash',
-            label: 'GitHub CLI — PR management',
+            content: '# GitHub CLI (gh) : à installer sur votre ordinateur, https://cli.github.com\n# puis se connecter une fois : gh auth login\n# Dans ce terminal, gh agit sur un dépôt fictif : rien ne part sur Internet.\n\n#   gh pr create               ouvrir une Pull Request\n#   gh pr list                 voir celles qui attendent\n#   gh pr view 42              lire la présentation de la numéro 42\n#   gh pr merge 42 --squash    la fusionner (non simulé ici)',
+            label: 'GitHub CLI, la Pull Request dans le terminal',
           },
           {
             type: 'info',
@@ -4689,7 +4690,7 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Préparez une Pull Request : votre travail sur une branche, envoyé sur GitHub.',
+          instruction: 'Ouvrez une Pull Request : votre travail sur une branche, envoyé sur GitHub, puis proposé à l\'équipe.',
           hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           setup: gitRepoPushed,
           steps: [
@@ -4744,10 +4745,21 @@ export const curriculum: Module[] = [
                   : undefined;
               },
             },
+            {
+              instruction: 'Ouvrez la Pull Request de cette branche vers `main`, avec un titre et une description de votre choix.',
+              hint: 'La dernière étape du workflow de la théorie : l\'outil `gh`, avec deux options, une pour le titre et une pour la description.',
+              check: ({ state }) => Boolean(state.git?.pulls?.some((p) => p.branch === 'feature/tarifs' && p.base === 'main') && pushed(state, 'feature/tarifs')),
+              warn: ({ lines }) => {
+                const text = printed(lines);
+                if (/must provide `--title`/.test(text)) return 'Il manque le titre ou la description. Une Pull Request s\'adresse à quelqu\'un : dites en quelques mots ce qu\'elle apporte.';
+                return /is the same as base branch/.test(text) ? 'Vous êtes sur main, et une Pull Request part d\'une autre branche. Revenez sur feature/tarifs, puis recommencez.' : undefined;
+              },
+            },
           ],
-          successMessage: 'Votre branche est sur GitHub. Reste à ouvrir la Pull Request : le lien affiché par GitHub (`remote: Create a pull request…`), ou le bouton « Compare & pull request » sur la page du dépôt. Vos collègues relisent, commentent, puis fusionnent.',
+          successMessage: 'Votre Pull Request est ouverte : l\'adresse affichée est celle de sa page. Sur un vrai projet, le bouton « Compare & pull request » de GitHub fait la même chose. Vos collègues relisent, commentent, puis fusionnent.',
         },
       },
+      relirePr,
       {
         id: 'merge-strategies',
         title: 'Stratégies de merge — Merge commit, Squash, Rebase',
@@ -4856,7 +4868,7 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Outils graphiques pour les conflits\n\n# VS Code intégré (recommandé débutants)\n$ git mergetool\n\n# Garder une des deux versions en entier, sans éditeur :\n#   git checkout --ours style.css     la version de votre branche\n#   git checkout --theirs style.css   la version de la branche entrante\n# Puis marquer le conflit comme résolu, et finir avec le message proposé :\n#   git add style.css        résolu\n#   git commit --no-edit     garde le message\n\n# Réécrire le fichier en conflit avec les 3 versions (base, local, remote)\n$ git checkout --conflict=diff3 index.html\n\n# Abandonner le merge\n$ git merge --abort\n\n# Prévenir les conflits : merge fréquemment\n$ git pull --rebase origin main  # au lieu de merge\n\n# Stratégie rebase pour historique linéaire\n$ git rebase main',
+            content: '# Outil graphique : git ouvre celui que vous avez choisi dans ses réglages\n# (sans réglage, il propose vimdiff, difficile au début ; VS Code est plus simple)\n$ git mergetool\n\n# Garder une des deux versions en entier, sans éditeur :\n#   git checkout --ours style.css     la version de votre branche\n#   git checkout --theirs style.css   la version de la branche entrante\n# Puis marquer le conflit comme résolu, et finir avec le message proposé :\n#   git add style.css        résolu\n#   git commit --no-edit     garde le message\n\n# Réécrire le fichier en conflit avec les 3 versions (base, local, remote)\n$ git checkout --conflict=diff3 index.html\n\n# Abandonner le merge\n$ git merge --abort\n\n# Prévenir les conflits : merge fréquemment\n$ git pull --rebase origin main  # au lieu de merge\n\n# Stratégie rebase pour historique linéaire\n$ git rebase main',
             label: 'Outils et stratégies avancées',
           },
           {

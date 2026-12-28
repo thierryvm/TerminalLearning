@@ -7,13 +7,15 @@
 
 ## 🤝 December 28, 2026 — Git and GitHub, the way a real team uses them
 
-*GitHub & Collaboration · two lessons · 140 lessons · French and English*
+*GitHub & Collaboration · three new lessons · 141 lessons · French and English*
 
 **The challenge:** the Git lessons showed the commands, not the moments when you need them. You cloned no project there, you lived through no refusal, and a conflict was settled by keeping one whole version. Three texts apologised for not being able to draw the branches.
 
 **The decision:** the terminal now draws the branches the way real Git does. One lesson has you join a project that already has a past and two authors. Another provokes a refused push, and teaches how to get out of it without erasing anything. The conflict is corrected by hand, in the editor, keeping a bit of both versions.
 
-**The impact:** the drawing was compared 1,440 times with real Git's, on histories drawn at random, without a single difference. Two limits remain, and the terminal says so: a conflict during a `git rebase`, and a partial clone with `--depth`. Next: opening and reviewing a Pull Request.
+The Pull Request is at last opened and reviewed in the terminal, with a small `gh` that never leaves the page. In the last lesson, a colleague proposes a page that displays perfectly and announces an event on a day when the library is closed. The learner has to see it, and to say it in useful words.
+
+**The impact:** the drawing was compared 1,440 times with real Git's, on histories drawn at random, without a single difference. Limits remain, and the terminal says so: a conflict during a `git rebase`, a partial clone with `--depth`, and everything `gh` does outside Pull Requests. The texts of `gh` come from its source code: we have not compared it with a real GitHub account.
 
 ## 🌿 December 28, 2026 — Git explains its options at last
 
@@ -5250,7 +5252,7 @@ UI tests passed via Chrome DevTools MCP:
 - PR #177 — THI-140 Sentry scrubber extended to the 4 envelope types (M6) + 12 tests
 - PR #178 — THI-137 removal of `vercel.live` from the CSP (M2)
 
-**Linear issues**: 5 Done today (THI-133, 134, 135, 137, 140); 5 targeted backlog (THI-136 M1 Vite hashes, THI-138 M3 LTI CORS real flow blocked Phase 7c, THI-139 M5 RLS migration order test, THI-112 M4 keyManager coupled to Phase 7b, plus H3 git filter-repo accepted as residual).
+**Linear issues**: 5 Done today (THI-133, 134, 135, 137, 141); 5 targeted backlog (THI-136 M1 Vite hashes, THI-138 M3 LTI CORS real flow blocked Phase 7c, THI-139 M5 RLS migration order test, THI-112 M4 keyManager coupled to Phase 7b, plus H3 git filter-repo accepted as residual).
 
 **Process hardening:**
 

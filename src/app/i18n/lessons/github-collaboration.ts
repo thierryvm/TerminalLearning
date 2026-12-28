@@ -1,6 +1,7 @@
 /** Module « GitHub & Collaboration » in English. Guarded by src/test/i18n/lessons.test.ts. */
 import type { ModuleBody } from './types';
 import { GIT_EQUIPE_EN } from './git-equipe';
+import { GIT_RELECTURE_EN } from './git-relecture';
 import { MISSION_GITHUB_EN } from './missions-3';
 
 export const GITHUB_COLLABORATION_EN: ModuleBody = {
@@ -183,13 +184,13 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
         },
         {
           content:
-            "# Complete workflow for opening a PR\n\n# 1. Create a branch for the topic\n$ git switch -c feature/contact\nSwitched to a new branch 'feature/contact'\n\n# 2. Develop and commit\n$ echo \"Contact\" > contact.html\n$ git add contact.html\n$ git commit -q -m \"feat: ajoute la page contact\"\n\n# 3. Push the branch: GitHub replies with the link to open the PR\n$ git push -u origin feature/contact\nremote:\nremote: Create a pull request for 'feature/contact' on GitHub by visiting:\nremote:      https://github.com/user/mon-projet/pull/new/feature/contact\nremote:\nTo https://github.com/user/mon-projet.git\n * [new branch]      feature/contact -> feature/contact\nbranch 'feature/contact' set up to track 'origin/feature/contact'.\n\n# 4. Open the PR: the link above, or GitHub CLI on your computer\n# (gh is not simulated in this terminal: it acts on your GitHub account)\n$ gh pr create --title \"feat: ajoute la page contact\" --body \"...\"",
+            "# Complete workflow for opening a PR\n\n# 1. Create a branch for the topic\n$ git switch -c feature/contact\nSwitched to a new branch 'feature/contact'\n\n# 2. Develop and commit\n$ echo \"Contact\" > contact.html\n$ git add contact.html\n$ git commit -q -m \"feat: ajoute la page contact\"\n\n# 3. Push the branch: GitHub replies with the link to open the PR\n$ git push -u origin feature/contact\nremote:\nremote: Create a pull request for 'feature/contact' on GitHub by visiting:\nremote:      https://github.com/user/mon-projet/pull/new/feature/contact\nremote:\nTo https://github.com/user/mon-projet.git\n * [new branch]      feature/contact -> feature/contact\nbranch 'feature/contact' set up to track 'origin/feature/contact'.\n\n# 4. Open the PR: the link above, in the browser,\n# or GitHub CLI (gh), without leaving the terminal\n$ gh pr create --title \"feat: ajoute la page contact\" --body \"Une page avec nos coordonnées.\"\n\nCreating pull request for feature/contact into main in user/mon-projet\n\nhttps://github.com/user/mon-projet/pull/1",
           label: 'Complete PR workflow',
         },
         {
           content:
-            '# GitHub CLI (gh) — working with PRs from the terminal\n# (to be installed on your computer: https://cli.github.com, not simulated here)\n\n# List the open PRs\n$ gh pr list\n\n# View a specific PR\n$ gh pr view 42\n\n# Check out a PR for a local review\n$ gh pr checkout 42\n\n# Approve a PR\n$ gh pr review 42 --approve\n\n# Merge a PR\n$ gh pr merge 42 --squash',
-          label: 'GitHub CLI — PR management',
+            '# GitHub CLI (gh): to install on your computer, https://cli.github.com\n# then sign in once: gh auth login\n# In this terminal, gh acts on an invented repository: nothing goes out on the Internet.\n\n#   gh pr create               open a Pull Request\n#   gh pr list                 see the ones that are waiting\n#   gh pr view 42              read the introduction of number 42\n#   gh pr merge 42 --squash    merge it (not simulated here)',
+          label: 'GitHub CLI, the Pull Request in the terminal',
         },
         {
           content:
@@ -205,10 +206,10 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Prepare a Pull Request: your work on a branch, sent to GitHub.',
+        instruction: 'Open a Pull Request: your work on a branch, sent to GitHub, then proposed to the team.',
         hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
         successMessage:
-          'Your branch is on GitHub. All that is left is to open the Pull Request: the link displayed by GitHub (`remote: Create a pull request…`), or the "Compare & pull request" button on the repository page. Your colleagues review, comment, then merge.',
+          'Your Pull Request is open: the address displayed is the one of its page. On a real project, the "Compare & pull request" button of GitHub does the same. Your colleagues review, comment, then merge.',
         steps: [
           {
             instruction: 'Create a branch named `feature/tarifs` for your topic, and switch to it.',
@@ -230,9 +231,14 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
             instruction: 'Send the branch to GitHub, linking it to its remote copy. GitHub answers with the link to open the Pull Request.',
             hint: 'The first push of a branch needs the `-u` option, the name of the remote, then the one of the branch.',
           },
+          {
+            instruction: 'Open the Pull Request of this branch into `main`, with a title and a description of your choice.',
+            hint: 'The last step of the workflow in the theory: the `gh` tool, with two options, one for the title and one for the description.',
+          },
         ],
       },
     },
+    ...GIT_RELECTURE_EN,
     'merge-strategies': {
       description: 'Choose the right merge strategy for the context (feature, hotfix, clean history)',
       blocks: [
@@ -317,7 +323,7 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
         },
         {
           content:
-            '# Graphical tools for conflicts\n\n# Built into VS Code (recommended for beginners)\n$ git mergetool\n\n# Keep one of the two versions whole, without an editor:\n#   git checkout --ours style.css     the version of your branch\n#   git checkout --theirs style.css   the version of the incoming branch\n# Then mark the conflict as resolved, and finish with the proposed message:\n#   git add style.css        resolved\n#   git commit --no-edit     keeps the message\n\n# Rewrite the conflicted file with the 3 versions (base, local, remote)\n$ git checkout --conflict=diff3 index.html\n\n# Abandon the merge\n$ git merge --abort\n\n# Prevent conflicts: merge frequently\n$ git pull --rebase origin main  # instead of merge\n\n# Rebase strategy for a linear history\n$ git rebase main',
+            '# Graphical tool: git opens the one you chose in its settings\n# (with no setting, it offers vimdiff, hard at first; VS Code is simpler)\n$ git mergetool\n\n# Keep one of the two versions whole, without an editor:\n#   git checkout --ours style.css     the version of your branch\n#   git checkout --theirs style.css   the version of the incoming branch\n# Then mark the conflict as resolved, and finish with the proposed message:\n#   git add style.css        resolved\n#   git commit --no-edit     keeps the message\n\n# Rewrite the conflicted file with the 3 versions (base, local, remote)\n$ git checkout --conflict=diff3 index.html\n\n# Abandon the merge\n$ git merge --abort\n\n# Prevent conflicts: merge frequently\n$ git pull --rebase origin main  # instead of merge\n\n# Rebase strategy for a linear history\n$ git rebase main',
           label: 'Advanced tools and strategies',
         },
         {

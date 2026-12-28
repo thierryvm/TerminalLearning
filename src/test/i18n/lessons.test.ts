@@ -162,7 +162,7 @@ const code = all.flatMap((l) => l.code);
 const isCommandLine = (line: string) => /^(?:\$|PS>|%|>|#\s*\$) /.test(line) || /^PS [A-Z]:\\[^>]*> /.test(line);
 
 /** Words a comment may hold unchanged: names of tools and of things typed. */
-const SAME_COMMENT_WORDS = new Set<string>(['Code', 'Nano', 'Logs', 'Installation', 'PowerShell', 'DevOps', 'BRIEF', 'ARCHITECTURE', 'TESTS', 'MONITORING']);
+const SAME_COMMENT_WORDS = new Set<string>(['Code', 'Nano', 'Logs', 'Installation', 'PowerShell', 'DevOps', 'BRIEF', 'ARCHITECTURE', 'TESTS', 'MONITORING', 'review', 'approve']);
 
 /** A figure as French says it, and as English does: the number itself must not move. */
 const SPOKEN_FIGURES: Record<string, string> = { '9h': '9am', '1er': '1st' };
