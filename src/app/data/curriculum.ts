@@ -2023,6 +2023,7 @@ export const curriculum: Module[] = [
           ],
           setup: rootOwnedReport,
           successMessage: 'Parfait ! Vous savez maintenant lire le propriétaire d\'un fichier, et vous savez que le changer est réservé à l\'administrateur.',
+          successMessageByEnv: { windows: 'Parfait ! Vous savez voir qui a des droits sur un fichier. Son propriétaire, un seul compte, se lit avec `Get-Acl`.' },
         },
       },
       {

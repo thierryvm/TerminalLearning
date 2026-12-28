@@ -13,7 +13,7 @@
 
 **The decision:** the examples show a folder before the name, those you cannot type say so, the instructions give the language and the function to keep, `.env`, `rm -rf` and `$HOME` are explained, and the success messages only promise what was done.
 
-**The impact:** the acronyms of the advanced examples remain, marked as not to be remembered, and there is still no request template for an office job.
+**The impact:** the acronyms of the advanced examples remain, marked as not to be remembered, and there is still no request template for an office job. Another student, on Windows this time, played fourteen lessons: three success messages announced what had not been done, and they are corrected.
 
 ## 🌿 28 December 2026 — Going back to your branch
 

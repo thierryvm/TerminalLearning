@@ -240,6 +240,6 @@ export const missionScripts: Lesson = {
       },
     ],
     setup: accounts,
-    successMessage: 'Mission accomplie ! Deux oublis réparés, une vieille copie précieuse laissée en paix, et un contrôle qui parle aux autres programmes. Un contrôle comme le vôtre, lancé chaque soir sur chaque tableau, évite de découvrir l\'oubli le jour où le disque lâche.',
+    successMessage: 'Mission accomplie ! Deux oublis réparés, une vieille copie précieuse laissée en paix, et un contrôle qui parle aux autres programmes. Un contrôle comme le vôtre, lancé chaque soir sur chaque tableau, évite de découvrir l\'oubli le jour où un fichier est effacé ou abîmé.',
   },
 };

@@ -13,7 +13,7 @@
 
 **La décision :** les exemples montrent un dossier devant le nom, ceux qu'on ne peut pas taper le disent, les consignes donnent le langage et la fonction à garder, `.env`, `rm -rf` et `$HOME` sont expliqués, et les messages de réussite ne promettent plus que ce qui a été fait.
 
-**L'impact :** restent les sigles des exemples avancés, signalés comme à ne pas retenir, et aucun modèle de demande pour un métier de bureau.
+**L'impact :** restent les sigles des exemples avancés, signalés comme à ne pas retenir, et aucun modèle de demande pour un métier de bureau. Un autre élève, sous Windows cette fois, a joué quatorze leçons : trois messages de réussite annonçaient ce qui n'avait pas été fait, et ils sont corrigés.
 
 ## 🌿 28 décembre 2026 — Revenir sur sa branche
 
