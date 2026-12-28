@@ -202,7 +202,7 @@ export const lecture: CategoryEn = {
       summary: 'Read a file page by page',
       errors: [
         'Thinking the terminal is stuck when the screen ends with (END) or a colon: less is waiting for a key. q to quit.',
-        'Opening a file that is not text (a photo, a program): the screen fills with unreadable signs. q, then open the file with the right program.',
+        'Opening a file that is not text (a photo, a program): less asks whether to go on (may be a binary file). n to refuse, then open the file with the right program.',
       ],
       examples: [
         'Shows the file page by page: arrows or Space to move forward, / to search for a word, q to quit.',

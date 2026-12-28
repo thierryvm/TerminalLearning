@@ -305,7 +305,7 @@ const baseCatalogue: BaseCategory[] = [
         summary: 'Lire un fichier page par page',
         commonErrors: [
           "Croire le terminal bloqué quand l'écran finit par (END) ou deux points : c'est less qui attend une touche. q pour quitter.",
-          'Ouvrir un fichier qui n\'est pas du texte (une photo, un programme) : l\'écran se remplit de signes illisibles. q, puis ouvrir le fichier avec le bon programme.',
+          'Ouvrir un fichier qui n\'est pas du texte (une photo, un programme) : less demande s\'il doit continuer (may be a binary file). n pour refuser, puis ouvrir le fichier avec le bon programme.',
         ],
       },
       {

@@ -11,7 +11,7 @@
 
 **The challenge:** comparing the site with the commands that exist, one gap stood out: no lesson taught how to read a long file. `less` copied everything at once, and `jq` gave its text back without reading it.
 
-**The decision:** a new lesson sends the student looking for a bicycle breakdown in a travel diary of 97 lines, with `less` on Linux and macOS, and `more` on Windows. `jq` really reads JSON, with the same answers as the real program on 31 tries. The lesson on `cd` introduces the Tab key, and `tr` has its sheet. A huge text or JSON is refused before it can freeze the page.
+**The decision:** a new lesson sends the student looking for a bicycle breakdown in a travel diary of 97 lines, with `less` on Linux and macOS, and `more` on Windows. `jq` really reads JSON, and its answers were compared with those of the real program. The lesson on `cd` introduces the Tab key, and `tr` has its sheet. A huge text or JSON is refused before it can freeze the page.
 
 **The impact:** the site counts 139 lessons and the reference 111 commands. An AI in the role of the beginner passed the four lessons concerned without a hint, and pointed out four imprecise sentences, corrected since.
 

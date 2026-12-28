@@ -1,3 +1,4 @@
+import { type Json, JsonError, JsonNumber, readJson, writeJson } from './jsonText';
 import type { ReadText, TextToolResult } from './textTools';
 import { readFailure } from './textTools';
 import type { OutputLine } from './types';
@@ -5,22 +6,28 @@ import type { OutputLine } from './types';
 /**
  * `jq`, the part a learner uses: show a JSON text neatly, follow a path
  * (`.ville.cp`, `.t[0]`, `.[].nom`), count and list the keys. Captured from jq
- * 1.7.1 on 28 December 2026. Anything else says that it is not simulated.
+ * 1.7 on 28 December 2026. Anything else says that it is not simulated.
  */
-type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
+class JqError extends Error {}
 
-class JqError extends Error {
-  constructor(message: string, readonly status = 5) { super(message); }
-}
-
-const kindOf = (v: Json): string => (v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v);
-const own = (o: object, k: string): boolean => Object.prototype.hasOwnProperty.call(o, k);
+const kindOf = (v: Json): string => (v === null ? 'null' : Array.isArray(v) ? 'array' : v instanceof Map ? 'object' : v instanceof JsonNumber ? 'number' : typeof v);
 const byCode = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+const bytes = (text: string): number => new TextEncoder().encode(text).length;
+const numberOf = (n: number): Json => new JsonNumber(String(n));
+
+/** A value inside an error, cut after eleven bytes as jq does. */
+function shown(v: Json): string {
+  const text = writeJson(v, false);
+  if (bytes(text) <= 14) return text;
+  let kept = '';
+  for (const c of text) { if (bytes(kept + c) > 11) break; kept += c; }
+  return `${kept}...`;
+}
 
 function field(v: Json, name: string): Json {
   if (v === null) return null;
-  if (typeof v !== 'object' || Array.isArray(v)) throw new JqError(`Cannot index ${kindOf(v)} with string "${name}"`);
-  return own(v, name) ? v[name] : null;
+  if (!(v instanceof Map)) throw new JqError(`Cannot index ${kindOf(v)} with string${bytes(name) < 30 ? ` "${name}"` : ''}`);
+  return v.get(name) ?? null;
 }
 
 function item(v: Json, at: number): Json {
@@ -30,20 +37,21 @@ function item(v: Json, at: number): Json {
 }
 
 function each(v: Json): Json[] {
-  if (v === null || typeof v !== 'object') throw new JqError(`Cannot iterate over ${kindOf(v)} (${JSON.stringify(v)})`);
-  return Array.isArray(v) ? v : Object.values(v);
+  if (Array.isArray(v)) return v;
+  if (v instanceof Map) return [...v.values()];
+  throw new JqError(`Cannot iterate over ${kindOf(v)}${v === null ? '' : ` (${shown(v)})`}`);
 }
 
 function count(v: Json): Json {
-  if (v === null) return 0;
   if (typeof v === 'boolean') throw new JqError(`boolean (${v}) has no length`);
-  if (typeof v === 'number') return Math.abs(v);
-  return typeof v === 'string' ? [...v].length : Array.isArray(v) ? v.length : Object.keys(v).length;
+  if (v instanceof JsonNumber) return numberOf(Math.abs(Number(v.text)));
+  return numberOf(v === null ? 0 : typeof v === 'string' ? [...v].length : v instanceof Map ? v.size : v.length);
 }
 
 function keys(v: Json): Json {
-  if (v === null || typeof v !== 'object') throw new JqError(`${kindOf(v)} (${JSON.stringify(v)}) has no keys`);
-  return Array.isArray(v) ? v.map((_, i) => i) : Object.keys(v).sort(byCode);
+  if (Array.isArray(v)) return v.map((_, i) => numberOf(i));
+  if (v instanceof Map) return [...v.keys()].sort(byCode);
+  throw new JqError(`${kindOf(v)} (${shown(v)}) has no keys`);
 }
 
 type Step = (v: Json) => Json[];
@@ -71,15 +79,16 @@ function stage(text: string): Step[] | null {
 const NOT_PLAYED = "Ce filtre de jq n'est pas simulé dans ce terminal d'entraînement. Il connaît . , .nom , .a.b , .[0] , .[] , keys et length, reliés par |.";
 const note = (text: string): TextToolResult => ({ lines: [{ text, type: 'info' }], status: 1 });
 const fail = (text: string, status: number): TextToolResult => ({ lines: [{ text, type: 'error' }], status });
-/** Beyond, JSON.parse and the display would hold the page. */
+/** Beyond, the display would hold the page. */
 const MAX_LINES = 5000;
-const TOO_LONG = 'Ce résultat est trop long pour ce terminal d\'entraînement.';
-const TOO_DEEP = "Ce JSON a trop de niveaux l'un dans l'autre pour ce terminal d'entraînement.";
+const TOO_LONG = "Ce JSON est trop long, ou a trop de niveaux, pour ce terminal d'entraînement.";
+const NOT_JSON = "jq n'a pas pu lire ce texte : ce n'est pas du JSON valide. Un vrai jq répond « parse error », avec la ligne et la colonne.";
 
 export function runJq(args: string[], stdin: string | undefined, read: ReadText): TextToolResult {
   let [raw, compact] = [false, false];
   const words: string[] = [];
   for (const a of args) {
+    if (a === '--help' || a === '-h') return note("L'aide de jq s'ouvre ici avec : man jq");
     if (a === '--raw-output') raw = true;
     else if (a === '--compact-output') compact = true;
     else if (/^-[a-zA-Z]+$/.test(a)) {
@@ -98,31 +107,33 @@ export function runJq(args: string[], stdin: string | undefined, read: ReadText)
   if (parts.some((p) => p === null)) return note(NOT_PLAYED);
   const source = file === undefined ? { content: stdin ?? '' } : read(file);
   if ('error' in source) return fail(`jq: error: Could not open file ${file}: ${readFailure(source.error)}`, 2);
-  if (!source.content.trim()) return { lines: [], status: 0 };
-  let values: Json[];
-  try {
-    values = [JSON.parse(source.content) as Json];
-  } catch (e) {
-    if (e instanceof RangeError) return note(TOO_DEEP);
-    return note("jq n'a pas pu lire ce texte : ce n'est pas du JSON valide. Un vrai jq répond « parse error », avec la ligne et la colonne.");
-  }
+  const steps = parts.flatMap((p) => p ?? []);
   const lines: OutputLine[] = [];
-  try {
-    for (const step of parts.flatMap((p) => p ?? [])) values = values.flatMap(step);
-  } catch (e) {
-    if (!(e instanceof JqError)) throw e;
-    return fail(`jq: error (at ${file ?? '<stdin>'}:1): ${e.message}`, e.status);
-  }
-  for (const v of values) {
-    let text: string;
-    try {
-      text = raw && typeof v === 'string' ? v : JSON.stringify(v, null, compact ? undefined : 2);
-    } catch (e) {
-      if (e instanceof RangeError) return note(TOO_DEEP);
-      throw e;
-    }
+  const give = (v: Json): void => {
+    const text = raw && typeof v === 'string' ? v : writeJson(v, !compact);
     for (const line of text.split('\n')) lines.push({ text: line, type: 'output' });
-    if (lines.length > MAX_LINES) return note(TOO_LONG);
+    if (lines.length > MAX_LINES) throw new RangeError();
+  };
+  /** One result after the other: those before an error are already on the screen. */
+  const follow = (v: Json, at: number): void => (at === steps.length ? give(v) : steps[at](v).forEach((next) => follow(next, at + 1)));
+  let status = 0;
+  try {
+    for (const { value, line } of readJson(source.content)) {
+      status = 0;
+      try {
+        follow(value, 0);
+      } catch (e) {
+        if (!(e instanceof JqError)) throw e;
+        lines.push({ text: `jq: error (at ${file ?? '<stdin>'}:${line}): ${e.message}`, type: 'error' });
+        status = 5;
+        if (lines.length > MAX_LINES) throw new RangeError();
+      }
+    }
+  } catch (e) {
+    // Too many lines, or too many levels for the pile of calls.
+    if (e instanceof RangeError) return note(TOO_LONG);
+    if (!(e instanceof JsonError)) throw e;
+    return { lines: [...lines, ...note(NOT_JSON).lines], status: 5 };
   }
-  return { lines, status: 0 };
+  return { lines, status };
 }

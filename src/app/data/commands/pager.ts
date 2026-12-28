@@ -31,10 +31,15 @@ const LONG: Record<string, string> = {
   'LINE-NUMBERS': 'N', 'line-numbers': 'n', 'ignore-case': 'i', 'IGNORE-CASE': 'I', 'quit-if-one-screen': 'F', 'no-init': 'X', 'RAW-CONTROL-CHARS': 'R', 'quit-at-eof': 'e', 'QUIT-AT-EOF': 'E',
 };
 const PLAYED = 'NnIiFXReEmM';
-const REAL = 'aAbBcCdDfgGhHjJkKLoOpPqQrsStTuUvVwWxyz~#"';
+const REAL = '0123456789aAbBcCdDfgGhHjJkKLoOpPqQrsStTuUvVwWxyz~#"';
 
-function options(cmd: PagerName, args: string[]): Wanted | ManualAnswer {
+function options(cmd: PagerName, args: string[], env: TerminalEnv): Wanted | ManualAnswer {
   const wanted: Wanted = { files: [], letters: new Set(), bottom: false };
+  // more.com: its options start with `/` or `+`. A `-N` is a name to it.
+  if (env === 'windows') {
+    const option = args.find((a) => /^(?:\/|\+\d)/.test(a));
+    return option ? note(`L'option ${option} de more n'est pas simulée dans ce terminal d'entraînement. Son aide : more /?`) : { ...wanted, files: args };
+  }
   const end = args.indexOf('--');
   for (const [i, arg] of args.entries()) {
     if (i === end) continue;
@@ -42,6 +47,7 @@ function options(cmd: PagerName, args: string[]): Wanted | ManualAnswer {
     if (isOption && arg.startsWith('+')) {
       if (arg === '+G') wanted.bottom = true;
       else if (arg.startsWith('+/') && arg.length > 2) wanted.word = arg.slice(2);
+      else if (cmd === 'more') return note(`more ${arg} n'est pas simulé dans ce terminal d'entraînement.`);
       else return note(`${cmd} ${arg} n'est pas simulé dans ce terminal d'entraînement. Essayez +G (la fin) ou +/mot (chercher).`);
     } else if (isOption && arg.startsWith('--')) {
       const letter = Object.prototype.hasOwnProperty.call(LONG, arg.slice(2)) ? LONG[arg.slice(2)] : undefined;
@@ -68,7 +74,7 @@ function refused(cmd: PagerName, name: string, why: 'missing' | 'directory' | 'd
 
 /** `less file`, `… | less`, `more file`. Behind a pipe or a `>`, both give the text as it is, like `cat`. */
 export function runPager(cmd: PagerName, args: string[], stdin: string | undefined, read: ReadText, env: TerminalEnv, onScreen: boolean): ManualAnswer {
-  const wanted = options(cmd === 'more' && env === 'macos' ? 'less' : cmd, args);
+  const wanted = options(cmd === 'more' && env === 'macos' ? 'less' : cmd, args, env);
   if ('status' in wanted) return wanted;
   const { files, letters, word, bottom } = wanted;
   if (!files.length && stdin === undefined) {
@@ -87,6 +93,8 @@ export function runPager(cmd: PagerName, args: string[], stdin: string | undefin
   if (texts.length > 1 && texts[texts.length - 1] === '') texts.pop();
   if (!onScreen) return { lines: texts.map(out), status: 0 };
   if (texts.length > MAX_SHOWN) return note(`Ce texte est trop long pour s'ouvrir dans ce terminal d'entraînement (${MAX_SHOWN} lignes au plus). Un vrai ${cmd} n'a pas cette limite.`);
+  // What came on the screen by another way (`ls --help | less`) is not hidden by an empty page.
+  if (!files.length && !texts.join('')) return { lines: [], status: 0 };
   const shown = letters.has('N') ? texts.map((t, i) => `${String(i + 1).padStart(7)} ${t}`) : texts;
   if (texts.length <= SCREEN && (cmd === 'more' || letters.has('F'))) return { lines: shown.map(out), status: 0 };
   const page: ManualPage = {

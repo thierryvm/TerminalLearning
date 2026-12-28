@@ -81,8 +81,24 @@ describe('less and more in the engine', () => {
 
   it('Tab knows them, and finishes the example of the lesson cd', () => {
     expect(getTabCompletions('les', prepared('linux'))).toEqual(['less']);
-    expect(getTabCompletions('les', prepared('windows'), 'windows')).toEqual([]);
+    for (const start of ['les', 'tr']) expect(getTabCompletions(start, prepared('windows'), 'windows')).toEqual([]);
+    expect(getTabCompletions('tr', prepared('linux'))).toEqual(['tr']);
     for (const env of ['linux', 'macos', 'windows'] as const) expect(getTabCompletions('cd Dow', createInitialState(env), env)).toEqual(['cd Downloads/']);
+  });
+});
+
+describe('the help and the options of more', () => {
+  it('open the short help, and speak the language of the system', () => {
+    expect(run('linux', 'more --help').texts[0]).toMatch(/^more/i);
+    expect(run('windows', 'more /?').status).toBe(0);
+    expect(run('windows', 'more -N Documents\\notes.txt').texts.join()).not.toMatch(/--help|invalid/);
+    expect(run('windows', 'Get-Command more').texts.join()).toContain('more.com');
+    expect(run('linux', 'which more').status).toBe(0);
+  });
+  it('an answer shown by another way is not hidden by an empty page', () => {
+    const { page, texts } = run('linux', 'ls --help | less');
+    expect(page).toBeUndefined();
+    expect(texts).toHaveLength(1);
   });
 });
 
@@ -120,6 +136,34 @@ describe('jq', () => {
     ['. absent.json', ['jq: error: Could not open file absent.json: No such file or directory'], 2],
   ])('jq %s', (filter, texts, status) => expect(jq(filter)).toMatchObject({ texts, status }));
 
+  // Each answer was read in the real jq.
+  it.each([
+    ['{"a":1}\n{"a":2}', ['.a'], ['1', '2'], 0],
+    ['{"a":1}\n{"a":"x"}\n{"a":[3]}', ['.a[]'], ['jq: error (at <stdin>:1): Cannot iterate over number (1)', 'jq: error (at <stdin>:2): Cannot iterate over string ("x")', '3'], 0],
+    ['{"b":1,"10":2,"9":3}', ['-c', '.'], ['{"b":1,"10":2,"9":3}'], 0],
+    ['[1.0,0.00000123,1e3,0.1e-7,100000000000000000000]', ['-c', '.'], ['[1.0,0.00000123,1E+3,1E-8,100000000000000000000]'], 0],
+    ['"Bonjour tout le monde"', ['.[]'], ['jq: error (at <stdin>:1): Cannot iterate over string ("Bonjour to...)'], 5],
+    ['[{"x":1},"s"]', ['.[].x'], ['1', 'jq: error (at <stdin>:1): Cannot index string with string "x"'], 5],
+    ['{"a":[],"b":{}}', ['.'], ['{', '  "a": [],', '  "b": {}', '}'], 0],
+  ])('reads %s with %j', (text, args, texts, status) => {
+    const { lines, status: ended } = runJq(args, text, () => ({ error: 'missing' }));
+    expect([lines.map((l) => l.text), ended]).toEqual([texts, status]);
+  });
+
+  it('stays quick on a text as large as a line may read', () => {
+    const start = performance.now();
+    const missing = () => ({ error: 'missing' as const });
+    expect(runJq(['-r', '.'], `"${'a'.repeat(400_000)}"`, missing).lines).toHaveLength(1);
+    expect(runJq(['.a'], '1 '.repeat(200_000), missing).lines).toMatchObject([{ type: 'info' }]);
+    expect(runJq(['length'], `[${'1,'.repeat(200_000)}1]`, missing).lines[0].text).toBe('200001');
+    expect(runJq(['.'], '"'.padEnd(400_000, 'a'), missing).lines).toMatchObject([{ type: 'info' }]);
+    expect(performance.now() - start).toBeLessThan(5000);
+  });
+
+  it('refuses what is not JSON', () => {
+    for (const text of ['{oops}', '[1,]', 'truefalse', '{"a" 1}', '"a', '[1', '1.2.3']) expect(runJq(['.'], text, () => ({ error: 'missing' })), text).toMatchObject({ status: 5, lines: [{ type: 'info' }] });
+  });
+
   it('says so when a filter is not simulated, instead of copying its input', () => {
     for (const filter of ["'map(.x)' in.json", "'.tags | join(\",\")' in.json", '-S . in.json']) expect(jq(filter), filter).toMatchObject({ status: 1, lines: [{ type: 'info' }] });
   });
@@ -132,7 +176,7 @@ describe('jq', () => {
     children['in.json'] = { type: 'file', permissions: '-rw-r--r--', owner: 'user', group: 'user', size: 4000, ...nested(2000) };
     const ready = processCommand(processCommand(state, 'sudo apt update', 'linux').newState, 'sudo apt install jq', 'linux').newState;
     expect(processCommand(ready, 'jq -c . in.json', 'linux').lines).toHaveLength(1);
-    expect(processCommand(ready, 'jq . in.json', 'linux').lines.map((l) => l.text).join()).toMatch(/trop de texte/);
+    expect(processCommand(ready, 'jq . in.json', 'linux').lines.map((l) => l.text).join()).toMatch(/trop de niveaux/);
   });
 
   it('must be installed first, and does not exist on Windows', () => {
@@ -207,6 +251,7 @@ describe('the lesson less', () => {
     ['linux', ['cd Documents', 'less -N carnet-velo.txt', 'mkdir spa']],
     ['linux', [`cat ${DIARY} | less`, 'mkdir Documents/Spa']],
     ['linux', [`more ${DIARY}`, `grep panne ${DIARY}`, 'touch Spa', 'rm Spa', 'mkdir Spa']],
+    ['linux', [`less ${DIARY}`, 'mkdir /tmp/Spa']],
     ['macos', [`less ${DIARY}`, 'mkdir -p ~/Spa']],
     ['windows', ['more Documents\\carnet-velo.txt', 'New-Item -ItemType Directory Spa']],
     ['windows', ['Get-Content Documents\\carnet-velo.txt | more', 'md Documents\\Spa']],

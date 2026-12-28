@@ -120,7 +120,11 @@ export function ManualReader({ page, kind, wanted = '', coarse, reserveEnd = fal
     const altGraph = e.getModifierState('AltGraph');
     const action = readerAction(kind, { key: e.key, ctrlKey: e.ctrlKey, altKey: e.altKey, metaKey: e.metaKey, altGraph }, before.current);
     before.current = /^[gZ]$/.test(e.key) ? e.key : '';
-    if (!action) return;
+    if (!action) {
+      // `more` never goes back up: the browser must not do it instead.
+      if (kind === 'more' && /^(?:Arrow|Page|Home$|End$)/.test(e.key)) e.preventDefault();
+      return;
+    }
     e.preventDefault();
     act(action);
   };
@@ -154,7 +158,7 @@ export function ManualReader({ page, kind, wanted = '', coarse, reserveEnd = fal
     ...(kind === 'more' ? [] : [['page-up', keys.up, t.pageUp], ['search', keys.search, t.search]] as Array<[ReaderAction, string, string]>),
     ...(look.word ? [['next', 'n', t.next] as [ReaderAction, string, string]] : []),
   ];
-  const status = message || (look.word ? t.found(look.at + 1, matches.length, look.word) : place >= 100 ? (file ? t.endOfFile(page.title) : t.end) : `${page.title} · ${place} %`);
+  const status = message || (look.word ? t.found(look.at + 1, matches.length, look.word) : place >= 100 ? (file?.leavesAtEnd ? t.endCloses : file ? t.endOfFile(page.title) : t.end) : `${page.title} · ${place} %`);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col font-mono text-sm" data-testid="manual-reader">

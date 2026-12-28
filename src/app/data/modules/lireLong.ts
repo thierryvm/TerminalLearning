@@ -5,7 +5,6 @@
  */
 import type { ExerciseCheckContext, Lesson } from '../curriculum';
 import type { FSNode, TerminalState } from '../commands/types';
-import { nodeAt } from '../commands/gitTree';
 import { homeFileContent } from '../exerciseSteps';
 import { BREAKDOWN, DIARY, DIARY_LINES, longTexts, OTHER_STOPS } from '../longTexts';
 
@@ -24,8 +23,8 @@ function notByPage(ctx: ExerciseCheckContext): string | undefined {
   return ctx.lines.some((l) => l.paged) ? 'Vous savez ouvrir un texte page par page. Il reste à le faire avec le bon fichier : le carnet, `Documents/carnet-velo.txt`.' : undefined;
 }
 
-/** Every folder under the personal folder, in lower case: the learner may be in any folder. */
-function namesAtHome(state: TerminalState, kind: FSNode['type'] = 'directory'): Set<string> {
+/** Every folder of the machine, in lower case: the learner may be anywhere. */
+function namesOn(state: TerminalState, kind: FSNode['type'] = 'directory'): Set<string> {
   const names = new Set<string>();
   const walk = (node: FSNode | null | undefined): void => {
     if (node?.type !== 'directory') return;
@@ -34,7 +33,7 @@ function namesAtHome(state: TerminalState, kind: FSNode['type'] = 'directory'): 
       walk(child);
     }
   };
-  walk(nodeAt(state.root, ['home', 'user']));
+  walk(state.root);
   return names;
 }
 
@@ -63,7 +62,7 @@ export const lireLong: Lesson = {
       content:
         'Une fois le fichier ouvert, une touche suffit, sans valider avec Entrée :\n• **Espace** : l\'écran suivant.\n• `b` : l\'écran d\'avant (back, en arrière).\n• `G` : la fin du fichier. `g` : le début.\n• `q` : quitter (quit).\nLes flèches marchent aussi. Ici, des boutons sous le texte remplacent les touches les plus utiles.',
       contentByEnv: {
-        windows: 'Une fois le fichier ouvert, une touche suffit :\n• **Espace** : l\'écran suivant.\n• **Entrée** : une ligne de plus.\n• `q` : quitter (quit).\n`more` ne sait que descendre : pour relire le début, quittez et rouvrez le fichier. Après le dernier écran, il se ferme tout seul. Ici, des boutons sous le texte remplacent les touches les plus utiles.',
+        windows: 'Une fois le fichier ouvert, une touche suffit :\n• **Espace** : l\'écran suivant.\n• **Entrée** : une ligne de plus.\n• `q` : quitter (quit).\n`more` ne sait que descendre : pour relire le début, quittez et rouvrez le fichier. Après la dernière ligne, il se ferme. Ici, il attend une touche de plus, et des boutons sous le texte remplacent les touches les plus utiles.',
       },
     },
     {
@@ -98,10 +97,10 @@ export const lireLong: Lesson = {
         instruction: 'Un seul jour, le carnet parle d\'une `panne` du vélo. Dans quelle ville ? Créez un dossier qui porte le nom de cette ville.',
         hint: 'Rouvrez le carnet et cherchez le mot `panne` avec la touche qui sert à ça : la ligne trouvée dit la ville. Créer un dossier, vous l\'avez appris dans le module précédent.',
         hintByEnv: { windows: 'Rouvrez le carnet et avancez écran par écran jusqu\'au mot `panne` : la ligne dit la ville. Créer un dossier, vous l\'avez appris dans le module précédent.' },
-        check: ({ state }) => namesAtHome(state).has(BREAKDOWN.toLowerCase()),
+        check: ({ state }) => namesOn(state).has(BREAKDOWN.toLowerCase()),
         warn: (ctx) => {
-          const [now, before] = [namesAtHome(ctx.state), namesAtHome(ctx.prevState)];
-          if (namesAtHome(ctx.state, 'file').has(BREAKDOWN.toLowerCase())) return 'La ville est la bonne, mais vous avez créé un fichier. Supprimez-le, puis créez un dossier du même nom.';
+          const [now, before] = [namesOn(ctx.state), namesOn(ctx.prevState)];
+          if (namesOn(ctx.state, 'file').has(BREAKDOWN.toLowerCase())) return 'La ville est la bonne, mais vous avez créé un fichier. Supprimez-le, puis créez un dossier du même nom.';
           const other = OTHER_STOPS.find((town) => now.has(town.toLowerCase()) && !before.has(town.toLowerCase()));
           return other ? `À ${other}, le vélo roulait encore. Rouvrez le carnet et cherchez la ligne qui parle de la panne.` : lost(ctx);
         },

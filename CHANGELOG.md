@@ -11,7 +11,7 @@
 
 **Le défi :** en comparant le site aux commandes qui existent, un trou sautait aux yeux : aucune leçon n'apprenait à lire un long fichier. `less` recopiait tout d'un coup, et `jq` rendait son texte sans le lire.
 
-**La décision :** une nouvelle leçon fait chercher une panne de vélo dans un carnet de voyage de 97 lignes, avec `less` sous Linux et macOS, et `more` sous Windows. `jq` lit vraiment le JSON, avec les mêmes réponses que le vrai programme sur 31 essais. La leçon sur `cd` présente la touche Tab, et `tr` a sa fiche. Un texte ou un JSON démesuré est refusé avant de figer la page.
+**La décision :** une nouvelle leçon fait chercher une panne de vélo dans un carnet de voyage de 97 lignes, avec `less` sous Linux et macOS, et `more` sous Windows. `jq` lit vraiment le JSON, et ses réponses ont été comparées à celles du vrai programme. La leçon sur `cd` présente la touche Tab, et `tr` a sa fiche. Un texte ou un JSON démesuré est refusé avant de figer la page.
 
 **L'impact :** le site compte 139 leçons et la référence 111 commandes. Une IA dans le rôle du débutant a réussi les quatre leçons touchées sans indice, et relevé quatre phrases imprécises, corrigées depuis.
 
