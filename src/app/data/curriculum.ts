@@ -1843,6 +1843,17 @@ export const curriculum: Module[] = [
             },
           },
           {
+            type: 'tip',
+            content:
+              '`sudo` demande d\'abord votre mot de passe : tapez-le, puis Entrée. Pendant la frappe, l\'écran reste muet, ou n\'affiche que des étoiles sur les Ubuntu les plus récents. Ce n\'est pas un blocage.',
+            contentByEnv: {
+              macos:
+                '`sudo` demande d\'abord votre mot de passe : tapez-le, puis Entrée. Pendant la frappe, l\'écran reste muet. Ce n\'est pas un blocage.',
+              windows:
+                'Windows ne demande rien dans le terminal : il ouvre une fenêtre à part. Depuis un compte sans droits d\'administrateur, il faut y saisir le mot de passe d\'un administrateur.',
+            },
+          },
+          {
             type: 'warning',
             content:
               'Ne faites jamais `sudo rm -rf /` ou toute commande `sudo` venant d\'internet sans comprendre exactement ce qu\'elle fait. Avec les droits root, une erreur peut détruire votre système.',
@@ -2457,11 +2468,11 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ top\ntop - 17:00:00 up 2 days,  4:00,  1 user,  load average: 0.15, 0.10, 0.08\nTasks:  95 total,   1 running,  94 sleeping\n%Cpu(s):  2.3 us,  0.7 sy,  0.0 ni, 96.8 id\nMiB Mem :   7900.0 total,   3200.0 free,   2400.0 used\n\n  PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND\n 1234 user      20   0  450000  25000  10000 S   2.3   0.3   0:05.23 node\n    1 root      20   0   22000   1500   1000 S   0.0   0.0   0:01.00 systemd',
+            content: '$ top\ntop - 17:00:00 up 2 days,  4:00,  1 user,  load average: 0.15, 0.10, 0.08\nTasks:  95 total,   1 running,  94 sleeping\n%Cpu(s):  2.3 us,  0.7 sy,  0.0 ni, 96.8 id\nMiB Mem :   7900.0 total,   3200.0 free,   2400.0 used\n\n  PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND\n 2048 user      20   0  450000  25000  10000 S   2.3   0.3   0:05.23 node\n    1 root      20   0   22000   1500   1000 S   0.0   0.0   0:01.00 systemd',
             label: 'Sortie de top (Linux)',
             labelByEnv: { macos: 'Sortie de top', windows: 'Les dix qui ont pris le plus de temps de processeur' },
             contentByEnv: {
-              macos: '$ top\nProcesses: 250 total, 2 running\nLoad Avg: 1.45, 1.30, 1.20\nCPU usage: 8.33% user, 4.16% sys, 87.50% idle\nMemNet: 7.30G/8G used\n\n  PID COMMAND      %CPU TIME     #TH   #WQ  #POR MEM   PURG CMPR\n 1234 node         2.5  00:05.23 10    2    50   25M   0    0',
+              macos: '$ top\nProcesses: 250 total, 2 running\nLoad Avg: 1.45, 1.30, 1.20\nCPU usage: 8.33% user, 4.16% sys, 87.50% idle\nMemNet: 7.30G/8G used\n\n  PID COMMAND      %CPU TIME     #TH   #WQ  #POR MEM   PURG CMPR\n 2048 node         2.5  00:05.23 10    2    50   25M   0    0',
               windows: 'PS> Get-Process | Sort-Object CPU -Descending | Select-Object -First 10 Name,CPU,WorkingSet\nName          CPU WorkingSet\n----          --- ----------\nChrome     124.5  350000000\nVSCode      45.2   80000000\nnode        12.3   45000000\n...\n# Pour une vue dynamique : ouvrez le Gestionnaire des tâches\n# ou tapez "taskmgr" dans la barre de recherche',
             },
           },
@@ -2477,7 +2488,7 @@ export const curriculum: Module[] = [
           {
             type: 'info',
             content:
-              'Raccourcis dans `top` : `q` pour quitter, `k` pour tuer un processus (entrez le PID), `M` pour trier par mémoire, `P` pour trier par CPU, `h` pour l\'aide.',
+              'Raccourcis dans `top` : `q` pour quitter, `k` pour tuer un processus (entrez le PID), `M` pour trier par mémoire, `P` pour trier par CPU, `h` pour l\'aide. Ici, le terminal simulé ne montre qu\'une image fixe : ces touches s\'essaient sur une vraie machine.',
             contentByEnv: {
               windows:
                 'Pour voir la liste bouger en direct, ouvrez le Gestionnaire des tâches (`taskmgr`), onglet « Processus ». Un clic sur « Processeur » ou « Mémoire » trie la colonne.',
@@ -2773,7 +2784,7 @@ export const curriculum: Module[] = [
           {
             type: 'text',
             content:
-              '`tee` lit depuis stdin et écrit simultanément vers stdout ET vers un fichier. Son nom vient du raccord en T de plomberie. Très utile pour les logs de build ou les longues opérations qu\'on veut suivre ET garder.',
+              '`tee` reçoit ce que lui envoie le pipe, l\'affiche à l\'écran ET l\'écrit dans un fichier. Son nom vient du raccord en T de plomberie. Très utile pour les longues opérations qu\'on veut suivre ET garder.',
             contentByEnv: {
               windows:
                 '`Tee-Object` est l\'équivalent PowerShell de `tee`. Il peut envoyer la sortie vers un fichier ou une variable tout en la laissant continuer dans le pipeline.',
@@ -2781,7 +2792,7 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ ls -la | tee liste.txt\n[affiche la liste dans le terminal]\n[et sauvegarde dans liste.txt]\n\n$ npm run build 2>&1 | tee build.log\n# Voir le build en direct + garder le log\n\n$ tee -a fichier.txt\n# -a : ajouter au lieu d\'écraser',
+            content: '$ ls -la | tee liste.txt\n[affiche la liste dans le terminal]\n[et sauvegarde dans liste.txt]\n\n$ npm run build 2>&1 | tee build.log\n# Voir le build en direct + garder le log (2>&1 : les erreurs aussi)\n\n$ tee -a fichier.txt\n# -a : ajouter au lieu d\'écraser',
             label: 'tee — exemples',
             contentByEnv: {
               windows: 'PS> Get-ChildItem | Tee-Object -FilePath liste.txt\n[affiche la liste]\n[sauvegarde dans liste.txt]\n\nPS> npm run build 2>&1 | Tee-Object -FilePath build.log\n# Build visible + log sauvegardé\n\nPS> Get-Process | Tee-Object -Variable procs\n# Affiche ET stocke dans $procs',
@@ -2793,7 +2804,11 @@ export const curriculum: Module[] = [
           {
             type: 'info',
             content:
-              'Cas d\'usage typiques de `tee` :\n• `npm run build 2>&1 | tee build.log` — log de build\n• `make install | tee install.log` — log d\'installation\n• `ansible-playbook deploy.yml | tee deploy-$(date +%Y%m%d).log` — log daté',
+              'Cas d\'usage typiques de `tee` :\n• `df -h | tee disque.txt` : voir la place libre et en garder une trace\n• `ping -c 4 example.com | tee reseau.txt` : suivre un essai réseau, puis l\'envoyer au support\n• `make install | tee install.log` : garder le journal d\'une installation',
+            contentByEnv: {
+              windows:
+                'Cas d\'usage typiques de `Tee-Object` :\n• `Get-Process | Tee-Object -FilePath processus.txt` : voir ce qui tourne et en garder une trace\n• `ping example.com | Tee-Object -FilePath reseau.txt` : suivre un essai réseau, puis l\'envoyer au support',
+            },
           },
           {
             type: 'tip',
@@ -2836,6 +2851,15 @@ export const curriculum: Module[] = [
             type: 'text',
             content:
               'Une variable d\'environnement est une paire clé/valeur stockée dans votre shell. Elle peut être lue par n\'importe quel programme. Par exemple, `PATH` contient la liste des répertoires où le shell cherche les commandes.',
+          },
+          {
+            type: 'info',
+            content:
+              'Le mot `export` transmet la variable aux programmes que vous lancez ensuite, vos scripts compris. Sans lui, `VILLE=Namur` reste dans ce terminal : un script ne la verrait pas.',
+            contentByEnv: {
+              windows:
+                'Le préfixe `$env:` transmet la variable aux programmes que vous lancez ensuite, vos scripts compris. Sans lui, `$ville = "Namur"` reste dans cette fenêtre : un autre programme ne la verrait pas.',
+            },
           },
           {
             type: 'code',
@@ -2960,6 +2984,15 @@ export const curriculum: Module[] = [
             },
             labelByEnv: { macos: 'Afficher un de ces fichiers : ici, un ancien de bash', windows: 'Afficher votre profil' },
             label: 'Afficher l\'un de ces fichiers',
+          },
+          {
+            type: 'code',
+            content: '$ echo \'alias c="clear"\' >> ~/.bashrc\n# >> ajoute la ligne à la fin. Un seul > remplacerait tout le fichier.\n$ tail -n 1 ~/.bashrc\nalias c="clear"',
+            contentByEnv: {
+              macos: '$ echo \'alias c="clear"\' >> ~/.zshrc\n# >> ajoute la ligne à la fin. Un seul > remplacerait tout le fichier.\n$ tail -n 1 ~/.zshrc\nalias c="clear"',
+              windows: '# Sur un PC neuf, d\'abord, une seule fois : New-Item $PROFILE -Force crée le profil\n# (jamais s\'il existe : il le vide), et Set-ExecutionPolicy -Scope CurrentUser RemoteSigned\n# permet à PowerShell de le lire.\nPS> Add-Content $PROFILE \'Set-Alias notes notepad\'\n# Add-Content ajoute la ligne à la fin. Set-Content remplacerait tout le fichier.\nPS> Get-Content $PROFILE -Tail 1\nSet-Alias notes notepad',
+            },
+            label: 'Ajouter une ligne à ce fichier',
           },
           {
             type: 'tip',
@@ -3175,7 +3208,7 @@ export const curriculum: Module[] = [
           {
             type: 'text',
             content:
-              'Un script bash est simplement un fichier texte contenant des commandes. Il commence par une ligne `#!/bin/bash` (le "shebang") qui indique au système quel interpréteur utiliser.',
+              'Un script bash est simplement un fichier texte contenant des commandes. Sa première ligne, `#!/bin/bash` (le "shebang"), indique quel programme doit le lire. Écrivez-la toujours : sans elle, le résultat dépend du terminal qui lance le script.',
             contentByEnv: {
               windows:
                 'Un script est simplement un fichier texte contenant des commandes, une par ligne. PowerShell les exécute de haut en bas, comme si vous les tapiez. Son nom finit par `.ps1`.',
@@ -3190,7 +3223,7 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# 1. Créer le script\n$ echo \'echo "Bonjour $USER !"\' > bonjour.sh\n\n# 2. Le rendre exécutable\n$ chmod +x bonjour.sh\n\n# 3. L\'exécuter\n$ ./bonjour.sh\nBonjour user !',
+            content: '# 1. Créer le script : > écrit la première ligne, >> en ajoute une\n$ echo \'#!/bin/bash\' > bonjour.sh\n$ echo \'echo "Bonjour $USER !"\' >> bonjour.sh\n\n# 2. Le rendre exécutable\n$ chmod +x bonjour.sh\n\n# 3. L\'exécuter\n$ ./bonjour.sh\nBonjour user !',
             label: 'Créer et exécuter un script',
             contentByEnv: {
               windows: '# PowerShell a ses propres scripts : des fichiers .ps1\n# 1. Créer le script\nPS> Set-Content bonjour.ps1 \'Write-Output "Bonjour"\'\n\n# 2. Lui ajouter une ligne\nPS> Add-Content bonjour.ps1 \'Get-Date\'\n\n# 3. Autoriser vos scripts (une seule fois)\nPS> Set-ExecutionPolicy -Scope CurrentUser RemoteSigned\n\n# 4. L\'exécuter\nPS> .\\bonjour.ps1',

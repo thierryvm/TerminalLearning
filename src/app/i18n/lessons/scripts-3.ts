@@ -123,11 +123,11 @@ export const SCRIPTS_3_EN: ModuleBody['lessons'] = {
           hint: 'Two commands in a row, or a single line with a semicolon.',
         },
         {
-          instruction: 'Test the wrong case: `paie.csv`, which has no copy. The code must no longer be 0.',
+          instruction: 'Test the wrong case: `paie.csv`, a name that is not in the folder, so it has no copy. The code must no longer be 0.',
           hint: 'The same thing, with the other name. A check that always says yes checks nothing.',
         },
       ],
-      successMessage: 'Mission accomplished! Two oversights repaired, a precious old copy left in peace, and a check that speaks to other programs. A script like yours, run every evening, saves you from discovering the oversight on the day the disk fails.',
+      successMessage: 'Mission accomplished! Two oversights repaired, a precious old copy left in peace, and a check that speaks to other programs. A check like yours, run every evening on each table, saves you from discovering the oversight on the day the disk fails.',
     },
   },
 };

@@ -86,10 +86,10 @@ describe('the processes', () => {
     const list = processCommand(start, 'Get-Process', 'windows').newState;
     const busy: TerminalState = { ...list, processes: [
       { pid: 700, name: 'small', owner: 'user', load: { cpu: 1, mem: 10 } },
-      { pid: 701, name: 'big', owner: 'user', load: { cpu: 90, mem: 40 } },
+      { pid: 701, name: 'big', owner: 'user', load: { cpu: 900, mem: 40 } },
     ] };
     const rows = play(['Get-Process | Sort-Object WS -Descending'], busy).slice(3, -1);
-    expect(rows[0]).toBe('     31 3,160.00   3,792.00  12,330.00     701   1 big');
+    expect(rows[0]).toBe('     31 3,160.00   3,792.00   1,080.00     701   1 big');
     expect(rows.map((r) => r.split(' ').pop())).toEqual(['big', 'small', 'pwsh']);
   });
 

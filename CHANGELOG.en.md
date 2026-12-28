@@ -5,6 +5,16 @@
 
 ---
 
+## ✍️ 28 December 2026 — Adding a line without erasing everything
+
+*Lessons · Linux, macOS and Windows · French and English*
+
+**The challenge:** a third learner played fourteen lessons on Linux. They passed them all, but the "variables" mission asked for a line to be added to a settings file, and no lesson showed how. With a single `>`, the file is wiped.
+
+**The decision:** the configuration lesson shows `>>` (and `Add-Content`). We now say what `export` is for, that a `sudo` password is typed with little or nothing on screen, why the `#!` line is worth writing, and how to end a script with `exit 0`. `tee` loses its jargon, `paie.csv` is presented as a name that is not in the folder, and the culprit of the "slow machine" mission no longer shows three hours of computing two minutes after it started.
+
+**The impact:** still to do, let learners practise the background (`&`, `jobs`), which the simulated terminal does not play yet.
+
 ## 🧒 28 December 2026 — What two beginners got wrong
 
 *Lessons · Linux, macOS and Windows · French and English*

@@ -1040,6 +1040,8 @@ Un élève IA rangeait un dossier. Il tape `mv notes-reunion.txt Documents`, et 
 
 Le simulateur avait raison, notre message avait tort. Il dit maintenant où le fichier est passé, et laisse l'élève le reprendre. Se tromper fait partie de la leçon, à condition qu'on lui raconte ce qui s'est vraiment passé.
 
+Le troisième élève a réussi ses quatorze leçons, et c'est à l'étape d'une mission qu'il a calé : « ajoutez cette ligne à vos réglages ». Personne ne lui avait montré comment. Il a fouillé l'aide et trouvé `>>`. Un autre aurait tapé `>` et effacé le fichier. Ce qu'on demande, il faut l'avoir montré avant.
+
 ---
 
 ## Épilogue ouvert

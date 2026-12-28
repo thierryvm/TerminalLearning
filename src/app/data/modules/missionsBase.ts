@@ -255,6 +255,6 @@ export const missionProcessus: Lesson = {
         warn: tooMany,
       },
     ],
-    successMessage: 'Mission accomplie : le processeur respire, les copies en trop sont parties, le site et le travail de votre collègue tournent toujours. Regarder avant d\'arrêter, c\'est tout le métier.',
+    successMessage: 'Mission accomplie : le processeur respire, les copies en trop sont parties, le site et le travail de votre collègue tournent toujours. La mémoire reste occupée par son logiciel : à votre collègue d\'en décider. Regarder avant d\'arrêter, c\'est tout le métier.',
   },
 };

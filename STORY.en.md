@@ -1040,6 +1040,8 @@ An AI learner was tidying a folder. It types `mv notes-reunion.txt Documents`, a
 
 The simulator was right, our message was wrong. It now says where the file went, and lets the learner take it back. Making the mistake is part of the lesson, as long as we tell them what really happened.
 
+The third learner passed all fourteen lessons, and stalled on one step of a mission: "add this line to your settings". Nobody had shown them how. They dug through the help and found `>>`. Someone else would have typed `>` and wiped the file. What we ask for has to be shown first.
+
 ---
 
 ## Open epilogue

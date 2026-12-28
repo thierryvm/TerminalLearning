@@ -13,6 +13,14 @@ export const VARIABLES_EN: ModuleBody = {
             'An environment variable is a key/value pair stored in your shell. Any program can read it. For example, `PATH` holds the list of directories where the shell looks for commands.',
         },
         {
+          content:
+            'The word `export` passes the variable on to the programs you start next, your scripts included. Without it, `VILLE=Namur` stays in this terminal: a script would not see it.',
+          contentByEnv: {
+            windows:
+              'The `$env:` prefix passes the variable on to the programs you start next, your scripts included. Without it, `$ville = "Namur"` stays in this window: another program would not see it.',
+          },
+        },
+        {
           content: '$ export VILLE=Namur\n$ echo $VILLE\nNamur',
           contentByEnv: {
             windows: 'PS> $env:VILLE = "Namur"\nPS> echo $env:VILLE\nNamur',
@@ -119,6 +127,14 @@ export const VARIABLES_EN: ModuleBody = {
           },
           labelByEnv: { macos: 'Display one of these files: here, an old one of Bash', windows: 'Display your profile' },
           label: 'Display one of these files',
+        },
+        {
+          content: '$ echo \'alias c="clear"\' >> ~/.bashrc\n# >> adds the line at the end. A single > would replace the whole file.\n$ tail -n 1 ~/.bashrc\nalias c="clear"',
+          contentByEnv: {
+            macos: '$ echo \'alias c="clear"\' >> ~/.zshrc\n# >> adds the line at the end. A single > would replace the whole file.\n$ tail -n 1 ~/.zshrc\nalias c="clear"',
+            windows: '# On a new PC, first, once only: New-Item $PROFILE -Force creates the profile\n# (never if it exists: it empties it), and Set-ExecutionPolicy -Scope CurrentUser RemoteSigned\n# lets PowerShell read it.\nPS> Add-Content $PROFILE \'Set-Alias notes notepad\'\n# Add-Content adds the line at the end. Set-Content would replace the whole file.\nPS> Get-Content $PROFILE -Tail 1\nSet-Alias notes notepad',
+          },
+          label: 'Add a line to this file',
         },
         {
           content:
@@ -270,7 +286,7 @@ export const VARIABLES_EN: ModuleBody = {
       blocks: [
         {
           content:
-            'A bash script is simply a text file containing commands. It starts with a line `#!/bin/bash` (the "shebang") that tells the system which interpreter to use.',
+            'A bash script is simply a text file containing commands. Its first line, `#!/bin/bash` (the "shebang"), says which program must read it. Always write it: without it, the result depends on the terminal that runs the script.',
           contentByEnv: {
             windows:
               'A script is simply a text file containing commands, one per line. PowerShell runs them from top to bottom, as if you typed them. Its name ends with `.ps1`.',
@@ -284,7 +300,7 @@ export const VARIABLES_EN: ModuleBody = {
         },
         {
           content:
-            '# 1. Create the script\n$ echo \'echo "Hello $USER!"\' > bonjour.sh\n\n# 2. Make it executable\n$ chmod +x bonjour.sh\n\n# 3. Run it\n$ ./bonjour.sh\nHello user!',
+            '# 1. Create the script: > writes the first line, >> adds another\n$ echo \'#!/bin/bash\' > bonjour.sh\n$ echo \'echo "Hello $USER!"\' >> bonjour.sh\n\n# 2. Make it executable\n$ chmod +x bonjour.sh\n\n# 3. Run it\n$ ./bonjour.sh\nHello user!',
           label: 'Create and run a script',
           contentByEnv: {
             windows:

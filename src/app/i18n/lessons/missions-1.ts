@@ -112,7 +112,7 @@ export const MISSION_PROCESSUS_EN: Lessons = {
         },
         { instruction: 'Check before calling your colleague back: display what is still running.', hint: 'The first command of the module.' },
       ],
-      successMessage: 'Mission accomplished: the processor breathes, the extra copies are gone, the site and your colleague\'s work are still running. Looking before stopping is what the job is all about.',
+      successMessage: 'Mission accomplished: the processor breathes, the extra copies are gone, the site and your colleague\'s work are still running. The memory is still taken by that software: it is up to your colleague to decide. Looking before stopping is what the job is all about.',
     },
   },
 };
