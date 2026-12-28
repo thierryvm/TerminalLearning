@@ -122,3 +122,45 @@ Leçons sous Linux, Windows et macOS (celles dont le texte diffère de Linux), p
 - Corrigés : le service d'impression tombé affiche `- 1` et plus `- 0` à la mission « Dépanner » ; la fiche du poste ne dit plus « à jour » ; la leçon réseau dit lire la réponse de `ping` et l'arrêter avec `-c 4` ; les numéros et `---` de `diff` ; les rappels `sudo` et `ps` sous macOS ; la méthode de la mission ne demande plus le redémarrage automatique sous macOS.
 - Écartés : des chemins complets dans les consignes de `diff` (la consigne générale dit déjà `Documents`, et se tromper de dossier s'apprend) ; `Password:` déjà enseigné à la leçon `sudo`.
 - Le banc d'essai n'ouvrait pas encore les « rappels » : corrigé et vérifié après le lot 11.
+
+## Lot 13 (28 décembre) : macOS simulé (journaux, sécurité réseau)
+
+13 leçons réussies, dont 2 avec l'aide du terminal.
+
+- Corrigés : la sauvegarde à choisir est « d'avant la modification » (et non la visite) ; le mot `from` devant l'adresse dans un journal SSH ; `(LISTEN)` dit dans la leçon des ports ; la phrase du mode furtif du pare-feu ; l'heure d'exemple de la mission n'est plus celle d'une vraie connexion.
+- Écartés : des rappels `ls` et `cat` (enseignés au premier module) ; retirer le paragraphe `awk` (utile au-delà de l'exercice) ; l'explication de `Password:` (leçon `sudo`).
+
+## Lot 14 (28 décembre) : macOS simulé (administrer, avec nano et vim)
+
+6 leçons réussies seul.
+
+- Corrigés : les demandes de mot de passe de la création d'un compte sont dites ; les comptes système sans `_` sont cités ; le retour arrière dans nano et les flèches dans vim ; le refus d'accès après « Prouvez-le » est annoncé.
+- Écartés : « Café offert. » avec le point (le message du terminal l'explique) ; des prénoms différents entre la leçon des comptes et la mission.
+
+## Lot 15 (28 décembre) : Linux (GitHub et collaboration)
+
+8 leçons réussies seul.
+
+- Corrigés : l'inversion de `ours` et `theirs` pendant un rebase ; ce que `git branch -D` force ; `pull` qui n'intègre pas quand les historiques divergent ; la lecture de `HEAD..origin/main`.
+- Écartés pour l'instant, trop gros : une Pull Request ouverte et fusionnée à l'écran, un push refusé à pratiquer, le contenu de `ci.yml` montré pendant l'exercice.
+
+## Lot 16 (28 décembre) : Windows (GitHub et collaboration)
+
+8 leçons réussies seul.
+
+- Corrigés : `New-Item` annoncé bavard alors que ce terminal reste muet ; un `git branch -d` qui réussit est maintenant montré ; `--theirs` abandonne l'autre version ; SSH sans clé sur une vraie machine ; `-q` et « Fast-forward » expliqués ; le message final dit d'où vient `bash script.sh`.
+- Restent les mêmes gros manques qu'au lot 15 : Pull Request à l'écran, conflit corrigé à la main, push refusé vécu, `git clone` pratiqué.
+
+## Lot 17 (28 décembre) : Windows (L'IA comme outil de dev)
+
+12 leçons réussies, 11 seul et 1 avec l'aide du terminal.
+
+- Corrigés : `Where-Object`, `$_`, `-notmatch` et `Measure-Object -Line` expliqués ; le titre modifié par l'agent est bien la ligne `<h1>` ; les cinq étapes du cycle complet s'affichent aussi sous Windows ; « un modèle de demande par métier » ne le promettait pas pour tous.
+- Écartés : masquer les consignes des étapes à venir (choix d'affichage de l'application), définir tout le jargon d'un coup.
+
+## Lot 18 (28 décembre) : macOS simulé (L'IA comme outil de dev)
+
+12 leçons réussies seul. Toutes les leçons des trois systèmes ont maintenant été jouées.
+
+- Corrigés : sur Mac, la leçon envoie vers `man sort` et non `sort --help` ; « comptez-les vous-même » demande bien de faire compter le terminal ; « prompt » est défini ; `-f`, `*` et `#!/bin/bash` sont expliqués.
+- Écartés : dire le prix et l'adresse des IA (change trop vite), masquer les étapes à venir (choix d'affichage de l'application).

@@ -47,7 +47,7 @@ export const editeurNano: Lesson = {
     {
       type: 'text',
       content:
-        '**Ouvrir.** `nano notes.txt` ouvre le fichier, ou le crée s\'il n\'existe pas.\n\n**Se déplacer.** Avec les flèches. La souris ne sert à rien ici.\n\n**Écrire.** Tapez : le texte arrive à l\'endroit du curseur. `Ctrl+K` coupe la ligne entière, `Ctrl+U` la recolle.\n\n**Enregistrer.** `Ctrl+O`, puis `Entrée` pour garder le même nom. En bas, nano répond `Wrote 5 lines`.\n\n**Quitter.** `Ctrl+X`. S\'il reste des changements, nano demande `Save modified buffer?` : `Y` pour les garder, `N` pour les jeter.',
+        '**Ouvrir.** `nano notes.txt` ouvre le fichier, ou le crée s\'il n\'existe pas.\n\n**Se déplacer.** Avec les flèches. La souris ne sert à rien ici.\n\n**Écrire.** Tapez : le texte arrive à l\'endroit du curseur, et la touche retour arrière efface le caractère d\'avant. `Ctrl+K` coupe la ligne entière, `Ctrl+U` la recolle.\n\n**Enregistrer.** `Ctrl+O`, puis `Entrée` pour garder le même nom. En bas, nano répond `Wrote 5 lines`.\n\n**Quitter.** `Ctrl+X`. S\'il reste des changements, nano demande `Save modified buffer?` : `Y` pour les garder, `N` pour les jeter.',
       contentByEnv: {
         windows:
           '**Ouvrir.** `edit notes.txt` ouvre le fichier, ou le crée s\'il n\'existe pas.\n\n**Se déplacer.** Avec les flèches.\n\n**Écrire.** Tapez : le texte arrive à l\'endroit du curseur. `Ctrl+X` coupe la ligne entière, `Ctrl+V` la recolle, `Ctrl+Z` annule.\n\n**Enregistrer.** `Ctrl+S`. L\'étoile à côté du nom disparaît : tout est écrit.\n\n**Quitter.** `Ctrl+Q`. S\'il reste des changements, `edit` demande quoi en faire : `Save` pour les garder, `Don\'t Save` pour les jeter.',
@@ -159,7 +159,7 @@ export const editeurVim: Lesson = {
     {
       type: 'text',
       content:
-        '**Tout tient en une idée : vim a deux modes.**\n• Le mode **normal**, à l\'ouverture. Les lettres sont des **commandes** : elles n\'écrivent rien.\n• Le mode **insertion**, où l\'on écrit. En bas s\'affiche `-- INSERT --`.\n\n`i` passe en insertion à l\'endroit du curseur, `o` ouvre une ligne vide en dessous. **`Échap`** revient toujours au mode normal. Perdu ? Appuyez sur `Échap` : vous savez de nouveau où vous êtes.',
+        '**Tout tient en une idée : vim a deux modes.**\n• Le mode **normal**, à l\'ouverture. Les lettres sont des **commandes** : elles n\'écrivent rien.\n• Le mode **insertion**, où l\'on écrit. En bas s\'affiche `-- INSERT --`.\n\n`i` passe en insertion à l\'endroit du curseur, `o` ouvre une ligne vide en dessous. **`Échap`** revient toujours au mode normal. Perdu ? Appuyez sur `Échap` : vous savez de nouveau où vous êtes. Dans les deux modes, les flèches déplacent le curseur.',
     },
     {
       type: 'text',

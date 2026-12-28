@@ -90,7 +90,7 @@ export const SYSTEME_EN: ModuleBody = {
             '**Create.** `sudo adduser pmartin` creates the account and its home folder, then asks for a password.\n\n**Check.** `getent passwd pmartin` shows the record of the account: its name, its number, its folder, its shell. `id pmartin` shows its number and its groups.\n\n**Lock.** `sudo passwd -l pmartin` locks its password (`-l` for “lock”). `-u` unlocks it, and `sudo passwd -S pmartin` shows the state: `P` for active, `L` for locked.\n\n**Delete.** `sudo deluser pmartin` removes the account and leaves its folder. You only do it weeks later, once the work has been recovered.',
           contentByEnv: {
             macos:
-              '**Create.** `sudo sysadminctl -addUser pmartin -fullName "Paul Martin" -password -` creates the account and its home folder. The dash after `-password` means "ask me for the password", so it is never written in the command.\n\n**Check.** `id pmartin` shows its number and its groups. `dscl . -list /Users` lists all the accounts; those that start with `_` belong to the system.\n\n**Close.** `sudo sysadminctl -deleteUser pmartin -keepHome` removes the account and **keeps its folder**. Without `-keepHome`, their work leaves with it.',
+              '**Create.** `sudo sysadminctl -addUser pmartin -fullName "Paul Martin" -password -` creates the account and its home folder. The dash after `-password` means "ask me for the password", so it is never written in the command. The Mac asks for yours first (`Password:`), then for the one of the new account. Nothing shows while you type; this simulated terminal skips these prompts.\n\n**Check.** `id pmartin` shows its number and its groups. `dscl . -list /Users` lists all the accounts; those that start with `_` belong to the system, as do `daemon`, `nobody` and `root`.\n\n**Close.** `sudo sysadminctl -deleteUser pmartin -keepHome` removes the account and **keeps its folder**. Without `-keepHome`, their work leaves with it.',
             windows:
               '**Create.** `New-LocalUser pmartin -FullName "Paul Martin"` creates the account and asks for a password. So it is never written in the command. The prompt reads `Password:`.\n\n**Check.** `Get-LocalUser pmartin` shows its record. The `Enabled` column says whether it is active.\n\n**Lock.** `Disable-LocalUser pmartin` closes the account without erasing anything. `Enable-LocalUser` opens it again.\n\n**Delete.** `Remove-LocalUser pmartin` removes it for good. You only do it weeks later, once the work has been recovered.\n\nAll this requires a PowerShell opened **as administrator**: that is the case here.',
           },
@@ -231,7 +231,7 @@ export const SYSTEME_EN: ModuleBody = {
             hintByEnv: { windows: 'The command of rights, with the folder alone.' },
           },
         ],
-        successMessage: 'A group, a folder, a proof. Next month, a new colleague will arrive in accounting: a single line will be enough, and you will not touch the folder again.',
+        successMessage: 'A group, a folder, a proof. You no longer get in yourself without administrator rights: that is intended, you are not in the group. Next month, a new colleague will arrive in accounting: a single line will be enough, and you will not touch the folder again.',
       },
     },
     ...SYSTEME_2_EN,

@@ -18,7 +18,7 @@ export const JOURNAUX_2_EN: ModuleBody['lessons'] = {
       },
       {
         content:
-          'SSH writes `Accepted` when the login succeeds, and `Failed password` when it fails. `invalid user` marks an account that does not exist: the attacker guesses the names too.\n\n**Ranking, in four beats.** This is the most useful chain of the whole module.\n• `grep -oE` keeps only the piece that matches, instead of the whole line. Between square brackets, you write the allowed characters, and `+` means “one or more”. `port [0-9]+` keeps the word “port”, then digits. An address mixes digits and dots: `[0-9.]`.\n• `sort` puts identical lines side by side.\n• `uniq -c` merges identical lines and counts them.\n• `sort -rn` ranks by number, from the largest to the smallest.',
+          'SSH writes `Accepted` when the login succeeds, and `Failed password` when it fails. `invalid user` marks an account that does not exist: the attacker guesses the names too.\n\n**Ranking, in four beats.** This is the most useful chain of the whole module.\n• `grep -oE` keeps only the piece that matches, instead of the whole line. Between square brackets, you write the allowed characters, and `+` means “one or more”. `port [0-9]+` keeps the word “port”, then digits. An address mixes digits and dots: `[0-9.]`. In an SSH line, the word written just before the address is `from`.\n• `sort` puts identical lines side by side.\n• `uniq -c` merges identical lines and counts them.\n• `sort -rn` ranks by number, from the largest to the smallest.',
         contentByEnv: {
           windows:
             'SSH writes `Accepted` when the login succeeds, and `Failed password` when it fails. `invalid user` marks an account that does not exist: the attacker guesses the names too.\n\n**Ranking, in three beats.** This is the most useful chain of the whole module.\n• `ForEach-Object { ($_ -split \' \')[-2] }` cuts each line at the spaces and keeps only one word. `[0]` is the first word, `[-1]` the last, `[-2]` the one before the last. On a line of failure, count from the end to find the place of the address. If you see port numbers, it is not the right place.\n• `Group-Object` merges identical values and counts them.\n• `Sort-Object Count -Descending` ranks by number, from the largest to the smallest.',
@@ -178,7 +178,7 @@ export const JOURNAUX_2_EN: ModuleBody['lessons'] = {
           hint: 'The name of the account is on the same line as the accepted login. `>` replaces, `>>` adds.',
         },
         {
-          instruction: 'At what time? Add the hour and the minutes of the successful login, for example `08:30`.',
+          instruction: 'At what time? Add the hour and the minutes of the successful login, for example `14:15`.',
           hint: 'The time of the accepted login, and not the one of the first failure.',
         },
         {

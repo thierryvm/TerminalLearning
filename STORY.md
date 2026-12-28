@@ -1056,6 +1056,8 @@ Le neuvième, encore sur le Mac simulé, a tout réussi. Il lui arrivait pourtan
 
 Le dixième a trouvé une contradiction : la leçon disait qu'un tiret suivi d'un zéro n'est pas une panne, et l'exercice affichait exactement cela pour une imprimante en panne. Le simulateur et la théorie doivent raconter la même chose.
 
+Puis les dernières leçons, toutes réussies, sur les trois systèmes. Restait une chose jamais faite : réussir une épreuve avec un compte connecté, la faire rejouer par le serveur et recevoir son attestation. Je ne saisis pas de mot de passe sur le vrai site, même celui d'un compte de test. J'ai donc monté une copie complète du site, base de données comprise, avec un élève inventé. Il a réussi sous les trois systèmes. Le vrai site, lui, n'a pas été essayé ainsi.
+
 ### L'élève qui n'avait que l'aide (28 décembre 2026)
 
 On a donné les leçons de Git et du réseau à une IA, en lui retirant la théorie. Elle n'avait que `man`, `--help` et `Get-Help`, comme on se débrouille un soir, seul devant une vraie machine.
