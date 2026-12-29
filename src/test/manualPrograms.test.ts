@@ -52,7 +52,7 @@ describe('git with a remote repository', () => {
   const ahead = follow('linux', ['git commit --allow-empty -m Suite'], cloned);
 
   it.each([
-    [`git clone -b dev ${url} b; cd b; git branch --show-current`, ["Cloning into 'b'...", 'dev']], [`git clone --branch=dev ${url} b; cd b; git branch --show-current`, ["Cloning into 'b'...", 'dev']],
+    [`git clone -b develop ${url} b; cd b; git branch --show-current`, ["Cloning into 'b'...", 'develop']], [`git clone --branch=develop ${url} b; cd b; git branch --show-current`, ["Cloning into 'b'...", 'develop']],
     [`git clone --depth 1 ${url} b`, ["Cloning into 'b'..."]], [`git clone --single-branch ${url} b`, ["Cloning into 'b'..."]], [`git clone -q ${url} b`, []], [`git clone --quiet ${url} b`, []],
     ['git fetch -q', []], ['git fetch --quiet', []], ['git fetch -p', []], ['git fetch --prune', []], ['git fetch --all', []],
     ...['-r', '--rebase', '--no-rebase', '--ff-only', '--no-edit'].map((o): [string, string[]] => [`git pull ${o}`, ['Already up to date.']]),

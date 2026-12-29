@@ -9,11 +9,12 @@ import {
   validatePing, validateCurl, validateWget, validateDns, validateSsh, validateScp,
 } from './validators';
 import {
-  gitRepoEmpty, gitRepoWithChange, gitRepoWithCommit, gitRepoWithBranch, gitRepoWithConflict, gitRepoBehindRemote, gitRepoPushed, gitRepoWithWorkflow, powershellProfile, sshDirectoryOpenKey, rootOwnedReport, messyDownloads, MESSY_FILES, emptyFolder, colleagueFolder, suidAudit, scriptNotExecutable, stuckServer, STUCK_SERVER, exposedShellHistory, SHELL_HISTORY_FILE,
+  gitRepoEmpty, gitRepoWithChange, gitRepoWithCommit, gitRepoSplit, gitRepoWithBranch, gitRepoWithConflict, gitRepoBehindRemote, gitRepoPushed, gitRepoWithWorkflow, powershellProfile, sshDirectoryOpenKey, rootOwnedReport, messyDownloads, MESSY_FILES, emptyFolder, colleagueFolder, suidAudit, scriptNotExecutable, stuckServer, STUCK_SERVER, exposedShellHistory, SHELL_HISTORY_FILE,
   type LessonSetup,
 } from './lessonSetup';
 import type { FSNode, OutputLine, TerminalState } from './commands/types';
 import { nodeAt } from './commands/gitTree';
+import { combined, CONFLICT_BRANCH, stillWrong } from './conflictChecks';
 import { aclEntries } from './commands/icacls';
 import {
   branchContains, hasConflictMarkers, homeDirExists, homeFileContent, homeFileMode, homeFileOwner, inHomeDir, onServer, printed, printedError, pushed, repoFile, repoInHomeDir, stepAccepts, systemFile,
@@ -22,7 +23,7 @@ import {
   countsReportLines, skipsBlankLines, listsDocumentsAsAsked, listsAnotherFolder, notesCopied, onlyNotesDeleted, reportRenamed, showsFirstLines, showsImportantLines, showsPathVariable, countsCurrentDirectory, listShownAndSaved, listsHereInFull, notesSent, readsRights, showsErrorFile, zipDownloaded, showsShellConfig, showsWholeFile,
 } from './exerciseResults';
 import {
-  colleagueErased, hasColleagueCommit, inTeamRepo, madeElsewhere, originIsProject, pageCommitted, pageStaged, pageWritten, showsColleagueCommit, versionOf,
+  colleagueErased, hasColleagueCommit, inTeamRepo, madeElsewhere, originIsProject, pageCommitted, pageStaged, pageWritten, showsColleagueCommit,
 } from './gitChecks';
 import { processRunning } from './commands/processes';
 import { tar, zip } from './modules/archives';
@@ -40,6 +41,8 @@ import { droitsDossiers } from './modules/droitsDossiers';
 import { missionLecture } from './modules/missionLecture';
 import { lessonBackground } from './modules/arrierePlan';
 import { missionNavigation, missionPermissions, missionProcessus } from './modules/missionsBase';
+import { clonerProjet, envoiRefuse } from './modules/gitEquipe';
+import { relirePr } from './modules/gitRelecture';
 import { missionGit, missionGithub } from './modules/missionsGit';
 import { missionRedirection, missionVariables } from './modules/missionsOutils';
 import { missionReseau } from './modules/missionsReseau';
@@ -4313,10 +4316,10 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Toutes les branches, une ligne par commit, avec le dessin des branches\n$ git log --oneline --graph --all\n* b7e2d45 (feature/contact) feat(contact): ajoute la page contact.html\n* a3f8c12 (HEAD -> main) feat: premier commit du projet\n\n# Ouvrir un commit par son numéro : son auteur, sa date, son message, puis les lignes ajoutées et retirées\n$ git show a3f8c12\ncommit a3f8c129e4b7d60c1f25a8e3b9d47f0c6a1e582d (HEAD -> main)\nAuthor: user <user@terminal-lab.local>\nDate:   Thu Jan 15 10:00:00 2026 +0100\n\n    feat: premier commit du projet\n# (puis les lignes de chaque fichier)',
+            content: '# Toutes les branches, une ligne par commit, avec le dessin des branches\n$ git log --oneline --graph --all\n* c9f1e34 (HEAD -> main) docs: ajoute les horaires au README\n| * b7e2d45 (feature/contact) feat(contact): ajoute la page contact.html\n|/  \n* a3f8c12 feat: premier commit du projet\n\n# De bas en haut : un commit commun, puis deux chemins. Chaque * est un commit,\n# |/ est l\'endroit où les chemins se séparent.\n\n# Ouvrir un commit par son numéro : son auteur, sa date, son message, puis les lignes ajoutées et retirées\n$ git show a3f8c12\ncommit a3f8c129e4b7d60c1f25a8e3b9d47f0c6a1e582d\nAuthor: user <user@terminal-lab.local>\nDate:   Thu Jan 15 10:00:00 2026 +0100\n\n    feat: premier commit du projet\n# (puis les lignes de chaque fichier)',
             label: 'git log --graph et git show',
             contentByEnv: {
-              windows: '# Toutes les branches, une ligne par commit, avec le dessin des branches\nPS> git log --oneline --graph --all\n* b7e2d45 (feature/contact) feat(contact): ajoute la page contact.html\n* a3f8c12 (HEAD -> main) feat: premier commit du projet\n\n# Ouvrir un commit par son numéro : son auteur, sa date, son message, puis les lignes ajoutées et retirées\nPS> git show a3f8c12\ncommit a3f8c129e4b7d60c1f25a8e3b9d47f0c6a1e582d (HEAD -> main)\nAuthor: user <user@terminal-lab.local>\nDate:   Thu Jan 15 10:00:00 2026 +0100\n\n    feat: premier commit du projet\n# (puis les lignes de chaque fichier)',
+              windows: '# Toutes les branches, une ligne par commit, avec le dessin des branches\nPS> git log --oneline --graph --all\n* c9f1e34 (HEAD -> main) docs: ajoute les horaires au README\n| * b7e2d45 (feature/contact) feat(contact): ajoute la page contact.html\n|/  \n* a3f8c12 feat: premier commit du projet\n\n# De bas en haut : un commit commun, puis deux chemins. Chaque * est un commit,\n# |/ est l\'endroit où les chemins se séparent.\n\n# Ouvrir un commit par son numéro : son auteur, sa date, son message, puis les lignes ajoutées et retirées\nPS> git show a3f8c12\ncommit a3f8c129e4b7d60c1f25a8e3b9d47f0c6a1e582d\nAuthor: user <user@terminal-lab.local>\nDate:   Thu Jan 15 10:00:00 2026 +0100\n\n    feat: premier commit du projet\n# (puis les lignes de chaque fichier)',
             },
           },
           {
@@ -4329,10 +4332,10 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Marquer le commit actuel comme version 0.9\n$ git tag v0.9\n$ git tag\nv0.9\n$ git log --oneline -1\na3f8c12 (HEAD -> main, tag: v0.9) feat: premier commit du projet\n\n# Un tag annoté garde un message, un auteur et une date\n$ git tag -a v0.9.1 -m "Version 0.9.1"',
+            content: '# Marquer le commit actuel comme version 0.9\n$ git tag v0.9\n$ git tag\nv0.9\n$ git log --oneline -1\nc9f1e34 (HEAD -> main, tag: v0.9) docs: ajoute les horaires au README\n\n# Un tag annoté garde un message, un auteur et une date\n$ git tag -a v0.9.1 -m "Version 0.9.1"',
             label: 'git tag — marquer une version',
             contentByEnv: {
-              windows: '# Marquer le commit actuel comme version 0.9\nPS> git tag v0.9\nPS> git tag\nv0.9\nPS> git log --oneline -1\na3f8c12 (HEAD -> main, tag: v0.9) feat: premier commit du projet\n\n# Un tag annoté garde un message, un auteur et une date\nPS> git tag -a v0.9.1 -m "Version 0.9.1"',
+              windows: '# Marquer le commit actuel comme version 0.9\nPS> git tag v0.9\nPS> git tag\nv0.9\nPS> git log --oneline -1\nc9f1e34 (HEAD -> main, tag: v0.9) docs: ajoute les horaires au README\n\n# Un tag annoté garde un message, un auteur et une date\nPS> git tag -a v0.9.1 -m "Version 0.9.1"',
             },
           },
           {
@@ -4354,7 +4357,7 @@ export const curriculum: Module[] = [
         exercise: {
           instruction: 'Explorez l\'historique du dépôt : dessinez les branches, ouvrez le commit de la page contact, puis marquez la version actuelle de `main`.',
           hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
-          setup: gitRepoWithBranch('feature/contact'),
+          setup: gitRepoSplit('feature/contact'),
           steps: [
             {
               instruction: 'Affichez la carte du dépôt : les commits de toutes les branches, un par ligne, avec le dessin des branches.',
@@ -4491,7 +4494,7 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Vous avez committé AVANT de récupérer le commit de la collègue : les historiques divergent\n$ echo "Contact" > contact.html\n$ git add contact.html\n$ git commit -q -m "feat: ajoute la page contact"\n$ git pull\nFrom https://github.com/user/mon-projet\n   a3f8c12..e5d1a8c  main       -> origin/main\nhint: You have divergent branches and need to specify how to reconcile them.\n...\nfatal: Need to specify how to reconcile divergent branches.\n\n# Fusionner les deux historiques en un commit de fusion\n# (--no-edit garde le message proposé : sans lui, un vrai terminal ouvre un éditeur)\n$ git pull --no-rebase --no-edit\nMerge made by the \'ort\' strategy.\n README.md | 4 ++++\n 1 file changed, 4 insertions(+)\n\n# Autre choix : git pull --rebase rejoue votre commit par-dessus celui de la collègue\n# (historique linéaire ; ce cas n\'est pas simulé dans ce terminal)',
+            content: '# Vous avez committé AVANT de récupérer le commit de la collègue : les historiques divergent\n$ echo "Contact" > contact.html\n$ git add contact.html\n$ git commit -q -m "feat: ajoute la page contact"\n$ git pull\nFrom https://github.com/user/mon-projet\n   a3f8c12..e5d1a8c  main       -> origin/main\nhint: You have divergent branches and need to specify how to reconcile them.\n...\nfatal: Need to specify how to reconcile divergent branches.\n\n# Fusionner les deux historiques en un commit de fusion\n# (--no-edit garde le message proposé : sans lui, un vrai terminal ouvre un éditeur)\n$ git pull --no-rebase --no-edit\nMerge made by the \'ort\' strategy.\n README.md | 4 ++++\n 1 file changed, 4 insertions(+)\n\n# Autre choix : git pull --rebase rejoue votre commit par-dessus celui de la collègue\n# (l\'historique reste en ligne droite)',
             label: 'Quand git pull refuse : branches divergentes',
           },
           {
@@ -4620,6 +4623,8 @@ export const curriculum: Module[] = [
           successMessage: '`git fetch` télécharge sans rien changer à votre travail ; vous regardez, puis vous intégrez avec `git merge`. `git pull` fait les deux d\'un coup. Pour démarrer sur un projet existant, `git clone` télécharge tout le dépôt.',
         },
       },
+      clonerProjet,
+      envoiRefuse,
       {
         id: 'pull-requests',
         title: 'Pull Requests — Revue de code et collaboration',
@@ -4632,13 +4637,13 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Workflow complet pour ouvrir une PR\n\n# 1. Créer une branche pour le sujet\n$ git switch -c feature/contact\nSwitched to a new branch \'feature/contact\'\n\n# 2. Développer et committer\n$ echo "Contact" > contact.html\n$ git add contact.html\n$ git commit -q -m "feat: ajoute la page contact"\n\n# 3. Pousser la branche : GitHub répond avec le lien pour ouvrir la PR\n$ git push -u origin feature/contact\nremote:\nremote: Create a pull request for \'feature/contact\' on GitHub by visiting:\nremote:      https://github.com/user/mon-projet/pull/new/feature/contact\nremote:\nTo https://github.com/user/mon-projet.git\n * [new branch]      feature/contact -> feature/contact\nbranch \'feature/contact\' set up to track \'origin/feature/contact\'.\n\n# 4. Ouvrir la PR : le lien ci-dessus, ou GitHub CLI sur votre ordinateur\n# (gh n\'est pas simulé dans ce terminal : il agit sur votre compte GitHub)\n$ gh pr create --title "feat: ajoute la page contact" --body "..."',
+            content: '# Workflow complet pour ouvrir une PR\n\n# 1. Créer une branche pour le sujet\n$ git switch -c feature/contact\nSwitched to a new branch \'feature/contact\'\n\n# 2. Développer et committer\n$ echo "Contact" > contact.html\n$ git add contact.html\n$ git commit -q -m "feat: ajoute la page contact"\n\n# 3. Pousser la branche (-u la relie à sa copie sur GitHub, « origin »).\n# GitHub répond avec le lien pour ouvrir la PR\n$ git push -u origin feature/contact\nremote:\nremote: Create a pull request for \'feature/contact\' on GitHub by visiting:\nremote:      https://github.com/user/mon-projet/pull/new/feature/contact\nremote:\nTo https://github.com/user/mon-projet.git\n * [new branch]      feature/contact -> feature/contact\nbranch \'feature/contact\' set up to track \'origin/feature/contact\'.\n\n# 4. Ouvrir la PR : le lien ci-dessus, dans le navigateur,\n# ou GitHub CLI (gh), sans quitter le terminal\n$ gh pr create --title "feat: ajoute la page contact" --body "Une page avec nos coordonnées."\n\nCreating pull request for feature/contact into main in user/mon-projet\n\nhttps://github.com/user/mon-projet/pull/1',
             label: 'Workflow PR complet',
           },
           {
             type: 'code',
-            content: '# GitHub CLI (gh) — travailler avec les PRs depuis le terminal\n# (à installer sur votre ordinateur : https://cli.github.com ; non simulé ici)\n\n# Lister les PRs ouvertes\n$ gh pr list\n\n# Voir une PR spécifique\n$ gh pr view 42\n\n# Checkout d\'une PR pour review locale\n$ gh pr checkout 42\n\n# Approuver une PR\n$ gh pr review 42 --approve\n\n# Merger une PR\n$ gh pr merge 42 --squash',
-            label: 'GitHub CLI — PR management',
+            content: '# GitHub CLI (gh) : à installer sur votre ordinateur, https://cli.github.com\n# puis se connecter une fois : gh auth login\n# Dans ce terminal, gh agit sur un dépôt fictif : rien ne part sur Internet.\n\n#   gh pr create               ouvrir une Pull Request\n#   gh pr list                 voir celles qui attendent\n#   gh pr view 42              lire la présentation de la numéro 42\n#   gh pr merge 42 --squash    la fusionner (non simulé ici)',
+            label: 'GitHub CLI, la Pull Request dans le terminal',
           },
           {
             type: 'info',
@@ -4654,7 +4659,7 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Préparez une Pull Request : votre travail sur une branche, envoyé sur GitHub.',
+          instruction: 'Ouvrez une Pull Request : votre travail sur une branche, envoyé sur GitHub, puis proposé à l\'équipe.',
           hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           setup: gitRepoPushed,
           steps: [
@@ -4709,10 +4714,21 @@ export const curriculum: Module[] = [
                   : undefined;
               },
             },
+            {
+              instruction: 'Ouvrez la Pull Request de cette branche vers `main`, avec un titre et une description de votre choix.',
+              hint: 'La dernière étape du workflow de la théorie : l\'outil `gh`, avec deux options, une pour le titre et une pour la description.',
+              check: ({ state }) => Boolean(state.git?.pulls?.some((p) => p.branch === 'feature/tarifs' && p.base === 'main') && pushed(state, 'feature/tarifs')),
+              warn: ({ lines }) => {
+                const text = printed(lines);
+                if (/must provide `--title`/.test(text)) return 'Il manque le titre ou la description. Une Pull Request s\'adresse à quelqu\'un : dites en quelques mots ce qu\'elle apporte. (Sur votre ordinateur, gh vous poserait lui-même les deux questions.)';
+                return /is the same as base branch/.test(text) ? 'Vous êtes sur main, et une Pull Request part d\'une autre branche. Revenez sur feature/tarifs, puis recommencez.' : undefined;
+              },
+            },
           ],
-          successMessage: 'Votre branche est sur GitHub. Reste à ouvrir la Pull Request : le lien affiché par GitHub (`remote: Create a pull request…`), ou le bouton « Compare & pull request » sur la page du dépôt. Vos collègues relisent, commentent, puis fusionnent.',
+          successMessage: 'Votre Pull Request est ouverte : l\'adresse affichée est celle de sa page. Sur un vrai projet, le bouton « Compare & pull request » de GitHub fait la même chose. Vos collègues relisent, commentent, puis fusionnent.',
         },
       },
+      relirePr,
       {
         id: 'merge-strategies',
         title: 'Stratégies de merge — Merge commit, Squash, Rebase',
@@ -4731,7 +4747,7 @@ export const curriculum: Module[] = [
           {
             type: 'code',
             content: '*   d8fdc42 Merge branch \'feature/ma-feature\'\n|\\\n| * b7e2d45 feat(ma-feature): ajoute la page ma-feature.html\n|/\n* a3f8c12 feat: premier commit du projet',
-            label: 'Ce que montre ensuite git log --oneline --graph (le dessin n\'est pas simulé dans ce terminal)',
+            label: 'Ce que montre ensuite git log --oneline --graph',
           },
           {
             type: 'code',
@@ -4787,7 +4803,7 @@ export const curriculum: Module[] = [
           restart: ({ state }) => (state.git?.head?.['ma-feature.html'] === undefined
             ? 'La fusion a été annulée : main n\'a plus le travail de la branche. On reprend à l\'étape 1.'
             : undefined),
-          successMessage: 'Le commit de fusion garde la branche visible : dans un vrai terminal, `git log --oneline --graph` dessine son embranchement (ce dessin n\'est pas simulé ici). Sur GitHub, c\'est le bouton « Create a merge commit » d\'une Pull Request.',
+          successMessage: 'Le commit de fusion garde la branche visible : `git log --oneline --graph` dessine l\'endroit où elle est partie et celui où elle est revenue. Essayez. Sur GitHub, c\'est le bouton « Create a merge commit » d\'une Pull Request.',
         },
       },
       {
@@ -4806,13 +4822,22 @@ export const curriculum: Module[] = [
             label: 'Comprendre un conflit',
           },
           {
-            type: 'code',
-            content: '# Résolution en 4 étapes\n\n# 1. Ouvrir le fichier conflictueux dans votre éditeur\n# Linux, macOS : nano index.html. Windows : edit index.html. Ou VS Code.\n\n# 2. Choisir ou combiner les deux versions\n<title>Login — Mon App v2</title>  # version fusionnée\n\n# 3. Supprimer les marqueurs de conflit\n# (<<<, ===, >>> n\'ont plus lieu d\'être)\n\n# 4. Stager et committer\n$ git add index.html\n$ git commit -m "merge: resolve title conflict between main and feature/login"',
-            label: 'Résolution étape par étape',
+            type: 'text',
+            content:
+              '**Corriger à la main, en trois gestes.** Le plus souvent, aucune des deux versions n\'est bonne toute seule : on garde un peu des deux.\n1. **Ouvrir** le fichier : `nano page.html`.\n2. **Écrire** le bon résultat. Déplacez-vous avec les flèches, dans les quatre sens ; la touche Retour arrière efface une lettre. `Ctrl+K` retire une ligne entière : les trois lignes de marques doivent partir, et la version en trop aussi. Puis modifiez celle qui reste.\n3. **Enregistrer** avec `Ctrl+O`, puis `Entrée`, et **quitter** avec `Ctrl+X`.\n\nSur votre ordinateur, VS Code ouvre le même fichier avec des boutons « Accepter ». Le résultat est le même : un fichier normal, sans marques.',
+            contentByEnv: {
+              windows:
+                '**Corriger à la main, en trois gestes.** Le plus souvent, aucune des deux versions n\'est bonne toute seule : on garde un peu des deux.\n1. **Ouvrir** le fichier : `edit page.html`.\n2. **Écrire** le bon résultat. Déplacez-vous avec les flèches, dans les quatre sens ; la touche Retour arrière efface une lettre. `Ctrl+X` retire une ligne entière : les trois lignes de marques doivent partir, et la version en trop aussi. Puis modifiez celle qui reste.\n3. **Enregistrer** avec `Ctrl+S`, et **quitter** avec `Ctrl+Q`.\n\nSur votre ordinateur, VS Code ouvre le même fichier avec des boutons « Accepter ». Le résultat est le même : un fichier normal, sans marques.',
+            },
           },
           {
             type: 'code',
-            content: '# Outils graphiques pour les conflits\n\n# VS Code intégré (recommandé débutants)\n$ git mergetool\n\n# Garder une des deux versions en entier (l\'autre est abandonnée), sans éditeur :\n#   git checkout --ours style.css     la version de votre branche\n#   git checkout --theirs style.css   la version de la branche entrante\n#   Pendant un rebase (git pull --rebase aussi), c\'est l\'inverse : ours est la\n#   branche sur laquelle on rejoue, theirs vos propres commits.\n# Puis marquer le conflit comme résolu, et finir avec le message proposé :\n#   git add style.css        résolu\n#   git commit --no-edit     garde le message\n\n# Réécrire le fichier en conflit avec les 3 versions (base, local, remote)\n$ git checkout --conflict=diff3 index.html\n\n# Abandonner le merge\n$ git merge --abort\n\n# Prévenir les conflits : merge fréquemment\n$ git pull --rebase origin main  # au lieu de merge\n\n# Stratégie rebase pour historique linéaire\n$ git rebase main',
+            content: 'Avant :\n<<<<<<< HEAD\n<title>Mon App v2</title>\n=======\n<title>Login — Mon App</title>\n>>>>>>> feature/login\n\nAprès, un peu des deux :\n<title>Login — Mon App v2</title>\n\n# Dire à Git que c\'est réglé, puis enregistrer la fusion\n#   git add page.html        réglé\n#   git commit --no-edit     garde le message proposé',
+            label: 'Le même endroit du fichier, avant et après',
+          },
+          {
+            type: 'code',
+            content: '# Outil graphique : git ouvre celui que vous avez choisi dans ses réglages\n# (sans réglage, il propose vimdiff, difficile au début ; VS Code est plus simple)\n$ git mergetool\n\n# Garder une des deux versions en entier (l\'autre est abandonnée), sans éditeur :\n#   git checkout --ours style.css     la version de votre branche\n#   git checkout --theirs style.css   la version de la branche entrante\n#   Pendant un rebase (git pull --rebase aussi), c\'est l\'inverse : ours est la\n#   branche sur laquelle on rejoue, theirs vos propres commits.\n# Puis marquer le conflit comme résolu, et finir avec le message proposé :\n#   git add style.css        résolu\n#   git commit --no-edit     garde le message\n\n# Réécrire le fichier en conflit avec les 3 versions (base, local, remote)\n$ git checkout --conflict=diff3 index.html\n\n# Abandonner le merge\n$ git merge --abort\n\n# Prévenir les conflits : merge fréquemment\n$ git pull --rebase origin main  # au lieu de merge\n\n# Stratégie rebase pour historique linéaire\n$ git rebase main',
             label: 'Outils et stratégies avancées',
           },
           {
@@ -4825,9 +4850,9 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Résolvez un vrai conflit, du début à la fin : fusionnez `feature/nouvelle-feature`, regardez le fichier en conflit, gardez la version de la branche, puis terminez la fusion.',
+          instruction: 'Résolvez un vrai conflit, du début à la fin : fusionnez `feature/nouvelle-feature`, regardez le fichier en conflit, écrivez un titre qui réunit les deux, puis terminez la fusion.',
           hint: 'Chaque étape dit le résultat à obtenir. La théorie montre les commandes, et `git status` vous dit où vous en êtes.',
-          setup: gitRepoWithConflict('feature/nouvelle-feature'),
+          setup: gitRepoWithConflict(CONFLICT_BRANCH),
           steps: [
             {
               instruction: 'Lancez la fusion de `feature/nouvelle-feature` dans `main`. Git va s\'arrêter sur un conflit : c\'est prévu.',
@@ -4840,34 +4865,23 @@ export const curriculum: Module[] = [
               check: ({ lines }) => !printedError(lines) && lines.some((l) => l.text.includes('<title>')),
             },
             {
-              instruction: 'Gardez la version de la branche `feature/nouvelle-feature`, en entier. Il ne doit plus rester aucun marqueur dans le fichier.',
-              hint: 'Deux options existent, « la nôtre » et « la leur ». Vous êtes sur `main` : la branche entrante, c\'est la leur.',
-              check: ({ state }) => {
-                const text = repoFile(state, 'index.html');
-                return text !== null && text === versionOf(state, 'feature/nouvelle-feature', 'index.html');
-              },
-              warn: ({ state }) => {
-                const git = state.git;
-                const text = repoFile(state, 'index.html');
-                if (git?.merge && text !== null && !hasConflictMarkers(text)) return 'Les marqueurs ont disparu, mais ce n\'est pas la version de la branche. « ours », c\'est main, où vous êtes ; « theirs », c\'est la branche qui arrive. Reprenez-la avec git checkout feature/nouvelle-feature -- index.html';
-                if (!git?.merge || git.merge.conflicts['index.html'] || !hasConflictMarkers(git.index?.['index.html'] ?? '')) return undefined;
-                return 'index.html contient encore les marqueurs <<<<<<< : Git a accepté le git add sans rien dire, et le prochain commit enregistrerait le conflit tel quel. Reprenez la version de la branche avec git checkout feature/nouvelle-feature -- index.html';
-              },
+              instruction: 'Corrigez `index.html` à la main. Il ne doit rester qu\'un seul titre, qui réunit les deux : `nouvelle-feature — Mon App v2`. Plus aucune marque de Git, et le reste de la page ne change pas.',
+              hint: 'Dans l\'éditeur, retirez les trois lignes de marques et le titre le plus court. Il reste un titre : ajoutez-lui ` v2` à la fin, avant `</title>`.',
+              check: ({ state }) => combined(state, repoFile(state, 'index.html')),
+              warn: ({ state }) => stillWrong(state),
             },
             {
               instruction: 'Dites à Git que le conflit de `index.html` est résolu.',
               hint: 'La même commande que pour préparer un fichier.',
-              check: ({ state }) => {
-                const git = state.git;
-                return Boolean(git) && !git?.merge?.conflicts['index.html'] && git?.index?.['index.html'] === versionOf(state, 'feature/nouvelle-feature', 'index.html');
-              },
+              check: ({ state }) => !state.git?.merge?.conflicts['index.html'] && combined(state, state.git?.index?.['index.html']),
+              warn: ({ state }) => stillWrong(state),
             },
             {
               instruction: 'Terminez la fusion, en gardant le message proposé par Git.',
               hint: 'La commande qui enregistre, avec l\'option qui dit « sans modifier » (no edit).',
               check: ({ state }) => {
                 const git = state.git;
-                return Boolean(git) && !git?.merge && (git?.commits[0]?.parents?.length ?? 0) === 2 && git?.head?.['index.html'] === versionOf(state, 'feature/nouvelle-feature', 'index.html');
+                return Boolean(git) && !git?.merge && (git?.commits[0]?.parents?.length ?? 0) === 2 && combined(state, git?.head?.['index.html']);
               },
             },
           ],
@@ -4878,12 +4892,12 @@ export const curriculum: Module[] = [
             if (hasConflictMarkers(state.git?.head?.['index.html'] ?? '')) {
               return 'Ce commit de fusion a enregistré index.html avec ses marqueurs de conflit. En vrai, on corrigerait le fichier dans un nouveau commit ; ici, cliquez sur « Réinitialiser » pour recommencer proprement.';
             }
-            if (state.git?.head?.['index.html'] !== versionOf(state, 'feature/nouvelle-feature', 'index.html')) {
-              return 'La fusion est terminée, mais index.html ne contient pas la version de la branche. Cliquez sur « Réinitialiser » pour recommencer.';
+            if (!combined(state, state.git?.head?.['index.html'])) {
+              return 'La fusion est terminée, mais index.html n\'a pas le titre qui réunit les deux versions. Cliquez sur « Réinitialiser » pour recommencer.';
             }
             return undefined;
           },
-          successMessage: 'Conflit résolu ! Vous avez fait exactement ce que fait un développeur : lire les marqueurs, choisir une version, `git add` pour dire à Git que c\'est réglé, puis `git commit` pour conclure la fusion. `git log --oneline` montre maintenant le commit de fusion.',
+          successMessage: 'Conflit résolu ! Vous avez fait exactement ce que fait un développeur : lire les deux versions, écrire celle qui convient, `git add` pour dire à Git que c\'est réglé, puis `git commit` pour conclure la fusion. `git log --oneline` montre maintenant le commit de fusion.',
         },
       },
       {

@@ -20,6 +20,7 @@ import { KEYWORD_HELP, UNIX_HELP, WINDOWS_HELP } from '../data/commands/lessonHe
 import { MISSION_TERMINAL } from './terminalMissions';
 import { HACKED_PC_TERMINAL } from './terminalPiratage';
 import { WORKSHOP_CASE_TERMINAL } from './terminalAtelier';
+import { GIT_TEAM_TERMINAL } from './terminalGitTeam';
 
 type Entry = readonly [fr: string, en: string];
 
@@ -688,8 +689,8 @@ const ENGINE: Entry[] = [
   ['man: pas de page de manuel pour \'{0}\'', 'man: no manual entry for \'{0}\''],
   ['Aide abrégée du simulateur. Pour des exemples, tapez « Get-Help {0} -Examples ».', 'Short help from the simulator. For examples, type "Get-Help {0} -Examples".'],
   [
-    'gh (GitHub CLI) n\'est pas simulé dans ce terminal : il agit sur votre compte GitHub. Installez-le sur votre ordinateur (https://cli.github.com), puis connectez-vous avec gh auth login.',
-    'gh (GitHub CLI) is not simulated in this terminal: it acts on your GitHub account. Install it on your computer (https://cli.github.com), then sign in with gh auth login.',
+    'gh (GitHub CLI) agit sur votre compte GitHub. Ce terminal n\'en joue que les Pull Requests d\'un dépôt fictif : gh pr create, list, view, diff, checkout et review. Pour le reste, installez-le sur votre ordinateur (https://cli.github.com), puis connectez-vous avec gh auth login.',
+    'gh (GitHub CLI) acts on your GitHub account. This terminal only plays the Pull Requests of an invented repository: gh pr create, list, view, diff, checkout and review. For the rest, install it on your computer (https://cli.github.com), then sign in with gh auth login.',
   ],
 
   // about, hall-of-fame
@@ -1218,7 +1219,7 @@ const GIT: Entry[] = [
   ['Le mode interactif de git add (-p)', 'The interactive mode of git add (-p)'],
   ['git restore --source sur un fichier en conflit', 'git restore --source on a file in conflict'],
   ['git log --graph avec --grep ou --author', 'git log --graph with --grep or --author'],
-  ['Le dessin de git log --graph pour un historique qui se sépare en branches', 'The drawing of git log --graph for a history that splits into branches'],
+  ['Le dessin de git log --graph d\'une partie seulement d\'un historique qui se sépare en branches', 'The drawing of git log --graph for only part of a history that splits into branches'],
   ['git diff sur un fichier en conflit (diff combiné)', 'git diff on a file in conflict (combined diff)'],
   ['La tête détachée (git switch --detach)', 'Detached HEAD (git switch --detach)'],
   ['git switch - sans branche précédente', 'git switch - with no previous branch'],
@@ -1226,7 +1227,11 @@ const GIT: Entry[] = [
   ['La fusion de plusieurs branches à la fois', 'Merging several branches at once'],
   ['git merge sur une branche sans commit', 'git merge on a branch with no commit'],
   ['Un conflit pendant git merge --squash', 'A conflict during git merge --squash'],
-  ['git pull --rebase sur des branches divergentes', 'git pull --rebase on diverging branches'],
+  ['git clone --depth sur un projet qui a un historique', 'git clone --depth on a project with a history'],
+  [
+    'Vos commits et ceux qui arrivent ont changé les mêmes lignes. Un conflit pendant git rebase n\'est pas simulé dans ce terminal d\'entraînement : rien n\'a bougé. Fusionnez plutôt, avec git merge ou git pull --no-rebase.',
+    'Your commits and the ones coming in changed the same lines. A conflict during git rebase is not simulated in this practice terminal: nothing moved. Merge instead, with git merge or git pull --no-rebase.',
+  ],
   ['git show sur un dossier', 'git show on a folder'],
   ['git show avec plusieurs commits', 'git show with several commits'],
   ['git show sur un tag annoté avec des chemins', 'git show on an annotated tag with paths'],
@@ -1244,7 +1249,6 @@ const GIT: Entry[] = [
   ['Le rebase interactif (git rebase -i, qui ouvre un éditeur)', 'Interactive rebase (git rebase -i, which opens an editor)'],
   ['git rebase d\'un commit sans branche (HEAD détachée)', 'git rebase of a commit with no branch (detached HEAD)'],
   ['git rebase sur une branche sans commit', 'git rebase on a branch with no commit'],
-  ['Un conflit pendant git rebase', 'A conflict during git rebase'],
   ['L\'option {0}{1} de git restore', 'The {0}{1} option of git restore'],
   ['L\'option {0}{1} de git log', 'The {0}{1} option of git log'],
   ['Autant de -C sur une ligne git', 'That many -C on one git line'],
@@ -2202,6 +2206,7 @@ const STEP_FEEDBACK: Entry[] = [
   ...MISSION_TERMINAL,
   ...HACKED_PC_TERMINAL,
   ...WORKSHOP_CASE_TERMINAL,
+  ...GIT_TEAM_TERMINAL,
   // Module « Dépanner un poste »
   [
     'Il manque le début : le nom du service s\'écrit après `system/`.',
@@ -4031,14 +4036,6 @@ const STEP_FEEDBACK: Entry[] = [
   [
     'Rien ne s\'affiche : dans ce sens, vous demandez vos commits que GitHub n\'a pas. Inversez les deux côtés des points.',
     'Nothing is displayed: this way round, you ask for your commits that GitHub does not have. Swap the two sides of the dots.',
-  ],
-  [
-    'Les marqueurs ont disparu, mais ce n\'est pas la version de la branche. « ours », c\'est main, où vous êtes ; « theirs », c\'est la branche qui arrive. Reprenez-la avec git checkout feature/nouvelle-feature -- index.html',
-    'The markers are gone, but this is not the version of the branch. "ours" is main, where you are; "theirs" is the incoming branch. Take it with git checkout feature/nouvelle-feature -- index.html',
-  ],
-  [
-    'La fusion est terminée, mais index.html ne contient pas la version de la branche. Cliquez sur « Réinitialiser » pour recommencer.',
-    'The merge is finished, but index.html does not hold the version of the branch. Click "Reset" to start again.',
   ],
   [
     'ci.yml est au bon endroit, mais il en reste une copie à la racine. Déplacer, ce n\'est pas copier : supprimez celle de la racine.',

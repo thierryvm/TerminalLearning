@@ -13,7 +13,19 @@
 
 **The decision:** a new lesson sends the student looking for a bicycle breakdown in a travel diary of 97 lines, with `less` on Linux and macOS, and `more` on Windows. `jq` really reads JSON, and its answers were compared with those of the real program. The lesson on `cd` introduces the Tab key, and `tr` has its sheet. A huge text or JSON is refused before it can freeze the page.
 
-**The impact:** the site counts 139 lessons and the reference 111 commands. An AI in the role of the beginner passed the four lessons concerned without a hint, and pointed out four imprecise sentences, corrected since.
+**The impact:** the site counts 142 lessons and the reference 111 commands. An AI in the role of the beginner passed the four lessons concerned without a hint, and pointed out four imprecise sentences, corrected since.
+
+## 🤝 December 28, 2026 — Git and GitHub, the way a real team uses them
+
+*GitHub & Collaboration · three new lessons · 141 lessons · French and English*
+
+**The challenge:** the Git lessons showed the commands, not the moments when you need them. You cloned no project there, you lived through no refusal, and a conflict was settled by keeping one whole version. Three texts apologised for not being able to draw the branches.
+
+**The decision:** the terminal now draws the branches the way real Git does. One lesson has you join a project that already has a past and two authors. Another provokes a refused push, and teaches how to get out of it without erasing anything. The conflict is corrected by hand, in the editor, keeping a bit of both versions.
+
+The Pull Request is at last opened and reviewed in the terminal, with a small `gh` that never leaves the page. In the last lesson, a colleague proposes a page that displays perfectly and announces an event on a day when the library is closed. The learner has to see it, and to say it in useful words.
+
+**The impact:** the drawing was compared 1,440 times with real Git's, on histories drawn at random, without a single difference. Limits remain, and the terminal says so: a conflict during a `git rebase`, a partial clone with `--depth`, and everything `gh` does outside Pull Requests. The texts of `gh` come from its source code: we have not compared it with a real GitHub account.
 
 ## ⏳ December 28, 2026 — The terminal can do two things at once
 

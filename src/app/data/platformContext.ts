@@ -46,16 +46,16 @@ export const shortEquivalent = (powershell: string): string => powershell.replac
 
 const FACTS: readonly string[] = [
   'How it works:',
-  '  * Modules open in order: each one asks for its prerequisites. "Tout débloquer" (English: "Unlock everything") on the /app page opens them all.',
+  '  * Modules open in order, by prerequisites. "Tout débloquer" (English: "Unlock everything") on the /app page opens them all.',
   '  * Free, no account needed; an account saves the work across devices.',
-  '  * Other pages: /app/reference (command reference), /parcours (career paths, each ending with an exam), /et-apres (what to do next, real labs), /app/settings (AI tutor key and model).',
-  'Simulated terminal (runs in the page, never touches the real computer):',
+  '  * Other pages: /app/reference (command reference), /parcours (career paths with exams), /et-apres (what to do next, real labs), /app/settings (AI tutor key and model).',
+  'Simulated terminal (in the page, never touches the real computer):',
   `  * Not simulated: case and select in bash and zsh, switch and try in PowerShell, ${NOT_SIMULATED_COMMANDS.join(', ')}. They exist on a real one.`,
   '  * Simulated in part: conditions, loops and functions in scripts, sed, awk, jq, and the CSV commands of PowerShell.',
   '  * python3 (Windows: python) is real, without pip.',
   '  * Editors: nano and vim (Windows: edit; nano and vim once installed with winget). Also apt, brew, winget and local accounts.',
   '  * Services too: systemctl, launchctl (list, kickstart), the *-Service cmdlets.',
-  `  * Windows is PowerShell. Absent there, as on a real one (→ what to type instead): ${[...UNIX_ONLY].map(([unix, powershell]) => `${unix} → ${shortEquivalent(powershell)}`).join('; ')}.`,
+  `  * Windows is PowerShell. Absent there, as on a real one (→ type instead): ${[...UNIX_ONLY].map(([unix, powershell]) => `${unix} → ${shortEquivalent(powershell)}`).join('; ')}.`,
 ];
 
 /**

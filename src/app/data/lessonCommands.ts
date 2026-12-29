@@ -79,6 +79,8 @@ export const LESSON_COMMANDS: Readonly<Record<string, readonly string[]>> = {
   'github-collaboration/git-remote': ['git_remote'],
   'github-collaboration/git-push-pull': ['git_push', 'git_pull'],
   'github-collaboration/git-fetch-clone': ['git_fetch', 'git_clone'],
+  'github-collaboration/cloner-projet': ['git_clone', 'git_log'],
+  'github-collaboration/envoi-refuse': ['git_push', 'git_fetch', 'git_pull'],
   'github-collaboration/merge-strategies': ['git_rebase'],
   'securite-offensive/reconnaissance': ['uname', 'id'],
   'securite-offensive/encoder-hacher-chiffrer': ['base64', 'sha256sum'],

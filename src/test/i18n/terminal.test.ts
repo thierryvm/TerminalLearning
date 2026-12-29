@@ -15,6 +15,7 @@ import { join } from 'node:path';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import { createInitialState, processCommand, type TerminalState } from '../../app/data/terminalEngine';
+import { LIBRARY_URL, projectAt } from '../../app/data/commands/gitProjects';
 import { curriculum, type EnvId } from '../../app/data/curriculum';
 import { LESSONS_EN } from '../../app/i18n/lessons';
 import { TERMINAL_EN, localizeTerminalLine, localizeTerminalOutput } from '../../app/i18n/terminal';
@@ -59,6 +60,7 @@ const PRACTICE_TEXT = (() => {
     else if (node && typeof node === 'object') Object.values(node).forEach(walk);
   };
   STARTING_STATES.forEach(walk);
+  walk(projectAt(LIBRARY_URL)); // the project a lesson clones: its files, its commit messages
   return [...texts].join('\n');
 })();
 const PRACTICE_LINES = new Set(PRACTICE_TEXT.split('\n').map((l) => l.trim()));
@@ -72,6 +74,7 @@ const PRACTICE_PHRASES = [...PRACTICE_LINES].filter((l) => l.length >= 12);
 const NOT_A_MESSAGE: RegExp[] = [
   /^(feat|docs|chore|fix)(\(.*\))?: /, // commit messages of the example project
   /Mon App/, // its page titles
+  /^<p>Téléphone : /, // a page of the project to clone
   /^(ne|le|en|aux|DU|Mon)$/, // PowerShell operators (-ne, -le), ps aux, `du`, a day of `git log`
   /^(Try ')?du(:| -| [\w']*$)/, // the `du` tool, its options and its errors
   /^ps aux/,
@@ -169,6 +172,7 @@ describe('the terminal in English: every French message of the source has its En
   it('translates every warning and restart of the exercises in steps', () => {
     const lessonFiles = [
       join(DATA, 'curriculum.ts'),
+      join(DATA, 'conflictChecks.ts'),
       ...readdirSync(join(DATA, 'modules')).filter((f) => f.endsWith('.ts')).map((f) => join(DATA, 'modules', f)),
     ];
     const feedback = lessonFiles.flatMap((f) => stringsOf(f, LESSON_TEXT)).flatMap(frenchLines);

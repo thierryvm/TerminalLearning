@@ -73,6 +73,21 @@ export interface GitStashEntry {
  * Tracks repo initialization, branches, staging area, history, and remotes.
  * Intentionally simplified — models the concepts taught in Modules 9 & 10.
  */
+/** A pull request of the simulated GitHub (commands/gh.ts). */
+export interface PullRequest {
+  /** `owner/name`: a clone whose `origin` changes no longer sees them. */
+  repo: string;
+  number: number;
+  title: string;
+  body: string;
+  author: string;
+  branch: string;
+  base: string;
+  /** As gh says it: `about 1 day ago`. */
+  opened: string;
+  reviews: { author: string; state: 'APPROVED' | 'CHANGES_REQUESTED' | 'COMMENTED'; body: string }[];
+}
+
 export interface GitState {
   initialized: boolean;
   /** The branch HEAD points to. */
@@ -116,6 +131,8 @@ export interface GitState {
   /** Git file mode of each path ever staged (`100755` for an executable), kept for its deletion. */
   modes?: Record<string, string>;
   stash?: GitStashEntry[];
+  /** The open pull requests of the remote. */
+  pulls?: PullRequest[];
 }
 
 /** The two settings of a Windows firewall profile the simulator acts on. */

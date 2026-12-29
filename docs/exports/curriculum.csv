@@ -99,7 +99,10 @@ git,Git Fondamentaux,mission-git,Mission — Remettre un dépôt au propre,"Sans
 github-collaboration,GitHub & Collaboration,git-remote,git remote — Connecter au dépôt distant,Liez votre dépôt local à GitHub et gérez vos remotes,yes,steps
 github-collaboration,GitHub & Collaboration,git-push-pull,git push & pull — Synchroniser avec GitHub,Envoyez vos commits vers GitHub et récupérez les modifications de votre équipe,yes,steps
 github-collaboration,GitHub & Collaboration,git-fetch-clone,git fetch & clone — Récupérer et cloner,Clonez un dépôt existant et récupérez les mises à jour sans intégration automatique,yes,steps
+github-collaboration,GitHub & Collaboration,cloner-projet,"Rejoindre un projet — Cloner, explorer, commencer","Votre premier jour dans une équipe : récupérer le projet, comprendre où il en est, créer votre branc",yes,steps
+github-collaboration,GitHub & Collaboration,envoi-refuse,Envoi refusé — Quand une collègue a été plus rapide,"Lire le refus de GitHub, comprendre ce qui manque, réunir les deux travaux et renvoyer",yes,steps
 github-collaboration,GitHub & Collaboration,pull-requests,Pull Requests — Revue de code et collaboration,"Maîtrisez le workflow Pull Request, pilier de la collaboration professionnelle",yes,steps
+github-collaboration,GitHub & Collaboration,relire-pull-request,"Relire une Pull Request — Lire, essayer, répondre","Une collègue ou un collègue propose un changement : le lire, l'essayer chez vous, puis dire ce qui n",yes,steps
 github-collaboration,GitHub & Collaboration,merge-strategies,"Stratégies de merge — Merge commit, Squash, Rebase","Choisissez la bonne stratégie de merge selon le contexte (feature, hotfix, historique propre)",yes,steps
 github-collaboration,GitHub & Collaboration,conflicts,Conflits de merge — Les résoudre comme un pro,Comprenez pourquoi les conflits apparaissent et apprenez à les résoudre avec méthode,yes,steps
 github-collaboration,GitHub & Collaboration,github-actions,GitHub Actions — CI/CD automatisé,"Automatisez vos tests, builds et déploiements avec GitHub Actions",yes,steps
