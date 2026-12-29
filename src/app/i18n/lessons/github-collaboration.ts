@@ -1,5 +1,7 @@
 /** Module « GitHub & Collaboration » in English. Guarded by src/test/i18n/lessons.test.ts. */
 import type { ModuleBody } from './types';
+import { GIT_EQUIPE_EN } from './git-equipe';
+import { GIT_RELECTURE_EN } from './git-relecture';
 import { MISSION_GITHUB_EN } from './missions-3';
 
 export const GITHUB_COLLABORATION_EN: ModuleBody = {
@@ -75,7 +77,7 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
         },
         {
           content:
-            "# You committed BEFORE getting your colleague's commit: the histories diverge\n$ echo \"Contact\" > contact.html\n$ git add contact.html\n$ git commit -q -m \"feat: ajoute la page contact\"\n$ git pull\nFrom https://github.com/user/mon-projet\n   a3f8c12..e5d1a8c  main       -> origin/main\nhint: You have divergent branches and need to specify how to reconcile them.\n...\nfatal: Need to specify how to reconcile divergent branches.\n\n# Merge the two histories into a merge commit\n# (--no-edit keeps the suggested message: without it, a real terminal opens an editor)\n$ git pull --no-rebase --no-edit\nMerge made by the 'ort' strategy.\n README.md | 4 ++++\n 1 file changed, 4 insertions(+)\n\n# Another choice: git pull --rebase replays your commit on top of the colleague's\n# (linear history; this case is not simulated in this terminal)",
+            "# You committed BEFORE getting your colleague's commit: the histories diverge\n$ echo \"Contact\" > contact.html\n$ git add contact.html\n$ git commit -q -m \"feat: ajoute la page contact\"\n$ git pull\nFrom https://github.com/user/mon-projet\n   a3f8c12..e5d1a8c  main       -> origin/main\nhint: You have divergent branches and need to specify how to reconcile them.\n...\nfatal: Need to specify how to reconcile divergent branches.\n\n# Merge the two histories into a merge commit\n# (--no-edit keeps the suggested message: without it, a real terminal opens an editor)\n$ git pull --no-rebase --no-edit\nMerge made by the 'ort' strategy.\n README.md | 4 ++++\n 1 file changed, 4 insertions(+)\n\n# Another choice: git pull --rebase replays your commit on top of the colleague's\n# (the history stays in a straight line)",
           label: 'When git pull refuses: divergent branches',
         },
         {
@@ -172,6 +174,7 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
         ],
       },
     },
+    ...GIT_EQUIPE_EN,
     'pull-requests': {
       description: 'Master the Pull Request workflow, a pillar of professional collaboration',
       blocks: [
@@ -181,13 +184,13 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
         },
         {
           content:
-            "# Complete workflow for opening a PR\n\n# 1. Create a branch for the topic\n$ git switch -c feature/contact\nSwitched to a new branch 'feature/contact'\n\n# 2. Develop and commit\n$ echo \"Contact\" > contact.html\n$ git add contact.html\n$ git commit -q -m \"feat: ajoute la page contact\"\n\n# 3. Push the branch: GitHub replies with the link to open the PR\n$ git push -u origin feature/contact\nremote:\nremote: Create a pull request for 'feature/contact' on GitHub by visiting:\nremote:      https://github.com/user/mon-projet/pull/new/feature/contact\nremote:\nTo https://github.com/user/mon-projet.git\n * [new branch]      feature/contact -> feature/contact\nbranch 'feature/contact' set up to track 'origin/feature/contact'.\n\n# 4. Open the PR: the link above, or GitHub CLI on your computer\n# (gh is not simulated in this terminal: it acts on your GitHub account)\n$ gh pr create --title \"feat: ajoute la page contact\" --body \"...\"",
+            "# Complete workflow for opening a PR\n\n# 1. Create a branch for the topic\n$ git switch -c feature/contact\nSwitched to a new branch 'feature/contact'\n\n# 2. Develop and commit\n$ echo \"Contact\" > contact.html\n$ git add contact.html\n$ git commit -q -m \"feat: ajoute la page contact\"\n\n# 3. Push the branch (-u ties it to its copy on GitHub, “origin”).\n# GitHub replies with the link to open the PR\n$ git push -u origin feature/contact\nremote:\nremote: Create a pull request for 'feature/contact' on GitHub by visiting:\nremote:      https://github.com/user/mon-projet/pull/new/feature/contact\nremote:\nTo https://github.com/user/mon-projet.git\n * [new branch]      feature/contact -> feature/contact\nbranch 'feature/contact' set up to track 'origin/feature/contact'.\n\n# 4. Open the PR: the link above, in the browser,\n# or GitHub CLI (gh), without leaving the terminal\n$ gh pr create --title \"feat: ajoute la page contact\" --body \"Une page avec nos coordonnées.\"\n\nCreating pull request for feature/contact into main in user/mon-projet\n\nhttps://github.com/user/mon-projet/pull/1",
           label: 'Complete PR workflow',
         },
         {
           content:
-            '# GitHub CLI (gh) — working with PRs from the terminal\n# (to be installed on your computer: https://cli.github.com, not simulated here)\n\n# List the open PRs\n$ gh pr list\n\n# View a specific PR\n$ gh pr view 42\n\n# Check out a PR for a local review\n$ gh pr checkout 42\n\n# Approve a PR\n$ gh pr review 42 --approve\n\n# Merge a PR\n$ gh pr merge 42 --squash',
-          label: 'GitHub CLI — PR management',
+            '# GitHub CLI (gh): to install on your computer, https://cli.github.com\n# then sign in once: gh auth login\n# In this terminal, gh acts on an invented repository: nothing goes out on the Internet.\n\n#   gh pr create               open a Pull Request\n#   gh pr list                 see the ones that are waiting\n#   gh pr view 42              read the introduction of number 42\n#   gh pr merge 42 --squash    merge it (not simulated here)',
+          label: 'GitHub CLI, the Pull Request in the terminal',
         },
         {
           content:
@@ -203,10 +206,10 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Prepare a Pull Request: your work on a branch, sent to GitHub.',
+        instruction: 'Open a Pull Request: your work on a branch, sent to GitHub, then proposed to the team.',
         hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
         successMessage:
-          'Your branch is on GitHub. All that is left is to open the Pull Request: the link displayed by GitHub (`remote: Create a pull request…`), or the "Compare & pull request" button on the repository page. Your colleagues review, comment, then merge.',
+          'Your Pull Request is open: the address displayed is the one of its page. On a real project, the "Compare & pull request" button of GitHub does the same. Your colleagues review, comment, then merge.',
         steps: [
           {
             instruction: 'Create a branch named `feature/tarifs` for your topic, and switch to it.',
@@ -228,9 +231,14 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
             instruction: 'Send the branch to GitHub, linking it to its remote copy. GitHub answers with the link to open the Pull Request.',
             hint: 'The first push of a branch needs the `-u` option, the name of the remote, then the one of the branch.',
           },
+          {
+            instruction: 'Open the Pull Request of this branch into `main`, with a title and a description of your choice.',
+            hint: 'The last step of the workflow in the theory: the `gh` tool, with two options, one for the title and one for the description.',
+          },
         ],
       },
     },
+    ...GIT_RELECTURE_EN,
     'merge-strategies': {
       description: 'Choose the right merge strategy for the context (feature, hotfix, clean history)',
       blocks: [
@@ -246,7 +254,7 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
         {
           content:
             "*   d8fdc42 Merge branch 'feature/ma-feature'\n|\\\n| * b7e2d45 feat(ma-feature): ajoute la page ma-feature.html\n|/\n* a3f8c12 feat: premier commit du projet",
-          label: 'What git log --oneline --graph shows next (the drawing is not simulated in this terminal)',
+          label: 'What git log --oneline --graph shows next',
         },
         {
           content:
@@ -275,7 +283,7 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
         instruction: 'Your team wants to be able to find each branch in the history. Merge `feature/ma-feature` with the strategy that fits, then tidy up the branch.',
         hint: 'The theory compares three strategies: only one keeps the branch visible in the history.',
         successMessage:
-          'The merge commit keeps the branch visible: in a real terminal, `git log --oneline --graph` draws its fork (this drawing is not simulated here). On GitHub, this is what the "Create a merge commit" button of a Pull Request does.',
+          'The merge commit keeps the branch visible: `git log --oneline --graph` draws the place where it left and the one where it came back. Try it. On GitHub, this is what the "Create a merge commit" button of a Pull Request does.',
         steps: [
           {
             instruction: 'Merge `feature/ma-feature` into `main` while creating a merge commit, even though Git could simply move forward.',
@@ -302,12 +310,20 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
         },
         {
           content:
-            '# Resolution in 4 steps\n\n# 1. Open the conflicting file in your editor\n# Linux, macOS: nano index.html. Windows: edit index.html. Or VS Code.\n\n# 2. Choose or combine the two versions\n<title>Login — Mon App v2</title>  # merged version\n\n# 3. Remove the conflict markers\n# (<<<, ===, >>> no longer have any reason to be there)\n\n# 4. Stage and commit\n$ git add index.html\n$ git commit -m "merge: resolve title conflict between main and feature/login"',
-          label: 'Resolution step by step',
+            '**Correct it by hand, in three moves.** Most of the time, neither version is right on its own: you keep a bit of both.\n1. **Open** the file: `nano page.html`.\n2. **Write** the right result. Move with the arrow keys, in all four directions; the Backspace key erases a letter. `Ctrl+K` removes a whole line: the three marker lines must go, and the extra version too. Then change the one that is left.\n3. **Save** with `Ctrl+O`, then `Enter`, and **quit** with `Ctrl+X`.\n\nOn your computer, VS Code opens the same file with “Accept” buttons. The result is the same: a normal file, without markers.',
+          contentByEnv: {
+            windows:
+              '**Correct it by hand, in three moves.** Most of the time, neither version is right on its own: you keep a bit of both.\n1. **Open** the file: `edit page.html`.\n2. **Write** the right result. Move with the arrow keys, in all four directions; the Backspace key erases a letter. `Ctrl+X` removes a whole line: the three marker lines must go, and the extra version too. Then change the one that is left.\n3. **Save** with `Ctrl+S`, and **quit** with `Ctrl+Q`.\n\nOn your computer, VS Code opens the same file with “Accept” buttons. The result is the same: a normal file, without markers.',
+          },
         },
         {
           content:
-            '# Graphical tools for conflicts\n\n# Built into VS Code (recommended for beginners)\n$ git mergetool\n\n# Keep one of the two versions whole (the other one is dropped), without an editor:\n#   git checkout --ours style.css     the version of your branch\n#   git checkout --theirs style.css   the version of the incoming branch\n#   During a rebase (git pull --rebase too), it is the other way round: ours is the\n#   branch you replay onto, theirs your own commits.\n# Then mark the conflict as resolved, and finish with the proposed message:\n#   git add style.css        resolved\n#   git commit --no-edit     keeps the message\n\n# Rewrite the conflicted file with the 3 versions (base, local, remote)\n$ git checkout --conflict=diff3 index.html\n\n# Abandon the merge\n$ git merge --abort\n\n# Prevent conflicts: merge frequently\n$ git pull --rebase origin main  # instead of merge\n\n# Rebase strategy for a linear history\n$ git rebase main',
+            'Before:\n<<<<<<< HEAD\n<title>Mon App v2</title>\n=======\n<title>Login — Mon App</title>\n>>>>>>> feature/login\n\nAfter, a bit of both:\n<title>Login — Mon App v2</title>\n\n# Tell Git that it is settled, then record the merge\n#   git add page.html        settled\n#   git commit --no-edit     keeps the suggested message',
+          label: 'The same place in the file, before and after',
+        },
+        {
+          content:
+            '# Graphical tool: git opens the one you chose in its settings\n# (with no setting, it offers vimdiff, hard at first; VS Code is simpler)\n$ git mergetool\n\n# Keep one of the two versions whole (the other one is dropped), without an editor:\n#   git checkout --ours style.css     the version of your branch\n#   git checkout --theirs style.css   the version of the incoming branch\n#   During a rebase (git pull --rebase too), it is the other way round: ours is the\n#   branch you replay onto, theirs your own commits.\n# Then mark the conflict as resolved, and finish with the proposed message:\n#   git add style.css        resolved\n#   git commit --no-edit     keeps the message\n\n# Rewrite the conflicted file with the 3 versions (base, local, remote)\n$ git checkout --conflict=diff3 index.html\n\n# Abandon the merge\n$ git merge --abort\n\n# Prevent conflicts: merge frequently\n$ git pull --rebase origin main  # instead of merge\n\n# Rebase strategy for a linear history\n$ git rebase main',
           label: 'Advanced tools and strategies',
         },
         {
@@ -320,10 +336,10 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Resolve a real conflict, from start to finish: merge `feature/nouvelle-feature`, look at the conflicted file, keep the version of the branch, then finish the merge.',
+        instruction: 'Resolve a real conflict, from start to finish: merge `feature/nouvelle-feature`, look at the conflicted file, write a title that brings the two together, then finish the merge.',
         hint: 'Each step says the result to reach. The theory shows the commands, and `git status` tells you where you are.',
         successMessage:
-          'Conflict resolved! You did exactly what a developer does: read the markers, choose a version, `git add` to tell Git that it is settled, then `git commit` to conclude the merge. `git log --oneline` now shows the merge commit.',
+          'Conflict resolved! You did exactly what a developer does: read both versions, write the one that fits, `git add` to tell Git that it is settled, then `git commit` to conclude the merge. `git log --oneline` now shows the merge commit.',
         steps: [
           {
             instruction: 'Start merging `feature/nouvelle-feature` into `main`. Git is going to stop on a conflict: that is expected.',
@@ -334,8 +350,8 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
             hint: 'The command that displays a file, seen in the Reading module.',
           },
           {
-            instruction: 'Keep the version of the `feature/nouvelle-feature` branch, whole. No marker must be left in the file.',
-            hint: 'Two options exist, ours and theirs. You are on `main`: the incoming branch is theirs.',
+            instruction: 'Correct `index.html` by hand. Only one title must be left, which brings the two together: `nouvelle-feature — Mon App v2`. No Git marker left, and the rest of the page does not change.',
+            hint: 'In the editor, remove the three marker lines and the shorter title. One title is left: add ` v2` at its end, before `</title>`.',
           },
           {
             instruction: 'Tell Git that the conflict in `index.html` is resolved.',

@@ -7,6 +7,7 @@ import type { TerminalEnv, FileNode, DirectoryNode, FSNode, GitCommit, GitState,
 export type { TerminalEnv, FileNode, DirectoryNode, FSNode, GitCommit, GitState, TerminalState, CommandOutput, OutputLine };
 
 // ─── Command module handlers ──────────────────────────────────────────────────
+import { handleGh } from './commands/gh';
 import { handleGit } from './commands/git';
 import { activateRepo, keptOf } from './commands/gitRepos';
 import { isHeldKey, isOver, changeJob, cmdBg, cmdJobs, endProcess, foregroundOf, hasJobs, heldNote, isRunning, jobsOf, LINE_SECONDS, newJob, noSuchJob, passTime, pauseOf, pressWhileHeld, reapJobs, SHORT_PAUSE, sleepMistake, sleepSeconds, takeJob, tellJobs, withJobs, findJob, type SimJob } from './commands/jobs';
@@ -7053,13 +7054,10 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
       };
 
 
-    // ── GitHub CLI: talks to github.com with your account, nothing to simulate faithfully ──
+    // ── GitHub CLI, its pull requests only → commands/gh.ts ──
     case 'gh':
-      return {
-        lines: [{ text: "gh (GitHub CLI) n'est pas simulé dans ce terminal : il agit sur votre compte GitHub. Installez-le sur votre ordinateur (https://cli.github.com), puis connectez-vous avec gh auth login.", type: 'info' }],
-        newState,
-        status: 1,
-      };
+      if (args.includes('--help')) return { lines: getCmdHelp('gh', env) ?? [], newState };
+      return handleGh(newState, args, env, (p) => resolvePath(newState, p));
 
     // ── Network & SSH (Module 8) → commands/network.ts ──────────────────────
     case 'ssh-keygen':

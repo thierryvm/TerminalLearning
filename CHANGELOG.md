@@ -5,6 +5,18 @@
 
 ---
 
+## 🤝 28 décembre 2026 — Git et GitHub, comme dans une vraie équipe
+
+*GitHub & Collaboration · trois leçons nouvelles · 141 leçons · français et anglais*
+
+**Le défi :** les leçons de Git montraient les commandes, pas les moments où l'on en a besoin. On n'y clonait aucun projet, on n'y vivait aucun refus, et un conflit se réglait en gardant une version entière. Trois textes s'excusaient de ne pas savoir dessiner les branches.
+
+**La décision :** le terminal dessine maintenant les branches comme le vrai Git. Une leçon fait rejoindre un projet qui a déjà un passé et deux auteurs. Une autre provoque un envoi refusé, et apprend à en sortir sans rien effacer. Le conflit se corrige à la main, dans l'éditeur, en gardant un peu des deux versions.
+
+La Pull Request s'ouvre et se relit enfin dans le terminal, avec un petit `gh` qui ne sort jamais de la page. Dans la dernière leçon, un collègue propose une page qui s'affiche très bien et annonce un rendez-vous un jour de fermeture. À l'élève de le voir, et de le dire avec des mots utiles.
+
+**L'impact :** le dessin a été comparé 1 440 fois à celui du vrai Git, sur des historiques tirés au hasard, sans une différence. Des limites restent, et le terminal les dit : un conflit pendant un `git rebase`, un clone partiel avec `--depth`, et tout ce que `gh` fait en dehors des Pull Requests. Les textes de `gh` viennent de son code source : nous ne l'avons pas comparé à un vrai compte GitHub.
+
 ## ⏳ 28 décembre 2026 — Le terminal sait faire deux choses à la fois
 
 *Terminal · leçon « Processus en arrière-plan » · Linux, macOS et Windows · français et anglais*

@@ -11,6 +11,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { curriculum, type EnvId, type Exercise } from '../app/data/curriculum';
+import { LESSON_SOLUTIONS } from '../app/data/lessonSolutions';
 import { createInitialState, processCommand, type TerminalState } from '../app/data/terminalEngine';
 import { exerciseSteps, hasConflictMarkers, progressExercise, type StepProgress } from '../app/data/exerciseSteps';
 
@@ -35,6 +36,8 @@ function session(exercise: Exercise, env: EnvId = 'linux') {
 }
 
 const conflicts = find('github-collaboration', 'conflicts');
+/** The file opened and corrected in the editor of each system: one title that keeps a part of both. */
+const byHand = (env: 'all' | 'windows' = 'all') => LESSON_SOLUTIONS['github-collaboration/conflicts'][env]![2];
 
 describe('the conflict lesson, step by step', () => {
   it('has five steps', () => expect(exerciseSteps(conflicts)).toHaveLength(5));
@@ -48,7 +51,7 @@ describe('the conflict lesson, step by step', () => {
       expect.stringMatching(/^Étape 2\/5 : Affichez le contenu de/),
     ]);
     expect(t.type('cat index.html').index).toBe(2);
-    expect(t.type('git checkout --theirs index.html').index).toBe(3);
+    expect(t.type(byHand()).index).toBe(3);
     expect(t.type('git add index.html').index).toBe(4);
     const commit = t.type('git commit --no-edit');
     expect(commit.output[0]).toMatch(/^\[main [0-9a-f]{7}\] Merge branch 'feature\/nouvelle-feature'$/);
@@ -74,15 +77,29 @@ describe('the conflict lesson, step by step', () => {
     expect(add.index).toBe(2);
     expect(add.messages).toHaveLength(1);
     expect(add.messages[0].text).toMatch(/^⚠ index\.html contient encore les marqueurs/);
-    expect(add.messages[0].text).toContain('git checkout feature/nouvelle-feature -- index.html');
+    expect(add.messages[0].text).toContain('Corrigez le fichier dans l\'éditeur');
     // Real git after that add: `checkout --theirs` finds no "their" version any more.
     expect(t.type('git checkout --theirs index.html').output).toEqual(['Updated 0 paths from the index']);
-    // The advised command restores the file and stages it: steps 3 and 4 at once.
-    const fix = t.type('git checkout feature/nouvelle-feature -- index.html');
-    expect(fix.output).toEqual([]);
-    expect(fix.index).toBe(4);
-    expect(fix.messages[0].text).toBe('✓ Étapes 3 à 4 sur 5 réussies.');
+    expect(t.type(byHand()).index).toBe(3);
+    expect(t.type('git add index.html').index).toBe(4);
     expect(t.type('git commit --no-edit').completed).toBe(true);
+  });
+
+  it('says what is still wrong in the file, and never accepts one side alone', () => {
+    const says = (line: string) => {
+      const t = session(conflicts);
+      t.type('git merge feature/nouvelle-feature');
+      t.type('cat index.html');
+      const r = t.type(line);
+      expect(r.index).toBe(2);
+      return r.messages.map((m) => m.text).join('\n');
+    };
+    expect(says('git checkout --ours index.html')).toContain('ne garde pas un peu des deux versions');
+    expect(says('git checkout --theirs index.html')).toContain('ne garde pas un peu des deux versions');
+    expect(says("sed -i '/^=======/d' index.html")).toContain('Il reste des marqueurs de Git');
+    expect(says("sed -i '/^[<=>]/d' index.html")).toContain('une seule ligne `<title>`');
+    expect(says('rm index.html')).toContain('index.html a disparu');
+    expect(says('echo "<title>nouvelle-feature - Mon App v2</title>" > index.html')).toContain('une autre ligne de la page a changé');
   });
 
   it('starts over after `git merge --abort`, and the merge can be redone', () => {
@@ -109,7 +126,7 @@ describe('the conflict lesson, step by step', () => {
 
   it('reads the same on Windows, with Get-Content', () => {
     const t = session(conflicts, 'windows');
-    for (const cmd of ['git merge feature/nouvelle-feature', 'Get-Content index.html', 'git checkout --theirs index.html', 'git add index.html']) t.type(cmd);
+    for (const cmd of ['git merge feature/nouvelle-feature', 'Get-Content index.html', byHand('windows'), 'git add index.html']) t.type(cmd);
     expect(t.type('git commit --no-edit').completed).toBe(true);
   });
 });
@@ -350,7 +367,9 @@ describe('the GitHub module, out of order', () => {
     expect(bare.messages[0].text).toMatch(/^⚠ La branche est sur GitHub, mais votre copie ne la suit pas .* git push -u origin feature\/tarifs$/);
     const again = t.type('git push -u origin feature/tarifs');
     expect(again.output).toEqual(['Everything up-to-date', "branch 'feature/tarifs' set up to track 'origin/feature/tarifs'."]);
-    expect(again.completed).toBe(true);
+    expect(again.index).toBe(5);
+    expect(t.type('gh pr create').messages[0].text).toMatch(/^⚠ Il manque le titre ou la description/);
+    expect(t.type('gh pr create --fill').completed).toBe(true);
   });
 
   it('pull requests: the page committed on main before the branch is flagged', () => {

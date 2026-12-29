@@ -36,6 +36,19 @@ const MEANT_ERRORS: Record<string, string[]> = {
   'donnees/python': ["KeyError: 'montant'", "TypeError: unsupported operand type(s) for +: 'int' and 'str'"],
 };
 
+/** The first push of this lesson is refused on purpose: the learner reads that refusal, and no other command may fail. */
+const MEANT_REFUSALS: Record<string, string[]> = {
+  'github-collaboration/envoi-refuse': [
+    'git push →  ! [rejected]        main -> main (fetch first)',
+    "git push → error: failed to push some refs to 'https://github.com/user/mon-projet.git'",
+    'git push → hint: Updates were rejected because the remote contains work that you do not',
+    'git push → hint: have locally. This is usually caused by another repository pushing to',
+    'git push → hint: the same ref. If you want to integrate the remote changes, use',
+    "git push → hint: 'git pull' before pushing again.",
+    "git push → hint: See the 'Note about fast-forwards' in 'git push --help' for details.",
+  ],
+};
+
 /** Types the solution in a fresh lesson terminal: the errors it printed and when the exercise was done. */
 function replay(exercise: Exercise, env: EnvId, solution: string[]) {
   let state: TerminalState = createInitialState(env);
@@ -86,7 +99,7 @@ describe('lesson fidelity — the lesson command validates and prints no error',
       const { errors, step, doneAt } = replay(exercise, env, solution);
       const meant = MEANT_ERRORS[key];
       if (meant) expect(errors.map((e) => e.slice(e.indexOf(' → ') + 3)).filter((e) => /^\w*Error/.test(e))).toEqual(meant);
-      else expect(errors).toEqual([]);
+      else expect(errors).toEqual(MEANT_REFUSALS[key] ?? []);
       expect(step).toBe(exerciseSteps(exercise).length);
       expect(doneAt).toBe(solution.length - 1);
     });

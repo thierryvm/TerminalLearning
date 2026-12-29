@@ -20,7 +20,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ## Curriculum Structure
 
-19 modules, 138 lessons total. Modules unlock progressively as the learner completes prerequisites.
+19 modules, 141 lessons total. Modules unlock progressively as the learner completes prerequisites.
 
 ---
 
@@ -246,7 +246,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 15 — GitHub & Collaboration (8 lessons)
+### Module 15 — GitHub & Collaboration (11 lessons)
 
 **Goal**: Work with remote repositories and collaborate effectively using GitHub.
 
@@ -255,7 +255,10 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 | git remote — Connecter au dépôt distant | `git remote add`, `git remote -v` | /app/learn/github-collaboration/git-remote |
 | git push & pull — Synchroniser avec GitHub | `git push`, `git pull`, `git push -u origin` | /app/learn/github-collaboration/git-push-pull |
 | git fetch & clone — Récupérer et cloner | `git fetch`, `git clone` | /app/learn/github-collaboration/git-fetch-clone |
+| Rejoindre un projet — Cloner, explorer, commencer | `git clone`, `git log --graph --all`, `git switch` | /app/learn/github-collaboration/cloner-projet |
+| Envoi refusé — Quand une collègue a été plus rapide | `git fetch`, `git merge`, `git rebase`, `git push` | /app/learn/github-collaboration/envoi-refuse |
 | Pull Requests — Revue de code et collaboration | GitHub PR workflow, review, approvals | /app/learn/github-collaboration/pull-requests |
+| Relire une Pull Request — Lire, essayer, répondre | `gh pr list`, `gh pr diff`, `gh pr checkout`, `gh pr review` | /app/learn/github-collaboration/relire-pull-request |
 | Stratégies de merge — Merge commit, Squash, Rebase | fast-forward, merge commits, `git rebase`, squash strategy | /app/learn/github-collaboration/merge-strategies |
 | Conflits de merge — Les résoudre comme un pro | conflict markers, `git mergetool`, resolution strategies | /app/learn/github-collaboration/conflicts |
 | GitHub Actions — CI/CD automatisé | `.github/workflows/`, YAML syntax, triggers, jobs | /app/learn/github-collaboration/github-actions |

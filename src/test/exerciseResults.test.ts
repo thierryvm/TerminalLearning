@@ -6,6 +6,15 @@ import { describe, it, expect } from 'vitest';
 import { getLessonById, type EnvId } from '../app/data/curriculum';
 import { replayExercise } from '../lib/verify/replayExercise';
 
+/** The conflict repaired without an editor: every marker and the shorter title go, the other one gets « v2 ». */
+const TITLE_OF_BOTH = '<title>nouvelle-feature — Mon App v2<\\/title>';
+const BY_SED = [
+  "sed -i -e '/^<<<<<<</d' -e '/^=======/d' -e '/^>>>>>>>/d' index.html",
+  "sed -i '/<title>Mon App v2/d' index.html",
+  "sed -i 's/ Mon App</ Mon App v2</' index.html",
+  'git add index.html', 'git commit --no-edit',
+];
+
 const passes = (key: string, env: EnvId, commands: string[]): boolean => {
   const [moduleId, lessonId] = key.split('/');
   return replayExercise(getLessonById(moduleId, lessonId)!.exercise!, env, commands).ok;
@@ -119,12 +128,14 @@ describe('one-command exercises: other ways of reaching the result', () => {
     ['git/git-history', 'linux', ['git log --graph --all --oneline', 'git show b7e2d45', 'git tag -a v1.0 -m "Version 1.0"', 'git log']],
     ['git/git-history', 'linux', ['git log --graph --all --oneline', 'git show feature/contact', 'git tag v1.0 b7e2d45', 'git tag -d v1.0', 'git tag v1.0', 'git log --oneline -1']],
     ['github-collaboration/git-remote', 'linux', ['git remote add origin https://github.com/user/repo.git', 'git remote set-url origin https://github.com/user/mon-projet.git', 'git remote -v', 'git remote set-url origin git@github.com:user/mon-projet.git']],
-    ['github-collaboration/conflicts', 'linux', ['git merge feature/nouvelle-feature', 'cat index.html', 'git checkout --ours index.html', 'git checkout feature/nouvelle-feature -- index.html', 'git add index.html', 'git commit --no-edit']],
+    ['github-collaboration/conflicts', 'linux', ['git merge feature/nouvelle-feature', 'cat index.html', ...BY_SED]],
+    // One side taken whole, then its title rewritten: the same page in the end.
+    ['github-collaboration/conflicts', 'linux', ['git merge feature/nouvelle-feature', 'cat index.html', 'git checkout --ours index.html', `sed -i 's/<title>.*/${TITLE_OF_BOTH}/' index.html`, 'git commit -am "merge: titre des deux"']],
     ['github-collaboration/git-fetch-clone', 'linux', ['git fetch', 'git log HEAD..origin/main', 'git merge']],
     ['github-collaboration/git-fetch-clone', 'linux', ['git fetch', 'git diff main origin/main', 'git pull']],
     ['github-collaboration/git-push-pull', 'windows', ['git pull', '"Horaires" > horaires.html', 'git add horaires.html', 'git commit -m "feat: horaires"', 'git push']],
     ['github-collaboration/git-push-pull', 'linux', ['git pull', 'touch horaires.html', 'echo "<h1>Horaires</h1>" > horaires.html', 'git add horaires.html', 'git commit -m "feat: horaires"', 'git push']],
-    ['github-collaboration/pull-requests', 'linux', ['git switch -c feature/contact', 'git switch -c feature/tarifs', 'echo Tarifs > tarifs.html', 'git add tarifs.html', 'git commit -m "feat: tarifs"', 'git push -u origin feature/tarifs']],
+    ['github-collaboration/pull-requests', 'linux', ['git switch -c feature/contact', 'git switch -c feature/tarifs', 'echo Tarifs > tarifs.html', 'git add tarifs.html', 'git commit -m "feat: tarifs"', 'git push -u origin feature/tarifs', 'gh pr create -t Tarifs -b "Les prix"']],
     ['github-collaboration/github-actions', 'linux', ['mkdir -p .github/workflows', 'cp ci.yml .github/workflows/', 'rm ci.yml', 'git add .github', 'git commit -m "ci: ajoute le workflow"', 'git push']],
   ])('%s [%s] %j passes', (key, env, commands) => {
     expect(passes(key, env, commands)).toBe(true);
@@ -205,6 +216,7 @@ describe('one-command exercises: other ways of reaching the result', () => {
     ['git/git-history', 'linux', ['git log --graph --all --oneline', 'git show b7e2d45', 'git tag v1.0', 'echo v1.0']],
     ['git/git-history', 'linux', ['git log --graph --all --oneline', 'git show b7e2d45', 'git tag v1.0', 'git tag -d v1.0']],
     ['github-collaboration/git-remote', 'linux', ['git remote add origin blabla', 'git remote -v']],
+    ['github-collaboration/conflicts', 'linux', ['git merge feature/nouvelle-feature', 'cat index.html', 'git checkout --theirs index.html', 'git add index.html', 'git commit --no-edit']],
     ['github-collaboration/conflicts', 'linux', ['git merge feature/nouvelle-feature', 'cat index.html', 'git checkout --ours index.html', 'git add index.html', 'git commit --no-edit']],
     ['github-collaboration/conflicts', 'linux', ['git merge feature/nouvelle-feature', 'cat index.html', 'echo coucou > index.html', 'git add index.html', 'git commit --no-edit']],
     ['github-collaboration/git-fetch-clone', 'linux', ['cd ~', 'git clone https://github.com/org/projet.git']],

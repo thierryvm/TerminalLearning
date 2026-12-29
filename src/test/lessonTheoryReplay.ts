@@ -24,6 +24,9 @@ const SHOWS_ERROR = /error|erreur|introuvable|not found|No such|cannot|denied|no
 /** `passwd -S` prints the day of the change: a written lesson can only show one day, any day matches. */
 const norm = (s: string) => s.replace(/\b\d{4}-\d{2}-\d{2}\b/g, '<day>').replace(/\s+/g, ' ').trim();
 
+/** Lessons whose blocks are one long session: each block goes on from where the previous one stopped. */
+const ONE_SESSION = new Set(['cloner-projet']);
+
 export interface TheoryRow {
   /** `<module>/<lesson> b<block index> [<env>] <command>` */
   key: string;
@@ -36,6 +39,7 @@ export function replayTheory(): TheoryRow[] {
   const rows: TheoryRow[] = [];
   for (const m of curriculum) {
     for (const l of m.lessons) {
+      const reached: Partial<Record<EnvId, TerminalState>> = {};
       l.blocks.forEach((b, bi) => {
         if (b.type !== 'code') return;
         for (const env of ENVS) {
@@ -43,7 +47,7 @@ export function replayTheory(): TheoryRow[] {
           const lines = text.split('\n');
           if (!lines.some((x) => PROMPT.test(x))) continue; // a file, not a terminal session
           const bashShownOnWindows = env === 'windows' && !b.contentByEnv?.windows && /^\$\s/m.test(b.content);
-          let state: TerminalState = l.exercise?.setup ? l.exercise.setup.apply(createInitialState(env), env) : createInitialState(env);
+          let state: TerminalState = reached[env] ?? (l.exercise?.setup ? l.exercise.setup.apply(createInitialState(env), env) : createInitialState(env));
           for (let i = 0; i < lines.length; i++) {
             const match = lines[i].match(PROMPT);
             if (!match) continue;
@@ -80,6 +84,7 @@ export function replayTheory(): TheoryRow[] {
             }
             rows.push({ key: `${m.id}/${l.id} b${bi} [${env}] ${cmd}`, ok, bashShownOnWindows });
           }
+          if (ONE_SESSION.has(l.id)) reached[env] = state;
         }
       });
     }

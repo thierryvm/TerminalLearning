@@ -80,7 +80,7 @@ depannage,Dépanner un poste,services,Les services — Relancer ce qui s'est arr
 depannage,Dépanner un poste,mission-poste,Mission — Le PC de la compta rame,"Sans commande donnée : trois causes à trouver et à réparer, puis un compte rendu que l'utilisatrice ",yes,steps
 administrer,Administrer un système,paquets,Les logiciels — Installer et mettre à jour proprement,"Installer un logiciel sans passer par un site au hasard, puis mettre à jour tous les autres en une l",yes,steps
 administrer,Administrer un système,comptes,"Les comptes — Une arrivée, un départ","Créer un compte pour une nouvelle collègue, et fermer celui d'un collègue parti sans perdre son trav",yes,steps
-administrer,Administrer un système,groupes,Les groupes — Un dossier pour toute l'équipe,"Partager un dossier avec une équipe, et avec elle seule : le groupe, ses membres, ses droits, puis l",yes,steps
+administrer,Administrer un système,groupes,Les groupes — Un dossier pour toute l'équipe,"Partager un dossier avec une équipe : le groupe, ses membres, ses droits, puis la preuve",yes,steps
 administrer,Administrer un système,editeur-nano,nano — Modifier un fichier sans quitter le terminal,"Ouvrir un réglage, changer une ligne, enregistrer, sortir : l'éditeur que tout le monde comprend du ",yes,steps
 administrer,Administrer un système,editeur-vim,vim — L'éditeur qu'on trouve partout,"Comprendre ses modes, modifier un fichier, et surtout savoir en sortir : la question la plus posée d",yes,steps
 administrer,Administrer un système,mission-systeme,Mission — Une matinée à la comptabilité,"Sans commande donnée : une arrivée, un changement de service, un outil à installer et un réglage à c",yes,steps
@@ -98,7 +98,10 @@ git,Git Fondamentaux,mission-git,Mission — Remettre un dépôt au propre,"Sans
 github-collaboration,GitHub & Collaboration,git-remote,git remote — Connecter au dépôt distant,Liez votre dépôt local à GitHub et gérez vos remotes,yes,steps
 github-collaboration,GitHub & Collaboration,git-push-pull,git push & pull — Synchroniser avec GitHub,Envoyez vos commits vers GitHub et récupérez les modifications de votre équipe,yes,steps
 github-collaboration,GitHub & Collaboration,git-fetch-clone,git fetch & clone — Récupérer et cloner,Clonez un dépôt existant et récupérez les mises à jour sans intégration automatique,yes,steps
+github-collaboration,GitHub & Collaboration,cloner-projet,"Rejoindre un projet — Cloner, explorer, commencer","Votre premier jour dans une équipe : récupérer le projet, comprendre où il en est, créer votre branc",yes,steps
+github-collaboration,GitHub & Collaboration,envoi-refuse,Envoi refusé — Quand une collègue a été plus rapide,"Lire le refus de GitHub, comprendre ce qui manque, réunir les deux travaux et renvoyer",yes,steps
 github-collaboration,GitHub & Collaboration,pull-requests,Pull Requests — Revue de code et collaboration,"Maîtrisez le workflow Pull Request, pilier de la collaboration professionnelle",yes,steps
+github-collaboration,GitHub & Collaboration,relire-pull-request,"Relire une Pull Request — Lire, essayer, répondre","Une collègue ou un collègue propose un changement : le lire, l'essayer chez vous, puis dire ce qui n",yes,steps
 github-collaboration,GitHub & Collaboration,merge-strategies,"Stratégies de merge — Merge commit, Squash, Rebase","Choisissez la bonne stratégie de merge selon le contexte (feature, hotfix, historique propre)",yes,steps
 github-collaboration,GitHub & Collaboration,conflicts,Conflits de merge — Les résoudre comme un pro,Comprenez pourquoi les conflits apparaissent et apprenez à les résoudre avec méthode,yes,steps
 github-collaboration,GitHub & Collaboration,github-actions,GitHub Actions — CI/CD automatisé,"Automatisez vos tests, builds et déploiements avec GitHub Actions",yes,steps

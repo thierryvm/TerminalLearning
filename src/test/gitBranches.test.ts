@@ -917,7 +917,7 @@ describe('the fidelity audit', () => {
         `* ${short(c3)} three`, ...R_STAT.map((l) => `| ${l}`), `* ${short(c2)} two`, '|  f.txt | 1 +', '|  1 file changed, 1 insertion(+)',
       ]);
       const reversed = t.run('git log --reverse --graph --oneline');
-      expect(texts(reversed)).toEqual(["fatal: options '--graph' and '--reverse' cannot be used together"]);
+      expect(texts(reversed)).toEqual(["fatal: options '--reverse' and '--graph' cannot be used together"]);
       expect(reversed.status).toBe(128);
     });
 
