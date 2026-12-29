@@ -7,7 +7,7 @@
  * Remaining causes, by family (each has its own planned fix):
  * - Git history: theory shows commits, branches, merges, conflicts, remotes or a
  *   colleague's push the lesson's starting state does not contain (richer Git setups).
- * - gh (GitHub CLI), background jobs (`&`, `jobs`, `fg`, `Start-Job`), `code`,
+ * - gh (GitHub CLI), `code`,
  *   `ssh-copy-id`, `git check-ignore`, `git mergetool`: not simulated yet.
  * - PowerShell objects: property selection (`Select-Object Owner`), Get-Process columns.
  * - Illustrative output in the lesson (placeholders like "[liste des fichiers]",
@@ -28,23 +28,6 @@ export const KNOWN_THEORY_GAPS = new Set<string>([
   "processus/top b1 [linux] top",
   "processus/top b1 [macos] top",
   "processus/top b1 [windows] Get-Process | Sort-Object CPU -Descending | Select-Object -First 10 Name,CPU,WorkingSet",
-  // processus/background
-  "processus/background b1 [linux] long-task &",
-  "processus/background b1 [linux] jobs",
-  "processus/background b1 [linux] fg %1",
-  "processus/background b1 [linux] bg %1",
-  "processus/background b1 [macos] long-task &",
-  "processus/background b1 [macos] jobs",
-  "processus/background b1 [macos] fg %1",
-  "processus/background b1 [macos] bg %1",
-  "processus/background b1 [windows] $job = Start-Job -ScriptBlock { Start-Sleep 30; \"Terminé!\" }",
-  "processus/background b1 [windows] Get-Job",
-  "processus/background b1 [windows] Remove-Job -Id 1",
-  "processus/background b2 [linux] npm run dev &",
-  "processus/background b2 [linux] jobs",
-  "processus/background b2 [macos] npm run dev &",
-  "processus/background b2 [macos] # Vous pouvez continuer à travailler ici",
-  "processus/background b2 [macos] jobs",
   // redirection/redirection-sortie
   "redirection/redirection-sortie b4 [linux] cat liste-fichiers.txt",
   "redirection/redirection-sortie b4 [macos] cat liste-fichiers.txt",

@@ -36,4 +36,5 @@ Les tâches en arrière-plan et Git ont leur propre chantier. L'aide des command
 
 - `less` et `more` : un seul fichier à la fois, et les options d'affichage rares répondent qu'elles ne sont pas simulées. La recherche porte sur un texte, pas sur un motif.
 - `jq` : `.`, un chemin, une liste, `keys`, `length`, `-r` et `-c`. Pour un JSON mal écrit, le vrai donne la ligne et la colonne de l'erreur, pas nous.
+- `less fichier &` ouvre la page, comme `man ls &` ici ; un vrai shell met la tâche en pause.
 - Les touches de macOS et de Windows n'ont pas été essayées sur ces machines.

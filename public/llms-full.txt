@@ -105,7 +105,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 | ps — Lister les processus | `ps`, `ps aux` | /app/learn/processus/ps |
 | kill — Arrêter un processus | `kill`, `kill -9`, `pkill` | /app/learn/processus/kill |
 | top — Monitoring en temps réel | `top`, `htop` | /app/learn/processus/top |
-| Processus en arrière-plan | `&`, `jobs`, `bg`, `fg`, `nohup` | /app/learn/processus/background |
+| Processus en arrière-plan | `&`, `jobs`, `bg`, `fg`, `kill %1` | /app/learn/processus/background |
 | Mission — La machine qui rame | no command given | /app/learn/processus/mission-processus |
 
 ---

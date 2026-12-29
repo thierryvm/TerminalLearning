@@ -12,6 +12,7 @@
  * A successful kill prints nothing.
  */
 import type { PsRecord, PsValue } from './psValue';
+import { findJob } from './jobs';
 import { STAR, starSource } from './starPattern';
 import type { OutputLine, TerminalState } from './types';
 
@@ -19,6 +20,8 @@ export interface SimProcess {
   pid: number;
   /** Command name, as `ps` shows it (`node`). */
   name: string;
+  /** The whole line, for `ps aux` (`sleep 600`). */
+  command?: string;
   /** Owner: only root may signal a process of another user. */
   owner: 'root' | 'user';
   /** A service of the machine and the account it runs under: every system lists it, Windows included. */
@@ -59,9 +62,9 @@ export const processesOf = (state: TerminalState): SimProcess[] => {
 export const processRunning = (state: TerminalState, name: string): boolean =>
   processesOf(state).some((p) => p.name === name);
 
-const without = (state: TerminalState, pids: number[]): TerminalState =>
+const without = (state: TerminalState, pids: number[], signal = 15): TerminalState =>
   pids.length ? {
-    ...state, processes: processesOf(state).filter((p) => !pids.includes(p.pid)),
+    ...state, ...(state.jobs ? { jobs: { ...state.jobs, list: state.jobs.list.map((j) => (pids.includes(j.pid) ? { ...j, signal, late: true } : j)) } } : {}), processes: processesOf(state).filter((p) => !pids.includes(p.pid)),
     ...(webServer(state).some((p) => pids.includes(p.pid)) ? { services: state.services!.map((s) => (s.name === 'nginx' ? { ...s, status: 'Stopped' as const } : s)) } : {}),
   } : state;
 
@@ -165,18 +168,18 @@ export function cmdKill(args: string[], state: TerminalState, asRoot: boolean): 
   const changed = new Map<number, SimProcess>();
   const gone: number[] = [];
   for (const target of targets) {
-    if (/^%\d*$/.test(target)) {
-      // Background jobs are not simulated: no job ever exists, as in a fresh shell.
+    const job = target.startsWith('%') ? findJob(state, target) : undefined;
+    if (target.startsWith('%') && !job) {
       lines.push({ text: `bash: kill: ${target}: no such job`, type: 'error' });
       continue;
     }
-    if (!/^\d+$/.test(target)) {
+    if (!job && !/^\d+$/.test(target)) {
       lines.push({ text: `bash: kill: ${target}: arguments must be process or job IDs`, type: 'error' });
       continue;
     }
-    const proc = processesOf(state).find((p) => p.pid === Number(target));
+    const proc = processesOf(state).find((p) => p.pid === (job?.pid ?? Number(target)));
     if (!proc) {
-      lines.push({ text: `bash: kill: (${target}) - No such process`, type: 'error' });
+      lines.push({ text: `bash: kill: (${job?.pid ?? target}) - No such process`, type: 'error' });
     } else if (proc.owner === 'root' && !asRoot) {
       lines.push({ text: `bash: kill: (${target}) - Operation not permitted`, type: 'error' });
     } else if (SUSPENDS.has(signal) && !proc.shell && proc.pid !== 1) {
@@ -191,14 +194,15 @@ export function cmdKill(args: string[], state: TerminalState, asRoot: boolean): 
     } else if (proc.shell) {
       // An interactive bash ignores SIGTERM; other signals would close the terminal the learner is typing in.
       if (signal !== 15) lines.push({ text: '(simulation : ce signal fermerait le terminal dans lequel vous tapez, il est ignoré ici)', type: 'info' });
-    } else if (proc.stopped && signal !== 9) {
+    } else if (proc.stopped && signal !== 9 && !job) {
+      // By its task number, bash also wakes it up: it ends at once.
       changed.set(proc.pid, { ...proc, ending: true });
     } else {
       gone.push(proc.pid);
     }
   }
   const next = changed.size ? { ...state, processes: processesOf(state).map((p) => changed.get(p.pid) ?? p) } : state;
-  return { lines, newState: without(next, gone) };
+  return { lines, newState: without(next, gone, signal === 18 ? 15 : signal) };
 }
 
 /** `killall [-signal] name…` */
@@ -232,7 +236,7 @@ export function cmdKillall(args: string[], state: TerminalState, asRoot: boolean
     if (!reached) lines.push({ text: `${name}: no process found`, type: 'error' });
   }
   const next = waiting.length ? cmdKill([`-${signal}`, ...waiting], state, true).newState : state;
-  return { lines, newState: without(next, gone) };
+  return { lines, newState: without(next, gone, signal) };
 }
 
 /** The account a program runs under, as `ps` names it. */
@@ -299,7 +303,7 @@ export function psFull(state: TerminalState, command: string): string[] {
   return [
     'UID        PID  PPID  C STIME TTY          TIME CMD',
     ...processesOf(state).map((p) => {
-      return row(p.account ?? (p.owner === 'root' ? 'root' : state.user), p.pid, p.pid === 1 ? 0 : p.owner === 'root' || p.shell ? 1 : 1234, p.pid === 1 ? '10:00' : '10:03', p.owner === 'root' ? '?' : 'pts/0', timeOf(p), p.name);
+      return row(p.account ?? (p.owner === 'root' ? 'root' : state.user), p.pid, p.pid === 1 ? 0 : p.owner === 'root' || p.shell ? 1 : 1234, p.pid === 1 ? '10:00' : '10:03', p.owner === 'root' ? '?' : 'pts/0', timeOf(p), p.command ?? p.name);
     }),
     row(state.user, 5678, 1234, '10:05', 'pts/0', '00:00:00', command),
   ];
@@ -332,7 +336,7 @@ export function psRows(state: TerminalState, long: boolean, command: string, sor
   const procs = processesOf(state);
   const wide = (user: string, pid: number, rest: string) => `${user.padEnd(8)} ${String(pid).padStart(5)} ${rest}`;
   const rows = sortRows([
-    ...procs.map((p) => wide(p.account ?? (p.owner === 'root' ? 'root' : state.user), p.pid, suspended(p, p.load ? loadedAux(state, p, p.load) : PS_DETAILS[p.pid]?.aux ?? (p.account ? ` 0.0  1.2  68420 24576 ?        Ssl  08:12   0:04 ${p.name}` : ` 0.0  0.1  15000  2048 pts/0    S    10:03   0:00 ${p.name}`)))),
+    ...procs.map((p) => wide(p.account ?? (p.owner === 'root' ? 'root' : state.user), p.pid, suspended(p, p.load ? loadedAux(state, p, p.load) : PS_DETAILS[p.pid]?.aux ?? (p.account ? ` 0.0  1.2  68420 24576 ?        Ssl  08:12   0:04 ${p.name}` : ` 0.0  0.1  15000  2048 pts/0    S    10:03   0:00 ${p.command ?? p.name}`)))),
     wide(state.user, 5678, ` 0.0  0.1   8000  1024 pts/0    R+   10:05   0:00 ${command}`),
   ], sort);
   if (long) return ['USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND', ...rows];

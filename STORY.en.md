@@ -1074,6 +1074,14 @@ Once the book was finished, we had that same AI read it, in a fresh conversation
 
 He also had a remark of his own: “the one that bothers me is the one where you drew me, almost bald”. It was not him, it was another character. But if he recognised himself in it, a reader would have been misled too. The character became a red-haired woman.
 
+### The terminal that stops answering (28 December 2026)
+
+Every beginner ends up starting a command that does not give the prompt back. They type, nothing happens, they close the window. Our lesson on the subject explained it well, but our own terminal always answered. We taught the way out of a trap nobody had ever fallen into.
+
+Thierry had told me to add everything that was missing. I started by blocking the student. The first step takes their terminal away, the second asks them to get it back.
+
+While reviewing, another AI found the same failure in our own work: a task that waited for its own end, and the terminal did not answer at all any more, for real this time. We repaired it before going live.
+
 ### The question nobody was asking (28 December 2026)
 
 Thierry asked for something simple: take every command that exists, and see what we are missing. I expected rarities. The biggest gap was a plain one: we had never taught how to read a long file.

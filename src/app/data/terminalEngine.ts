@@ -9,6 +9,8 @@ export type { TerminalEnv, FileNode, DirectoryNode, FSNode, GitCommit, GitState,
 // ─── Command module handlers ──────────────────────────────────────────────────
 import { handleGit } from './commands/git';
 import { activateRepo, keptOf } from './commands/gitRepos';
+import { isHeldKey, isOver, changeJob, cmdBg, cmdJobs, endProcess, foregroundOf, hasJobs, heldNote, isRunning, jobsOf, LINE_SECONDS, newJob, noSuchJob, passTime, pauseOf, pressWhileHeld, reapJobs, SHORT_PAUSE, sleepMistake, sleepSeconds, takeJob, tellJobs, withJobs, findJob, type SimJob } from './commands/jobs';
+import { mentionsJobs, psJobs, psPause, runPsJobs, setPsJobs, tooManyJobs, type PsJobHost } from './commands/psJobs';
 import { handleNetwork } from './commands/network';
 import { loadOf, memoryOf, nowOf, runFree, runHostnamectl, runLsbRelease, runSwVers, runSysctl, runUptime, upFor } from './commands/machine';
 import { runSystemctl } from './commands/systemctl';
@@ -103,8 +105,8 @@ import type { TextToolResult } from './commands/textTools';
 import { applyChmod, modeOf, ownerCanExecute } from './commands/modeBits';
 import { expandGlob } from './commands/glob';
 import type { FindDeps } from './commands/find';
-import { parseCommandLine, isPlainCommand, isNullDevice, stripComment } from './commands/shellSyntax';
-import type { Stage, Fd } from './commands/shellSyntax';
+import { parseCommandLine, isPlainCommand, isNullDevice, splitBackground, splitList, stripComment } from './commands/shellSyntax';
+import type { ListPart, Stage, Fd } from './commands/shellSyntax';
 import { UNIX_DEFAULT_PATH, varsForEnv } from './commands/shellVars';
 import { accountOf, currentAccount, fromAccountView, renameInCommand, renameInText, runAs, showAccount, toAccountView, LESSON_ACCOUNT } from './commands/account';
 import { exchangeHome, fromMacView, toMacView } from './commands/macHome';
@@ -671,10 +673,10 @@ function bashExpansion(input: string, i: number, expand: Expansion): { value: st
   }
   if (rest.startsWith('${')) return bracedVariable(rest, (name) => own(expand.vars, name), (raw) => expandText(raw, expand), chargeSize);
   // `$1`…`$9` are empty in an interactive shell; a script gets its arguments there.
-  const m = /^\$([A-Za-z_][A-Za-z0-9_]*|[0-9?#@*$])/.exec(rest);
+  const m = /^\$([A-Za-z_][A-Za-z0-9_]*|[0-9?#@*$!])/.exec(rest);
   if (!m) return null;
-  // `$$`: the number of the shell itself, the one `ps` shows.
-  const fallback: Record<string, string> = { '$': '1234', '#': '0', '0': expand.env === 'macos' ? 'zsh' : 'bash' };
+  // `$$`: the number of the shell itself, the one `ps` shows. zsh answers 0 to `$!` before any task.
+  const fallback: Record<string, string> = { '$': '1234', '#': '0', '0': expand.env === 'macos' ? 'zsh' : 'bash', '!': expand.env === 'macos' ? '0' : '' };
   return { value: own(expand.vars, m[1]) ?? own(fallback, m[1]) ?? '', length: m[0].length };
 }
 
@@ -1513,7 +1515,7 @@ function expansionVars(state: TerminalState, terminal: TerminalEnv): Expansion {
     return found;
   };
   const exitCode: Record<string, string> = env === 'windows' && state.psVars?.lastexitcode !== undefined ? { $lastexitcode: String(state.psVars.lastexitcode) } : {};
-  const vars = { PWD: pwd, ...DEFAULT_PROMPTS[env], ...shown, ...state.shellVars, ...exitCode, '?': String(state.lastStatus ?? 0) };
+  const vars = { PWD: pwd, ...DEFAULT_PROMPTS[env], ...shown, ...state.shellVars, ...exitCode, '?': String(state.lastStatus ?? 0), ...(state.jobs?.bang && env !== 'windows' ? { '!': String(state.jobs.bang) } : {}) };
   return { vars, env, glob, run: (command) => runSubstitution(state, command, terminal) };
 }
 
@@ -2242,30 +2244,10 @@ function cmdTop(state: TerminalState): OutputLine[] {
   ];
 }
 
-function cmdJobs(): OutputLine[] {
-  return [{ text: '(aucun job en arrière-plan dans ce terminal simulé)', type: 'info' }];
-}
-
-function cmdBgFg(cmd: string, args: string[]): OutputLine[] {
-  const job = args[0] ?? '%1';
-  if (cmd === 'fg') {
-    return [{ text: `${job}: aucun job correspondant (terminal simulé)`, type: 'error' }];
-  }
-  return [{ text: `${job}: aucun job correspondant (terminal simulé)`, type: 'error' }];
-}
-
 function cmdTee(args: string[]): OutputLine[] {
   const targets = teeTargets(args);
   if ('status' in targets) return targets.lines;
   return [{ text: `tee copie ce qui arrive par un pipe. Par exemple : ls | tee ${targets.files[0] ?? 'liste.txt'}`, type: 'info' }];
-}
-
-function cmdGetJob(): OutputLine[] {
-  return [
-    { text: 'Id     Name            PSJobTypeName   State         HasMoreData', type: 'output' },
-    { text: '--     ----            -------------   -----         -----------', type: 'output' },
-    { text: '(aucun job actif dans ce terminal simulé)', type: 'info' },
-  ];
 }
 
 // cmdCrontab → moved to ./commands/env.ts
@@ -4245,8 +4227,265 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
   // Each command of a real pipeline runs in a subshell: only what it changes outside
   // the shell stays, files on disk and processes of the machine (`… | Stop-Process`).
   // zsh runs the last one in the shell itself: `… | read x` keeps `x`.
-  const newState = stages.length > 1 && shellOf(env) !== 'macos' ? { ...state, root: s.root, ...keptOf(s), ...(s.processes ? { processes: s.processes } : {}), ...(s.firewallRules ? { firewallRules: s.firewallRules } : {}), ...(s.sudoAuthenticated ? { sudoAuthenticated: true } : {}) } : s;
+  const newState = stages.length > 1 && shellOf(env) !== 'macos' ? afterSubshell(state, s) : s;
   return { lines: screen, newState, status, clear, openEnded: screenOpen };
+}
+
+/** What a subshell leaves behind it: the machine, not its variables nor its folder. */
+const afterSubshell = (before: TerminalState, s: TerminalState): TerminalState =>
+  ({ ...before, root: s.root, ...keptOf(s), ...(s.processes ? { processes: s.processes } : {}), ...(s.firewallRules ? { firewallRules: s.firewallRules } : {}), ...(s.sudoAuthenticated ? { sudoAuthenticated: true } : {}) });
+
+// ─── Tasks in the background (commands/jobs.ts, commands/psJobs.ts) ───────────
+
+/** Seconds spent in `sleep` by the line, or by the task being run. */
+let slept = 0;
+/** A task runs in a shell of its own: it sees no other task, and cannot wait for itself. */
+let taskDepth = 0;
+let pieceDepth = 0;
+const MAX_PIECES = 50;
+/** Tasks belong to the terminal: a script or a `$(…)` runs `a &` like any other command. */
+const hasTasks = () => scriptDepth === 0 && substitutionDepth === 0 && functionDepth === 0 && blockDepth === 0 && taskDepth === 0;
+
+/** Pieces of a line, one after the other, some of them sent to the background. */
+function oneByOne(state: TerminalState, pieces: { text: string; background: boolean }[], env: TerminalEnv): CommandOutput {
+  let s = state;
+  let lines: OutputLine[] = [];
+  let clear = false;
+  let open = false;
+  // `alias b='b & b'`: each piece reads its aliases again.
+  if (pieceDepth >= MAX_PIECES) throw new TooManyCommands();
+  for (const { text, background } of pieces) {
+    pieceDepth++;
+    let r: CommandOutput;
+    try {
+      r = background ? launch(s, text, env) : runLine(s, text, env);
+    } finally {
+      pieceDepth--;
+    }
+    if (r.clear) { lines = []; clear = true; }
+    lines = appendOutput(lines, open && !r.clear, r.lines);
+    if (r.lines.length || r.clear) open = Boolean(r.openEnded);
+    s = { ...r.newState, lastStatus: statusOf(r) };
+    if (jump) break;
+  }
+  return { lines, newState: s, status: s.lastStatus, clear: clear || undefined, openEnded: open || undefined };
+}
+
+interface TaskRun { state: TerminalState; lines: OutputLine[]; status: number; seconds: number; rest?: string; from: string; clear?: boolean }
+
+/** Runs a list until its first pause (`sleep 5 && echo fini`): what follows waits for the end of it. */
+function runUntilPause(start: TerminalState, text: string, env: TerminalEnv): TaskRun {
+  const windows = env === 'windows';
+  const parts: ListPart[] = windows ? psSplit(text, ';').filter((t) => t.trim()).map((t, i) => ({ op: i ? ';' : null, text: t.trim() })) : splitList(text, env) ?? [{ op: null, text }];
+  const joined = (from: number) => parts.slice(from).map((p, i) => (i ? `${p.op} ${p.text}` : p.text)).join(' ');
+  const run: TaskRun = { state: start, lines: [], status: 0, seconds: 0, from: text };
+  for (const [i, part] of parts.entries()) {
+    if ((part.op === '&&' && run.status !== 0) || (part.op === '||' && run.status === 0) || !part.text) continue;
+    const pause = windows ? psPause(part.text) : pauseOf(part.text);
+    if (pause !== undefined) {
+      const next = parts[i + 1];
+      // `true && …`: what follows still depends on how the pause ended.
+      const rest = next ? `${windows ? '' : `true ${next.op} `}${joined(i + 1)}` : undefined;
+      return { ...run, status: 0, seconds: run.seconds + pause, rest, from: joined(i) };
+    }
+    const before = slept;
+    const r = runLine(run.state, part.text, env);
+    run.seconds += slept - before;
+    slept = before;
+    run.lines = r.clear ? r.lines : [...run.lines, ...r.lines];
+    run.clear ||= r.clear;
+    run.status = statusOf(r);
+    run.state = { ...r.newState, lastStatus: run.status };
+    if (jump) break;
+  }
+  return run;
+}
+
+/** Runs a part of a task with the tasks of the terminal out of its sight, then puts them back. */
+function inTask(state: TerminalState, text: string, env: TerminalEnv): TaskRun {
+  const { list, ps, psGiven, bang, foreground } = jobsOf(state);
+  taskDepth++;
+  try {
+    const ran = runUntilPause(withJobs(state, { list: [], ps: [], foreground: undefined }), text, env);
+    const alive = new Set(processesOf(ran.state).map((p) => p.pid));
+    // `sleep 9 && kill 4101 &` stops the process of another task all the same.
+    const kept = list.map((j) => (isOver(j) || alive.has(j.pid) ? j : { ...j, signal: 15, late: true }));
+    return { ...ran, state: withJobs(ran.state, { list: kept, ps, psGiven, bang, foreground }) };
+  } finally {
+    taskDepth--;
+  }
+}
+
+/** What a task leaves behind it, the tasks it stopped included. The clock is the terminal's: time in a task is not time here. */
+const afterTask = (before: TerminalState, after: TerminalState): TerminalState => withJobs({ ...afterSubshell(before, after), jobs: after.jobs }, { clock: jobsOf(before).clock });
+
+/** `command &`: a task with its number, its process, and what it writes at once. */
+function launch(state: TerminalState, text: string, env: TerminalEnv): CommandOutput {
+  if (!hasTasks()) {
+    const r = runLine(state, text, env);
+    return { lines: r.lines, newState: afterSubshell(state, r.newState), status: 0 };
+  }
+  const full = tooManyJobs(jobsOf(state).list.length);
+  if (full) return { lines: [full], newState: state, status: 1 };
+  const { state: started, job } = newJob(state, text, env);
+  const ran = inTask(started, text, env);
+  let s = afterTask(started, ran.state);
+  const over = ran.seconds === 0 && ran.rest === undefined;
+  if (over) s = endProcess(s, job.pid);
+  const kept: SimJob = { ...job, command: env === 'macos' ? ran.from : text, ends: jobsOf(s).clock + ran.seconds, exit: ran.status, ...(ran.rest !== undefined && { rest: ran.rest }), ...(over && { status: ran.status, late: true }) };
+  s = withJobs(s, { list: [...jobsOf(s).list, kept], bang: job.pid });
+  return { lines: [{ text: `[${job.id}] ${job.pid}`, type: 'output', stderr: true }, ...ran.lines], newState: s, status: 0 };
+}
+
+const isPastLimits = (e: unknown): boolean => e instanceof TooManyCommands || e instanceof LineTooLarge || e instanceof FilesystemTooLarge;
+
+/** What waited for a pause; past the limits of a line it stops there, and is not run again. */
+function runRest(state: TerminalState, cwd: string[], rest: string, env: TerminalEnv): TaskRun {
+  try {
+    const ran = inTask({ ...state, cwd }, rest, env);
+    if (ran.state.root !== state.root && tooManyNodes(ran.state.root)) throw new FilesystemTooLarge();
+    return { ...ran, state: afterTask(state, ran.state) };
+  } catch (e) {
+    if (!isPastLimits(e)) throw e;
+    return { state, lines: [{ text: "Ce terminal d'entraînement s'arrête là : la tâche en arrière-plan en fait trop.", type: 'error' }], status: 1, seconds: 0, from: rest };
+  }
+}
+
+/** Ends the tasks whose time has come, and runs what they had left. */
+function settleTasks(state: TerminalState, env: TerminalEnv): { state: TerminalState; lines: OutputLine[] } {
+  let s = state;
+  const lines: OutputLine[] = [];
+  for (;;) {
+    const { clock, list } = jobsOf(s);
+    const [job] = list.filter((j) => isRunning(s, j) && j.ends <= clock).sort((a, b) => a.ends - b.ends);
+    if (job) {
+      const ran = job.rest === undefined ? null : runRest(s, job.cwd, job.rest, env);
+      if (ran) { s = ran.state; lines.push(...ran.lines); }
+      if (ran && (ran.seconds > 0 || ran.rest !== undefined)) s = changeJob(s, job.pid, { ends: job.ends + ran.seconds, rest: ran.rest, exit: ran.status });
+      else s = changeJob(endProcess(s, job.pid), job.pid, { status: ran?.status ?? job.exit ?? 0, rest: undefined });
+      continue;
+    }
+    const ps = psJobs(s).find((j) => j.state === 'Running' && j.ends <= clock);
+    if (!ps) return { state: s, lines };
+    const ran = ps.rest === undefined ? null : runRest({ ...s, shellVars: undefined, psVars: undefined }, ps.cwd, ps.rest, env);
+    if (ran) s = afterTask(s, ran.state);
+    const goesOn = ran !== null && (ran.seconds > 0 || ran.rest !== undefined);
+    s = setPsJobs(s, psJobs(s).map((j) => (j.id !== ps.id ? j : { ...j, out: [...j.out, ...(ran?.lines ?? [])], rest: ran?.rest, ends: j.ends + (ran?.seconds ?? 0), state: goesOn ? 'Running' : 'Completed' })));
+  }
+}
+
+const psJobHost = (env: TerminalEnv): PsJobHost => ({
+  run: (state, text) => {
+    const { state: after, ...ran } = inTask({ ...state, shellVars: undefined, psVars: undefined }, text, env);
+    return { ...ran, state: afterTask(state, after) };
+  },
+  until: (state, clock) => settleTasks(passTime(state, clock - jobsOf(state).clock), env).state,
+});
+
+/** `fg`: a task that ends soon ends at once; a longer one holds the terminal. */
+function bringBack(state: TerminalState, args: string[], env: TerminalEnv): CommandOutput {
+  if (!hasTasks()) return { lines: [shellError(env, 'fg', 'no job control')], newState: state, status: 1 };
+  const { job, lines, newState, status } = takeJob(state, args, env);
+  if (!job) return { lines, newState, status };
+  const back = finishTask(newState, job, env);
+  return { ...back, lines: [...lines, ...back.lines] };
+}
+
+/** A task in the foreground, in its own shell: played to its end, or until a pause long enough to hold the terminal. */
+function finishTask(state: TerminalState, task: SimJob, env: TerminalEnv): CommandOutput {
+  let s = state;
+  let job = task;
+  const lines: OutputLine[] = [];
+  for (;;) {
+    const left = Math.max(0, job.ends - jobsOf(s).clock);
+    if (left > SHORT_PAUSE) return { lines: [...lines, heldNote(job, env)], newState: withJobs(s, { foreground: job }), status: 0 };
+    const done = settleTasks(passTime(withJobs(s, { list: [...jobsOf(s).list, job] }), left), env);
+    lines.push(...done.lines);
+    const now = jobsOf(done.state).list.find((j) => j.pid === job.pid);
+    s = withJobs(done.state, { list: jobsOf(done.state).list.filter((j) => j.pid !== job.pid) });
+    if (!now || !isRunning(done.state, now)) return { lines, newState: s, status: now?.status ?? 0 };
+    job = now;
+  }
+}
+
+/** `wait`, `wait %1`, `wait 4101`: the time goes by until these tasks are over. */
+function waitFor(state: TerminalState, args: string[], env: TerminalEnv): CommandOutput {
+  const errors: OutputLine[] = [];
+  const pids = args.flatMap((arg) => {
+    const job = arg.startsWith('%') ? findJob(state, arg) : jobsOf(state).list.find((j) => String(j.pid) === arg);
+    if (!job) errors.push(arg.startsWith('%') ? noSuchJob('wait', arg, env) : { text: `${env === 'macos' ? '' : 'bash: '}wait: pid ${arg} is not a child of this shell`, type: 'error' });
+    return job ? [job.pid] : [];
+  });
+  let s = state;
+  const lines: OutputLine[] = [];
+  for (;;) {
+    const running = jobsOf(s).list.filter((j) => isRunning(s, j) && (!args.length || pids.includes(j.pid)));
+    if (!running.length) break;
+    const done = settleTasks(passTime(s, Math.max(...running.map((j) => j.ends)) - jobsOf(s).clock), env);
+    s = done.state;
+    lines.push(...done.lines);
+  }
+  const last = jobsOf(s).list.find((j) => j.pid === pids[pids.length - 1]);
+  return { lines: [...errors, ...lines], newState: s, status: errors.length ? 127 : last?.signal ? 128 + last.signal : last?.status ?? 0 };
+}
+
+/** A long pause on the line: the prompt does not come back, and what follows it (`sleep 600 && ls`) waits. */
+function holdTerminal(state: TerminalState, code: string, env: TerminalEnv): CommandOutput | null {
+  const pause = env === 'windows' ? psPause : pauseOf;
+  // The body of a loop or of a function is not a list of the line itself.
+  const parts = /[{(]|\b(?:do|then|function)\b/.test(code) || /(?<!&)&(?!&)/.test(code) ? [code] : env === 'windows' ? psSplit(code, ';') : splitList(code, env)?.map((p) => p.text) ?? [code];
+  if (!parts.some((p) => (pause(p.trim()) ?? 0) > SHORT_PAUSE)) return null;
+  let run = runUntilPause(state, code, env);
+  let lines = run.lines;
+  let clear = run.clear;
+  while (run.rest !== undefined && run.seconds <= SHORT_PAUSE) {
+    run = runUntilPause(passTime(run.state, run.seconds), run.rest, env);
+    lines = run.clear ? run.lines : [...lines, ...run.lines];
+    clear ||= run.clear;
+  }
+  // `false && sleep 600`: the pause never came.
+  if (run.seconds <= SHORT_PAUSE) return finished({ lines, newState: run.state, status: run.status, clear });
+  const held = (env === 'windows' ? psSplit(run.from, ';')[0] : splitList(run.from, env)?.[0].text ?? run.from).trim();
+  const { state: started, job } = newJob(run.state, held, env);
+  const foreground: SimJob = { ...job, id: 0, ends: jobsOf(started).clock + run.seconds, rest: run.rest };
+  return finished({ lines: [...lines, heldNote(foreground, env)], newState: withJobs(started, { foreground }), status: 0, clear });
+}
+
+/**
+ * A line, or Enter, while a command holds the terminal: only the time goes by, until the end of the command.
+ * A line typed is never run, and the note says so even when the pause ends on it: an exercise must not count it.
+ */
+function whileHeld(state: TerminalState, held: SimJob, typed: string, env: TerminalEnv): CommandOutput {
+  const early = settleTasks(passTime(state, LINE_SECONDS), env);
+  const before = [...early.lines, ...(typed ? [heldNote(held, env)] : [])];
+  if (held.ends > jobsOf(early.state).clock) return { lines: before, newState: early.state, status: 0 };
+  const alone = withJobs(early.state, { foreground: undefined });
+  const free = { ...endProcess(alone, held.pid), lastStatus: 0 };
+  let next: CommandOutput = { lines: [], newState: free, status: 0 };
+  try {
+    if (held.id) next = finishTask(alone, held, env);
+    else if (held.rest !== undefined) next = holdTerminal(free, held.rest, env) ?? runLine(free, held.rest, env);
+    if (next.newState.root !== free.root && tooManyNodes(next.newState.root)) throw new FilesystemTooLarge();
+  } catch (e) {
+    if (!isPastLimits(e)) throw e;
+    // The pause is over all the same: the terminal must not stay held by it.
+    next = { lines: [{ text: "Ce terminal d'entraînement s'arrête là : la ligne lance trop de commandes.", type: 'error' }], newState: free, status: 1 };
+  }
+  const told = foregroundOf(next.newState) ? { lines: [], state: next.newState } : tellJobs(reapJobs(next.newState), env);
+  return { ...next, lines: [...before, ...next.lines, ...told.lines], newState: told.state };
+}
+
+/** One line typed in the terminal: the tasks move on before it, and say so after it. */
+function runTyped(state: TerminalState, code: string, env: TerminalEnv): CommandOutput {
+  slept = 0;
+  const early = settleTasks(passTime(state, LINE_SECONDS), env);
+  // The tasks had their own budget: what they used is not taken from the line.
+  if (early.lines.length) { charged = visits = commandsRun = loopTurns = loopLines = 0; jump = null; resetPatternWork(); }
+  const r = code ? holdTerminal(early.state, code, env) ?? runLine(early.state, code, env) : { lines: [], newState: early.state, status: state.lastStatus ?? 0 };
+  if (!r.newState.jobs) return r;
+  const after = settleTasks(passTime(r.newState, slept), env);
+  const told = tellJobs(reapJobs(after.state), env);
+  return { ...r, lines: [...early.lines, ...r.lines, ...after.lines, ...told.lines], newState: told.state };
 }
 
 function syntaxError(message: string, terminal: TerminalEnv): OutputLine {
@@ -4452,7 +4691,14 @@ function runRead(state: TerminalState, args: string[]): CommandOutput {
 /** A full command line: `a && b; c | d > f`. */
 /** `plain`: a line the PowerShell reader has already looked at. */
 function runLine(state: TerminalState, asTyped: string, env: TerminalEnv, plain = false): CommandOutput {
-  const typed = env === 'windows' ? fullNames(asTyped) : asTyped;
+  let typed = env === 'windows' ? fullNames(asTyped) : asTyped;
+  if (env === 'windows' && !plain) {
+    const statements = psSplit(typed, ';');
+    if (statements.length > 1 && statements.some(mentionsJobs)) return finished(oneByOne(state, statements.filter((one) => one.trim()).map((text) => ({ text: text.trim(), background: false })), env));
+    const { answer, line: read } = runPsJobs(state, typed.trim(), psJobHost(env));
+    if (answer) return finished({ lines: answer.lines, newState: answer.newState, status: answer.status });
+    typed = read;
+  }
   const defined = env === 'windows' && !plain ? definePsFunction(typed, state) : null;
   if (defined) return defined.rest ? runLine(defined.state, defined.rest, env) : finished({ lines: [], newState: defined.state, status: 0 });
   const posh = env === 'windows' ? startPosh(typed, state, promptToolDeps(state, env)) : null;
@@ -4467,6 +4713,9 @@ function runLine(state: TerminalState, asTyped: string, env: TerminalEnv, plain 
   if (mistake) return finished({ lines: [mistake.note], newState: state, status: mistake.status });
   const unsupported = unsupportedSyntax(line, env);
   if (unsupported) return finished({ lines: [unsupported], newState: state, status: 1 });
+  const groups = env === 'windows' ? null : splitBackground(line, env);
+  if (groups && 'near' in groups) return finished({ lines: [syntaxError(`syntax error near unexpected token \`${groups.near}'`, env)], newState: state, status: env === 'macos' ? 1 : 2 });
+  if (groups) return finished(oneByOne(state, groups, env));
   const parsed = parseCommandLine(line, env);
   if (!parsed.ok) return finished({ lines: [syntaxError(parsed.error, env)], newState: state, status: env === 'macos' ? 1 : 2 });
   let s = state;
@@ -4902,11 +5151,11 @@ const CMD_HELP: Record<string, CmdHelp> = {
   },
   jobs: {
     synopsis: 'jobs',
-    description: 'Liste les processus lancés en arrière-plan dans le shell courant.',
+    description: 'Liste les tâches lancées en arrière-plan dans ce terminal, avec leur numéro et leur état.',
     examples: {
-      linux: ['jobs', 'npm run dev &  # puis jobs pour voir'],
-      macos: ['jobs', 'python3 script.py & ; jobs'],
-      windows: ['Get-Job', 'Start-Job { npm run dev } ; Get-Job'],
+      linux: ['jobs', 'jobs -l  # avec le PID'],
+      macos: ['jobs', 'jobs -l  # avec le PID'],
+      windows: ['Get-Job', 'Start-Job { Start-Sleep 90 }'],
     },
   },
   export: {
@@ -5559,6 +5808,10 @@ function inSession<T>(state: TerminalState, env: TerminalEnv, run: () => T): T {
 function processLine(state: TerminalState, input: string, env: TerminalEnv): CommandOutput {
   let trimmed = input.trim();
   let expandedFrom: OutputLine | null = null;
+  const held = lineDepth === 0 ? foregroundOf(state) : undefined;
+  if (held && isHeldKey(trimmed, env)) return pressWhileHeld(state, held, trimmed, env);
+  const ignored = held ? trimmed : '';
+  if (held) trimmed = '';
 
   // Bash history expansion: `!!` is the previous command (`sudo !!`), outside single quotes.
   if (env !== 'windows' && hasHistoryBang(trimmed)) {
@@ -5581,7 +5834,7 @@ function processLine(state: TerminalState, input: string, env: TerminalEnv): Com
   const stripped = stripComment(trimmed, env).replace(env === 'windows' ? /(?<!`);\s*$/ : /(?<!\\);\s*$/, '').trimEnd();
   // `(Get-PSReadLineOption).HistorySavePath`: where PSReadLine keeps its history file. `Get-Date -?` opens its help.
   const code = env === 'windows' ? stripped.replace(/'[^']*'|\$psitem\b/gi, (m) => (m[0] !== '$' ? m : stripped.includes('{') ? '$_' : '')).replace(/\(\s*get-psreadlineoption\s*\)\.historysavepath\b/gi, psReadLineHistory()).replace(/^([\w-]+)\s+-\?$/, 'Get-Help $1').replace(/^([\w-]+)\s[^|;&'"`]*(?<=\s)-\?(?=\s|$)[^|;&'"`]*$/, (line, name: string) => (manualId(name, env) ? `Get-Help ${name}` : line)) : stripped;
-  if (!code) return { lines: expandedFrom ? [expandedFrom] : [], newState };
+  if (!code && !(lineDepth === 0 && hasJobs(state))) return { lines: expandedFrom ? [expandedFrom] : [], newState };
   const wasWindows = windowsPaths;
   windowsPaths = env === 'windows';
   let result: CommandOutput;
@@ -5589,7 +5842,7 @@ function processLine(state: TerminalState, input: string, env: TerminalEnv): Com
   if (lineDepth === 0) { charged = visits = commandsRun = loopTurns = loopLines = 0; jump = null; resetPatternWork(); }
   lineDepth++;
   try {
-    result = runLine(newState, code, env);
+    result = held ? whileHeld(newState, held, ignored, env) : lineDepth === 1 ? runTyped(newState, code, env) : runLine(newState, code, env);
     // Checked after the line too: past the limit, not even `rm` could copy the files any more.
     if (lineDepth === 1 && result.newState.root !== state.root && tooManyNodes(result.newState.root)) throw new FilesystemTooLarge();
   } catch (e) {
@@ -6481,21 +6734,45 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
       return { lines: cmdTop(newState), newState };
 
     case 'jobs':
-      return { lines: cmdJobs(), newState };
+      if (env === 'windows') return commandNotFound(parts[0], newState);
+      return cmdJobs(newState, args, env);
+
+    case 'bg':
+      if (env === 'windows') return commandNotFound(parts[0], newState);
+      return cmdBg(newState, args, env);
 
     case 'fg':
-    case 'bg':
-      return { lines: cmdBgFg(cmd, args), newState };
+      if (env === 'windows') return commandNotFound(parts[0], newState);
+      return bringBack(newState, args, env);
+
+    case 'wait':
+      if (env === 'windows') return commandNotFound(parts[0], newState);
+      return waitFor(newState, args, env);
+
+    case 'sleep':
+    case 'start-sleep': {
+      if (env !== 'windows' && cmd === 'start-sleep') return commandNotFound(parts[0], newState);
+      const mistake = env === 'windows' ? null : sleepMistake(args, env);
+      if (mistake) return { lines: mistake, newState, status: 1 };
+      const seconds = env === 'windows' ? psPause(trimmed) : sleepSeconds(args);
+      if (seconds === undefined) return { lines: [{ text: `Start-Sleep: Cannot process command because of one or more missing mandatory parameters: Seconds.`, type: 'error' }], newState, status: 1 };
+      // The time goes by at once; the line, or its task, counts it.
+      slept += seconds;
+      return { lines: [], newState, status: 0 };
+    }
 
     case 'tee':
     case 'tee-object':
       return { lines: cmdTee(args), newState };
 
+    // In a block or behind a pipe: the same road as a line of its own.
     case 'get-job':
     case 'receive-job':
+    case 'wait-job':
     case 'stop-job':
+    case 'remove-job':
     case 'start-job':
-      return { lines: cmdGetJob(), newState };
+      return (env === 'windows' && runPsJobs(newState, trimmed, psJobHost(env)).answer) || commandNotFound(parts[0], newState);
 
     case 'rm': {
       const { lines, newRoot } = cmdRm(newState, args, env);

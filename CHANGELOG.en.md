@@ -15,6 +15,16 @@
 
 **The impact:** the site counts 139 lessons and the reference 111 commands. An AI in the role of the beginner passed the four lessons concerned without a hint, and pointed out four imprecise sentences, corrected since.
 
+## ⏳ December 28, 2026 — The terminal can do two things at once
+
+*Terminal · “Background processes” lesson · Linux, macOS and Windows · French and English*
+
+**The challenge:** the lesson showed `&`, `jobs` and `fg`, but the terminal did not play them. The exercise asked for an empty list.
+
+**The decision:** a long command now holds the terminal, as it does in real life. The student gets the prompt back with Ctrl+C, starts the command again in the background, finds it and stops it. On Windows, they do the same with `Start-Job`, `Get-Job` and `Stop-Job`. On a phone, Ctrl+C and Ctrl+Z appear in the key bar. The answers were read in real bash, zsh and PowerShell.
+
+**The impact:** an AI in the role of the student passed the exercise alone, on Linux then on Windows. The review found a task that waited for itself and froze the terminal. It is fixed, and a test keeps watch.
+
 ## 🎓 28 December 2026 — Everything has been played
 
 *Security, accounts, editors, Git, GitHub, AI · Linux, Windows and simulated macOS · French and English*

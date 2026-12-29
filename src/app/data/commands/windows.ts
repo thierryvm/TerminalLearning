@@ -974,20 +974,6 @@ export function handleWindows(
       return { lines: [{ text: `SUCCESS: The file (or folder): "${fileArg}" now owned by "${newState.user}".`, type: 'success' }], newState };
     }
 
-    // ── jobs equivalents ──────────────────────────────────────────────────────
-    case 'get-job':
-    case 'receive-job':
-    case 'stop-job':
-    case 'start-job':
-      return {
-        lines: [
-          { text: 'Id     Name            PSJobTypeName   State         HasMoreData', type: 'output' },
-          { text: '--     ----            -------------   -----         -----------', type: 'output' },
-          { text: '(aucun job actif dans ce terminal simulé)', type: 'info' },
-        ],
-        newState,
-      };
-
     // ── macOS-specific ────────────────────────────────────────────────────────
     case 'open': {
       if (!args.length) return { lines: [{ text: 'open: missing argument', type: 'error' }], newState };

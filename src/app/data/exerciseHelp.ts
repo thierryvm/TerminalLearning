@@ -43,7 +43,8 @@ export interface Attempt {
   mission?: boolean;
 }
 
-const NOT_A_TRY = /^(?:help|man|get-help|clear|cls|clear-host|history|get-history)(?:\s|$)/i;
+// `^C` and `^Z`: the keys pressed while a command holds the terminal (commands/jobs.ts).
+const NOT_A_TRY = /^(?:\^C|\^Z|help|man|get-help|clear|cls|clear-host|history|get-history)(?:\s|$)/i;
 
 /** Programs that show where one stands and what is there. */
 const LOOKING = new Set([
@@ -56,8 +57,8 @@ const NETWORK_TESTS = new Set([
   'ping', 'curl', 'wget', 'dig', 'nslookup', 'host', 'traceroute', 'test-connection', 'invoke-webrequest', 'resolve-dnsname', 'get-nettcpconnection',
 ]);
 
-/** What a command leaves behind without touching the machine. */
-const NOT_THE_MACHINE = new Set<string>(['cwd', 'previousCwd', 'commandHistory', 'lastStatus', 'sudoAuthenticated', 'python']);
+/** What a command leaves behind without touching the machine. Time goes by in `jobs`; the tasks themselves are in `processes`. */
+const NOT_THE_MACHINE = new Set<string>(['cwd', 'previousCwd', 'commandHistory', 'lastStatus', 'sudoAuthenticated', 'python', 'jobs']);
 
 const withoutQuotes = (command: string): string => command.replace(/'[^']*'|"[^"]*"/g, 'x');
 
