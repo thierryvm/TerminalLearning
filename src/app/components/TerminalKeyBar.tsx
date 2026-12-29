@@ -40,6 +40,8 @@ interface TerminalKeyBarProps {
   environment?: SelectedEnvironment;
   /** An editor is open (nano, vim, Edit): Escape and the arrows replace the history, every key goes to it. */
   onEditorKey?: (key: string) => void;
+  /** A command holds the terminal: Ctrl+C and Ctrl+Z, which no phone keyboard has, replace the history. */
+  onControl?: (key: 'C' | 'Z') => void;
 }
 
 const EDITOR_KEYS = [['Esc', 'Esc'], ['Left', '←'], ['Down', '↓'], ['Up', '↑'], ['Right', '→'], ['Tab', '⇥']] as const;
@@ -93,7 +95,7 @@ function KeyButton({
   );
 }
 
-export function TerminalKeyBar({ onInsert, onTab, onHistoryPrev, onHistoryNext, reserveEnd = false, environment = 'linux', onEditorKey }: TerminalKeyBarProps) {
+export function TerminalKeyBar({ onInsert, onTab, onHistoryPrev, onHistoryNext, reserveEnd = false, environment = 'linux', onEditorKey, onControl }: TerminalKeyBarProps) {
   const t = APP_COPY[useLocale()].terminal;
   const scrollRef = useRef<HTMLDivElement>(null);
   const [atStart, setAtStart] = useState(true);
@@ -122,6 +124,12 @@ export function TerminalKeyBar({ onInsert, onTab, onHistoryPrev, onHistoryNext, 
     };
   }, [updateEdges]);
 
+  // The keys that count are at the start of the row: a bar scrolled away would hide them.
+  const holding = onControl !== undefined;
+  useEffect(() => {
+    if (holding && scrollRef.current) scrollRef.current.scrollLeft = 0;
+  }, [holding]);
+
   return (
     <div className={`relative shrink-0 border-t border-[var(--github-border-primary)] bg-[var(--github-border-secondary)] ${reserveEnd ? 'pe-16' : ''}`}>
       <div
@@ -131,7 +139,12 @@ export function TerminalKeyBar({ onInsert, onTab, onHistoryPrev, onHistoryNext, 
         aria-orientation="horizontal"
         className="flex items-stretch gap-1 overflow-x-auto px-2 py-1.5 [scrollbar-width:none]"
       >
-        {onEditorKey ? EDITOR_KEYS.map(([key, sign]) => <KeyButton key={key} onPress={() => onEditorKey(key)} label={t.arrow[key]}>{sign}</KeyButton>) : (
+        {onEditorKey ? EDITOR_KEYS.map(([key, sign]) => <KeyButton key={key} onPress={() => onEditorKey(key)} label={t.arrow[key]}>{sign}</KeyButton>) : onControl ? (
+          <>
+            <KeyButton onPress={() => onControl('C')} label={t.interrupt}>Ctrl+C</KeyButton>
+            {environment !== 'windows' && <KeyButton onPress={() => onControl('Z')} label={t.suspend}>Ctrl+Z</KeyButton>}
+          </>
+        ) : (
           <>
             <KeyButton onPress={onHistoryPrev} label={t.previousCommand}>↑</KeyButton>
             <KeyButton onPress={onHistoryNext} label={t.nextCommand}>↓</KeyButton>

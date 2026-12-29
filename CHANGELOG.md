@@ -17,6 +17,16 @@ La Pull Request s'ouvre et se relit enfin dans le terminal, avec un petit `gh` q
 
 **L'impact :** le dessin a été comparé 1 440 fois à celui du vrai Git, sur des historiques tirés au hasard, sans une différence. Des limites restent, et le terminal les dit : un conflit pendant un `git rebase`, un clone partiel avec `--depth`, et tout ce que `gh` fait en dehors des Pull Requests. Les textes de `gh` viennent de son code source : nous ne l'avons pas comparé à un vrai compte GitHub.
 
+## ⏳ 28 décembre 2026 — Le terminal sait faire deux choses à la fois
+
+*Terminal · leçon « Processus en arrière-plan » · Linux, macOS et Windows · français et anglais*
+
+**Le défi :** la leçon montrait `&`, `jobs` et `fg`, mais le terminal ne les jouait pas. L'exercice demandait d'afficher une liste vide.
+
+**La décision :** une commande longue garde maintenant le terminal, comme dans la réalité. L'élève reprend la main avec Ctrl+C, relance la commande en arrière-plan, la retrouve et l'arrête. Sous Windows, il fait de même avec `Start-Job`, `Get-Job` et `Stop-Job`. Sur téléphone, Ctrl+C et Ctrl+Z apparaissent dans la barre de touches. Les réponses ont été lues dans de vrais bash, zsh et PowerShell.
+
+**L'impact :** une IA dans le rôle de l'élève a réussi l'exercice seule, sous Linux puis sous Windows. La relecture a trouvé une tâche qui s'attendait elle-même et figeait le terminal. C'est corrigé, et un test y veille.
+
 ## 🎓 28 décembre 2026 — Tout a été joué
 
 *Sécurité, comptes, éditeurs, Git, GitHub, IA · Linux, Windows et macOS simulé · français et anglais*

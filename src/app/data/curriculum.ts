@@ -3,7 +3,7 @@ import {
   validateMkdir, validateTouch, validateCp, validateMv, validateRm,
   validateCat, validateHeadTail, validateGrep, validateWc,
   validateComprendrePermissions, validateChmod, validateSudo, validateSuidAudit, validateSecurityPermissions,
-  validatePs, validateTop, validateBackground,
+  validatePs, validateTop,
   validateRedirectionSortie, validatePipes, validateStderr, validateTee,
   validateEnvVars, validatePathVariable, validateShellConfig, validateDotenv, validateScripts, validateOwnScript, validateCron,
   validatePing, validateCurl, validateWget, validateDns, validateSsh, validateScp,
@@ -39,6 +39,7 @@ import { donnees } from './modules/donnees';
 import { securiteReseau } from './modules/securiteReseau';
 import { droitsDossiers } from './modules/droitsDossiers';
 import { missionLecture } from './modules/missionLecture';
+import { lessonBackground } from './modules/arrierePlan';
 import { missionNavigation, missionPermissions, missionProcessus } from './modules/missionsBase';
 import { clonerProjet, envoiRefuse } from './modules/gitEquipe';
 import { relirePr } from './modules/gitRelecture';
@@ -2524,57 +2525,7 @@ export const curriculum: Module[] = [
           successMessage: 'Excellent ! Vous savez maintenant identifier les processus les plus gourmands.',
         },
       },
-      {
-        id: 'background',
-        title: 'Processus en arrière-plan',
-        description: 'Gérez plusieurs tâches simultanément avec bg, fg et &',
-        blocks: [
-          {
-            type: 'text',
-            content:
-              'Unix permet de lancer des processus en arrière-plan pour continuer à utiliser le terminal pendant qu\'ils s\'exécutent. C\'est essentiel pour les tâches longues (compilation, téléchargements, serveurs de dev).',
-            contentByEnv: {
-              windows:
-                'PowerShell offre des **jobs** pour l\'exécution en arrière-plan : `Start-Job`, `Get-Job`, `Receive-Job`. C\'est plus puissant que le `&` Unix mais la syntaxe est différente.',
-            },
-          },
-          {
-            type: 'code',
-            content: '$ long-task &            # lancer en arrière-plan\n[1] 1234               # [numéro] PID\n\n$ jobs                  # lister les jobs\n[1]+  Running    long-task &\n\n$ fg %1                 # ramener au premier plan\n$ bg %1                 # reprendre en arrière-plan\n\n# Ctrl+Z : suspendre le processus actuel\n# Ctrl+C : arrêter le processus actuel',
-            label: 'Gestion des processus (Linux/macOS)',
-            contentByEnv: {
-              windows: 'PS> $job = Start-Job -ScriptBlock { Start-Sleep 30; "Terminé!" }\nPS> Get-Job\nId Name    State\n-- ----    -----\n 1 Job1    Running\n\nPS> Receive-Job -Id 1    # lire la sortie\nPS> Stop-Job -Id 1       # arrêter le job\nPS> Remove-Job -Id 1     # nettoyer',
-            },
-            labelByEnv: {
-              windows: 'Jobs PowerShell (Start-Job / Get-Job)',
-            },
-          },
-          {
-            type: 'code',
-            content: '# Exemple pratique : serveur dev en arrière-plan\n$ npm run dev &\n[1] 5678\n$ # Vous pouvez continuer à travailler ici\n$ echo "Serveur lancé !"\nServeur lancé !\n$ jobs\n[1]+  Running    npm run dev &\n# Pour l\'arrêter : kill %1   (ou kill $(lsof -t -i:3000))',
-            label: 'Serveur de développement en arrière-plan',
-            contentByEnv: {
-              windows: 'PS> $devServer = Start-Job -ScriptBlock { npm run dev }\nPS> # Continuez à travailler dans ce terminal\nPS> Get-Job\nPS> Stop-Job $devServer\n\n# Alternative : ouvrir un deuxième terminal PowerShell\n# (Windows Terminal avec onglets est idéal pour ça)',
-            },
-            labelByEnv: {
-              windows: 'Serveur de dev en background (PowerShell)',
-            },
-          },
-          {
-            type: 'tip',
-            content:
-              'En développement quotidien, il est plus clair d\'utiliser plusieurs onglets de terminal (Windows Terminal, iTerm2, tmux) plutôt que `&`. Les jobs en arrière-plan peuvent s\'oublier et consommer des ressources.',
-          },
-        ],
-        exercise: {
-          instruction: 'Avez-vous laissé une tâche tourner en arrière-plan ? Affichez la liste. Elle sera sans doute vide ici, et c\'est normal.',
-          instructionByEnv: { windows: 'Avez-vous laissé une tâche PowerShell tourner en arrière-plan ? Affichez la liste. Elle sera sans doute vide ici, et c\'est normal.' },
-          hint: 'Quatre lettres, sans option : un mot anglais au pluriel, que la théorie utilise après avoir lancé une tâche avec `&`.',
-          hintByEnv: { windows: 'Le verbe Get et le nom des tâches PowerShell, au singulier, reliés par un tiret.' },
-          validate: validateBackground,
-          successMessage: 'Bien ! Vous connaissez maintenant les mécanismes de gestion des processus en arrière-plan.',
-        },
-      },
+      lessonBackground,
       missionProcessus,
     ],
   },

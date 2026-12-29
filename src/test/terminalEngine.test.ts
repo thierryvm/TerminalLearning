@@ -1319,14 +1319,7 @@ describe('top / htop — process monitoring', () => {
   });
 });
 
-describe('jobs — background job listing', () => {
-  it('jobs returns info about no background jobs', () => {
-    const state = makeState();
-    const result = processCommand(state, 'jobs', 'linux');
-    expect(result.lines[0].type).toBe('info');
-  });
-});
-
+// The tasks themselves: backgroundJobs.test.ts.
 describe('bg / fg — foreground/background', () => {
   it('fg returns error (no job)', () => {
     const state = makeState();
@@ -1338,14 +1331,6 @@ describe('bg / fg — foreground/background', () => {
     const state = makeState();
     const result = processCommand(state, 'bg %1', 'linux');
     expect(result.lines[0].type).toBe('error');
-  });
-});
-
-describe('Get-Job — PowerShell background jobs', () => {
-  it('Get-Job returns job table', () => {
-    const state = makeState();
-    const result = processCommand(state, 'Get-Job', 'windows');
-    expect(result.lines.length).toBeGreaterThan(0);
   });
 });
 

@@ -106,7 +106,7 @@ export function HelpPanels({ help, panels, short = false }: { help: HelpContent;
               <p className="text-[var(--github-text-primary)]">{t.answerThen}</p>
             </>
           )}
-          <code className={CODE}>{help.answer}</code>
+          <code className={CODE}>{help.answer.replace(/^\^([A-Z])$/, 'Ctrl+$1')}</code>
           <p className="text-xs text-[var(--github-text-secondary)]">{recovery === 'reset' ? t.answerReset : t.answerNote}</p>
         </div>
       )}

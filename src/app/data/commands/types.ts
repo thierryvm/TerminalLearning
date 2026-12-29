@@ -179,6 +179,8 @@ export interface TerminalState {
   otherRepos?: GitState[];
   /** Running processes, once one was stopped (absent = the default table of `commands/processes.ts`). */
   processes?: import('./processes').SimProcess[];
+  /** Tasks in the background, the command that holds the terminal, and their clock (`commands/jobs.ts`). */
+  jobs?: import('./jobs').JobTable;
   /** Set for one line by the on-screen `ssh-keygen` questions: the learner answered « y » to the overwrite. */
   keygenOverwrite?: boolean;
   /** PowerShell execution policy set by Set-ExecutionPolicy (absent = Windows default, Restricted). */

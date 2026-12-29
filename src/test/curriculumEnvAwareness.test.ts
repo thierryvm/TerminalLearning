@@ -865,13 +865,26 @@ describe('curriculum — spot-checks per lesson × env', () => {
   });
 
   describe('processus/background', () => {
-    it('linux + macos: jobs passes', () => {
-      expect(ex('processus', 'background').validate('jobs', 'linux')).toBe(true);
-      expect(ex('processus', 'background').validate('jobs', 'macos')).toBe(true);
+    const e = () => exercise('processus', 'background');
+    it('linux + macos: the task counts, however it got there and however it ends', () => {
+      for (const env of ['linux', 'macos'] as const) {
+        expect(play(e(), env, ['sleep 600', '^C', 'sleep 600 &', 'jobs', 'kill %1'])).toBe(5);
+        expect(play(e(), env, ['sleep 600', '^Z', 'bg', 'jobs -l', 'fg', '^C'])).toBe(5);
+        // The shell of a learner who knows the number already.
+        expect(play(e(), env, ['sleep 600', '^C', 'sleep 600 &', 'kill %1', 'jobs'])).toBe(5);
+      }
     });
-    it('windows: Get-Job passes; jobs also accepted as documented fallback', () => {
-      expect(ex('processus', 'background').validate('Get-Job', 'windows')).toBe(true);
-      expect(ex('processus', 'background').validate('jobs', 'windows')).toBe(true);
+    it('windows: Start-Job, with Stop-Job or Remove-Job -Force', () => {
+      expect(play(e(), 'windows', ['Start-Sleep 600', '^C', 'Start-Job { Start-Sleep 600 }', 'Get-Job', 'Stop-Job 1'])).toBe(5);
+      expect(play(e(), 'windows', ['Start-Sleep -Seconds 600', '^C', 'Start-Sleep 600 &', 'Get-Job', 'Get-Job | Remove-Job -Force'])).toBe(5);
+    });
+    it('is not done by a line typed for nothing, a task left alive, or an empty list', () => {
+      expect(play(e(), 'linux', ['sleep 600 &'])).toBe(0);
+      expect(play(e(), 'linux', ['sleep 600', 'jobs', 'kill %1'])).toBe(1);
+      expect(play(e(), 'linux', ['sleep 600', '^Z', 'jobs'])).toBe(2);
+      expect(play(e(), 'linux', ['sleep 600', '^C', 'sleep 600 &', 'echo jobs'])).toBe(3);
+      expect(play(e(), 'linux', ['sleep 600', '^C', 'sleep 600 &', 'sleep 700 &', 'jobs', 'kill %1'])).toBe(4);
+      expect(play(e(), 'windows', ['Start-Sleep 600', '^C', 'Start-Job { Start-Sleep 600 }', 'Get-Job', 'Remove-Job 1'])).toBe(4);
     });
   });
 
