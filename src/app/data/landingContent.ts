@@ -12,8 +12,8 @@ import type { SelectedEnvironment } from '../context/EnvironmentContext';
 // landing page only needs the totals, not the full data. A drift test in
 // `src/test/landingTotals.test.ts` re-imports both and fails if these
 // constants get out of sync with the actual catalogue/curriculum.
-export const TOTAL_LESSONS = 141;
-export const TOTAL_COMMANDS = 110;
+export const TOTAL_LESSONS = 142;
+export const TOTAL_COMMANDS = 111;
 /** Count of environments with `status: 'active'` in `types/curriculum.ts`. */
 export const ACTIVE_ENVIRONMENTS_COUNT = 3;
 
@@ -211,7 +211,7 @@ export interface ModulePreview {
 export const MODULE_PREVIEWS: ModulePreview[] = [
   { id: 'navigation', title: 'Navigation', description: 'Maîtrise tes déplacements dans le système de fichiers', iconName: 'Compass', color: '#22c55e', level: 1, firstLessonId: 'orientation', lessonCount: 7 },
   { id: 'fichiers', title: 'Fichiers & Dossiers', description: 'Crée, copie, déplace et supprime fichiers et répertoires', iconName: 'FolderOpen', color: '#3b82f6', level: 1, firstLessonId: 'mkdir', lessonCount: 11 },
-  { id: 'lecture', title: 'Lecture de fichiers', description: 'Affiche, recherche et analyse le contenu des fichiers', iconName: 'FileText', color: '#a855f7', level: 1, firstLessonId: 'cat', lessonCount: 9 },
+  { id: 'lecture', title: 'Lecture de fichiers', description: 'Affiche, recherche et analyse le contenu des fichiers', iconName: 'FileText', color: '#a855f7', level: 1, firstLessonId: 'cat', lessonCount: 10 },
   { id: 'permissions', title: 'Permissions', description: "Contrôle l'accès aux fichiers et répertoires", iconName: 'Shield', color: '#f59e0b', level: 2, firstLessonId: 'comprendre-permissions', lessonCount: 8 },
   { id: 'processus', title: 'Processus', description: "Gère les programmes en cours d'exécution", iconName: 'Cpu', color: '#ef4444', level: 2, firstLessonId: 'ps', lessonCount: 5 },
   { id: 'redirection', title: 'Redirection & Pipes', description: 'Chaîne les commandes et redirige les flux de données', iconName: 'GitMerge', color: '#06b6d4', level: 2, firstLessonId: 'redirection-sortie', lessonCount: 5 },
@@ -252,7 +252,7 @@ export const ENV_LEVELS: Record<SelectedEnvironment, {
       level: 1,
       label: 'Navigation & fichiers',
       description: "Tu te déplaces, crées, copies et lis des fichiers — tu n'es plus perdu dans un terminal.",
-      commands: ['pwd', 'ls', 'ls -la', 'cd', 'mkdir', 'touch', 'cp', 'mv', 'rm', 'find', 'cat', 'head', 'echo'],
+      commands: ['pwd', 'ls', 'ls -la', 'cd', 'mkdir', 'touch', 'cp', 'mv', 'rm', 'find', 'cat', 'less', 'head', 'echo'],
     },
     {
       level: 2,
@@ -272,7 +272,7 @@ export const ENV_LEVELS: Record<SelectedEnvironment, {
       level: 1,
       label: 'Navigation & fichiers',
       description: 'Tu te déplaces dans le système de fichiers macOS et ouvres des apps depuis le terminal.',
-      commands: ['pwd', 'ls', 'ls -la', 'cd', 'mkdir', 'touch', 'cp', 'mv', 'rm', 'find', 'cat', 'open', 'echo'],
+      commands: ['pwd', 'ls', 'ls -la', 'cd', 'mkdir', 'touch', 'cp', 'mv', 'rm', 'find', 'cat', 'less', 'open', 'echo'],
     },
     {
       level: 2,
@@ -292,7 +292,7 @@ export const ENV_LEVELS: Record<SelectedEnvironment, {
       level: 1,
       label: 'Navigation & fichiers',
       description: 'Tu navigues dans PowerShell, crées et lis des fichiers — les bases solides de Windows.',
-      commands: ['Get-Location', 'Set-Location', 'Get-ChildItem', 'dir', 'mkdir', 'New-Item', 'Get-Content', 'Copy-Item', 'Move-Item', 'Remove-Item', 'Write-Output', 'type'],
+      commands: ['Get-Location', 'Set-Location', 'Get-ChildItem', 'dir', 'mkdir', 'New-Item', 'Get-Content', 'more', 'Copy-Item', 'Move-Item', 'Remove-Item', 'Write-Output', 'type'],
     },
     {
       level: 2,

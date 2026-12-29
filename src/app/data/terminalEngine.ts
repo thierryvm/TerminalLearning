@@ -44,6 +44,8 @@ import { runTar, runUnzip, runZip, type ArchiveDeps, type ArchiveResult } from '
 import { psNumber, runDf, runDu, type DiskDeps } from './commands/diskUsage';
 import { editorArguments, editorKind } from './commands/editorCommand';
 import { getHelp, manTarget, openManual, printHelp, topicHint, type ManualAnswer } from './commands/manualCommand';
+import { runPager } from './commands/pager';
+import { runJq } from './commands/jq';
 import { apropos, getCommand, whatis, type Descriptions } from './commands/lookup';
 import { unplayedOption } from './commands/unplayedOptions';
 import { psLinux } from './commands/psLinux';
@@ -502,12 +504,12 @@ const COMPLETION_COMMANDS = [
   'sed', 'awk', 'about', 'hall-of-fame', 'nano', 'vim', 'passwd',
   'export', 'env', 'printenv', 'source', 'crontab',
   'chown', 'chgrp', 'sudo', 'top', 'htop', 'jobs', 'fg', 'bg', 'tee',
-  'git',
+  'git', 'less', 'more', 'sort', 'uniq', 'cut', 'diff', 'find',
 ];
 /** Programs only one system has. */
 const COMPLETION_BY_ENV: Record<TerminalEnv, readonly string[]> = {
-  linux: ['python3', 'nmcli', 'apt', 'adduser', 'usermod', 'addgroup', 'deluser', 'getent'],
-  macos: ['python3', 'networksetup', 'brew', 'sysadminctl', 'dseditgroup', 'dscl', 'launchctl'],
+  linux: ['tr', 'python3', 'nmcli', 'apt', 'adduser', 'usermod', 'addgroup', 'deluser', 'getent'],
+  macos: ['tr', 'python3', 'networksetup', 'brew', 'sysadminctl', 'dseditgroup', 'dscl', 'launchctl'],
   windows: ['python', 'winget', 'edit', 'notepad'],
 };
 
@@ -3208,6 +3210,13 @@ function readerFor(state: TerminalState, env: TerminalEnv): ReadText {
   };
 }
 
+/** Nested JSON is indented again at each level: what jq writes counts, like a dump. */
+function jqResult(args: string[], stdin: string | undefined, state: TerminalState, env: TerminalEnv): TextToolResult {
+  const result = runJq(args, stdin, readerFor(state, env));
+  for (const line of result.lines) charge(line.text);
+  return result;
+}
+
 function runTextTool(state: TerminalState, cmd: 'sort' | 'uniq' | 'cut' | 'wc' | 'base64' | 'sha256sum' | 'shasum' | 'strings' | 'xxd', args: string[], stdin: string | undefined, env: TerminalEnv): CommandOutput {
   const read = readerFor(state, env);
   const vars = varsForEnv(state.envVars, env);
@@ -3947,12 +3956,20 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
 
     case 'less':
     case 'more':
+      return readManual(runPager(cmd, args, stdin, readerFor(state, env), env, stdoutIsTerminal), state);
+
+    case 'jq':
+      // Absent, or not installed yet: the shell says so.
+      if (env === 'windows' || missingPackage(cmd, state, env)) return runSimple(state, text, env);
+      return { ...jqResult(args, stdin, state, env), newState: state };
+
     case 'format-table':
     case 'ft':
     case 'out-host':
+    case 'oh':
     case 'out-string':
-    case 'jq':
-      // Displayed as received: the simulator does not filter objects or JSON.
+      if (env === 'windows' && /^(?:out-host|oh)$/.test(cmd) && args.some((a) => /^-p(?:a(?:g(?:i(?:ng?)?)?)?)?$/i.test(a))) return readManual(runPager('more', [], stdin, readerFor(state, env), env, stdoutIsTerminal), state);
+      // Displayed as received: the simulator does not filter objects.
       return same(outLines(input));
 
     case 'claude':
@@ -5568,6 +5585,8 @@ function getHelpText(env: TerminalEnv = 'linux'): string {
     linux: [
       `  ${'commande > fichier'.padEnd(COL)}Écrire le résultat dans un fichier (>> pour ajouter)`,
       `  ${'commande1 | commande2'.padEnd(COL)}Donner le résultat de l'une à l'autre`,
+      `  ${'less fichier'.padEnd(COL)}Lire un long fichier page par page (q pour quitter)`,
+      `  ${"tr 'a' 'b'".padEnd(COL)}Remplacer des caractères dans le texte reçu par un pipe`,
       `  ${'man [commande]'.padEnd(COL)}Manuel d'une commande`,
       `  ${'help [commande]'.padEnd(COL)}Aide sur une commande`,
       `  ${'about'.padEnd(COL)}Informations sur le projet`,
@@ -5576,6 +5595,8 @@ function getHelpText(env: TerminalEnv = 'linux'): string {
     macos: [
       `  ${'commande > fichier'.padEnd(COL)}Écrire le résultat dans un fichier (>> pour ajouter)`,
       `  ${'commande1 | commande2'.padEnd(COL)}Donner le résultat de l'une à l'autre`,
+      `  ${'less fichier'.padEnd(COL)}Lire un long fichier page par page (q pour quitter)`,
+      `  ${"tr 'a' 'b'".padEnd(COL)}Remplacer des caractères dans le texte reçu par un pipe`,
       `  ${'help [commande]'.padEnd(COL)}Aide sur une commande`,
       `  ${'about'.padEnd(COL)}Informations sur le projet`,
     ],
@@ -5589,6 +5610,7 @@ function getHelpText(env: TerminalEnv = 'linux'): string {
       `  ${'Get-LocalUser'.padEnd(COL)}Lister les comptes (New-LocalUser, Disable-LocalUser, Remove-LocalUser)`,
       `  ${'Add-LocalGroupMember'.padEnd(COL)}Mettre un compte dans un groupe (New-LocalGroup, Get-LocalGroupMember)`,
       `  ${'Compress-Archive'.padEnd(COL)}Créer une archive zip (Expand-Archive pour l'ouvrir)`,
+      `  ${'more fichier'.padEnd(COL)}Lire un long fichier page par page (q pour quitter)`,
       `  ${'icacls'.padEnd(COL)}Afficher ou modifier les droits d'un fichier`,
       `  ${'$env:VAR = "val"'.padEnd(COL)}Définir une variable d'environnement`,
       `  ${'Get-ChildItem Env:'.padEnd(COL)}Lister toutes les variables d'env`,
@@ -5633,7 +5655,7 @@ function getHelpText(env: TerminalEnv = 'linux'): string {
 }
 
 /** Commands whose real program answers `--help`, and that have no full manual here yet: the short help, not an error that sends back to `--help`. */
-const SHORT_HELP = new Set(['awk', 'base64', 'chgrp', 'chmod', 'chown', 'cut', 'df', 'diff', 'du', 'env', 'find', 'gzip', 'head', 'id', 'killall', 'less', 'ln', 'ps', 'rmdir', 'sed', 'sort', 'source', 'tail', 'tar', 'tee', 'umask', 'uniq', 'wc']);
+const SHORT_HELP = new Set(['awk', 'base64', 'chgrp', 'chmod', 'chown', 'cut', 'df', 'diff', 'du', 'env', 'find', 'gzip', 'head', 'id', 'killall', 'less', 'more', 'ln', 'ps', 'rmdir', 'sed', 'sort', 'source', 'tail', 'tar', 'tee', 'umask', 'uniq', 'wc']);
 
 function shortHelp(cmd: string, args: string[], env: TerminalEnv): ManualAnswer | null {
   if (env === 'windows') {
@@ -5896,7 +5918,7 @@ function packageMissing(typed: string, name: string, state: TerminalState, env: 
 const KNOWN_PROGRAMS = new Set([
   'python3',
   ...COMPLETION_COMMANDS, ...ACCOUNT_TOOLS, 'apt', 'apt-get', 'apt-cache', 'getent', 'sort', 'uniq', 'cut', 'diff', 'find', 'xargs', 'nmcli', 'networksetup', 'curl', 'wget', 'ssh', 'ssh-keygen', 'scp', 'ping', 'dig', 'nslookup',
-  'tree', 'cowsay', 'sl', 'nginx', 'nano', 'vim', 'vi', 'sh', 'bash', 'pgrep', 'pkill', 'killall', 'umask', 'less', 'which', 'test', '[', 'true', 'false', 'cron', 'sshd', 'rsync',
+  'tree', 'jq', 'cowsay', 'sl', 'nginx', 'nano', 'vim', 'vi', 'sh', 'bash', 'pgrep', 'pkill', 'killall', 'umask', 'less', 'more', 'tr', 'which', 'test', '[', 'true', 'false', 'cron', 'sshd', 'rsync',
 ]);
 
 /** What follows the name in the example given to a cmdlet typed without a pipe. */
@@ -6915,6 +6937,17 @@ function runSimpleLine(state: TerminalState, typedLine: string, env: TerminalEnv
     case 'dirname':
       if (env === 'windows') return commandNotFound(parts[0], newState);
       return { ...runPathName(cmd, args), newState };
+
+    case 'less':
+    case 'more':
+      // PowerShell has no less; `more` is a program of Windows.
+      if (cmd === 'less' && env === 'windows') return commandNotFound(parts[0], newState);
+      return readManual(runPager(cmd, args, undefined, readerFor(newState, env), env, stdoutIsTerminal), newState);
+
+    case 'jq':
+      // Not a program of Windows: it comes from winget, which has no jq here.
+      if (env === 'windows') return commandNotFound(parts[0], newState);
+      return { ...jqResult(args, undefined, newState, env), newState };
 
     case 'tr':
       if (env === 'windows') return commandNotFound(parts[0], newState);

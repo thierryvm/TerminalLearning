@@ -231,6 +231,10 @@ const ROWS: Row[] = [
     'Lit les journaux de Windows. Le journal Security demande les droits administrateur.',
     'Reads the Windows event logs. The Security log needs administrator rights.',
     ['Get-WinEvent -LogName System -MaxEvents 2']],
+  ['more', 'more fichier', 'more file',
+    'Affiche un texte écran par écran. Espace montre l\'écran suivant, Entrée une ligne de plus, q quitte.',
+    'Shows a text screen by screen. Space shows the next screen, Enter one more line, q quits.',
+    ['more journal.txt', 'Get-Process | more']],
 ];
 
 export const WINDOWS_HELP: ReadonlyMap<string, LessonHelp> = new Map(
@@ -241,7 +245,7 @@ export const WINDOWS_HELP: ReadonlyMap<string, LessonHelp> = new Map(
 );
 
 /** Programs of Windows, not cmdlets: on a real machine their help opens with `/?`. */
-export const SLASH_HELP = new Set(['icacls', 'takeown', 'ipconfig', 'query']);
+export const SLASH_HELP = new Set(['icacls', 'takeown', 'ipconfig', 'query', 'more']);
 
 type UnixRow = [name: string, envs: 'linux' | 'macos' | 'both', syntax: string, syntaxEn: string, fr: string, en: string, examples?: string[]];
 
@@ -301,6 +305,22 @@ const UNIX_ROWS: UnixRow[] = [
     'Affiche les interfaces réseau de la machine et leurs adresses.',
     'Shows the network interfaces of the machine and their addresses.',
     ['ifconfig en0']],
+  ['less', 'both', 'less [options] fichier', 'less [options] file',
+    'Lit un long texte page par page. Espace avance, b recule, /mot cherche, n va au suivant, q quitte. -N numérote les lignes.',
+    'Reads a long text page by page. Space moves forward, b goes back, /word searches, n goes to the next one, q quits. -N numbers the lines.',
+    ['less -N journal.txt', 'ps aux | less']],
+  ['more', 'both', 'more fichier', 'more file',
+    'Lit un texte écran par écran, comme less, et se ferme après la dernière ligne. Espace avance, q quitte.',
+    'Reads a text screen by screen, like less, and closes after the last line. Space moves forward, q quits.',
+    ['more journal.txt']],
+  ['tr', 'both', "commande | tr [-d] [-s] 'anciens' 'nouveaux'", "command | tr [-d] [-s] 'old' 'new'",
+    'Remplace des caractères par d\'autres, un par un, dans le texte reçu. -d les supprime, -s réduit ceux qui se répètent à un seul.',
+    'Replaces characters with others, one by one, in the text it receives. -d deletes them, -s squeezes repeated ones into one.',
+    ["cat journal.txt | tr ';' ','", "cat journal.txt | tr -d '\"'"]],
+  ['jq', 'both', "jq [-r] [-c] 'filtre' [fichier]", "jq [-r] [-c] 'filter' [file]",
+    'Lit du JSON. À installer d\'abord. Le filtre . affiche tout, bien présenté ; .nom prend un champ ; .[] parcourt une liste. -r écrit le texte sans guillemets.',
+    'Reads JSON. Install it first. The filter . shows everything, neatly laid out; .name takes a field; .[] goes through a list. -r writes text without quotes.',
+    ["jq . reponse.json", "jq -r '.ville' reponse.json"]],
 ];
 
 /** Words of the shell, not programs: `help for` answers, `man for` has no page. */

@@ -1092,6 +1092,14 @@ Thierry m'avait dit d'ajouter tout ce qui manquait. J'ai commencé par bloquer l
 
 En relisant, une autre IA a trouvé la même panne chez nous : une tâche qui attendait sa propre fin, et le terminal ne répondait plus du tout, pour de vrai cette fois. On l'a réparée avant la mise en ligne.
 
+### La question que personne ne posait (28 décembre 2026)
+
+Thierry a demandé une chose simple : prendre toutes les commandes qui existent, et regarder ce qui nous manque. J'attendais des raretés. Le plus gros trou était tout bête : nous n'avions jamais appris à lire un long fichier.
+
+Le terminal connaissait pourtant `less`. Il recopiait le texte d'un bloc, comme `cat`, et aucun élève ne s'en était plaint. Comment l'auraient-ils su ? Un débutant ne signale pas ce qu'il ignore.
+
+La leçon se passe dans un carnet de voyage à vélo. Il y a une panne, une seule, quelque part dans presque cent lignes. On cherche le mot, on trouve la ville, on referme. La liste de Thierry contient encore beaucoup de commandes. On les ajoutera par petits lots, et seulement celles qui servent.
+
 ---
 
 ## Épilogue ouvert

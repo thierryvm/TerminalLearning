@@ -96,10 +96,26 @@ export type Block =
   | { kind: 'head'; text: string }
   | { kind: 'text'; text: string }
   | { kind: 'code'; text: string }
+  /** A line of a file, exactly as it is (`less notes.txt`). */
+  | { kind: 'line'; text: string }
   | { kind: 'row'; term: string; text: string; here?: boolean; detail?: string };
 
 /** What the reader opens: `ls(1)` and its text. */
 export interface ManualPage {
   title: string;
   blocks: Block[];
+  /** A file opened by `less` or `more`, not a manual (commands/pager.ts). */
+  file?: PagedFile;
+}
+
+export interface PagedFile {
+  /** `more` of Windows: down only, no search. */
+  reader: 'less' | 'more';
+  /** Asking for more at the end closes it, as `more` does. */
+  leavesAtEnd: boolean;
+  /** `-i`: small and capital letters are the same. Without it, less tells them apart. */
+  anyCase: boolean;
+  /** `less +/word` opens on that word, `less +G` at the end. */
+  word?: string;
+  bottom?: boolean;
 }

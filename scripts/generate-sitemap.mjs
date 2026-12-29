@@ -74,6 +74,7 @@ const SITEMAP_URLS = [
 
   // Module: Lecture de fichiers
   { path: '/app/learn/lecture/cat',      changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/lecture/less',                       changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/lecture/head-tail', changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/lecture/grep',     changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/lecture/wc',       changefreq: 'monthly', priority: '0.8' },

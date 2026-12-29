@@ -20,7 +20,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ## Curriculum Structure
 
-19 modules, 141 lessons total. Modules unlock progressively as the learner completes prerequisites.
+19 modules, 142 lessons total. Modules unlock progressively as the learner completes prerequisites.
 
 ---
 
@@ -60,13 +60,14 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 3 — Lecture de fichiers (9 lessons)
+### Module 3 — Lecture de fichiers (10 lessons)
 
 **Goal**: View and search file contents without a text editor.
 
 | Lesson | Commands | URL |
 |--------|----------|-----|
 | cat — Afficher le contenu | `cat`, `cat -n` | /app/learn/lecture/cat |
+| less — Lire un long fichier | `less`, `more` (Windows) | /app/learn/lecture/less |
 | head & tail — Début et fin | `head`, `tail`, `tail -f` | /app/learn/lecture/head-tail |
 | grep — Rechercher dans les fichiers | `grep`, `grep -r`, `grep -i`, `grep -n` | /app/learn/lecture/grep |
 | wc — Compter le contenu | `wc`, `wc -l`, `wc -w` | /app/learn/lecture/wc |
@@ -161,7 +162,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 | Lesson | Commands | URL |
 |--------|----------|-----|
-| Remplacer du texte — Changer un mot partout | `sed`, `sed -i.bak`, `-replace`, `Set-Content` | /app/learn/donnees/remplacer |
+| Remplacer du texte — Changer un mot partout | `sed`, `sed -i.bak`, `tr`, `-replace`, `Set-Content` | /app/learn/donnees/remplacer |
 | Choisir des colonnes — Lire un fichier CSV | `awk -F`, `NR > 1`, `Import-Csv`, `Select-Object` | /app/learn/donnees/colonnes |
 | Calculer — Total, moyenne, détail par personne | `awk`, `END`, `Measure-Object`, `Group-Object` | /app/learn/donnees/calculer |
 | Mission — Le rapport du lundi | `sed`, `awk`, `Import-Csv`, `>` | /app/learn/donnees/mission-donnees |

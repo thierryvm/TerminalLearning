@@ -303,7 +303,10 @@ const baseCatalogue: BaseCategory[] = [
         compatibility: ['linux', 'macos', 'windows'],
         syntax: 'less fichier.txt',
         summary: 'Lire un fichier page par page',
-        commonErrors: [],
+        commonErrors: [
+          "Croire le terminal bloqué quand l'écran finit par (END) ou deux points : c'est less qui attend une touche. q pour quitter.",
+          'Ouvrir un fichier qui n\'est pas du texte (une photo, un programme) : less demande s\'il doit continuer (may be a binary file). n pour refuser, puis ouvrir le fichier avec le bon programme.',
+        ],
       },
       {
         id: 'head_tail',
@@ -434,7 +437,7 @@ const baseCatalogue: BaseCategory[] = [
           { environment: 'linux', command: "find . -name '*.txt'" },
           { environment: 'macos', command: "find . -name '*.txt'" },
           { environment: 'windows', command: 'Get-ChildItem -Recurse -Filter *.txt', shell: 'PowerShell' },
-          { environment: 'windows', command: 'where nomcommande', shell: 'CMD' },
+          { environment: 'windows', command: 'where.exe nomcommande', shell: 'CMD' },
         ],
         compatibility: ['linux', 'macos', 'windows'],
         syntax: 'find [dossier...] [tests] [actions]',
@@ -547,6 +550,23 @@ const baseCatalogue: BaseCategory[] = [
         commonErrors: [
           "Oublier -d : sans lui, cut coupe sur la tabulation, pas sur l'espace ni sur la virgule.",
           'Compter les lettres avec -c : GNU cut compte des octets, et une lettre accentuée en occupe deux.',
+        ],
+      },
+      {
+        id: 'tr',
+        name: 'tr',
+        category: 'search',
+        level: 2,
+        recommendedFor: ['linux', 'macos'],
+        variants: [
+          { environment: 'windows', command: "(Get-Content fichier.txt) -replace ';', ','", shell: 'PowerShell' },
+        ],
+        compatibility: ['linux', 'macos', 'windows'],
+        syntax: "commande | tr 'ancien' 'nouveau'",
+        summary: 'Remplacer ou supprimer des caractères',
+        commonErrors: [
+          "Donner un fichier à tr (tr ';' ',' notes.txt) : il ne lit que ce qu'on lui passe. Écrire cat notes.txt | tr ';' ','.",
+          "Vouloir changer un mot : tr 'oui' 'non' change chaque o, chaque u et chaque i, où qu'ils soient. Pour un mot, prendre sed.",
         ],
       },
       {
@@ -1999,7 +2019,10 @@ const OFFICIAL_DOCS: Record<string, OfficialDoc[]> = {
     { label: 'man7.org (Linux)', url: `${M1}cat.1.html` },
     { label: 'Microsoft Learn — Get-Content (Windows)', url: `${PS}microsoft.powershell.management/get-content` },
   ],
-  less_more: [{ label: 'man7.org — less (Linux)', url: `${M1}less.1.html` }],
+  less_more: [
+    { label: 'man7.org — less (Linux)', url: `${M1}less.1.html` },
+    { label: 'Microsoft Learn — more (Windows)', url: 'https://learn.microsoft.com/windows-server/administration/windows-commands/more' },
+  ],
   head_tail: [
     { label: 'man7.org — head (Linux)', url: `${M1}head.1.html` },
     { label: 'man7.org — tail (Linux)', url: `${M1}tail.1.html` },
@@ -2041,6 +2064,10 @@ const OFFICIAL_DOCS: Record<string, OfficialDoc[]> = {
   cut: [
     { label: 'man7.org (Linux)', url: `${M1}cut.1.html` },
     { label: 'Microsoft Learn — ForEach-Object (Windows)', url: `${PS}microsoft.powershell.core/foreach-object` },
+  ],
+  tr: [
+    { label: 'man7.org (Linux)', url: `${M1}tr.1.html` },
+    { label: 'Microsoft Learn — -replace (Windows)', url: `${PS}microsoft.powershell.core/about/about_comparison_operators` },
   ],
   sed: [
     { label: 'GNU sed — manuel', url: 'https://www.gnu.org/software/sed/manual/sed.html' },

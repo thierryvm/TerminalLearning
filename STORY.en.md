@@ -1092,6 +1092,14 @@ Thierry had told me to add everything that was missing. I started by blocking th
 
 While reviewing, another AI found the same failure in our own work: a task that waited for its own end, and the terminal did not answer at all any more, for real this time. We repaired it before going live.
 
+### The question nobody was asking (28 December 2026)
+
+Thierry asked for something simple: take every command that exists, and see what we are missing. I expected rarities. The biggest gap was a plain one: we had never taught how to read a long file.
+
+The terminal did know `less`. It copied the text in one block, like `cat`, and no student had complained. How would they have known? A beginner does not report what they have never heard of.
+
+The lesson takes place in a cycling diary. There is one breakdown, only one, somewhere in almost a hundred lines. You look for the word, you find the town, you close the file. Thierry's list still holds many commands. We will add them in small batches, and only those that are useful.
+
 ---
 
 ## Open epilogue

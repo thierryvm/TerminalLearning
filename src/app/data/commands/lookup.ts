@@ -51,17 +51,17 @@ const FUNCTIONS = ['help', 'mkdir'];
 /** Programs, not cmdlets: files Windows finds on the PATH. */
 const APPLICATIONS = [
   'curl', 'git', 'icacls', 'ipconfig', 'netstat', 'node', 'notepad', 'npm', 'ping', 'python', 'query',
-  'ssh', 'ssh-keygen', 'ssh-keyscan', 'takeown', 'taskkill', 'tasklist', 'whoami',
+  'more', 'ssh', 'ssh-keygen', 'ssh-keyscan', 'takeown', 'taskkill', 'tasklist', 'whoami',
 ];
 
 /** What a name that is no cmdlet stands for, in the words of the `Get-Command` table. */
 function otherCommand(name: string): string | null {
-  const key = name.toLowerCase().replace(/\.exe$/, '');
+  const key = name.toLowerCase().replace(/\.(?:exe|com)$/, '');
   if (!name.toLowerCase().endsWith('.exe')) {
     if (Object.prototype.hasOwnProperty.call(ALIASES, key)) return `Alias           ${key} -> ${ALIASES[key]}`;
     if (FUNCTIONS.includes(key)) return `Function        ${key}`;
   }
-  return APPLICATIONS.includes(key) ? `Application     ${key}.exe` : null;
+  return APPLICATIONS.includes(key) ? `Application     ${key}.${key === 'more' ? 'com' : 'exe'}` : null;
 }
 
 /** `Get-Command`: the cmdlets this terminal knows, or those asked for, wildcards included. */

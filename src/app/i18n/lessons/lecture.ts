@@ -3,6 +3,7 @@
  * The practice files (notes.txt, rapport.md) hold French text in every language:
  * what `cat` or `grep` prints from them is shown as it is.
  */
+import { LECTURE_LESS_EN } from './lecture-less';
 import { LECTURE_TEXTE_EN } from './lecture-texte';
 import type { ModuleBody } from './types';
 
@@ -37,7 +38,10 @@ export const LECTURE_EN: ModuleBody = {
         },
         {
           content:
-            'For large files, prefer `less` (not available in this simulator), which lets you move through them page by page. `cat` is ideal for small files.',
+            '`cat` is ideal for small files. A long file goes by all at once: the next lesson shows `less`, which reads it page by page.',
+          contentByEnv: {
+            windows: '`Get-Content` is ideal for small files. A long file goes by all at once: the next lesson shows `more`, which reads it screen by screen.',
+          },
         },
       ],
       exercise: {
@@ -186,6 +190,7 @@ export const LECTURE_EN: ModuleBody = {
         successMessage: 'Perfect! You know how to analyse the size of a file.',
       },
     },
+    ...LECTURE_LESS_EN,
     ...LECTURE_TEXTE_EN,
   },
 };

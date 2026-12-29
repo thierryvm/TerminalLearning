@@ -200,7 +200,10 @@ export const lecture: CategoryEn = {
     less_more: {
       syntax: 'less file.txt',
       summary: 'Read a file page by page',
-      errors: [],
+      errors: [
+        'Thinking the terminal is stuck when the screen ends with (END) or a colon: less is waiting for a key. q to quit.',
+        'Opening a file that is not text (a photo, a program): less asks whether to go on (may be a binary file). n to refuse, then open the file with the right program.',
+      ],
       examples: [
         'Shows the file page by page: arrows or Space to move forward, / to search for a word, q to quit.',
         'Shows the file page by page: Space to move forward, q to quit.',
@@ -388,6 +391,21 @@ export const search: CategoryEn = {
         'The names of the variables, sorted.',
         'The first three bytes of each line. An accented letter takes two: "Tâches" gives "Tâ".',
         'The PowerShell equivalent: for each line ($_), Split splits on the = and [0] keeps the first piece.',
+      ],
+    },
+    tr: {
+      syntax: 'command | tr \'old\' \'new\'',
+      summary: 'Replace or delete characters',
+      errors: [
+        'Giving tr a file (tr \';\' \',\' notes.txt): it only reads what you hand it. Write cat notes.txt | tr \';\' \',\'.',
+        'Trying to change a word: tr \'oui\' \'non\' changes every o, every u and every i, wherever they are. For a word, take sed.',
+      ],
+      examples: [
+        'Turns each letter into a capital. Accented letters do not change.',
+        'Replaces each space with an underscore.',
+        '-d deletes the characters given, here the double quotes.',
+        'The PowerShell equivalent: -replace replaces everywhere.',
+        'Everything in capitals, accented letters included. .ToLower() does the opposite.',
       ],
     },
     sed: {

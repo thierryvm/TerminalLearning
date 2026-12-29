@@ -91,7 +91,11 @@ export const RESEAU_EN: ModuleBody = {
         },
         {
           content:
-            'Add `-s` (silent) to hide the progress bar, and `| jq .` to format the JSON: `curl -s https://api.example.com/data | jq .`',
+            'Add `-s` (silent) to hide the progress bar, and `| jq .` to lay out the JSON line by line: `curl -s https://api.example.com/data | jq .` You need to install `jq` first: `sudo apt install jq`.',
+          contentByEnv: {
+            macos: 'Add `-s` (silent) to hide the progress bar, and `| jq .` to lay out the JSON line by line: `curl -s https://api.example.com/data | jq .` If `jq` is missing on your Mac: `brew install jq`.',
+            windows: 'Add `-s` (silent) to hide the progress bar: `curl.exe -s https://api.example.com/data`',
+          },
         },
       ],
       exercise: {

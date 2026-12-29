@@ -3,6 +3,7 @@ export const UNIX_ONLY: ReadonlyMap<string, string> = new Map([
   ['grep', 'Select-String "notes" Documents\\notes.txt'],
   ['head', 'Get-Content Documents\\notes.txt -TotalCount 10'],
   ['tail', 'Get-Content Documents\\notes.txt -Tail 10'],
+  ['less', 'more Documents\\notes.txt'],
   ['wc', 'Get-Content Documents\\notes.txt | Measure-Object -Line'],
   ['uniq', 'Get-Content Documents\\notes.txt | Get-Unique'],
   ['cut', 'Get-Content Documents\\notes.txt | ForEach-Object { ($_ -split " ")[0] }'],

@@ -287,7 +287,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
   );
   const commit = useCallback(
     (trimmed: string, result: CommandOutput, echo: TerminalLine[]) => {
-      const printed = print(result.lines, trimmed);
+      const printed = print(result.lines.filter((l) => !l.paged), trimmed);
 
       if (result.clear) {
         // A script can clear the screen and then print: keep what came after.
@@ -312,11 +312,13 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
 
   // `man ls`: the page first, full size; the command is over once it is closed.
   const finish = useCallback((line: string, result: CommandOutput, echo: TerminalLine[], typed: string[]) => {
-    read(result.manuals, () => {
+    // A file read in `less` says what it would say on the screen; a manual is already in the right language.
+    const pages = result.manuals?.map((page) => (page.file && localize ? { ...page, blocks: page.blocks.map((b) => ({ ...b, text: localize(b.text, line) })) } : page));
+    read(pages, () => {
       for (const one of typed) onTyped?.(one);
       commit(line, result, echo);
     });
-  }, [read, commit, onTyped]);
+  }, [read, commit, onTyped, localize]);
 
   // python3: judged once the program is over. The line may carry the keys of an editor.
   const { busy: pythonBusy, start: startPython, stop: stopPython } = usePython(environment, useCallback((line, result) => {
@@ -596,7 +598,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, leftLines
         </span>
       </div>
 
-      {manual && <ManualReader key={manual.title} page={manual} kind="less" coarse={isCoarse} reserveEnd={reserveKeyBarEnd} onClose={closeManual} />}
+      {manual && <ManualReader key={manual.title} page={manual} kind={manual.file?.reader ?? 'less'} wanted={manual.file?.word} coarse={isCoarse} reserveEnd={reserveKeyBarEnd} onClose={closeManual} />}
       {help && editor && (
         <ManualReader
           key={editor.help}
