@@ -15,6 +15,16 @@
 
 **The impact:** all eight career paths go through this module. It does not teach you to stop a dangerous AI, and does not promise it: it teaches you to read before you run. The next step will wait for real beginners to try it.
 
+## 💬 January 2, 2027 — Six plates where Thierry speaks again
+
+*“Our story” comic · plates 39, 52, 61, 64, 65 and 66 · French and English*
+
+**The challenge:** the review of the comic found too little dialogue. We counted: a single speech bubble in the whole book. And when Claude tells the story, Thierry is hardly drawn any more.
+
+**The decision:** six plates get a new layout, with no new drawing and no new sentence. Two of Thierry's lines move into speech bubbles. His hesitation about phoning a school gets a panel of its own. The night of the ten commits no longer shows their list: ten times of day, and a single line to read. We did not use the lines the review suggested, which Thierry never said.
+
+**The impact:** the book keeps its 69 plates, and the pictures now show who speaks and who hesitates.
+
 ## 📏 January 2, 2027 — Reading the comic your own way
 
 *“Our story” comic page · computer, tablet and phone · French and English*
