@@ -113,8 +113,8 @@ const fr = {
     },
     sponsors: {
       title: 'Devenir sponsor',
-      when: 'Chaque mois ou une fois',
-      text: 'Un soutien dans la durée, depuis ton compte GitHub. Il se modifie ou s\'arrête à tout moment.',
+      when: 'Une fois',
+      text: 'Un coup de pouce directement depuis ton compte GitHub, sans autre compte à créer.',
       cta: 'Ouvrir GitHub Sponsors',
     },
     usesTitle: 'Ce que ton soutien aide à porter',
@@ -301,8 +301,8 @@ const en: LandingCopy = {
     },
     sponsors: {
       title: 'Become a sponsor',
-      when: 'Monthly or one time',
-      text: 'Lasting support, from your GitHub account. Change it or stop it at any time.',
+      when: 'One time',
+      text: 'A helping hand straight from your GitHub account, with no other account to create.',
       cta: 'Open GitHub Sponsors',
     },
     usesTitle: 'What your support helps carry',

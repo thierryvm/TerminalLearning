@@ -198,7 +198,7 @@ If it helped you or your students, here is how you can support it, only if you f
 - 🐛 **Report bugs** — [open an issue](https://github.com/thierryvm/TerminalLearning/issues)
 - 🤝 **Contribute** — code, curriculum, translations, feedback
 - ☕ **[Ko-fi](https://ko-fi.com/thierryvm)** — a one-time coffee
-- 💜 **[GitHub Sponsors](https://github.com/sponsors/thierryvm)** — monthly or one-time
+- 💜 **[GitHub Sponsors](https://github.com/sponsors/thierryvm)** — a one-time contribution from your GitHub account
 
 Every lesson stays open to everyone, donation or not.
 
