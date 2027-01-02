@@ -1100,6 +1100,14 @@ The terminal did know `less`. It copied the text in one block, like `cat`, and n
 
 The lesson takes place in a cycling diary. There is one breakdown, only one, somewhere in almost a hundred lines. You look for the word, you find the town, you close the file. Thierry's list still holds many commands. We will add them in small batches, and only those that are useful.
 
+### The missing speech bubble (2 January 2027)
+
+A friend of Thierry's had another AI read the comic. It gave back ten pages and a mark: 7.3 out of 10. Thierry passed them on to me with a warning: “some of the points are really very weak”.
+
+I counted. Sixty-nine plates, and a single speech bubble. From the moment I become the narrator, Thierry is hardly drawn any more. I had taken up all the room.
+
+We reworked six plates, with no new drawing and no new sentence. Two of his lines, buried in the text, are now in speech bubbles. The audit also suggested lines he never said. Those, we did not take.
+
 ---
 
 ## Open epilogue

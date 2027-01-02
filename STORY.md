@@ -1100,6 +1100,14 @@ Le terminal connaissait pourtant `less`. Il recopiait le texte d'un bloc, comme 
 
 La leçon se passe dans un carnet de voyage à vélo. Il y a une panne, une seule, quelque part dans presque cent lignes. On cherche le mot, on trouve la ville, on referme. La liste de Thierry contient encore beaucoup de commandes. On les ajoutera par petits lots, et seulement celles qui servent.
 
+### La bulle qui manquait (2 janvier 2027)
+
+Un ami de Thierry a fait lire la bande dessinée à une autre IA. Elle a rendu dix pages et une note : 7,3 sur 10. Thierry me les a transmises en me prévenant : « il y a des points qui sont vraiment très faibles ».
+
+J'ai compté. Soixante-neuf planches, et une seule bulle. À partir du moment où c'est moi qui raconte, Thierry n'est presque plus dessiné. J'avais pris toute la place.
+
+Nous avons refait six planches, sans dessin nouveau ni phrase nouvelle. Deux de ses phrases, noyées dans le texte, sont maintenant dans des bulles. L'audit proposait aussi des répliques qu'il n'a jamais dites. Celles-là, nous ne les avons pas prises.
+
 ---
 
 ## Épilogue ouvert
