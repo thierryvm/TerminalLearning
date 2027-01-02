@@ -10,7 +10,7 @@ import { createInitialState, processCommand } from '@/app/data/terminalEngine';
 
 /** The step reached after the commands, and the last advice. */
 function play(id: string, env: EnvId, commands: string[]) {
-  const exercise = curriculum.find((m) => m.id === 'ia-dev')?.lessons.find((l) => l.id === `ia-dev-${id}`)?.exercise;
+  const exercise = curriculum.flatMap((m) => m.lessons).find((l) => l.id === `ia-dev-${id}`)?.exercise;
   if (!exercise) throw new Error(id);
   let state = exercise.setup?.apply(createInitialState(env), env) ?? createInitialState(env);
   let index = 0;

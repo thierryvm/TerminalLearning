@@ -1,6 +1,7 @@
 /**
- * Exercises of « L'IA comme outil dev », first half: read an AI's answer, check
- * it, write a request, review a script. English in i18n/lessons/ia-dev.ts.
+ * Exercises on an AI's answer: read it, check it, review a script (`capacites`,
+ * `limites`, `valider`, in modules/verifierIa.ts), write a request (« L'IA comme
+ * outil dev »). English in i18n/lessons/ia-dev-exercises.ts.
  */
 import type { Exercise } from '../curriculum';
 import type { TerminalState } from '../commands/types';

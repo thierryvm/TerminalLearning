@@ -20,7 +20,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ## Curriculum Structure
 
-19 modules, 142 lessons total. Modules unlock progressively as the learner completes prerequisites.
+20 modules, 145 lessons total. Modules unlock progressively as the learner completes prerequisites.
 
 ---
 
@@ -124,7 +124,22 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 7 — Variables & Scripts (8 lessons)
+### Module 7 — Vérifier avant de lancer (6 lessons)
+
+**Goal**: Read a command before running it, wherever it comes from, then accept it, correct it or refuse it.
+
+| Lesson | Commands | URL |
+|--------|----------|-----|
+| Effacer plusieurs fichiers : regarder d'abord | `ls` before `rm`, `*` | /app/learn/verifier/effacer-large |
+| Écraser un fichier : vérifier d'abord | `>` or `>>`, `cp` | /app/learn/verifier/ecraser |
+| Une commande à coller : la lire d'abord | `curl … \| bash` and `irm … \| iex`, read and refused | /app/learn/verifier/commande-a-coller |
+| Ce que l'IA sait vraiment faire | `grep -c` | /app/learn/verifier/ia-dev-capacites |
+| Ce que l'IA ne sait pas faire | `--help`, `man`, `sort -r` | /app/learn/verifier/ia-dev-limites |
+| Relire un script avant de le lancer | `grep -n`, `grep -v` | /app/learn/verifier/ia-dev-valider |
+
+---
+
+### Module 8 — Variables & Scripts (8 lessons)
 
 **Goal**: Use environment variables, configure the shell, and write basic automation scripts.
 
@@ -141,7 +156,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 8 — Scripts & automatisation (6 lessons)
+### Module 9 — Scripts & automatisation (6 lessons)
 
 **Goal**: Write scripts that check before acting, repeat a command on many files, take an argument and return a code, on Linux, macOS and Windows.
 
@@ -156,7 +171,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 9 — Données & calculs (5 lessons)
+### Module 10 — Données & calculs (5 lessons)
 
 **Goal**: Replace text in a whole file, keep the useful columns of a CSV export, and calculate totals and averages without a spreadsheet, on Linux, macOS and Windows. The last lesson runs a real Python (Pyodide) in the browser.
 
@@ -170,7 +185,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 10 — Personnaliser son terminal (4 lessons)
+### Module 11 — Personnaliser son terminal (4 lessons)
 
 **Goal**: Make the terminal your own on Linux, macOS and Windows: shortcuts, prompt, themes, colours. No prerequisites.
 
@@ -183,7 +198,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 11 — Réseau & SSH (7 lessons)
+### Module 12 — Réseau & SSH (7 lessons)
 
 **Goal**: Test connectivity, make HTTP requests, and connect to remote servers securely.
 
@@ -199,7 +214,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 12 — Dépanner un poste (4 lessons)
+### Module 13 — Dépanner un poste (4 lessons)
 
 **Goal**: Do the job of a support technician on a fictional computer: describe it, find a failure, repair it, report.
 
@@ -212,7 +227,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 13 — Administrer un système (6 lessons)
+### Module 14 — Administrer un système (6 lessons)
 
 **Goal**: Look after a machine: software, accounts, groups, shared folders, and settings changed in a terminal editor.
 
@@ -227,7 +242,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 14 — Git Fondamentaux (11 lessons)
+### Module 15 — Git Fondamentaux (11 lessons)
 
 **Goal**: Master the core Git workflow for version control from scratch.
 
@@ -247,7 +262,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 15 — GitHub & Collaboration (11 lessons)
+### Module 16 — GitHub & Collaboration (11 lessons)
 
 **Goal**: Work with remote repositories and collaborate effectively using GitHub.
 
@@ -267,18 +282,15 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 16 — L'IA comme outil dev (12 lessons)
+### Module 17 — L'IA comme outil dev (9 lessons)
 
 **Goal**: Use AI as an amplifier, not a crutch. Write better prompts, validate generated code, avoid hallucinations and technical debt.
 
 | Lesson | Commands | URL |
 |--------|----------|-----|
 | L'IA en 2026 : un outil, pas un oracle | `ai-help` | /app/learn/ia-dev/ia-dev-intro |
-| Ce que l'IA sait vraiment faire | `ai-help capabilities` | /app/learn/ia-dev/ia-dev-capacites |
-| Ce que l'IA ne sait pas faire | `ai-help limits` | /app/learn/ia-dev/ia-dev-limites |
 | Écrire un bon prompt — les bases | `ai-help prompts` | /app/learn/ia-dev/ia-dev-prompts-basics |
 | Prompts avancés — donner du contexte technique | `ai-help context` | /app/learn/ia-dev/ia-dev-prompts-avances |
-| Valider la sortie — ne jamais copier-coller aveuglément | `ai-help validate` | /app/learn/ia-dev/ia-dev-valider |
 | Déboguer avec l'IA — workflow pratique | `ai-help debug` | /app/learn/ia-dev/ia-dev-debug |
 | Sécurité & IA — ce qu'il ne faut jamais partager | `ai-help security` | /app/learn/ia-dev/ia-dev-securite |
 | Claude Code CLI — l'IA dans le terminal | `ai-help claude-cli` | /app/learn/ia-dev/ia-dev-claude-cli |
@@ -288,7 +300,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 17 — Sécurité offensive (9 lessons)
+### Module 18 — Sécurité offensive (9 lessons)
 
 **Goal**: Attack to defend better, on simulated machines only. Learn the legal frame and the method of a penetration test, reconnaissance, forgotten secrets, privilege escalation and the web, then fix each weakness found, harden the machine and write the report.
 
@@ -306,7 +318,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 18 — Journaux et détection (6 lessons)
+### Module 19 — Journaux et détection (6 lessons)
 
 **Goal**: Take the defender's side, on simulated machines only. Read the logs of a machine, spot an unusual login, count a brute-force attack and find out whether it succeeded, follow an attacker through a web access log, then lead an investigation alone and seal the evidence.
 
@@ -321,7 +333,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 19 — Sécurité réseau (7 lessons)
+### Module 20 — Sécurité réseau (7 lessons)
 
 **Goal**: Know what a machine shows to the network, on simulated machines only. Read its addresses, find a port open to everyone, unmask a forged sender and a lookalike domain, check the fingerprint of a server, set a firewall without locking yourself out, then lead a small audit alone.
 

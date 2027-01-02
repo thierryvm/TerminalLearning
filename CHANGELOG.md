@@ -5,6 +5,16 @@
 
 ---
 
+## 🔍 2 janvier 2027 — Lire une commande avant de la lancer
+
+*Nouveau module « Vérifier avant de lancer » · 145 leçons · français et anglais*
+
+**Le défi :** beaucoup de débutants apprennent le terminal avec une IA ou un forum à côté d'eux. Nos leçons sur le sujet étaient au bout du chemin, derrière Git et GitHub, et un seul parcours métier sur huit les citait.
+
+**La décision :** un petit module s'ouvre juste après les pipes. Il pose trois questions, quelle que soit la source de la commande : que touche-t-elle ? que va-t-on perdre ? d'où vient-elle ? Trois leçons nouvelles font corriger une suppression trop large, éviter d'écraser une liste, et refuser une ligne piégée trouvée sur une page web. Dans chacune, une autre proposition est juste, et il faut l'accepter. Trois leçons sur l'IA y ont déménagé, avec des mots plus simples. Une leçon déjà réussie reste réussie.
+
+**L'impact :** les huit parcours métier passent par ce module. Il n'apprend pas à arrêter une IA dangereuse, et ne le promet pas : il apprend à lire avant de lancer. La suite attendra l'essai de vrais débutants.
+
 ## ☕ 2 janvier 2027 — Soutien : des dons ponctuels
 
 *Page d'accueil · README · français et anglais*

@@ -409,7 +409,7 @@ export const LANDING_CONTENT_EN = {
     {
       group: 'Learn',
       items: [
-        '19 progressive modules, from navigation to cybersecurity',
+        '20 progressive modules, from navigation to cybersecurity',
         'A terminal to practise in: pipes, redirections, scripts, Git',
         'Scripts that decide and repeat, in bash and PowerShell',
         'Data files cleaned, filtered and added up, without a spreadsheet',
@@ -494,6 +494,7 @@ export const LANDING_CONTENT_EN = {
     permissions: { title: 'Permissions', description: 'Control who can access files and folders' },
     processus: { title: 'Processes', description: 'Manage running programs' },
     redirection: { title: 'Redirection & Pipes', description: 'Chain commands and redirect data streams' },
+    verifier: { title: 'Check before you run', description: 'Read a command found on the web or suggested by an AI, then accept it, correct it or refuse it' },
     variables: { title: 'Variables & Scripts', description: 'Master environment variables, config files and automation' },
     scripts: { title: 'Scripts & automation', description: 'Conditions, loops, arguments, bulk renaming: put the computer to work for you' },
     donnees: { title: 'Data & calculations', description: 'Replace, filter columns, add up: get a report out of a data file, without a spreadsheet' },
@@ -539,6 +540,7 @@ export const LANDING_CONTENT_EN = {
         'Spot a file that is too open and know who can become administrator.',
         "Identify a process that shouldn't be there.",
         'Isolate the suspicious lines of a long log.',
+        'Recognise the fake "prove you are human" page, which makes people paste a booby-trapped command.',
         'Read back what commands left behind, passwords included.',
         'Automate a check, and understand what a script found on a machine does.',
         'Keep the useful columns of an export, and count by address or by account.',

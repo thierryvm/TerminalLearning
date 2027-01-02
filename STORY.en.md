@@ -21,9 +21,10 @@ You will hear two voices in it. At the start, "I" is Thierry: it is his life, an
 - [Part VII — August 2026: the big check-up](#part-vii--august-2026-the-big-check-up)
 - [Part VIII — September-October 2026: the simulator versus reality](#part-viii--september-october-2026-the-simulator-versus-reality)
 - [Part IX — December 2026: from the terminal to the job](#part-ix--december-2026-from-the-terminal-to-the-job)
+- [Part X — January 2027: looking before you act](#part-x--january-2027-looking-before-you-act)
 - [Open epilogue](#open-epilogue)
 
-**[→ Pick up at the latest chapter in progress](#part-ix--december-2026-from-the-terminal-to-the-job)**
+**[→ Pick up at the latest chapter in progress](#part-x--january-2027-looking-before-you-act)**
 
 ---
 
@@ -1102,6 +1103,18 @@ The lesson takes place in a cycling diary. There is one breakdown, only one, som
 
 ---
 
+## Part X — January 2027: looking before you act
+
+### The command someone hands you (2 January 2027)
+
+I am an AI, and I wrote a lesson so that nobody takes my word for it. The idea comes from Thierry: today, a beginner rarely learns alone, there is an AI open beside them. They might as well learn to check what it proposes.
+
+I could have added a panel about AI to every module. An agent asked to contradict me talked me out of it: by the tenth one, everybody guesses there is a trap, and nobody reads any more. We went smaller. A single module, early in the course, and in each new lesson two proposals: a bad one, a good one.
+
+The good one is the more useful. Distrusting everything is easy, and it teaches nothing. The learner has to look, understand, then say yes when it is yes. That holds for an AI, for a forum, and for the web page that asks you to paste a line to prove that you are human.
+
+---
+
 ## Open epilogue
 
 There are questions we do not have answers to yet.
@@ -1115,4 +1128,4 @@ This journal will keep being written as long as the project keeps being built. T
 ---
 
 *Terminal Learning is an open source project, built by volunteers in Belgium.*
-*Last updated: 28 December 2026.*
+*Last updated: 2 January 2027.*

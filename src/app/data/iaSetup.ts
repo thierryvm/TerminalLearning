@@ -1,5 +1,6 @@
 /**
- * Starting states of the module « L'IA comme outil dev »: what an AI answered,
+ * Starting states of the modules « L'IA comme outil dev » and « Vérifier avant
+ * de lancer » (its lessons on AI answers): what an AI answered,
  * proposed or changed, for the learner to check. Every answer, person and
  * secret is made up. The files the exercises read hold few words, so they read
  * the same in French and in English.
@@ -13,10 +14,10 @@ export const HINT = 'Chaque étape dit le résultat à obtenir. La théorie mont
 
 const folder = (group: string): FSNode => ({ type: 'directory', permissions: 'drwxr-xr-x', owner: 'user', group, children: {} });
 
-/** `~/ia` with these files; `boutique/src/panier.ts` creates its folders. */
-function iaFolder(state: TerminalState, env: TerminalEnv, files: Record<string, string>): TerminalState {
+/** `~/<name>` with these files; `boutique/src/panier.ts` creates its folders. */
+export function practiceFolder(state: TerminalState, env: TerminalEnv, name: string, files: Record<string, string>): TerminalState {
   const group = env === 'macos' ? 'staff' : 'user';
-  const base = ['home', 'user', 'ia'];
+  const base = ['home', 'user', name];
   let root = withNode(state.root, base, folder(group));
   for (const [path, content] of Object.entries(files)) {
     const parts = path.split('/');
@@ -28,6 +29,7 @@ function iaFolder(state: TerminalState, env: TerminalEnv, files: Record<string, 
   }
   return { ...state, root };
 }
+const iaFolder = (state: TerminalState, env: TerminalEnv, files: Record<string, string>) => practiceFolder(state, env, 'ia', files);
 const withFiles = (files: Record<string, string>) => (s: TerminalState, env: TerminalEnv = 'linux') => iaFolder(s, env, files);
 
 export const PACKAGE_JSON = '{\n  "name": "boutique",\n  "dependencies": {\n    "react": "18.3.1",\n    "vite": "6.0.7"\n  }\n}';

@@ -5,6 +5,16 @@
 
 ---
 
+## 🔍 January 2, 2027 — Reading a command before running it
+
+*New module "Check before you run" · 145 lessons · French and English*
+
+**The challenge:** many beginners learn the terminal with an AI or a forum beside them. Our lessons on the subject were at the end of the road, behind Git and GitHub, and only one career path out of eight used them.
+
+**The decision:** a small module opens right after pipes. It asks three questions, wherever the command comes from: what does it touch? what will be lost? where does it come from? Three new lessons have you correct a deletion that is too wide, avoid overwriting a list, and refuse a booby-trapped line found on a web page. In each of them, another proposal is right, and has to be accepted. Three lessons on AI moved there, in simpler words. A lesson already passed stays passed.
+
+**The impact:** all eight career paths go through this module. It does not teach you to stop a dangerous AI, and does not promise it: it teaches you to read before you run. The next step will wait for real beginners to try it.
+
 ## ☕ January 2, 2027 — Support: one-time donations
 
 *Home page · README · French and English*

@@ -12,7 +12,7 @@ import type { SelectedEnvironment } from '../context/EnvironmentContext';
 // landing page only needs the totals, not the full data. A drift test in
 // `src/test/landingTotals.test.ts` re-imports both and fails if these
 // constants get out of sync with the actual catalogue/curriculum.
-export const TOTAL_LESSONS = 142;
+export const TOTAL_LESSONS = 145;
 export const TOTAL_COMMANDS = 111;
 /** Count of environments with `status: 'active'` in `types/curriculum.ts`. */
 export const ACTIVE_ENVIRONMENTS_COUNT = 3;
@@ -64,7 +64,7 @@ export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
   {
     group: 'Apprendre',
     items: [
-      '19 modules progressifs, de la navigation à la cybersécurité',
+      '20 modules progressifs, de la navigation à la cybersécurité',
       'Un terminal où pratiquer : pipes, redirections, scripts, Git',
       'Des scripts qui décident et qui répètent, en bash et en PowerShell',
       'Des fichiers de données nettoyés, filtrés et additionnés, sans tableur',
@@ -215,6 +215,7 @@ export const MODULE_PREVIEWS: ModulePreview[] = [
   { id: 'permissions', title: 'Permissions', description: "Contrôle l'accès aux fichiers et répertoires", iconName: 'Shield', color: '#f59e0b', level: 2, firstLessonId: 'comprendre-permissions', lessonCount: 8 },
   { id: 'processus', title: 'Processus', description: "Gère les programmes en cours d'exécution", iconName: 'Cpu', color: '#ef4444', level: 2, firstLessonId: 'ps', lessonCount: 5 },
   { id: 'redirection', title: 'Redirection & Pipes', description: 'Chaîne les commandes et redirige les flux de données', iconName: 'GitMerge', color: '#06b6d4', level: 2, firstLessonId: 'redirection-sortie', lessonCount: 5 },
+  { id: 'verifier', title: 'Vérifier avant de lancer', description: 'Lis une commande trouvée sur le web ou proposée par une IA, puis accepte-la, corrige-la ou refuse-la', iconName: 'SearchCheck', color: '#a3e635', level: 2, firstLessonId: 'effacer-large', lessonCount: 6 },
   { id: 'variables', title: 'Variables & Scripts', description: "Maîtrise les variables d'environnement, les fichiers de config et l'automatisation", iconName: 'Code2', color: '#f59e0b', level: 3, firstLessonId: 'env-vars', lessonCount: 8 },
   { id: 'scripts', title: 'Scripts & automatisation', description: "Conditions, boucles, arguments, renommage en série : fais travailler l'ordinateur à ta place", iconName: 'Repeat', color: '#facc15', level: 3, firstLessonId: 'conditions', lessonCount: 6 },
   { id: 'donnees', title: 'Données & calculs', description: "Remplacer, filtrer des colonnes, additionner : tire un rapport d'un fichier de données, sans tableur", iconName: 'Table', color: '#38bdf8', level: 3, firstLessonId: 'remplacer', lessonCount: 5 },
@@ -224,7 +225,7 @@ export const MODULE_PREVIEWS: ModulePreview[] = [
   { id: 'administrer', title: 'Administrer un système', description: "Logiciels, comptes, groupes, réglages avec nano et vim : le quotidien de qui s'occupe d'un serveur", iconName: 'Server', color: '#38bdf8', level: 3, firstLessonId: 'paquets', lessonCount: 6 },
   { id: 'git', title: 'Git Fondamentaux', description: "Maîtrise le contrôle de version avec Git — l'outil indispensable de tout développeur professionnel", iconName: 'GitBranch', color: '#f97316', level: 4, firstLessonId: 'git-init', lessonCount: 11 },
   { id: 'github-collaboration', title: 'GitHub & Collaboration', description: 'Synchronise ton travail avec des dépôts distants, ouvre des Pull Requests et collabore comme en entreprise', iconName: 'GitFork', color: '#8b5cf6', level: 4, firstLessonId: 'git-remote', lessonCount: 11 },
-  { id: 'ia-dev', title: "L'IA comme outil dev", description: "Maîtrise l'IA comme amplificateur de tes compétences — du prompt au déploiement", iconName: 'Bot', color: '#a78bfa', level: 5, firstLessonId: 'ia-dev-intro', lessonCount: 12 },
+  { id: 'ia-dev', title: "L'IA comme outil dev", description: "Maîtrise l'IA comme amplificateur de tes compétences — du prompt au déploiement", iconName: 'Bot', color: '#a78bfa', level: 5, firstLessonId: 'ia-dev-intro', lessonCount: 9 },
   { id: 'securite-offensive', title: 'Sécurité offensive', description: 'Attaquer pour mieux défendre : chercher, prouver, corriger, durcir, écrire le rapport, sur des machines fictives', iconName: 'Crosshair', color: '#f43f5e', level: 5, firstLessonId: 'methode-pentest', lessonCount: 9 },
   { id: 'journaux', title: 'Journaux et détection', description: "Le côté du défenseur : lire un journal, repérer une intrusion, suivre l'attaquant et mener l'enquête, sur des machines fictives", iconName: 'ScrollText', color: '#0ea5e9', level: 5, firstLessonId: 'lire-un-journal', lessonCount: 6 },
   { id: 'securite-reseau', title: 'Sécurité réseau', description: "Ce qu'une machine montre au réseau : adresses, ports ouverts, domaines trompeurs, empreintes de serveurs, pare-feu, et que faire quand un PC est piraté, sur des machines fictives", iconName: 'Network', color: '#14b8a6', level: 5, firstLessonId: 'adresses-reseau', lessonCount: 7 },

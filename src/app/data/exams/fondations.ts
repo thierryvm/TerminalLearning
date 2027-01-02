@@ -19,6 +19,7 @@
  * se-reperer, gerer-ses-fichiers, lire-et-chercher, rediriger-enchainer,
  * variables-environnement. lire-une-commande ne se voit pas dans un état final :
  * elle reste évaluée par les leçons et par l'élève qui cherche l'aide seul.
+ * verifier-avant-de-lancer non plus : ses leçons regardent ce que l'élève lit avant d'agir.
  */
 import { childOf, onDiskOf } from '../commands/gitTree';
 import type { TerminalEnv, TerminalState } from '../commands/types';

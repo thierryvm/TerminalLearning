@@ -97,6 +97,10 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
   'rediriger-enchainer': {
     statement: 'Save a result to a file and chain commands with a pipe.',
   },
+  'verifier-avant-de-lancer': {
+    statement: 'Read a command that comes from the web or from an AI before running it, then accept it, correct it or refuse it.',
+    practice: 'A command acts with the rights of whoever runs it: that person answers for the result.',
+  },
   'variables-environnement': {
     statement: 'Read and set an environment variable, and understand the PATH.',
   },

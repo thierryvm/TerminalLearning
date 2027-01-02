@@ -10,6 +10,10 @@ export const MOVED_LESSONS: Readonly<Record<string, string>> = {
   'variables/raccourcis': 'personnaliser/raccourcis',
   'variables/invite': 'personnaliser/invite',
   'variables/themes': 'personnaliser/themes',
+  // 2 January 2027: checking an AI opens at level 2, in « Vérifier avant de lancer ».
+  'ia-dev/ia-dev-capacites': 'verifier/ia-dev-capacites',
+  'ia-dev/ia-dev-limites': 'verifier/ia-dev-limites',
+  'ia-dev/ia-dev-valider': 'verifier/ia-dev-valider',
 };
 
 /** Today's key of a lesson, whatever the one it was stored under. */

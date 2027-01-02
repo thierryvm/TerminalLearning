@@ -18,6 +18,7 @@
 
 import { KEYWORD_HELP, UNIX_HELP, WINDOWS_HELP } from '../data/commands/lessonHelp';
 import { MISSION_TERMINAL } from './terminalMissions';
+import { VERIFIER_TERMINAL } from './terminalVerifier';
 import { HACKED_PC_TERMINAL } from './terminalPiratage';
 import { WORKSHOP_CASE_TERMINAL } from './terminalAtelier';
 import { GIT_TEAM_TERMINAL } from './terminalGitTeam';
@@ -2204,6 +2205,7 @@ const EXERCISE: Entry[] = [
  */
 const STEP_FEEDBACK: Entry[] = [
   ...MISSION_TERMINAL,
+  ...VERIFIER_TERMINAL,
   ...HACKED_PC_TERMINAL,
   ...WORKSHOP_CASE_TERMINAL,
   ...GIT_TEAM_TERMINAL,

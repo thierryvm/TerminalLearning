@@ -44,6 +44,8 @@ export const LESSON_COMMANDS: Readonly<Record<string, readonly string[]>> = {
   'redirection/pipes': ['pipes'],
   'redirection/stderr': ['redirect_stderr', 'redirect_stderr_stdout'],
   'redirection/tee': ['tee'],
+  'verifier/effacer-large': ['rm', 'ls'],
+  'verifier/ecraser': ['redirect_output', 'cp'],
   'variables/env-vars': ['export', 'env'],
   'variables/shell-config': ['source'],
   'variables/shell-history': ['history'],

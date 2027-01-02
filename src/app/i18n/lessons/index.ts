@@ -26,6 +26,7 @@ import { RESEAU_EN } from './reseau';
 import { SECURITE_OFFENSIVE_EN } from './securite-offensive';
 import { SCRIPTS_EN } from './scripts';
 import { VARIABLES_EN } from './variables';
+import { VERIFIER_EN } from './verifier';
 
 /** The modules whose lessons are translated in full, by module id. */
 export const LESSONS_EN: Record<string, ModuleBody> = {
@@ -35,6 +36,7 @@ export const LESSONS_EN: Record<string, ModuleBody> = {
   permissions: PERMISSIONS_EN,
   processus: PROCESSUS_EN,
   redirection: REDIRECTION_EN,
+  verifier: VERIFIER_EN,
   variables: VARIABLES_EN,
   scripts: SCRIPTS_EN,
   donnees: DONNEES_EN,
