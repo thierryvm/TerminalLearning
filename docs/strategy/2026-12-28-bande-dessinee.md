@@ -38,3 +38,13 @@ Thierry a transmis un audit de la BD fait par une autre IA. Chaque remarque sur 
 
 - Le PDF à télécharger et un extrait séparé : environ 26 Mo par langue, à refaire à chaque correction, et personne ne l'a demandé.
 - Remonter l'aperçu de la BD sur l'accueil : l'accueil sert d'abord à taper sa première commande, et cette place a été validée.
+
+## Six planches refaites (2 janvier 2027)
+
+Le même audit notait les dialogues 5 sur 10 et le rythme 5,5. Vérifié : une seule bulle en 69 planches, et Thierry presque absent des dessins quand Claude raconte. Thierry a accepté de remplacer les planches 39, 52, 61, 64, 65 et 66.
+
+- Aucun dessin nouveau, aucune phrase nouvelle : des phrases déjà là passent en bulle ou en grande case. À la planche 39, la liste des dix commits devient leurs dix heures et une seule ligne lisible.
+- « Une note dans un vrai carnet » passe de la planche 64 à la 61, avec le pont vers Moodle.
+- Les dessins recadrés portent un nouveau nom (`c64-2b.webp`) : un texte neuf ne se retrouve jamais sous un dessin gardé en cache.
+
+**Écarté :** les répliques et la dernière planche proposées par l'audit, jamais dites par Thierry, et une édition courte en 39 planches.
