@@ -32,6 +32,8 @@ const fr = {
   resume: (n: number) => `Reprendre à la planche ${n}`,
   close: 'Fermer',
   enlarge: 'Agrandir',
+  wholePage: 'Page entière',
+  fullWidth: 'Pleine largeur',
   enlargeImage: (alt: string) => `Agrandir l’image : ${alt}`,
   enlarged: 'Image agrandie',
   reduce: 'Réduire',
@@ -41,6 +43,7 @@ const fr = {
   endTitle: 'Et maintenant, à toi',
   endText: 'Tout ce que raconte cette histoire a servi à construire un cours gratuit. La première leçon demande quelques minutes, et aucun compte.',
   start: 'Commencer la première leçon',
+  onward: 'À ton tour : essaie ta première commande',
   story: 'Lire le récit complet',
   credit: 'Images créées avec une IA (Gemini). Textes tirés du récit du projet.',
   door: {
@@ -73,6 +76,8 @@ const en: typeof fr = {
   resume: (n) => `Resume at page ${n}`,
   close: 'Close',
   enlarge: 'Enlarge',
+  wholePage: 'Whole page',
+  fullWidth: 'Full width',
   enlargeImage: (alt) => `Enlarge the picture: ${alt}`,
   enlarged: 'Enlarged picture',
   reduce: 'Reduce',
@@ -82,6 +87,7 @@ const en: typeof fr = {
   endTitle: 'And now, your turn',
   endText: 'Everything in this story went into building a free course. The first lesson takes a few minutes, and no account.',
   start: 'Start the first lesson',
+  onward: 'Your turn: try your first command',
   story: 'Read the full story',
   credit: 'Pictures made with an AI (Gemini). Words taken from the story of the project.',
   door: {

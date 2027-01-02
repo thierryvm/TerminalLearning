@@ -5,6 +5,26 @@
 
 ---
 
+## 💬 January 2, 2027 — Six plates where Thierry speaks again
+
+*“Our story” comic · plates 39, 52, 61, 64, 65 and 66 · French and English*
+
+**The challenge:** the review of the comic found too little dialogue. We counted: a single speech bubble in the whole book. And when Claude tells the story, Thierry is hardly drawn any more.
+
+**The decision:** six plates get a new layout, with no new drawing and no new sentence. Two of Thierry's lines move into speech bubbles. His hesitation about phoning a school gets a panel of its own. The night of the ten commits no longer shows their list: ten times of day, and a single line to read. We did not use the lines the review suggested, which Thierry never said.
+
+**The impact:** the book keeps its 69 plates, and the pictures now show who speaks and who hesitates.
+
+## 📏 January 2, 2027 — Reading the comic your own way
+
+*“Our story” comic page · computer, tablet and phone · French and English*
+
+**The challenge:** another AI reviewed the comic and its reading page. We checked its remarks on the real site. On a laptop, the bottom of every plate fell below the screen. On a phone, the page forgot whether you preferred whole plates or panel by panel. And the link to the first lesson waited after the glossary.
+
+**The decision:** on a computer, two choices join the usual size: “Full width”, to read the plate large, and “Whole page”, to see it at a glance when it is taller than the screen. The page remembers these choices, in the browser only. The link to the first lesson now follows the last plate. We left aside the PDF to download, too heavy, and a preview placed higher on the home page, which is first there for typing your first command.
+
+**The impact:** in a window of 1440 by 780 pixels, the whole plate fits on the screen, where the bottom used to be hidden. We measured the page at eight screen sizes, from phone to large monitor: nothing spills over the sides.
+
 ## ☕ January 2, 2027 — Support: one-time donations
 
 *Home page · README · French and English*

@@ -5,6 +5,26 @@
 
 ---
 
+## 💬 2 janvier 2027 — Six planches où Thierry reprend la parole
+
+*Bande dessinée « Notre histoire » · planches 39, 52, 61, 64, 65 et 66 · français et anglais*
+
+**Le défi :** l'audit de la bande dessinée trouvait les dialogues trop rares. Nous avons compté : une seule bulle dans tout le livre. Et quand Claude raconte, Thierry n'est presque plus dessiné.
+
+**La décision :** six planches changent de mise en page, sans dessin nouveau ni phrase nouvelle. Deux phrases de Thierry passent dans des bulles. Son hésitation à téléphoner à une école a sa propre case. La nuit des dix commits ne montre plus leur liste en anglais : dix heures, et une seule ligne à lire. Nous n'avons pas repris les répliques proposées par l'audit, que Thierry n'a jamais dites.
+
+**L'impact :** le livre garde ses 69 planches, et on voit enfin à l'image qui parle et qui hésite.
+
+## 📏 2 janvier 2027 — Lire la bande dessinée à sa façon
+
+*Page « Notre histoire » en bande dessinée · ordinateur, tablette et téléphone · français et anglais*
+
+**Le défi :** une autre IA a relu la BD et sa page de lecture. Nous avons vérifié ses remarques sur le vrai site. Sur un ordinateur portable, le bas de chaque planche passait sous l'écran. Sur téléphone, la page oubliait si l'on préférait lire en planches entières ou case par case. Et le lien vers la première leçon attendait après le lexique.
+
+**La décision :** sur ordinateur, deux choix s'ajoutent à la taille habituelle : « Pleine largeur », pour lire la planche en grand, et « Page entière », pour la voir d'un seul coup d'œil quand elle dépasse l'écran. La page retient ces choix, dans le navigateur seulement. Le lien vers la première leçon suit maintenant la dernière planche. Nous avons laissé de côté le PDF à télécharger, trop lourd, et un aperçu placé plus haut sur l'accueil, qui sert d'abord à taper sa première commande.
+
+**L'impact :** dans une fenêtre de 1440 sur 780 pixels, la planche entière tient à l'écran, alors que le bas était caché. Nous avons mesuré la page sur huit tailles d'écran, du téléphone au grand moniteur : rien ne déborde sur les côtés.
+
 ## ☕ 2 janvier 2027 — Soutien : des dons ponctuels
 
 *Page d'accueil · README · français et anglais*
