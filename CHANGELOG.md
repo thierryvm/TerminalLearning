@@ -13,7 +13,7 @@
 
 **La décision :** la carte GitHub Sponsors et le README ne parlent plus que d'un don en une fois. Les liens et la présentation ne changent pas.
 
-**L'impact :** le texte de l'accueil correspond à ce qu'on trouve après le clic.
+**L'impact :** l'accueil et le README ne proposent plus que des dons ponctuels.
 
 ## 📖 28 décembre 2026 — Lire un fichier trop long pour l'écran
 

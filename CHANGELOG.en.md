@@ -13,7 +13,7 @@
 
 **The decision:** the GitHub Sponsors card and the README now only mention a one-time donation. Links and layout are unchanged.
 
-**The impact:** the home page text matches what you find after the click.
+**The impact:** the home page and the README now only offer one-time donations.
 
 ## 📖 December 28, 2026 — Reading a file too long for the screen
 
