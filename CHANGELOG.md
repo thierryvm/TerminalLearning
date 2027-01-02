@@ -11,7 +11,7 @@
 
 **Le défi :** l'audit de la bande dessinée trouvait les dialogues trop rares. Nous avons compté : une seule bulle dans tout le livre. Et quand Claude raconte, Thierry n'est presque plus dessiné.
 
-**La décision :** six planches changent de mise en page, sans dessin nouveau ni phrase nouvelle. Deux phrases de Thierry passent dans des bulles. Son hésitation à téléphoner à une école a sa propre case. La nuit des dix commits ne montre plus leur liste en anglais : dix heures, et une seule ligne à lire. Nous n'avons pas repris les répliques proposées par l'audit, que Thierry n'a jamais dites.
+**La décision :** six planches changent de mise en page, sans dessin nouveau ni phrase nouvelle. Deux phrases de Thierry passent dans des bulles. Son hésitation à téléphoner à une école a sa propre case. La nuit des dix commits ne montre plus leur liste en anglais : seulement l'heure de chacun, et une seule ligne à lire. Nous n'avons pas repris les répliques proposées par l'audit, que Thierry n'a jamais dites.
 
 **L'impact :** le livre garde ses 69 planches, et on voit enfin à l'image qui parle et qui hésite.
 

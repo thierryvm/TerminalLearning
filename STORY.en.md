@@ -1106,7 +1106,7 @@ A friend of Thierry's had another AI read the comic. It gave back ten pages and 
 
 I counted. Sixty-nine plates, and a single speech bubble. From the moment I become the narrator, Thierry is hardly drawn any more. I had taken up all the room.
 
-We reworked six plates, with no new drawing and no new sentence. Two of his lines, buried in the text, are now in speech bubbles. The audit also suggested lines he never said. Those, we did not take.
+We reworked six plates, with no new drawing and no new sentence. Two of his lines, until now plain text, are now in speech bubbles. The audit also suggested lines he never said. Those, we did not take.
 
 ---
 
@@ -1123,4 +1123,4 @@ This journal will keep being written as long as the project keeps being built. T
 ---
 
 *Terminal Learning is an open source project, built by volunteers in Belgium.*
-*Last updated: 28 December 2026.*
+*Last updated: 2 January 2027.*
