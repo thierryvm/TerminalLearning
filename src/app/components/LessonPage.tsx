@@ -27,6 +27,7 @@ import { currentLessonKey } from '../data/movedLessons';
 import { attemptKind, effort, HELP_AFTER, unlockedBy } from '../data/exerciseHelp';
 import { opensFromReel } from '../data/reelTips';
 import { recoveryFor } from '../data/exerciseRecovery';
+import { keepPunctuation } from '../lib/typography';
 import { stepAnswer } from '../data/lessonSolutions';
 import { ExerciseHelp, type HelpContent } from './lesson/ExerciseHelp';
 import { Reminders } from './lesson/Reminders';
@@ -183,8 +184,8 @@ function LessonHeader({ mod, lesson, lessonIndex }: { mod: Module; lesson: Lesso
         <span className="tl-lesson-mod">{mod.title}</span>
         <span className="font-mono text-[var(--github-text-secondary)]">{t.lessonOf(lessonIndex + 1, mod.lessons.length)}</span>
       </p>
-      <h1 className="tl-display tl-display-lit text-2xl sm:text-[1.75rem] leading-tight mb-2">{lesson.title}</h1>
-      <p className="text-[var(--github-text-secondary)] text-[0.9375rem] leading-relaxed">{lesson.description}</p>
+      <h1 className="tl-display tl-display-lit text-2xl sm:text-[1.75rem] leading-tight mb-2">{keepPunctuation(lesson.title)}</h1>
+      <p className="text-[var(--github-text-secondary)] text-[0.9375rem] leading-relaxed">{keepPunctuation(lesson.description)}</p>
     </header>
   );
 }
