@@ -15,6 +15,16 @@
 
 **L'impact :** les huit parcours métier passent par ce module. Il n'apprend pas à arrêter une IA dangereuse, et ne le promet pas : il apprend à lire avant de lancer. La suite attendra l'essai de vrais débutants.
 
+## 📏 2 janvier 2027 — Lire la bande dessinée à sa façon
+
+*Page « Notre histoire » en bande dessinée · ordinateur, tablette et téléphone · français et anglais*
+
+**Le défi :** une autre IA a relu la BD et sa page de lecture. Nous avons vérifié ses remarques sur le vrai site. Sur un ordinateur portable, le bas de chaque planche passait sous l'écran. Sur téléphone, la page oubliait si l'on préférait lire en planches entières ou case par case. Et le lien vers la première leçon attendait après le lexique.
+
+**La décision :** sur ordinateur, deux choix s'ajoutent à la taille habituelle : « Pleine largeur », pour lire la planche en grand, et « Page entière », pour la voir d'un seul coup d'œil quand elle dépasse l'écran. La page retient ces choix, dans le navigateur seulement. Le lien vers la première leçon suit maintenant la dernière planche. Nous avons laissé de côté le PDF à télécharger, trop lourd, et un aperçu placé plus haut sur l'accueil, qui sert d'abord à taper sa première commande.
+
+**L'impact :** dans une fenêtre de 1440 sur 780 pixels, la planche entière tient à l'écran, alors que le bas était caché. Nous avons mesuré la page sur huit tailles d'écran, du téléphone au grand moniteur : rien ne déborde sur les côtés.
+
 ## ☕ 2 janvier 2027 — Soutien : des dons ponctuels
 
 *Page d'accueil · README · français et anglais*
