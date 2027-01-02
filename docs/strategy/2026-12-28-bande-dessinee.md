@@ -21,3 +21,20 @@
 - Les deux langues ont les mêmes cases, dans le même ordre : `src/test/comic.test.tsx` compare les deux livres et vérifie chaque fichier d'image.
 - Les images sont créées avec une IA (Gemini), et c'est écrit au pied des planches et de la page.
 - Les images ajoutent environ 37 Mo au dépôt. Ne pas les republier en bloc pour une seule planche corrigée.
+
+## Relecture par une autre IA (2 janvier 2027)
+
+Thierry a transmis un audit de la BD fait par une autre IA. Chaque remarque sur la page de lecture a été vérifiée sur le vrai site avant d'être retenue.
+
+**Retenu :**
+
+- Page entière à l'écran : à 1440 × 780, le bas de la planche passait 142 px sous la barre du bas. La taille habituelle reste celle par défaut, parce qu'elle se lit sans effort ; « Page entière » et « Pleine largeur » sont des choix.
+- La façon de lire (case par case ou planches, page entière ou pleine largeur) est gardée dans le navigateur, comme la planche où l'on s'arrête. C'est dit dans la page Confidentialité.
+- Le lien vers la première leçon suit la planche 69. Sur ordinateur, il n'apparaissait qu'au lexique ; sur téléphone, environ deux écrans et demi plus bas.
+
+**Déjà en place :** le case par case dès l'arrivée sur téléphone.
+
+**Écarté :**
+
+- Le PDF à télécharger et un extrait séparé : environ 26 Mo par langue, à refaire à chaque correction, et personne ne l'a demandé.
+- Remonter l'aperçu de la BD sur l'accueil : l'accueil sert d'abord à taper sa première commande, et cette place a été validée.

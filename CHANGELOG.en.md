@@ -5,6 +5,16 @@
 
 ---
 
+## 📏 January 2, 2027 — Reading the comic your own way
+
+*“Our story” comic page · computer, tablet and phone · French and English*
+
+**The challenge:** another AI reviewed the comic and its reading page. We checked its remarks on the real site. On a laptop, the bottom of every plate fell below the screen. On a phone, the page forgot whether you preferred whole plates or panel by panel. And the link to the first lesson waited after the glossary.
+
+**The decision:** on a computer, two choices join the usual size: “Full width”, to read the plate large, and “Whole page”, to see it at a glance when it is taller than the screen. The page remembers these choices, in the browser only. The link to the first lesson now follows the last plate. We left aside the PDF to download, too heavy, and a preview placed higher on the home page, which is first there for typing your first command.
+
+**The impact:** in a window of 1440 by 780 pixels, the whole plate fits on the screen, where the bottom used to be hidden. We measured the page at eight screen sizes, from phone to large monitor: nothing spills over the sides.
+
 ## ☕ January 2, 2027 — Support: one-time donations
 
 *Home page · README · French and English*
