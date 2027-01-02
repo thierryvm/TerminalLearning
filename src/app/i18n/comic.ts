@@ -11,8 +11,6 @@ export const COMIC_PATH = '/bd';
 /** The numbered plates; the cover comes before them, the glossary after (src/test/comic.test.tsx counts them). */
 export const PLATES = 69;
 export const LAST_PLATE = PLATES + 1;
-/** Where the end of the book leads: the first command of the course. */
-export const FIRST_LESSON = '/app/learn/navigation/orientation';
 
 const fr = {
   seo: {

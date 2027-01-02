@@ -16,7 +16,8 @@ import en from '../app/components/comic/comic.en.json';
 import fr from '../app/components/comic/comic.fr.json';
 import { LocaleProvider } from '../app/i18n/locale';
 import { hasEnglish } from '../app/i18n/paths';
-import { COMIC_COPY, COMIC_PATH, FIRST_LESSON, LAST_PLATE, PLATES } from '../app/i18n/comic';
+import { COMIC_COPY, COMIC_PATH, LAST_PLATE, PLATES } from '../app/i18n/comic';
+import { FIRST_LESSON_PATH } from '../app/lib/firstLesson';
 
 const PUBLIC = resolve(__dirname, '../../public');
 const BOOKS = [['fr', fr as unknown as Comic], ['en', en as unknown as Comic]] as const;
@@ -165,16 +166,18 @@ describe('the reader', () => {
     expect(screen.queryByRole('link', { name: t.start })).toBeNull();
     fireEvent.keyDown(window, { key: 'ArrowRight' });
     const start = screen.getByRole('link', { name: t.start });
-    expect(start.getAttribute('href')).toBe(FIRST_LESSON);
+    expect(start.getAttribute('href')).toBe(FIRST_LESSON_PATH);
     // Leaving for the lesson is the end of the book: nothing left to resume.
     expect(localStorage.getItem('tl-comic-plate')).toBe(String(PLATES));
+    fireEvent.click(start, { ctrlKey: true });
+    expect(localStorage.getItem('tl-comic-plate'), 'a new tab leaves the book open').toBe(String(PLATES));
     fireEvent.click(start);
     expect(localStorage.getItem('tl-comic-plate')).toBeNull();
     cleanup();
     phone = true;
     open();
     const link = screen.getByRole('link', { name: t.onward });
-    expect(link.getAttribute('href')).toBe(FIRST_LESSON);
+    expect(link.getAttribute('href')).toBe(FIRST_LESSON_PATH);
     const after = (id: string) => document.getElementById(id)!.compareDocumentPosition(link);
     expect(after(`planche-${PLATES}`) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(after(`planche-${LAST_PLATE}`) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();

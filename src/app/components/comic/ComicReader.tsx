@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { BookOpen, List, Rows3, X, ZoomOut } from 'lucide-react';
 import { Link } from 'react-router';
 import { usePageSEO } from '../../hooks/useLessonSEO';
-import { COMIC_PATH, FIRST_LESSON, LAST_PLATE, PLATES } from '../../i18n/comic';
+import { COMIC_PATH, LAST_PLATE, PLATES } from '../../i18n/comic';
 import { localizePath } from '../../i18n/paths';
 import { useAlternates } from '../../i18n/useAlternates';
+import { FIRST_LESSON_PATH } from '../../lib/firstLesson';
 import { useBook } from './comicData';
 import { ComicCases, type Zoom } from './ComicCases';
 import { ComicHeader } from './ComicHeader';
@@ -41,8 +42,10 @@ export function ComicReader() {
     else if (before === LAST_PLATE - 1) savePlate(null);
   }, [resume]);
 
-  /** Leaving from the last plate is the end of the book too, without the glossary. */
-  const finish = () => { if (last.current === PLATES) savePlate(null); };
+  /** Leaving from the last plate is the end of the book too, without the glossary. A new tab leaves nothing. */
+  const finish = (e: MouseEvent) => {
+    if (last.current !== LAST_PLATE && !e.ctrlKey && !e.metaKey && !e.shiftKey) savePlate(null);
+  };
 
   const go = useCallback((n: number) => {
     const to = Math.min(LAST_PLATE, Math.max(0, n));
@@ -103,7 +106,7 @@ export function ComicReader() {
             <h2 className="tl-display text-2xl md:text-3xl font-bold mb-3">{t.endTitle}</h2>
             <p className="text-[var(--github-text-secondary)] leading-relaxed mb-6">{t.endText}</p>
             <div className="flex flex-wrap justify-center gap-3">
-              <Link to={localizePath(FIRST_LESSON, locale)} onClick={finish} className="bd-go">{t.start}</Link>
+              <Link to={localizePath(FIRST_LESSON_PATH, locale)} onClick={finish} className="bd-go">{t.start}</Link>
               <Link to={localizePath('/story', locale)} onClick={finish} className="bd-tool">{t.story}</Link>
             </div>
           </section>

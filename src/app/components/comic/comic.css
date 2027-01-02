@@ -34,7 +34,7 @@
 /* Fits the screen, but never so small that the words stop being readable. */
 .bd-page { height: max(calc(100dvh - 168px), 850px); width: auto; min-width: 0; object-fit: contain; border-radius: 3px; box-shadow: 0 24px 60px -20px rgb(0 0 0 / .8); }
 .bd-frame { min-width: 0; }
-.bd-frame-whole .bd-page { height: max(calc(100dvh - 168px), 400px); }
+.bd-frame-whole .bd-page { height: calc(100dvh - 168px); }
 .bd-chapters-button { display: none; }
 @media (min-width: 768px) and (max-width: 1023px) { .bd-chapters-button { display: inline-flex; } }
 @media (min-width: 1024px) {
