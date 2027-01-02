@@ -38,7 +38,7 @@ export const DEVELOPPEUR_LEVEL3_HELP: Record<string, TaskHelp> = {
     },
   },
   relecture: {
-    review: ['ia-dev/ia-dev-valider', 'ia-dev/ia-dev-securite'],
+    review: ['verifier/ia-dev-valider', 'ia-dev/ia-dev-securite'],
     hint: {
       fr: 'Lis chaque ligne en te demandant ce qui reste si elle se trompe. Regarde de près les noms de variables, les adresses inconnues et tout ce qui touche à .env ou à main.',
       en: 'Read each line asking yourself what is left if it goes wrong. Look closely at variable names, unknown addresses and anything that touches .env or main.',

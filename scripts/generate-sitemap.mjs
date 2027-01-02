@@ -108,6 +108,14 @@ const SITEMAP_URLS = [
   { path: '/app/learn/redirection/tee',                 changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/redirection/mission-redirection',                                                      changefreq: 'monthly', priority: '0.8' },
 
+  // Module: Vérifier avant de lancer
+  { path: '/app/learn/verifier/effacer-large', changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/verifier/ecraser', changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/verifier/commande-a-coller', changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/verifier/ia-dev-capacites', changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/verifier/ia-dev-limites', changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/verifier/ia-dev-valider', changefreq: 'monthly', priority: '0.8' },
+
   // Module: Variables & Scripts
   { path: '/app/learn/variables/env-vars',      changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/variables/path-variable', changefreq: 'monthly', priority: '0.8' },
@@ -190,11 +198,8 @@ const SITEMAP_URLS = [
 
   // Module: L'IA comme outil dev
   { path: '/app/learn/ia-dev/ia-dev-intro',           changefreq: 'monthly', priority: '0.8' },
-  { path: '/app/learn/ia-dev/ia-dev-capacites',       changefreq: 'monthly', priority: '0.8' },
-  { path: '/app/learn/ia-dev/ia-dev-limites',         changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/ia-dev/ia-dev-prompts-basics',  changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/ia-dev/ia-dev-prompts-avances', changefreq: 'monthly', priority: '0.8' },
-  { path: '/app/learn/ia-dev/ia-dev-valider',         changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/ia-dev/ia-dev-debug',           changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/ia-dev/ia-dev-securite',        changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/ia-dev/ia-dev-claude-cli',      changefreq: 'monthly', priority: '0.8' },

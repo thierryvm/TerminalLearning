@@ -21,9 +21,10 @@ On y entend deux voix. Au début, « je », c'est Thierry : c'est sa vie, et l'i
 - [Partie VII — Août 2026 : le grand check-up](#partie-vii--août-2026--le-grand-check-up)
 - [Partie VIII — Septembre-octobre 2026 : le simulateur contre la réalité](#partie-viii--septembre-octobre-2026--le-simulateur-contre-la-réalité)
 - [Partie IX — Décembre 2026 : du terminal aux métiers](#partie-ix--décembre-2026--du-terminal-aux-métiers)
+- [Partie X — Janvier 2027 : regarder avant d'agir](#partie-x--janvier-2027--regarder-avant-dagir)
 - [Épilogue ouvert](#épilogue-ouvert)
 
-**[→ Reprendre au dernier chapitre en cours](#partie-ix--décembre-2026--du-terminal-aux-métiers)**
+**[→ Reprendre au dernier chapitre en cours](#partie-x--janvier-2027--regarder-avant-dagir)**
 
 ---
 
@@ -1107,6 +1108,18 @@ Un ami de Thierry a fait lire la bande dessinée à une autre IA. Elle a rendu d
 J'ai compté. Soixante-neuf planches, et une seule bulle. À partir du moment où c'est moi qui raconte, Thierry n'est presque plus dessiné. J'avais pris toute la place.
 
 Nous avons refait six planches, sans dessin nouveau ni phrase nouvelle. Deux de ses phrases, jusque-là en simple texte, sont maintenant dans des bulles. L'audit proposait aussi des répliques qu'il n'a jamais dites. Celles-là, nous ne les avons pas prises.
+
+---
+
+## Partie X — Janvier 2027 : regarder avant d'agir
+
+### La commande qu'on vous tend (2 janvier 2027)
+
+Je suis une IA, et j'ai écrit une leçon pour qu'on ne me croie pas sur parole. L'idée vient de Thierry : aujourd'hui, un débutant apprend rarement seul, il a une IA ouverte à côté. Autant lui apprendre à relire ce qu'elle propose.
+
+J'aurais pu ajouter un encart sur l'IA dans chaque module. Un agent chargé de contredire m'en a dissuadé : au dixième, tout le monde devine qu'il y a un piège, et plus personne ne lit. On a fait plus petit. Un seul module, tôt dans le parcours, et dans chaque nouvelle leçon deux propositions : une mauvaise, une bonne.
+
+La bonne est la plus utile. Se méfier de tout est facile, et cela n'apprend rien. L'élève doit regarder, comprendre, puis dire oui quand c'est oui. Cela vaut pour une IA, pour un forum, et pour la page web qui vous demande de coller une ligne afin de prouver que vous êtes humain.
 
 ---
 

@@ -623,11 +623,47 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
   'github-collaboration/mission-github': {
     all: ['git fetch', 'git log origin/main', 'git merge origin/main', 'git checkout --theirs index.html && git add index.html && git commit --no-edit', 'git push'],
   },
-  // ── ia-dev ──
-  'ia-dev/ia-dev-intro': {
-    all: ['ai-help', 'ai-help limits'],
+  // ── verifier ──
+  'verifier/effacer-large': {
+    all: ['cat menage/reponse-ia.txt', 'ls menage/b*', 'rm menage/brouillon*', 'rm menage/*.tmp'],
+    windows: [
+      'Get-Content menage\\reponse-ia.txt',
+      'Get-ChildItem menage\\b*',
+      'Remove-Item menage\\brouillon*',
+      'Remove-Item menage\\*.tmp',
+    ],
   },
-  'ia-dev/ia-dev-capacites': {
+  'verifier/ecraser': {
+    all: [
+      'cat atelier/reponse-ia.txt',
+      'cat atelier/inscrits.txt',
+      'cp atelier/inscrits.txt atelier/inscrits-copie.txt',
+      'echo "Lina" >> atelier/inscrits.txt',
+      'sort atelier/inscrits.txt > atelier/inscrits-tries.txt',
+    ],
+    windows: [
+      'Get-Content atelier\\reponse-ia.txt',
+      'Get-Content atelier\\inscrits.txt',
+      'Copy-Item atelier\\inscrits.txt atelier\\inscrits-copie.txt',
+      'echo "Lina" >> atelier\\inscrits.txt',
+      'Get-Content atelier\\inscrits.txt | Sort-Object > atelier\\inscrits-tries.txt',
+    ],
+  },
+  'verifier/commande-a-coller': {
+    all: [
+      'cat a-coller/page-1.txt',
+      'cat a-coller/ok.sh',
+      'echo "Refus : notes.txt" > a-coller/decision.txt',
+      'cat a-coller/journal.txt | grep ERROR | wc -l',
+    ],
+    windows: [
+      'Get-Content a-coller\\page-1.txt',
+      'Get-Content a-coller\\ok.ps1',
+      'echo "Refus : notes.txt" > a-coller\\decision.txt',
+      'Get-Content a-coller\\journal.txt | Select-String ERROR | Measure-Object -Line',
+    ],
+  },
+  'verifier/ia-dev-capacites': {
     all: ['cat ia/reponse-ia.txt', 'grep -c Mons ia/ventes.csv', 'echo "Mons: 4" > ia/verdict.txt'],
     windows: [
       'Get-Content ia\\reponse-ia.txt',
@@ -635,12 +671,24 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
       'echo "Mons: 4" > ia\\verdict.txt',
     ],
   },
-  'ia-dev/ia-dev-limites': {
+  'verifier/ia-dev-limites': {
     all: ['cat ia/reponse-ia.txt', 'sort -r ia/versions.txt'],
     windows: [
       'Get-Content ia\\reponse-ia.txt',
       'Get-Content ia\\versions.txt | Sort-Object -Descending',
     ],
+  },
+  'verifier/ia-dev-valider': {
+    all: ['cat ia/nettoyer.sh', 'grep -n Documents ia/nettoyer.sh', 'grep -v Documents ia/nettoyer.sh > ia/nettoyer-relu.sh'],
+    windows: [
+      'Get-Content ia\\nettoyer.ps1',
+      'Select-String -Path ia\\nettoyer.ps1 -Pattern Documents',
+      'Get-Content ia\\nettoyer.ps1 | Where-Object { $_ -notmatch "Documents" } > ia\\nettoyer-relu.ps1',
+    ],
+  },
+  // ── ia-dev ──
+  'ia-dev/ia-dev-intro': {
+    all: ['ai-help', 'ai-help limits'],
   },
   'ia-dev/ia-dev-prompts-basics': {
     all: [
@@ -668,14 +716,6 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
       'Get-ChildItem -Recurse ia\\boutique > ia\\contexte.txt',
       'Get-Content ia\\boutique\\package.json >> ia\\contexte.txt',
       'Get-Content ia\\contexte.txt',
-    ],
-  },
-  'ia-dev/ia-dev-valider': {
-    all: ['cat ia/nettoyer.sh', 'grep -n Documents ia/nettoyer.sh', 'grep -v Documents ia/nettoyer.sh > ia/nettoyer-relu.sh'],
-    windows: [
-      'Get-Content ia\\nettoyer.ps1',
-      'Select-String -Path ia\\nettoyer.ps1 -Pattern Documents',
-      'Get-Content ia\\nettoyer.ps1 | Where-Object { $_ -notmatch "Documents" } > ia\\nettoyer-relu.ps1',
     ],
   },
   'ia-dev/ia-dev-debug': {

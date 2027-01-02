@@ -23,6 +23,10 @@
     "prerequisites": ["navigation", "fichiers", "lecture"],
     "lessons": ["redirection-sortie", "pipes", "stderr", "tee", "mission-redirection"]
   },
+  "verifier": {
+    "prerequisites": ["redirection"],
+    "lessons": ["effacer-large", "ecraser", "commande-a-coller", "ia-dev-capacites", "ia-dev-limites", "ia-dev-valider"]
+  },
   "variables": {
     "prerequisites": ["navigation", "fichiers", "lecture", "permissions", "redirection"],
     "lessons": ["env-vars", "path-variable", "shell-config", "shell-history", "dotenv", "scripts", "cron", "mission-variables"]

@@ -11,7 +11,7 @@ Terminal Learning is a beginner-friendly educational web app built with React an
 - **License**: Open source (MIT)
 - **Stack**: Vite 8, React 19, TypeScript strict, Tailwind CSS v4, Supabase, Vercel
 
-## Curriculum (19 modules, 142 lessons)
+## Curriculum (20 modules, 145 lessons)
 
 ### Module 1 — Navigation
 `pwd`, `ls`, `ls -la`, `cd`, command anatomy (`-l`/`--long`, `--`, `man ls`) — moving through the file system and reading any command
@@ -77,7 +77,16 @@ Unix permission model, `chmod`, `chown`, `sudo` and `sudo -l`, SUID/SGID/sticky 
 - https://terminallearning.dev/app/learn/redirection/tee
 - https://terminallearning.dev/app/learn/redirection/mission-redirection
 
-### Module 7 — Variables & Scripts
+### Module 7 — Vérifier avant de lancer
+Read a command before running it, wherever it comes from (a web page, a forum, an AI): what does it touch, what will be lost, where does it come from. Each exercise has a wrong proposal to correct or refuse, and a right one to accept
+- https://terminallearning.dev/app/learn/verifier/effacer-large
+- https://terminallearning.dev/app/learn/verifier/ecraser
+- https://terminallearning.dev/app/learn/verifier/commande-a-coller
+- https://terminallearning.dev/app/learn/verifier/ia-dev-capacites
+- https://terminallearning.dev/app/learn/verifier/ia-dev-limites
+- https://terminallearning.dev/app/learn/verifier/ia-dev-valider
+
+### Module 8 — Variables & Scripts
 Environment variables, `$PATH`, `.env`, shell config, bash scripts, `cron`
 - https://terminallearning.dev/app/learn/variables/env-vars
 - https://terminallearning.dev/app/learn/variables/path-variable
@@ -88,7 +97,7 @@ Environment variables, `$PATH`, `.env`, shell config, bash scripts, `cron`
 - https://terminallearning.dev/app/learn/variables/cron
 - https://terminallearning.dev/app/learn/variables/mission-variables
 
-### Module 8 — Scripts & automatisation
+### Module 9 — Scripts & automatisation
 Scripts that decide and repeat, in bash, zsh and PowerShell: `if`, `for`/`foreach`, `while read`, arguments (`$1`, `$args`), exit codes, bulk renaming after a dry run, one action per line of a list
 - https://terminallearning.dev/app/learn/scripts/conditions
 - https://terminallearning.dev/app/learn/scripts/boucles
@@ -97,7 +106,7 @@ Scripts that decide and repeat, in bash, zsh and PowerShell: `if`, `for`/`foreac
 - https://terminallearning.dev/app/learn/scripts/lire-une-liste
 - https://terminallearning.dev/app/learn/scripts/mission-scripts
 
-### Module 9 — Données & calculs
+### Module 10 — Données & calculs
 `sed`, `awk`, `Import-Csv`, `Export-Csv` — replacing text, choosing columns of a CSV file, totals and averages, with a final mission, then a first Python program to repair, in a real Python that runs in the browser
 - https://terminallearning.dev/app/learn/donnees/remplacer
 - https://terminallearning.dev/app/learn/donnees/colonnes
@@ -105,14 +114,14 @@ Scripts that decide and repeat, in bash, zsh and PowerShell: `if`, `for`/`foreac
 - https://terminallearning.dev/app/learn/donnees/mission-donnees
 - https://terminallearning.dev/app/learn/donnees/python
 
-### Module 10 — Personnaliser son terminal
+### Module 11 — Personnaliser son terminal
 Make the terminal your own, open to everyone from the start: aliases, the prompt (`PS1`, `PROMPT`, `function prompt`), ready-made themes and plugins (Starship, Oh My Zsh, Oh My Posh), then a theme with one's own colours, on Linux, macOS and Windows
 - https://terminallearning.dev/app/learn/personnaliser/raccourcis
 - https://terminallearning.dev/app/learn/personnaliser/invite
 - https://terminallearning.dev/app/learn/personnaliser/themes
 - https://terminallearning.dev/app/learn/personnaliser/theme-perso
 
-### Module 11 — Réseau & SSH
+### Module 12 — Réseau & SSH
 `ping`, `curl`, `wget`, DNS (`nslookup`, `dig`), `ssh`, `ssh-keygen`, `scp`
 - https://terminallearning.dev/app/learn/reseau/ping
 - https://terminallearning.dev/app/learn/reseau/curl
@@ -122,14 +131,14 @@ Make the terminal your own, open to everyone from the start: aliases, the prompt
 - https://terminallearning.dev/app/learn/reseau/scp
 - https://terminallearning.dev/app/learn/reseau/mission-mise-en-ligne
 
-### Module 12 — Dépanner un poste
+### Module 13 — Dépanner un poste
 `hostnamectl`, `uptime`, `free`, `systemctl`, `launchctl`, `Get-ComputerInfo`, `Get-Service` — the sheet of a computer, a network failure, a stopped service, with a final mission
 - https://terminallearning.dev/app/learn/depannage/fiche-du-poste
 - https://terminallearning.dev/app/learn/depannage/panne-reseau
 - https://terminallearning.dev/app/learn/depannage/services
 - https://terminallearning.dev/app/learn/depannage/mission-poste
 
-### Module 13 — Administrer un système
+### Module 14 — Administrer un système
 `apt`, `brew`, `winget`, `adduser`, `passwd`, `usermod`, `icacls`, `nano`, `vim`, `edit` — install and update software, manage accounts and groups, share a folder, change a setting in a terminal editor, with a final mission
 - https://terminallearning.dev/app/learn/administrer/paquets
 - https://terminallearning.dev/app/learn/administrer/comptes
@@ -138,7 +147,7 @@ Make the terminal your own, open to everyone from the start: aliases, the prompt
 - https://terminallearning.dev/app/learn/administrer/editeur-vim
 - https://terminallearning.dev/app/learn/administrer/mission-systeme
 
-### Module 14 — Git Fondamentaux
+### Module 15 — Git Fondamentaux
 `git init`, `git config`, `git add`, `git commit`, `git status`, `git log`, `git diff`, `.gitignore`, `git restore`, `git reset`, branches, merge, `git stash`, `git show`, `git tag`
 - https://terminallearning.dev/app/learn/git/git-init
 - https://terminallearning.dev/app/learn/git/git-config
@@ -152,7 +161,7 @@ Make the terminal your own, open to everyone from the start: aliases, the prompt
 - https://terminallearning.dev/app/learn/git/git-history
 - https://terminallearning.dev/app/learn/git/mission-git
 
-### Module 15 — GitHub & Collaboration
+### Module 16 — GitHub & Collaboration
 `git remote`, `git push`, `git pull`, `git fetch`, `git clone`, pull requests, merge strategies, merge conflicts, GitHub Actions
 - https://terminallearning.dev/app/learn/github-collaboration/git-remote
 - https://terminallearning.dev/app/learn/github-collaboration/git-push-pull
@@ -166,14 +175,11 @@ Make the terminal your own, open to everyone from the start: aliases, the prompt
 - https://terminallearning.dev/app/learn/github-collaboration/github-actions
 - https://terminallearning.dev/app/learn/github-collaboration/mission-github
 
-### Module 16 — L'IA comme outil dev
+### Module 17 — L'IA comme outil dev
 `ai-help` and 11 sub-commands: capabilities, limits, prompts, context, validate, debug, security, Claude CLI, professions, posture, workflow — how to use AI as an amplifier (not a crutch), write better prompts, validate generated code, avoid common pitfalls
 - https://terminallearning.dev/app/learn/ia-dev/ia-dev-intro
-- https://terminallearning.dev/app/learn/ia-dev/ia-dev-capacites
-- https://terminallearning.dev/app/learn/ia-dev/ia-dev-limites
 - https://terminallearning.dev/app/learn/ia-dev/ia-dev-prompts-basics
 - https://terminallearning.dev/app/learn/ia-dev/ia-dev-prompts-avances
-- https://terminallearning.dev/app/learn/ia-dev/ia-dev-valider
 - https://terminallearning.dev/app/learn/ia-dev/ia-dev-debug
 - https://terminallearning.dev/app/learn/ia-dev/ia-dev-securite
 - https://terminallearning.dev/app/learn/ia-dev/ia-dev-claude-cli
@@ -181,7 +187,7 @@ Make the terminal your own, open to everyone from the start: aliases, the prompt
 - https://terminallearning.dev/app/learn/ia-dev/ia-dev-posture
 - https://terminallearning.dev/app/learn/ia-dev/ia-dev-workflow
 
-### Module 17 — Sécurité offensive
+### Module 18 — Sécurité offensive
 Attack to defend better, on simulated machines only: the legal frame and the method of a penetration test (written permission, scope, test log), reconnaissance (`id`, `/etc/passwd`, `/etc/os-release`, `whoami`, `Get-Process`), the hunt for forgotten secrets (`find -name "*.bak"`, `grep -ri`, `Select-String`), encoding, hashing and encryption (`base64`, `sha256sum`), privilege escalation, the web on the command line (`curl -I`), hardening and the final report, each finding followed by its fix
 - https://terminallearning.dev/app/learn/securite-offensive/methode-pentest
 - https://terminallearning.dev/app/learn/securite-offensive/reconnaissance
@@ -193,7 +199,7 @@ Attack to defend better, on simulated machines only: the legal frame and the met
 - https://terminallearning.dev/app/learn/securite-offensive/rapport-pentest
 - https://terminallearning.dev/app/learn/securite-offensive/mission-atelier-soir
 
-### Module 18 — Journaux et détection
+### Module 19 — Journaux et détection
 The defender's side, on simulated machines only: read a system log (`journalctl`, `Get-WinEvent`), find who logged in (`who`, `last`), count and rank a brute-force attack (`grep -oE`, `sort`, `uniq -c`), follow a visitor through a web access log, then lead a complete investigation and seal the evidence (`sha256sum`), and take over a server the morning after an authorised test
 - https://terminallearning.dev/app/learn/journaux/lire-un-journal
 - https://terminallearning.dev/app/learn/journaux/connexions
@@ -202,7 +208,7 @@ The defender's side, on simulated machines only: read a system log (`journalctl`
 - https://terminallearning.dev/app/learn/journaux/mission-enquete
 - https://terminallearning.dev/app/learn/journaux/mission-atelier-matin
 
-### Module 19 — Sécurité réseau
+### Module 20 — Sécurité réseau
 What a machine shows to the network, on simulated machines only: read its addresses and gateway (`ip`, `ifconfig`, `ipconfig`), tell an exposed port from a private one (`ss`, `lsof`, `Get-NetTCPConnection`), check an SPF record and spot a lookalike domain (`dig`, `Resolve-DnsName`), compare server fingerprints (`ssh-keyscan`, `ssh-keygen -lf`), set a firewall (`ufw`, `New-NetFirewallRule`), then lead a small audit
 - https://terminallearning.dev/app/learn/securite-reseau/adresses-reseau
 - https://terminallearning.dev/app/learn/securite-reseau/ports-exposes

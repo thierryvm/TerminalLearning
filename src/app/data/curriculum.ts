@@ -48,6 +48,7 @@ import { missionRedirection, missionVariables } from './modules/missionsOutils';
 import { missionReseau } from './modules/missionsReseau';
 import { iaPratiquer } from './modules/iaPratiquer';
 import { iaVerifier } from './modules/iaVerifier';
+import { verifier } from './modules/verifier';
 import { securiteOffensive } from './modules/securiteOffensive';
 import { comparer, decouper } from './modules/texteDecouper';
 import { lireLong } from './modules/lireLong';
@@ -2801,6 +2802,7 @@ export const curriculum: Module[] = [
       missionRedirection,
     ],
   },
+  verifier,
   {
     id: 'variables',
     title: 'Variables & Scripts',
@@ -5006,37 +5008,11 @@ export const curriculum: Module[] = [
         description: "Comprendre ce que l'IA change réellement pour un développeur",
         blocks: [
           { type: 'text', content: "En 2026, l'IA fait partie du quotidien du développeur. Elle génère du code, explique des erreurs, rédige de la documentation. Mais elle n'est pas infaillible — et surtout, elle n'est pas un remplacement. C'est un amplificateur : elle décuple ce que vous savez déjà faire." },
-          { type: 'text', content: "Ce module vous apprend à utiliser l'IA avec discernement. Pas à copier-coller aveuglément, mais à collaborer intelligemment. La différence entre un développeur junior et un senior qui utilisent l'IA, c'est la maîtrise des fondamentaux — exactement ce que vous venez d'acquérir dans les modules précédents." },
+          { type: 'text', content: "Ce module vous apprend à utiliser l'IA avec discernement. Pas à copier-coller aveuglément, mais à collaborer intelligemment. La différence entre un développeur junior et un senior qui utilisent l'IA, c'est la maîtrise des fondamentaux — exactement ce que vous venez d'acquérir dans les modules précédents. Vérifier une réponse, un chiffre ou un script s'apprend dans le module « Vérifier avant de lancer » : commencez par là si ce n'est pas encore fait." },
           { type: 'info', content: "Terminal Learning a lui-même été construit avec l'IA (Claude Sonnet/Opus). Pas en demandant à l'IA de tout faire — en collaborant : l'humain pose les questions, comprend les réponses, prend les décisions. C'est la posture que vous allez apprendre ici." },
           { type: 'tip', content: "La commande `ai-help` vous accompagne tout au long de ce module : elle est propre à Terminal Learning, elle n'existe pas sur un vrai ordinateur. Tapez `ai-help` pour voir la liste des guides. Pour en ouvrir un, ajoutez son nom après un espace, par exemple `ai-help prompts`." },
         ],
         exercise: iaVerifier.intro,
-      },
-      {
-        id: 'ia-dev-capacites',
-        title: "Ce que l'IA sait vraiment faire",
-        description: "Inventaire honnête des capacités réelles des IA de code en 2026",
-        blocks: [
-          { type: 'text', content: "Les IA de code (GitHub Copilot, Claude, GPT-4o, Gemini) sont remarquablement efficaces sur un spectre de tâches précis. Les connaître évite deux erreurs opposées : sous-utiliser l'outil par méfiance, ou lui confier des tâches pour lesquelles il n'est pas fiable." },
-          { type: 'code', content: '# Tâches où l\'IA excelle\n# Les phrases entre guillemets sont des demandes à une IA, pas des commandes\n# Génération de code depuis une description\n"Crée une fonction TypeScript qui valide un email avec regex"\n# Explication de code existant\n"Explique ce que fait cette fonction ligne par ligne"\n# Débogage avec contexte fourni\n"TypeError: Cannot read properties of null — voici mon code"\n# Écriture de tests unitaires\n"Génère les tests Vitest pour cette fonction validateUser"\n# Refactoring guidé\n"Refactorise pour suivre le pattern Strategy"', label: "Cas d'usage à haute valeur ajoutée" },
-          { type: 'info', content: "L'IA est aussi très forte pour les tâches répétitives : traduire du code d'un langage à un autre, générer de la documentation, adapter du contenu pour différents niveaux. Pour un enseignant, c'est un gain de temps considérable.", contentByEnv: { windows: "Sur Windows, GitHub Copilot s'intègre nativement à VS Code. Claude Code CLI fonctionne dans PowerShell et Windows Terminal. Les capacités sont identiques sur toutes les plateformes." } },
-          { type: 'tip', content: "Règle pratique : si une tâche est mécanique, répétitive ou bien définie, l'IA peut l'accélérer. Si elle demande du jugement ou de l'expérience — c'est votre rôle." },
-          { type: 'code', content: '# Le dossier s\'écrit devant le nom : bureau/equipe.csv\n# Compter les lignes qui contiennent un mot\ngrep -c Lina bureau/equipe.csv\n\n# Noter le vrai résultat dans un fichier\necho "Lina: 7" > bureau/note.txt', contentByEnv: { windows: '# Le dossier s\'écrit devant le nom : bureau\\equipe.csv\n# Compter les lignes qui contiennent un mot\n# (Measure-Object -Line compte les lignes trouvées : lisez la colonne Lines)\nSelect-String -Path bureau\\equipe.csv -Pattern Lina | Measure-Object -Line\n\n# Noter le vrai résultat dans un fichier\necho "Lina: 7" > bureau\\note.txt' }, label: 'Vérifier un chiffre' },
-        ],
-        exercise: iaVerifier.capacites,
-      },
-      {
-        id: 'ia-dev-limites',
-        title: "Ce que l'IA ne sait pas faire",
-        description: "Les limites réelles et les pièges à éviter pour ne pas accumuler de la dette technique",
-        blocks: [
-          { type: 'text', content: "Connaître les limites d'un outil est aussi important que ses forces. Les développeurs qui ont les pires expériences avec l'IA sont ceux qui lui font une confiance aveugle, sans vérifier. Le résultat : du code qui fonctionne aujourd'hui mais qui explose en production dans six mois." },
-          { type: 'warning', content: "Hallucinations : les IA inventent des fonctions, des API, des arguments qui n'existent pas. Exemple courant : proposer une méthode avec des options qui n'ont jamais existé dans la version que vous utilisez." },
-          { type: 'code', content: '# Exemples de sorties problématiques\n# 1. API inventée\nconst result = await db.findAndModify({ ... })  # peut ne pas exister\n# 2. Version obsolète\nnpm install react-scripts@3.x  # vulnérabilités connues\n# 3. Dépendance manquante\nimport { toast } from \'sonner\'  # pas dans votre projet\n# 4. Race condition ignorée\nasync function saveUser(id) {\n  const user = await getUser(id)  # user peut être null\n  user.updatedAt = new Date()     # TypeError en prod\n}', label: 'Pièges typiques générés par IA' },
-          { type: 'info', content: "La date de coupure de connaissance est critique : un modèle entraîné en 2024 ne connaît pas les breaking changes d'une librairie publiée en 2025. Vérifiez toujours la compatibilité de version avec la documentation officielle." },
-          { type: 'code', content: '# Le manuel de la commande liste ses vraies options\nsort --help\n\n# Trier à l\'envers : de Z à A. Si chaque ligne commence par sa date, la plus récente passe en tête\nsort -r liste/prenoms.txt', contentByEnv: { macos: '# Le manuel de la commande liste ses vraies options (touche q pour sortir)\nman sort\n\n# Trier à l\'envers : de Z à A. Si chaque ligne commence par sa date, la plus récente passe en tête\nsort -r liste/prenoms.txt', windows: '# Trier à l\'envers : de Z à A. Si chaque ligne commence par sa date, la plus récente passe en tête\nGet-Content liste\\prenoms.txt | Sort-Object -Descending' }, label: 'Une option se vérifie' },
-        ],
-        exercise: iaVerifier.limites,
       },
       {
         id: 'ia-dev-prompts-basics',
@@ -5063,19 +5039,6 @@ export const curriculum: Module[] = [
           { type: 'code', content: '# Tous les fichiers d\'un projet, sous-dossiers compris, dans un fichier\nfind web/blog > web/resume.txt\n\n# .env : le fichier où un projet range ses mots de passe et ses clés\n# Ajouter le contenu d\'un fichier utile, jamais celui de .env\ncat web/blog/tsconfig.json >> web/resume.txt', contentByEnv: { windows: '# Tous les fichiers d\'un projet, sous-dossiers compris, dans un fichier\nGet-ChildItem -Recurse web\\blog > web\\resume.txt\n\n# .env : le fichier où un projet range ses mots de passe et ses clés\n# Ajouter le contenu d\'un fichier utile, jamais celui de .env\nGet-Content web\\blog\\tsconfig.json >> web\\resume.txt' }, label: 'Rassembler le contexte d\'un projet' },
         ],
         exercise: iaVerifier.promptsAvances,
-      },
-      {
-        id: 'ia-dev-valider',
-        title: "Valider la sortie — ne jamais copier-coller aveuglément",
-        description: "La checklist critique pour évaluer tout code généré par une IA",
-        blocks: [
-          { type: 'text', content: "Copier-coller du code sans le comprendre était risqué sur Stack Overflow. Avec l'IA, le volume de code généré est tellement plus grand que le risque est multiplié. Chaque ligne que vous committez — qu'elle vienne de vous ou d'une IA — vous appartient. Vous en êtes responsable." },
-          { type: 'warning', content: "Cas réel : un développeur colle du code IA en production. Le code fonctionne. Six mois plus tard, une dépendance a une CVE critique (une faille de sécurité connue et numérotée). L'audit révèle que le code n'a jamais été relu. Résultat : incident de sécurité, données exposées." },
-          { type: 'code', content: '# Checklist avant tout commit de code IA\n□ Lu entièrement — chaque ligne, pas juste le résultat\n□ Compris — si une ligne est floue, demandez l\'explication\n□ Testé en isolation — pas directement en production\n□ Dépendances vérifiées — version, licence, CVE connues\n□ Hallucinations chassées — fonctions qui n\'existent pas\n□ Tests lancés — le code IA peut casser l\'existant\n□ Edge cases ajoutés — l\'IA oublie souvent null/undefined', label: 'Checklist validation code IA' },
-          { type: 'tip', content: "Astuce : demandez à l'IA de critiquer son propre code. \"Quels sont les problèmes potentiels dans le code que tu viens de générer ?\" La réponse est souvent révélatrice." },
-          { type: 'code', content: '# Un script .sh est une liste de commandes, exécutées l\'une après l\'autre\n# rm -rf efface un dossier avec tout son contenu, sans rien demander\n# $HOME désigne votre dossier personnel\n# (dans rm -rf, r veut dire « dossiers compris » et f « sans demander » ;\n# * veut dire « tout ce qu\'il y a dedans » ; une première ligne #!/bin/bash\n# dit quel programme lit le script)\n\n# Trouver un mot, avec le numéro de chaque ligne\ngrep -n curl outils/installer.sh\n\n# Tout garder, sauf les lignes qui contiennent ce mot\ngrep -v curl outils/installer.sh > outils/installer-sur.sh', contentByEnv: { windows: '# Un script .ps1 est une liste de commandes, exécutées l\'une après l\'autre\n# Remove-Item -Recurse -Force efface un dossier avec tout son contenu, sans rien demander\n# C:\\Users\\user est votre dossier personnel dans ce terminal\n\n# Trouver un mot : le numéro de la ligne suit le nom du fichier\nSelect-String -Path outils\\installer.ps1 -Pattern Invoke\n\n# Tout garder, sauf les lignes qui contiennent ce mot\n# (Where-Object filtre ligne par ligne : $_ est la ligne en cours,\n# -notmatch veut dire « ne contient pas »)\nGet-Content outils\\installer.ps1 | Where-Object { $_ -notmatch "Invoke" } > outils\\installer-sur.ps1' }, label: 'Relire un script, puis retirer une ligne' },
-        ],
-        exercise: iaVerifier.valider,
       },
       {
         id: 'ia-dev-debug',

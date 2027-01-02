@@ -31,12 +31,12 @@ No account required. No setup. Just open it and start learning.
 
 - 🖥️ **Interactive terminal** — type real commands in a simulated shell that answers like bash, zsh or PowerShell (nothing runs on your computer), with complete manuals (`man`, `--help`, `Get-Help`) for the most used commands, Git, `tar`, `curl` and `ssh` included
 - 🌍 **Multi-environment** — learn on Linux, macOS, or Windows — the interface adapts
-- 🔒 **Progressive curriculum** — 19 modules, 142 lessons, 111 documented commands, 4,000+ unit tests
+- 🔒 **Progressive curriculum** — 20 modules, 145 lessons, 111 documented commands, 4,000+ unit tests
 - 🧭 **Career paths** — 8 job-oriented paths ([`/parcours`](https://terminallearning.dev/parcours)): developer, sysadmin/DevOps, data, cybersecurity, ethical hacking, IT support, creatives, starting computing studies — each one links the lessons it needs and the skills it validates
 - 🇫🇷 🇬🇧 **French / English** — French first; the whole site, app and lessons included, also exists in English ([`/en`](https://terminallearning.dev/en))
 - 🪪 **Feels like your own computer** — the real home folders of each system (`/home`, `/Users`, `C:\Users`), a signed-in learner sees their own name instead of `user`, and a whole module makes the terminal their own: aliases, prompt, themes, then a theme with their own colours (Starship, Oh My Zsh, Oh My Posh)
 - 🛡️ **The defender's side** — read logs and find the intruder, check what a machine shows to the network, each module ending with a mission where no command is given
-- 🤖 **AI as a dev tool** — dedicated module on using AI professionally (prompts, validation, limits)
+- 🤖 **AI as a dev tool** — an early module teaches to read a command before running it, whether it comes from an AI or the web; a later one covers using AI professionally (prompts, debugging, security)
 - 🎯 **Offensive security** — attack to defend better, on simulated machines only: the legal frame of a penetration test, reconnaissance, the hunt for forgotten secrets, encoding vs encryption, privilege escalation, the web on the command line, hardening and the final report, each flaw fixed after it is found
 - 💾 **Progress saved automatically** — locally, or synced to the cloud with a free account
 - 📖 **Contextual help** — `help <command>` returns usage and examples for your environment
@@ -120,7 +120,7 @@ Full security policy and vulnerability reporting: [SECURITY.md](SECURITY.md). In
 | **Phase 2** | ✅ Done | Vercel Analytics + Sentry error monitoring + source maps |
 | **Phase 3** | ✅ Done | Supabase Auth + user progress sync |
 | **Phase 4** | ✅ Done | Curriculum v2 + multi-environment selection + terminal profiles |
-| **Phase 5** | 🔄 In progress | Curriculum expansion: 19 modules, 142 lessons, 4,000+ unit tests, plus Playwright E2E on desktop, tablet and mobile |
+| **Phase 5** | 🔄 In progress | Curriculum expansion: 20 modules, 145 lessons, 4,000+ unit tests, plus Playwright E2E on desktop, tablet and mobile |
 | **Phase 5.5** | ✅ Done | Terminal Sentinel — automated security & content audit agents |
 | **Phase 7** | 🔄 In progress | Roles and member space — student / teacher / institution_admin / super_admin roles, profile, certificates and evaluations are live; stats and badges are planned |
 | **Phase 7b** | ✅ Done | AI Tutor V1 — optional BYOK contextual tutor (OpenRouter / Anthropic), client-side keys, live in production |

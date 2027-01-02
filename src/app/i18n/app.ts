@@ -63,7 +63,7 @@ const fr = {
   dashboard: {
     seoTitle: 'Tableau de bord — Terminal Learning',
     seoDescription:
-      "Suis ta progression dans l'apprentissage du terminal. 19 modules progressifs, exercices interactifs, Linux / macOS / Windows.",
+      "Suis ta progression dans l'apprentissage du terminal. 20 modules progressifs, exercices interactifs, Linux / macOS / Windows.",
     title: 'Tableau de bord',
     subtitle: "Ton parcours d'apprentissage du terminal",
     ticketNews: (count: number) =>
@@ -351,7 +351,7 @@ const en: AppCopy = {
   dashboard: {
     seoTitle: 'Dashboard — Terminal Learning',
     seoDescription:
-      'Follow your progress in learning the terminal. 19 progressive modules, interactive exercises, Linux / macOS / Windows.',
+      'Follow your progress in learning the terminal. 20 progressive modules, interactive exercises, Linux / macOS / Windows.',
     title: 'Dashboard',
     subtitle: 'Your path to learning the terminal',
     ticketNews: (count) => (count > 1 ? `There is news on ${count} of your reports.` : 'There is news on your report.'),

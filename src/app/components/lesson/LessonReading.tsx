@@ -3,6 +3,7 @@ import { getNextLesson, getPrevLesson, getLessonById, type Lesson, type Module }
 import { stripInlineMarkdown } from '@/lib/renderInlineMarkdown';
 import { BlockRenderer } from './LessonBlocks';
 import { LessonCommands } from './LessonCommands';
+import { keepPunctuation } from '../../lib/typography';
 import { lessonTitle, moduleTitle } from '../../i18n/curriculum';
 import { localizeLesson } from '../../i18n/lessons';
 import { LESSON_READING_COPY } from '../../i18n/lessonReading';
@@ -36,8 +37,8 @@ export function LessonReading({ mod, lesson: source }: { mod: Module; lesson: Le
       <main className="max-w-3xl mx-auto p-5 lg:p-8">
         <header className="tl-lesson-head mb-6">
           <p className="mb-3 text-xs"><span className="tl-lesson-mod">{moduleTitle(mod, locale)}</span></p>
-          <h1 className="tl-display tl-display-lit text-2xl sm:text-[1.75rem] leading-tight mb-2">{lesson.title}</h1>
-          <p className="text-[var(--github-text-secondary)] text-[0.9375rem] leading-relaxed">{lesson.description}</p>
+          <h1 className="tl-display tl-display-lit text-2xl sm:text-[1.75rem] leading-tight mb-2">{keepPunctuation(lesson.title)}</h1>
+          <p className="text-[var(--github-text-secondary)] text-[0.9375rem] leading-relaxed">{keepPunctuation(lesson.description)}</p>
         </header>
 
         <div className="space-y-4">

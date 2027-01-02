@@ -53,6 +53,8 @@ describe('the list', () => {
     expect(currentLessonKey('constructor')).toBe('constructor');
     expect(oldKeysOf('personnaliser')).toHaveLength(3);
     expect(leftFrom('variables')).toHaveLength(3);
+    expect(oldKeysOf('verifier')).toHaveLength(3);
+    expect(leftFrom('ia-dev')).toEqual(oldKeysOf('verifier'));
     expect(leftFrom('navigation')).toEqual([]);
   });
   it('has its redirects on the site, in both languages', () => {

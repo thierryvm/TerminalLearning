@@ -93,6 +93,17 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
       'mission-redirection': { title: 'Mission — The faults of the till' },
     },
   },
+  verifier: {
+    title: 'Check before you run',
+    lessons: {
+      'effacer-large': { title: 'Deleting several files: look first' },
+      ecraser: { title: 'Overwriting a file: check first' },
+      'commande-a-coller': { title: 'A command to paste: read it first' },
+      'ia-dev-capacites': { title: 'What AI can really do' },
+      'ia-dev-limites': { title: 'What AI cannot do' },
+      'ia-dev-valider': { title: 'Review a script before you run it' },
+    },
+  },
   variables: {
     title: 'Variables & Scripts',
     lessons: {
@@ -204,11 +215,8 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
     title: 'AI as a dev tool',
     lessons: {
       'ia-dev-intro': { title: 'AI in 2026: a tool, not an oracle' },
-      'ia-dev-capacites': { title: 'What AI can really do' },
-      'ia-dev-limites': { title: 'What AI cannot do' },
       'ia-dev-prompts-basics': { title: 'Writing a good prompt — the basics' },
       'ia-dev-prompts-avances': { title: 'Advanced prompts — giving technical context' },
-      'ia-dev-valider': { title: 'Validating the output — never copy and paste blindly' },
       'ia-dev-debug': { title: 'Debugging with AI — a practical workflow' },
       'ia-dev-securite': { title: 'Security & AI — what you must never share' },
       'ia-dev-claude-cli': { title: 'Claude Code CLI — AI in the terminal' },
