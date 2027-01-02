@@ -16,7 +16,7 @@ import en from '../app/components/comic/comic.en.json';
 import fr from '../app/components/comic/comic.fr.json';
 import { LocaleProvider } from '../app/i18n/locale';
 import { hasEnglish } from '../app/i18n/paths';
-import { COMIC_COPY, COMIC_PATH, LAST_PLATE, PLATES } from '../app/i18n/comic';
+import { COMIC_COPY, COMIC_PATH, FIRST_LESSON, LAST_PLATE, PLATES } from '../app/i18n/comic';
 
 const PUBLIC = resolve(__dirname, '../../public');
 const BOOKS = [['fr', fr as unknown as Comic], ['en', en as unknown as Comic]] as const;
@@ -117,6 +117,67 @@ describe('the reader', () => {
     expect(localStorage.getItem('tl-comic-plate')).toBe(String(PLATES));
     fireEvent.keyDown(window, { key: 'ArrowRight' });
     expect(localStorage.getItem('tl-comic-plate')).toBeNull();
+  });
+
+  it('offers the whole page or the full width on a computer, and remembers it', () => {
+    phone = false;
+    const { container } = open();
+    const pressed = (name: string) => screen.getByRole('button', { name }).getAttribute('aria-pressed');
+    fireEvent.click(screen.getByRole('button', { name: t.wholePage }));
+    expect(container.querySelector('.bd-frame-whole')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: t.fullWidth }));
+    expect([pressed(t.wholePage), pressed(t.fullWidth)]).toEqual(['false', 'true']);
+    cleanup();
+    const again = open().container;
+    expect(again.querySelector('.bd-frame-large')).toBeTruthy();
+    // A second press goes back to the usual size, and that is remembered too.
+    fireEvent.click(screen.getByRole('button', { name: t.fullWidth }));
+    expect(again.querySelector('.bd-frame-large')).toBeNull();
+    expect(localStorage.getItem('tl-comic-fit')).toBeNull();
+  });
+
+  it('opens panel by panel on a phone, and keeps the other view once it is chosen', () => {
+    phone = true;
+    const first = open().container;
+    expect(first.querySelector('.bd-strip')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: t.plates }));
+    cleanup();
+    expect(open().container.querySelector('.bd-strip')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: t.cases }));
+    cleanup();
+    phone = false;
+    expect(open().container.querySelector('.bd-strip')).toBeTruthy();
+  });
+
+  it('ignores a remembered setting it does not know', () => {
+    phone = false;
+    localStorage.setItem('tl-comic-view', 'scroll');
+    localStorage.setItem('tl-comic-fit', 'huge');
+    const { container } = open();
+    expect(container.querySelector('.bd-frame')!.className.trim()).toBe('bd-frame');
+  });
+
+  it('leads from the last plate to the first lesson, before the glossary', () => {
+    phone = false;
+    localStorage.setItem('tl-comic-plate', String(PLATES - 1));
+    open();
+    fireEvent.click(screen.getByRole('button', { name: t.resume(PLATES - 1) }));
+    expect(screen.queryByRole('link', { name: t.start })).toBeNull();
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    const start = screen.getByRole('link', { name: t.start });
+    expect(start.getAttribute('href')).toBe(FIRST_LESSON);
+    // Leaving for the lesson is the end of the book: nothing left to resume.
+    expect(localStorage.getItem('tl-comic-plate')).toBe(String(PLATES));
+    fireEvent.click(start);
+    expect(localStorage.getItem('tl-comic-plate')).toBeNull();
+    cleanup();
+    phone = true;
+    open();
+    const link = screen.getByRole('link', { name: t.onward });
+    expect(link.getAttribute('href')).toBe(FIRST_LESSON);
+    const after = (id: string) => document.getElementById(id)!.compareDocumentPosition(link);
+    expect(after(`planche-${PLATES}`) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(after(`planche-${LAST_PLATE}`) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
   });
 
   it('shows the words as text on a phone', () => {

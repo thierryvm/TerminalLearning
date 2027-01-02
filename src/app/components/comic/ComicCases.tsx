@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
-import { ZoomIn } from 'lucide-react';
-import { LAST_PLATE } from '../../i18n/comic';
+import { ArrowRight, ZoomIn } from 'lucide-react';
+import { Link } from 'react-router';
+import { FIRST_LESSON, LAST_PLATE } from '../../i18n/comic';
+import { localizePath } from '../../i18n/paths';
 import { CLAUDE_FROM, caseSrc, plateSrc, useBook, type ComicCase, type ComicText } from './comicData';
 import { ComicRich } from './ComicRich';
 
@@ -45,7 +47,7 @@ function Case({ item, claude, eager, onZoom }: { item: ComicCase; claude: boolea
 }
 
 /** The comic one panel under the other, with its words set as real text: phones, and whoever prefers it. */
-export function ComicCases({ onPlate, onZoom }: { onPlate: (n: number) => void; onZoom: Zoom }) {
+export function ComicCases({ onPlate, onFinish, onZoom }: { onPlate: (n: number) => void; onFinish: () => void; onZoom: Zoom }) {
   const root = useRef<HTMLDivElement>(null);
   const { comic, locale, t } = useBook();
 
@@ -72,6 +74,7 @@ export function ComicCases({ onPlate, onZoom }: { onPlate: (n: number) => void; 
             ))}
           </section>
         ))}
+        <p className="bd-onward"><Link to={localizePath(FIRST_LESSON, locale)} onClick={onFinish}>{t.onward}<ArrowRight size={18} aria-hidden="true" /></Link></p>
         <section data-plate={LAST_PLATE} id={`planche-${LAST_PLATE}`} className="bd-plate">
           <div className="bd-part"><h2>{t.glossary}</h2><p>{t.glossaryNote}</p></div>
           <dl className="bd-lexicon">

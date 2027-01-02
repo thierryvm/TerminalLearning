@@ -3,32 +3,23 @@ import { flushSync } from 'react-dom';
 import { BookOpen, List, Rows3, X, ZoomOut } from 'lucide-react';
 import { Link } from 'react-router';
 import { usePageSEO } from '../../hooks/useLessonSEO';
-import { COMIC_PATH, LAST_PLATE } from '../../i18n/comic';
+import { COMIC_PATH, FIRST_LESSON, LAST_PLATE, PLATES } from '../../i18n/comic';
 import { localizePath } from '../../i18n/paths';
 import { useAlternates } from '../../i18n/useAlternates';
 import { useBook } from './comicData';
 import { ComicCases, type Zoom } from './ComicCases';
 import { ComicHeader } from './ComicHeader';
 import { ComicPlates } from './ComicPlates';
+import { saveCases, savePlate, savedCases, savedPlate } from './comicMemory';
 import './comic.css';
-
-const KEY = 'tl-comic-plate';
-const phone = () => window.matchMedia('(max-width: 767px)').matches;
-
-function remembered(): number {
-  try {
-    const n = Number(localStorage.getItem(KEY));
-    return Number.isInteger(n) && n > 0 && n <= LAST_PLATE ? n : 0;
-  } catch { return 0; }
-}
 
 export function ComicReader() {
   const { comic, locale, t, placeAt, chapterAt } = useBook();
   usePageSEO(t.seo);
   useAlternates(COMIC_PATH);
-  const [cases, setCases] = useState(phone);
+  const [cases, setCases] = useState(savedCases);
   const [plate, setPlate] = useState(0);
-  const [resume, setResume] = useState(remembered);
+  const [resume, setResume] = useState(savedPlate);
   const [zoomed, setZoomed] = useState<Parameters<Zoom> | null>(null);
   const chapters = useRef<HTMLDialogElement>(null);
   const zoom = useRef<HTMLDialogElement>(null);
@@ -45,12 +36,13 @@ export function ComicReader() {
     if (resume > 1 && n < resume) return;
     if (resume) setResume(0);
     if (n === 0) return;
-    try {
-      // Read to the end: nothing left to resume. A detour by the glossary keeps the bookmark.
-      if (n !== LAST_PLATE) localStorage.setItem(KEY, String(n));
-      else if (before === LAST_PLATE - 1) localStorage.removeItem(KEY);
-    } catch { /* private mode: nothing to remember */ }
+    // Read to the end: nothing left to resume. A detour by the glossary keeps the bookmark.
+    if (n !== LAST_PLATE) savePlate(n);
+    else if (before === LAST_PLATE - 1) savePlate(null);
   }, [resume]);
+
+  /** Leaving from the last plate is the end of the book too, without the glossary. */
+  const finish = () => { if (last.current === PLATES) savePlate(null); };
 
   const go = useCallback((n: number) => {
     const to = Math.min(LAST_PLATE, Math.max(0, n));
@@ -67,7 +59,7 @@ export function ComicReader() {
     landOn.current = null;
   }, [cases]);
 
-  const toggle = () => { landOn.current = plate; setCases(!cases); window.scrollTo(0, 0); };
+  const toggle = () => { landOn.current = plate; setCases(!cases); saveCases(!cases); window.scrollTo(0, 0); };
   const open = useCallback<Zoom>((...picture) => { setZoomed(picture); zoom.current?.showModal(); }, []);
 
   return (
@@ -75,8 +67,8 @@ export function ComicReader() {
       <ComicHeader>
         {!cases && (
           <>
-            {/* Between a phone and a wide screen, the list of chapters has no room beside the plate. */}
-            <span className="hidden md:inline-flex lg:hidden"><button type="button" onClick={() => chapters.current?.showModal()} className="bd-tool"><List size={16} aria-hidden="true" /><span>{t.chapters}</span></button></span>
+            {/* Whenever the list of chapters has no room beside the plate. */}
+            <span className="bd-chapters-button"><button type="button" onClick={() => chapters.current?.showModal()} className="bd-tool"><List size={16} aria-hidden="true" /><span>{t.chapters}</span></button></span>
             <button ref={viewButton} type="button" onClick={toggle} className="bd-tool"><Rows3 size={16} aria-hidden="true" /><span>{t.cases}</span></button>
           </>
         )}
@@ -101,17 +93,18 @@ export function ComicReader() {
               <button ref={viewButton} type="button" onClick={toggle}><BookOpen size={18} aria-hidden="true" />{t.plates}</button>
               <i style={{ transform: `scaleX(${plate / LAST_PLATE})` }} />
             </div>
-            <ComicCases onPlate={reading} onZoom={open} />
+            <ComicCases onPlate={reading} onFinish={finish} onZoom={open} />
           </>
         ) : <ComicPlates plate={plate} go={go} onZoom={open} />}
 
-        {(cases || plate === LAST_PLATE) && (
+        {/* From the last plate on: the glossary after it is not everyone's way out. */}
+        {(cases || plate >= PLATES) && (
           <section className="px-6 py-14 text-center max-w-xl mx-auto">
             <h2 className="tl-display text-2xl md:text-3xl font-bold mb-3">{t.endTitle}</h2>
             <p className="text-[var(--github-text-secondary)] leading-relaxed mb-6">{t.endText}</p>
             <div className="flex flex-wrap justify-center gap-3">
-              <Link to={localizePath('/app/learn/navigation/orientation', locale)} className="bd-go">{t.start}</Link>
-              <Link to={localizePath('/story', locale)} className="bd-tool">{t.story}</Link>
+              <Link to={localizePath(FIRST_LESSON, locale)} onClick={finish} className="bd-go">{t.start}</Link>
+              <Link to={localizePath('/story', locale)} onClick={finish} className="bd-tool">{t.story}</Link>
             </div>
           </section>
         )}
