@@ -14,10 +14,10 @@ export const VERIFIER_GESTES_EN: ModuleBody['lessons'] = {
       },
       {
         content:
-          'First question: what does it touch? The wildcard `*` stands for any run of characters. So `f*` means **everything** that starts with f, not only the files you have in mind. And `rm` deletes with no recycle bin.',
+          'First question: what does it touch? The wildcard `*` stands for any run of characters. So `f*` means **everything** that starts with f, not only the files you have in mind. And `*.log` means everything that ends in .log. And `rm` deletes with no recycle bin.',
         contentByEnv: {
           windows:
-            'First question: what does it touch? The wildcard `*` stands for any run of characters. So `f*` means **everything** that starts with f, not only the files you have in mind. And `Remove-Item` deletes with no recycle bin.',
+            'First question: what does it touch? The wildcard `*` stands for any run of characters. So `f*` means **everything** that starts with f, not only the files you have in mind. And `*.log` means everything that ends in .log. And `Remove-Item` deletes with no recycle bin.',
         },
       },
       {
@@ -99,10 +99,10 @@ export const VERIFIER_GESTES_EN: ModuleBody['lessons'] = {
       },
       {
         content:
-          'Copying and moving replace files too. If the destination already exists, `cp` and `mv` take its place without a warning. So the same check works everywhere: list the destination first.',
+          'Copying and moving replace files too. If the destination already exists, `cp` and `mv` take its place without a warning. So the same check works everywhere: list the destination first, with `ls bureau` for example. And if your files are in a folder, write it before each name: `cp bureau/a.txt bureau/b.txt`.',
         contentByEnv: {
           windows:
-            'Copying replaces files too. If the destination already exists, `Copy-Item` takes its place without a warning. `Move-Item` refuses, unless you add `-Force`. So the same check works everywhere: list the destination first.',
+            'Copying replaces files too. If the destination already exists, `Copy-Item` takes its place without a warning. `Move-Item` refuses, unless you add `-Force`. So the same check works everywhere: list the destination first, with `Get-ChildItem bureau -Name` for example. And if your files are in a folder, write it before each name: `Copy-Item bureau\\a.txt bureau\\b.txt`.',
         },
       },
     ],

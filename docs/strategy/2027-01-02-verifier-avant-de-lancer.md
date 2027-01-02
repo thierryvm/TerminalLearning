@@ -26,6 +26,10 @@ La compétence visée est « lire une commande avant de la lancer », quelle que
 
 L'étape 3 (`chmod`, scripts, Git, un cas par métier) n'est pas validée. Elle attend l'essai de 6 à 8 vrais débutants : trouvent-ils la proposition fausse sans rejeter la juste ?
 
+## À savoir
+
+Un devoir « parcours » déjà terminé à 100 % redevient incomplet : il compte toutes les leçons du parcours, et il y en a de nouvelles. Rien de ce que l'élève a réussi n'est perdu.
+
 ## Limite connue
 
 Dans le simulateur, `rm -i` avec un joker ne pose pas la question fichier par fichier : la leçon ne l'enseigne donc pas.

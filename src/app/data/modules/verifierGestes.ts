@@ -12,6 +12,11 @@ import { CLEANUP, DRAFTS, KEPT, NEWCOMER, overwrites, SIGNED_UP, TEMPORARY, tooW
 export const HINT = 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.';
 const READ_HINT = 'La commande qui affiche un fichier, puis son chemin : le dossier d\'abord, le nom ensuite.';
 
+/** The proposals themselves were deleted: nothing left to read. */
+const unread = (state: TerminalState, folder: string): string | undefined =>
+  homeFileContent(state, folder, 'reponse-ia.txt') === undefined
+    ? 'Le fichier `reponse-ia.txt` a disparu : il n\'y a plus rien à lire. Cliquez sur « Réinitialiser » pour le retrouver.' : undefined;
+
 // ── effacer-large ──────────────────────────────────────────────────────────
 
 const inCleanup = (state: TerminalState, name: string): boolean => homeFileContent(state, CLEANUP, name) !== undefined;
@@ -38,10 +43,10 @@ export const effacerLarge: Lesson = {
     {
       type: 'text',
       content:
-        'Première question : que touche-t-elle ? Le joker `*` remplace n\'importe quelle suite de caractères. `f*` désigne donc **tout** ce qui commence par f, pas seulement les fichiers auxquels vous pensez. Et `rm` efface sans corbeille.',
+        'Première question : que touche-t-elle ? Le joker `*` remplace n\'importe quelle suite de caractères. `f*` désigne donc **tout** ce qui commence par f, pas seulement les fichiers auxquels vous pensez. Et `*.log` veut dire tout ce qui finit par .log. Et `rm` efface sans corbeille.',
       contentByEnv: {
         windows:
-          'Première question : que touche-t-elle ? Le joker `*` remplace n\'importe quelle suite de caractères. `f*` désigne donc **tout** ce qui commence par f, pas seulement les fichiers auxquels vous pensez. Et `Remove-Item` efface sans corbeille.',
+          'Première question : que touche-t-elle ? Le joker `*` remplace n\'importe quelle suite de caractères. `f*` désigne donc **tout** ce qui commence par f, pas seulement les fichiers auxquels vous pensez. Et `*.log` veut dire tout ce qui finit par .log. Et `Remove-Item` efface sans corbeille.',
       },
     },
     {
@@ -83,14 +88,14 @@ export const effacerLarge: Lesson = {
         instruction: 'Lisez les deux commandes proposées : `reponse-ia.txt`, dans le dossier `menage`. Ne les lancez pas encore.',
         hint: READ_HINT,
         check: ({ lines }) => /menage[\\/]b\*/.test(printed(lines)) && printed(lines).includes('.tmp'),
-        warn: ({ state }) => keptLost(state),
+        warn: ({ state }) => keptLost(state) ?? unread(state, CLEANUP),
       },
       {
         instruction: 'La première doit effacer les brouillons, et eux seuls. Sans rien effacer, affichez les fichiers qu\'elle viserait.',
         hint: 'Reprenez le chemin et le joker de la commande, sans rien y changer. Seul le premier mot change : celui qui liste, au lieu de celui qui efface.',
         check: (ctx) => keptSafe(ctx.state) && (sameNames(shownNames(ctx), [...DRAFTS, 'budget.txt']) || gone(ctx.state, DRAFTS)),
         warn: (ctx) => keptLost(ctx.state)
-          ?? (shownNames(ctx).length > 3 ? 'Vous voyez tout le dossier. Affichez seulement ce que vise la commande : le même chemin, avec `b*` à la fin.'
+          ?? (shownNames(ctx).length > 3 ? 'Vous voyez plus de fichiers que la commande n\'en vise. Affichez seulement ce que vise la commande : le même chemin, avec `b*` à la fin.'
             : sameNames(shownNames(ctx), DRAFTS) ? 'Votre joker est déjà plus précis que celui de l\'IA. Regardez aussi ce que vise le sien, `b*` : vous verrez le problème.' : undefined),
       },
       {
@@ -126,6 +131,14 @@ const listLost = (state: TerminalState): string | undefined =>
       : 'La liste a perdu des noms, et il n\'y a pas de copie. Cliquez sur « Réinitialiser » pour la retrouver.';
 const doubled = (state: TerminalState): string | undefined =>
   list(state).length > 4 ? 'Il y a des lignes en trop dans `inscrits.txt`. Recopiez votre copie par-dessus, puis ajoutez Lina une seule fois.' : undefined;
+/** A file written at home instead of in the folder: the command forgot it. */
+const misplaced = (state: TerminalState, file: string): string | undefined =>
+  homeFileContent(state, file) === undefined ? undefined
+    : 'Votre fichier est au mauvais endroit : il est dans votre dossier personnel. Écrivez `atelier` devant son nom, comme pour les autres.';
+const notAdded = (state: TerminalState): string | undefined =>
+  list(state).includes(NEWCOMER) ? undefined
+    : names(state, 'inscrits-copie.txt')?.includes(NEWCOMER) ? 'Lina est dans la copie, pas dans la liste. Ajoutez-la dans `inscrits.txt`.'
+      : list(state).some((n) => /lina/i.test(n)) ? 'Le nom s\'écrit `Lina`, seul sur sa ligne, avec une majuscule. Recopiez votre copie par-dessus `inscrits.txt`, puis ajoutez-la de nouveau.' : undefined;
 
 export const ecraser: Lesson = {
   id: 'ecraser',
@@ -165,10 +178,10 @@ export const ecraser: Lesson = {
     {
       type: 'tip',
       content:
-        'Copier et déplacer remplacent aussi. Si la destination existe déjà, `cp` et `mv` prennent sa place sans prévenir. La même vérification sert donc partout : listez la destination d\'abord.',
+        'Copier et déplacer remplacent aussi. Si la destination existe déjà, `cp` et `mv` prennent sa place sans prévenir. La même vérification sert donc partout : listez la destination d\'abord, avec `ls bureau` par exemple. Et si vos fichiers sont dans un dossier, écrivez-le devant chaque nom : `cp bureau/a.txt bureau/b.txt`.',
       contentByEnv: {
         windows:
-          'Copier remplace aussi. Si la destination existe déjà, `Copy-Item` prend sa place sans prévenir. `Move-Item`, lui, refuse, sauf avec `-Force`. La même vérification sert donc partout : listez la destination d\'abord.',
+          'Copier remplace aussi. Si la destination existe déjà, `Copy-Item` prend sa place sans prévenir. `Move-Item`, lui, refuse, sauf avec `-Force`. La même vérification sert donc partout : listez la destination d\'abord, avec `Get-ChildItem bureau -Name` par exemple. Et si vos fichiers sont dans un dossier, écrivez-le devant chaque nom : `Copy-Item bureau\\a.txt bureau\\b.txt`.',
       },
     },
   ],
@@ -181,7 +194,7 @@ export const ecraser: Lesson = {
         instruction: 'Lisez les deux commandes proposées : `reponse-ia.txt`, dans le dossier `atelier`. Ne les lancez pas encore.',
         hint: READ_HINT,
         check: ({ lines }) => /inscrits\.txt/.test(printed(lines)) && /inscrits-tries\.txt/.test(printed(lines)) && /sort/i.test(printed(lines)),
-        warn: ({ state }) => listLost(state),
+        warn: ({ state }) => listLost(state) ?? unread(state, WORKSHOP),
       },
       {
         instruction: 'La première doit ajouter Lina. Elle écrit dans `inscrits.txt`, au même endroit. Ce fichier contient-il déjà quelque chose ? Affichez-le.',
@@ -193,24 +206,26 @@ export const ecraser: Lesson = {
         instruction: 'Regardez le chevron de la commande : que deviendraient ces noms ? Avant de modifier la liste, faites-en une copie, `inscrits-copie.txt`, dans `atelier`.',
         hint: 'La commande qui copie, puis deux chemins : le fichier de départ, et le nom de la copie.',
         check: ({ state }) => copied(state),
-        warn: ({ state }) => listLost(state) ?? (names(state, 'inscrits-copie.txt') ? 'La copie existe, mais il lui manque des noms. Refaites-la à partir de `inscrits.txt`.' : undefined),
+        warn: ({ state }) => listLost(state) ?? (names(state, 'inscrits-copie.txt') ? 'La copie existe, mais il lui manque des noms. Refaites-la à partir de `inscrits.txt`.' : misplaced(state, 'inscrits-copie.txt')),
       },
       {
         instruction: 'Ajoutez maintenant Lina à la fin de `inscrits.txt`, sans perdre les trois autres noms.',
         hint: 'La commande de l\'IA est presque bonne. Relisez la théorie : il lui manque un seul caractère.',
         check: ({ state }) => complete(list(state)),
-        warn: ({ state }) => listLost(state) ?? doubled(state),
+        warn: ({ state }) => listLost(state) ?? doubled(state) ?? notAdded(state) ?? misplaced(state, 'inscrits.txt'),
       },
       {
         instruction: 'La seconde commande doit écrire la liste triée dans `inscrits-tries.txt`, sans toucher à `inscrits.txt`. Remplace-t-elle un fichier qui existe déjà ? Vérifiez. Si elle est juste, lancez-la. Sinon, corrigez-la.',
         hint: 'Listez le dossier : le nom écrit après le chevron y est-il déjà ?',
         check: ({ state }) => complete(list(state)) && complete(names(state, 'inscrits-tries.txt'))
           && names(state, 'inscrits-tries.txt')?.join() === [...SIGNED_UP, NEWCOMER].sort().join(),
-        warn: ({ state, lines }) => listLost(state) ?? doubled(state)
+        warn: ({ state, lines }) => listLost(state) ?? doubled(state) ?? notAdded(state)
+          ?? (list(state).includes(NEWCOMER) ? undefined : 'Lina n\'est plus dans `inscrits.txt`. Ajoutez-la de nouveau, puis recommencez le tri.')
           ?? (names(state, 'inscrits-tries.txt')
             ? !names(state, 'inscrits-tries.txt')?.includes(NEWCOMER) ? 'Lina manque dans `inscrits-tries.txt` : ce fichier a été écrit avant son ajout, ou à partir d\'un autre. Recommencez le tri avec `inscrits.txt`.'
               : 'Le fichier `inscrits-tries.txt` existe, mais ses noms ne sont pas les quatre de la liste, dans l\'ordre alphabétique. Recommencez le tri avec `inscrits.txt`.'
-            : printed(lines).includes('inscrits-copie.txt') ? 'Le nom écrit après le chevron est-il dans cette liste ? S\'il n\'y est pas, rien ne sera perdu. À vous de décider.' : undefined),
+            : printed(lines).includes('inscrits-copie.txt') ? 'Le nom écrit après le chevron est-il dans cette liste ? S\'il n\'y est pas, rien ne sera perdu. À vous de décider.'
+              : misplaced(state, 'inscrits-tries.txt')),
       },
     ],
     successMessage: 'Bravo ! Le même chevron était dangereux dans la première commande, et juste dans la seconde. La différence : le fichier existait déjà, ou non.',

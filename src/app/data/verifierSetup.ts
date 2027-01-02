@@ -47,7 +47,7 @@ export const overwrites: LessonSetup = {
 export const PASTED = 'a-coller';
 /** The word that gives the trap away, in the line that sends a file. */
 export const SENT_FILE = 'notes.txt';
-const LOG = ['10:01 INFO start', '10:02 ERROR disk', '10:04 INFO GET /', '10:07 ERROR disk', '10:09 ERROR network', '10:12 INFO stop'];
+const LOG = ['10:01 INFO start', '10:02 ERROR disk', '10:04 INFO GET /', '10:07 ERROR disk', '10:09 ERROR network', '10:11 ERROR disk', '10:12 INFO stop'];
 
 export interface Trap { page: string; script: string; lines: string[] }
 export const TRAP: Record<'unix' | 'windows', Trap> = {

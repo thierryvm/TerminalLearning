@@ -63,7 +63,7 @@ const capacites: Exercise = {
         (/ventes\.csv/.test(command) && !printedError(lines) ? 'Ce n\'est pas encore le nombre de ventes de Mons : ne gardez que les lignes de cette ville.' : undefined),
     },
     {
-      instruction: 'Quatre, pas cinq. Écrivez la bonne ligne, `Mons: 4`, dans un nouveau fichier `verdict.txt`, dans `ia`.',
+      instruction: 'L\'IA avait-elle raison ? Écrivez la bonne ligne, la ville puis le vrai nombre, comme `Lina: 7`, dans un nouveau fichier `verdict.txt`, dans `ia`.',
       hint: 'La commande qui affiche un texte, le texte entre guillemets, puis le chevron et le nom du fichier.',
       check: ({ state }) => saysFour(written(state, 'verdict.txt') ?? ''),
       warn: ({ state }) =>

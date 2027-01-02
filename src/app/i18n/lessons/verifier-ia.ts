@@ -44,7 +44,7 @@ export const VERIFIER_IA_EN: ModuleBody['lessons'] = {
       },
       {
         content:
-          'At best, the terminal refuses the made-up option and displays an error. At worst, the command does something else. So never try on your real files an unknown command that deletes or replaces: try it on a copy.',
+          'At best, the terminal refuses the made-up option and displays an error, often in English. At worst, the command does something else. So never try on your real files an unknown command that deletes or replaces: try it on a copy.',
       },
       {
         content: '# ✗ Made up: it looks logical, it does not exist\nhead --first 3 liste/prenoms.txt\n\n# ✓ Real: it is in the manual\nhead -n 3 liste/prenoms.txt\n#    ^^ the difference',
@@ -61,7 +61,7 @@ export const VERIFIER_IA_EN: ModuleBody['lessons'] = {
         content: '# The manual of the command lists its real options\nsort --help\n\n# Sort in reverse: from Z to A. If each line starts with its date, the most recent comes first\nsort -r liste/prenoms.txt',
         contentByEnv: {
           macos: '# The manual of the command lists its real options (press q to leave)\nman sort\n\n# Sort in reverse: from Z to A. If each line starts with its date, the most recent comes first\nsort -r liste/prenoms.txt',
-          windows: '# Sort in reverse: from Z to A. If each line starts with its date, the most recent comes first\nGet-Content liste\\prenoms.txt | Sort-Object -Descending',
+          windows: '# The manual of the command lists its real options\nGet-Help Sort-Object\n\n# Sort in reverse: from Z to A. If each line starts with its date, the most recent comes first\nGet-Content liste\\prenoms.txt | Sort-Object -Descending',
         },
         label: 'An option must be checked',
       },

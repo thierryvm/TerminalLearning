@@ -53,7 +53,7 @@ export const VERSIONS = ['2026-03-02 v1.1', '2026-11-20 v1.4', '2026-01-15 v1.0'
 export const inventedOption: LessonSetup = {
   apply: (s, env = 'linux') => iaFolder(s, env, {
     'versions.txt': VERSIONS.join('\n'),
-    'reponse-ia.txt': env === 'windows' ? 'Get-Content versions.txt | Sort-Object -Newest' : 'sort --newest versions.txt',
+    'reponse-ia.txt': env === 'windows' ? 'Get-Content ia\\versions.txt | Sort-Object -Newest' : 'sort --newest ia/versions.txt',
   }),
   note: 'Dans le dossier ia : la commande proposée par une IA (reponse-ia.txt) et le fichier à trier (versions.txt).',
 };

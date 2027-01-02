@@ -60,7 +60,7 @@ export const limites: Lesson = {
     {
       type: 'warning',
       content:
-        "Dans le meilleur des cas, le terminal refuse l'option inventée et affiche une erreur. Dans le pire, la commande fait autre chose que prévu. N'essayez donc jamais sur vos vrais fichiers une commande inconnue qui efface ou remplace : essayez-la sur une copie.",
+        "Dans le meilleur des cas, le terminal refuse l'option inventée et affiche une erreur, souvent en anglais. Dans le pire, la commande fait autre chose que prévu. N'essayez donc jamais sur vos vrais fichiers une commande inconnue qui efface ou remplace : essayez-la sur une copie.",
     },
     {
       type: 'code',
@@ -80,7 +80,7 @@ export const limites: Lesson = {
       content: '# Le manuel de la commande liste ses vraies options\nsort --help\n\n# Trier à l\'envers : de Z à A. Si chaque ligne commence par sa date, la plus récente passe en tête\nsort -r liste/prenoms.txt',
       contentByEnv: {
         macos: '# Le manuel de la commande liste ses vraies options (touche q pour sortir)\nman sort\n\n# Trier à l\'envers : de Z à A. Si chaque ligne commence par sa date, la plus récente passe en tête\nsort -r liste/prenoms.txt',
-        windows: '# Trier à l\'envers : de Z à A. Si chaque ligne commence par sa date, la plus récente passe en tête\nGet-Content liste\\prenoms.txt | Sort-Object -Descending',
+        windows: '# Le manuel de la commande liste ses vraies options\nGet-Help Sort-Object\n\n# Trier à l\'envers : de Z à A. Si chaque ligne commence par sa date, la plus récente passe en tête\nGet-Content liste\\prenoms.txt | Sort-Object -Descending',
       },
       label: 'Une option se vérifie',
     },

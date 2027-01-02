@@ -28,7 +28,7 @@ export const IA_EXERCISES_EN = {
         hintByEnv: { windows: 'Look for the lines that contain the city, then send them to the cmdlet that counts them.' },
       },
       {
-        instruction: 'Four, not five. Write the right line, `Mons: 4`, in a new file `verdict.txt`, in `ia`.',
+        instruction: 'Was the AI right? Write the right line, the city then the real number, like `Lina: 7`, in a new file `verdict.txt`, in `ia`.',
         hint: 'The command that displays a text, the text in quotes, then the chevron and the name of the file.',
       },
     ],
