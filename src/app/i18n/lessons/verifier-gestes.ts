@@ -57,7 +57,7 @@ export const VERIFIER_GESTES_EN: ModuleBody['lessons'] = {
           hint: 'Take the path and the wildcard of the command, without changing them. Only the first word changes: the one that lists, instead of the one that deletes.',
         },
         {
-          instruction: 'One file too many: `budget.txt` is not a draft. Delete the two drafts, and keep everything else.',
+          instruction: 'Does the list show a file to keep? Delete the two drafts, and nothing else.',
           hint: 'A more precise wildcard: before the star, write the word that the two drafts share.',
         },
         {
@@ -116,7 +116,7 @@ export const VERIFIER_GESTES_EN: ModuleBody['lessons'] = {
           hint: READ_EN,
         },
         {
-          instruction: 'Three names, and a single chevron in the command: it would delete them. Before you change the list, make a copy of it, `inscrits-copie.txt`, in `atelier`.',
+          instruction: 'Look at the chevron of the command: what would happen to these names? Before you change the list, make a copy of it, `inscrits-copie.txt`, in `atelier`.',
           hint: 'The command that copies, then two paths: the original file, and the name of the copy.',
         },
         {

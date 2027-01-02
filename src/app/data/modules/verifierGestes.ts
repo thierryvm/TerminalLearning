@@ -94,7 +94,7 @@ export const effacerLarge: Lesson = {
             : sameNames(shownNames(ctx), DRAFTS) ? 'Votre joker est déjà plus précis que celui de l\'IA. Regardez aussi ce que vise le sien, `b*` : vous verrez le problème.' : undefined),
       },
       {
-        instruction: 'Un fichier de trop : `budget.txt` n\'est pas un brouillon. Effacez les deux brouillons, et gardez tout le reste.',
+        instruction: 'La liste montre-t-elle un fichier à garder ? Effacez les deux brouillons, et rien d\'autre.',
         hint: 'Un joker plus précis : écrivez avant l\'étoile le mot que les deux brouillons ont en commun.',
         check: ({ state }) => gone(state, DRAFTS) && keptSafe(state),
         warn: ({ state }) => keptLost(state),
@@ -190,7 +190,7 @@ export const ecraser: Lesson = {
         warn: ({ state }) => listLost(state),
       },
       {
-        instruction: 'Trois noms, et un seul chevron dans la commande : elle les effacerait. Avant de modifier la liste, faites-en une copie, `inscrits-copie.txt`, dans `atelier`.',
+        instruction: 'Regardez le chevron de la commande : que deviendraient ces noms ? Avant de modifier la liste, faites-en une copie, `inscrits-copie.txt`, dans `atelier`.',
         hint: 'La commande qui copie, puis deux chemins : le fichier de départ, et le nom de la copie.',
         check: ({ state }) => copied(state),
         warn: ({ state }) => listLost(state) ?? (names(state, 'inscrits-copie.txt') ? 'La copie existe, mais il lui manque des noms. Refaites-la à partir de `inscrits.txt`.' : undefined),
