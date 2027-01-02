@@ -7,6 +7,7 @@ import { generateKeyPairSync } from 'node:crypto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { curriculum } from '@/app/data/curriculum';
+import { MOVED_LESSONS } from '@/app/data/movedLessons';
 import { LESSON_KEYS, scoreFrom, sendLtiGrades } from '@/lib/lti/grade';
 import { summarizeClassProgress } from '@/lib/teacher/classProgress';
 import { maybeSendLtiGrade } from '~/api/verify-lesson';
@@ -49,6 +50,13 @@ describe('LTI grade passback', () => {
     expect(LESSON_KEYS.size).toBe(curriculum.reduce((n, m) => n + m.lessons.length, 0));
     expect(scoreFrom([FIRST, FIRST, SECOND, 'nope/x', 42])).toEqual({ given: 2, maximum: LESSON_KEYS.size, completed: false });
     expect(scoreFrom([...LESSON_KEYS]).completed).toBe(true);
+  });
+
+  it('keeps the point of a lesson that changed module, once', () => {
+    for (const [old, now] of Object.entries(MOVED_LESSONS)) {
+      expect(scoreFrom([old]).given, old).toBe(1);
+      expect(scoreFrom([old, now]).given, old).toBe(1);
+    }
   });
 
   it('asks the database with the learner token, then posts the server-computed score', async () => {

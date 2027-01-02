@@ -13,6 +13,7 @@
  * throws: a failure leaves the lesson verified and the Moodle grade unchanged.
  */
 import { curriculum } from '@/app/data/curriculum';
+import { currentLessonKey } from '@/app/data/movedLessons';
 
 import { sendScore, type AgsResult, type ResolveHost } from './ags';
 
@@ -51,9 +52,12 @@ function isTargetRow(v: unknown): v is TargetRow {
   return ['issuer', 'client_id', 'auth_token_url', 'lineitem_url', 'lti_sub'].every((k) => typeof r[k] === 'string');
 }
 
-/** Verified lessons of the course among `verified` (unknown or duplicate keys do not count). */
+/**
+ * Verified lessons of the course among `verified` (unknown or duplicate keys do
+ * not count). A lesson verified before it changed module keeps its point.
+ */
 export function scoreFrom(verified: readonly unknown[]): { given: number; maximum: number; completed: boolean } {
-  const done = new Set(verified.filter((k): k is string => typeof k === 'string' && LESSON_KEYS.has(k)));
+  const done = new Set(verified.filter((k): k is string => typeof k === 'string').map(currentLessonKey).filter((k) => LESSON_KEYS.has(k)));
   return { given: done.size, maximum: LESSON_KEYS.size, completed: done.size === LESSON_KEYS.size };
 }
 

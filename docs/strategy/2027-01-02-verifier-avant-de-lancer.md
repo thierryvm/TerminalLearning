@@ -33,3 +33,5 @@ Un devoir « parcours » déjà terminé à 100 % redevient incomplet : il compt
 ## Limite connue
 
 Dans le simulateur, `rm -i` avec un joker ne pose pas la question fichier par fichier : la leçon ne l'enseigne donc pas.
+
+Dans l'espace admin, une leçon déplacée compte deux fois pour un élève qui l'avait réussie avant le 2 janvier : une ligne sous l'ancienne adresse, une sous la nouvelle. Même effet que pour les leçons déplacées le 22 décembre. Seules ces statistiques internes sont touchées, ni la progression ni les notes. À corriger dans une prochaine migration (`admin_platform_stats`).

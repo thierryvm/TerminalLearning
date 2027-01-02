@@ -7,7 +7,7 @@ import { curriculum, type EnvId } from '@/app/data/curriculum';
 import { progressExercise } from '@/app/data/exerciseSteps';
 import { createInitialState, processCommand } from '@/app/data/terminalEngine';
 
-/** The step reached after the commands, and the advice of the last one. */
+/** The step reached after the commands, and what the terminal told the learner after the last one. */
 function play(id: string, env: EnvId, commands: string[]) {
   const exercise = curriculum.find((m) => m.id === 'verifier')?.lessons.find((l) => l.id === id)?.exercise;
   if (!exercise) throw new Error(id);
@@ -18,8 +18,9 @@ function play(id: string, env: EnvId, commands: string[]) {
     const { lines, newState } = processCommand(state, command, env);
     const ctx = { command, env, lines, state: newState, prevState: state };
     state = newState;
-    index = progressExercise(exercise, index, ctx).index;
-    warn = exercise.steps?.[index]?.warn?.(ctx) ?? '';
+    const progress = progressExercise(exercise, index, ctx);
+    index = progress.index;
+    warn = progress.messages.map((m) => m.text).join('\n');
   }
   return { index, warn };
 }
