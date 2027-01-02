@@ -5,6 +5,16 @@
 
 ---
 
+## ☕ January 2, 2027 — Support: one-time donations
+
+*Home page · README · French and English*
+
+**The challenge:** the support section must offer exactly what the two donation pages offer.
+
+**The decision:** the GitHub Sponsors card and the README now only mention a one-time donation. Links and layout are unchanged.
+
+**The impact:** the home page text matches what you find after the click.
+
 ## 📖 December 28, 2026 — Reading a file too long for the screen
 
 *Reading, navigation, data · `less`, `more`, `tr`, `jq`, Tab key · French and English*
